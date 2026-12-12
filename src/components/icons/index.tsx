@@ -251,15 +251,17 @@ export function PauseIcon(props: IconProps) {
   )
 }
 
-/** IconUsb from the square outlined set. */
+/** A USB stick, solid. */
 export function UsbIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
+      <path d="M10.75 8V5H9.25V8H10.75Z" fill="currentColor" />
+      <path d="M14.75 5V8H13.25V5H14.75Z" fill="currentColor" />
       <path
-        d="M10 5.75V7.25M14 5.75V7.25M3.75 10.25H20.25V21.25H3.75V10.25ZM5.75 2.75H18.25V10.25H5.75V2.75Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="square"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M19 2H5V9.5H3V22H21V9.5H19V2ZM17.5 9.5V3.5H6.5V9.5H17.5Z"
+        fill="currentColor"
       />
     </svg>
   )
