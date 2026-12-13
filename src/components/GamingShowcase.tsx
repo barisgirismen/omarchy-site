@@ -25,16 +25,7 @@ const games = [
     alt: t('Fortnite’s Battle Royale lobby on Omarchy'),
     section: 'fortnite',
     description: t(
-      'Drop into the Battle Royale with Epic’s native Linux launcher. Install it from the Omarchy gaming menu and turn on Secure Boot.',
-    ),
-  },
-  {
-    name: 'RetroArch',
-    image: 'gaming-retroarch.webp',
-    alt: t('A classic arcade game running with RetroArch’s CRT shader'),
-    section: 'retroarch',
-    description: t(
-      'Revisit the classics with a full set of emulator cores and the beautiful CRT Royale shader, already configured for that retro look.',
+      'Fortnite is here. Install Epic’s Linux launcher from the Omarchy gaming menu, set up Secure Boot, and jump into Battle Royale.',
     ),
   },
   {
@@ -52,16 +43,16 @@ const games = [
     alt: t('StarCraft running through Battle.net on Omarchy'),
     section: 'battlenet',
     description: t(
-      'Diablo, StarCraft, and World of Warcraft, installed on their own and running under GE-Proton. No Steam needed.',
+      'Diablo, StarCraft, and World of Warcraft, running under GE-Proton. Install them directly through Battle.net. No Steam needed.',
     ),
   },
   {
-    name: 'Xbox Cloud Gaming',
-    image: 'gaming-xbox-cloud.webp',
-    alt: t('The Xbox Cloud Gaming library on Omarchy'),
-    section: 'xbox-cloud-gaming',
+    name: 'RetroArch',
+    image: 'gaming-retroarch.webp',
+    alt: t('A classic arcade game running with RetroArch’s CRT shader'),
+    section: 'retroarch',
     description: t(
-      'Stream Game Pass from a web app that starts in a blink and runs great at 1080p.',
+      'Revisit the classics with a collection of emulator cores and the beautiful CRT Royale shader, already configured for that retro look.',
     ),
   },
   {
@@ -70,7 +61,16 @@ const games = [
     alt: t('The NVIDIA GeForce NOW game library on Omarchy'),
     section: 'nvidia-geforce-now',
     description: t(
-      'Play the games that don’t run natively on Linux, streamed from NVIDIA’s cloud.',
+      'Play games that don’t run locally on Linux, streamed straight from NVIDIA’s cloud.',
+    ),
+  },
+  {
+    name: 'Xbox Cloud Gaming',
+    image: 'gaming-xbox-cloud.webp',
+    alt: t('The Xbox Cloud Gaming library on Omarchy'),
+    section: 'xbox-cloud-gaming',
+    description: t(
+      'Stream Game Pass from a web app that launches in a blink and plays beautifully at 1080p.',
     ),
   },
 ]
@@ -91,7 +91,7 @@ export function GamingShowcase() {
       href={localizedHref('/manual/gaming/')}
       className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 py-2 text-sm font-medium whitespace-nowrap text-text underline decoration-current underline-offset-4 transition-colors duration-150 hover:text-brand hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring [&_svg]:size-5 [&_svg]:shrink-0"
     >
-      {t('Get your game on')}
+      {t('Explore gaming')}
       <ArrowRightIcon className="rtl:-scale-x-100" aria-hidden="true" />
     </a>
   )
@@ -124,9 +124,9 @@ export function GamingShowcase() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
           anchor="gaming"
-          title={t('All work and all play is all good')}
+          title={t('A whole world of gaming')}
           description={t(
-            'Omarchy comes ready for Steam, RetroArch, and a whole world of gaming. Graphics drivers and configuration, including NVIDIA on supported hardware, are sorted during installation.',
+            'Gaming is ready to go from the start. Graphics drivers and configuration, including NVIDIA on supported hardware, are taken care of during installation.',
           )}
           action={
             <div className="flex flex-col items-end gap-3">
