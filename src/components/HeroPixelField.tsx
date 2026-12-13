@@ -647,10 +647,14 @@ export function HeroPixelField({
         )
       }
 
-      cMin = -Math.ceil(wmX / wmCW) - 1
-      rMin = -Math.ceil(wmY / wmCH) - 1
-      cols = Math.ceil((width - wmX) / wmCW) - cMin + 1
-      rows = Math.ceil((height - wmY) / wmCH) - rMin + 1
+      // Only whole cells: the lattice is anchored on the centred word, so
+      // the canvas rarely ends on a cell line, and a cell sliced by its edge
+      // would read as a pixel of a different size. What's left over, under
+      // a cell, stays plain ground.
+      cMin = Math.ceil(-wmX / wmCW)
+      rMin = Math.ceil(-wmY / wmCH)
+      cols = Math.max(0, Math.floor((width - wmX) / wmCW) - cMin)
+      rows = Math.max(0, Math.floor((height - wmY) / wmCH) - rMin)
 
       const quietBoxes = isHero
         ? []
