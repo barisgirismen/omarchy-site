@@ -159,7 +159,16 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     const bar = thumb.current
     if (!el || !bar) return
     const reach = el.scrollWidth - el.clientWidth
-    const ratio = Math.min(1, el.clientWidth / el.scrollWidth)
+    // Measure the cards, not the bleed: the rail's side padding is in both
+    // widths, and counting it made the thumb claim far more of the rail was
+    // in view than the cards in the column show.
+    const style = getComputedStyle(el)
+    const pad =
+      parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) || 0
+    const ratio = Math.min(
+      1,
+      (el.clientWidth - pad) / Math.max(1, el.scrollWidth - pad),
+    )
     const progress = reach > 0 ? el.scrollLeft / reach : 0
     bar.style.width = `${ratio * 100}%`
     // Percentages here are of the thumb's own width, so the travel is
