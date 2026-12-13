@@ -96,6 +96,13 @@ export function MeetupShowcase({ action }: { action?: ReactNode }) {
             className={cn(
               'w-[42.5%] shrink-0 snap-start transition-[opacity,filter] duration-300 ease-out sm:w-[calc((100%_-_3rem)/3)] lg:w-[calc((100%_-_4.5rem)/4)]',
               !rail.inColumn(i) && 'opacity-40 brightness-75',
+              // Before the rail is measured, dim what the first view will:
+              // two cards in the column on phones, three on tablets, four wide.
+              !rail.measured && [
+                i >= 2 && 'max-sm:opacity-40 max-sm:brightness-75',
+                i >= 3 && 'sm:max-lg:opacity-40 sm:max-lg:brightness-75',
+                i >= 4 && 'lg:opacity-40 lg:brightness-75',
+              ],
             )}
           >
             <a

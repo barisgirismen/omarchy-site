@@ -165,6 +165,9 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     // Percentages here are of the thumb's own width, so the travel is
     // expressed relative to it rather than to the track.
     bar.style.transform = `translateX(${(progress * (1 - ratio) * 100) / ratio}%)`
+    // Hidden until now: before it is measured the thumb would fill the
+    // whole track, then visibly shrink to its real size.
+    bar.style.opacity = '1'
     const start = el.scrollLeft <= 1
     const end = el.scrollLeft >= reach - 1
     setEdges((was) =>
@@ -389,6 +392,10 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     /** Whether slide `i` sits wholly inside the content column. True for
      *  every slide until the rail has been measured. */
     inColumn: (i: number) => inColumn === null || inColumn.has(i),
+    /** Whether the rail has been measured yet. Until it has, `inColumn`
+     *  says yes to every slide, so a rail that dims what peeks in from
+     *  the bleed has to predict the first view itself, in CSS. */
+    measured: inColumn !== null,
     nearest,
     perView,
     glideTo,
@@ -426,7 +433,7 @@ export function RailBar({
       <div
         ref={rail.thumb}
         {...rail.thumbProps}
-        className="h-full cursor-grab bg-brand transition-colors duration-150 ease-out hover:bg-(--t-field-hover) active:cursor-grabbing active:bg-(--t-field-crest)"
+        className="h-full cursor-grab bg-brand opacity-0 transition-[background-color,opacity] duration-150 ease-out hover:bg-(--t-field-hover) active:cursor-grabbing active:bg-(--t-field-crest)"
       />
     </div>
   )
