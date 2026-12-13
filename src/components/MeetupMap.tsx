@@ -108,13 +108,14 @@ export function MeetupMap({
   const k = 1 / Math.sqrt(scale)
   const hovered = active ? placed.find((p) => p.id === active) : undefined
 
-  // The arrival: the lit dots come in one after another once the page is
-  // live, not in the built page, where they simply stand. Once they have
-  // all come in, the animation is taken off them for good, so nothing
-  // that happens later, a hover, a filter, can play it again.
-  const [arrival, setArrival] = useState<'still' | 'playing' | 'done'>('still')
+  // The arrival: the lit dots come in one after another. It is in the
+  // built page, so it plays from the first paint, in CSS; started once the
+  // page was live, it put out the dots already standing there and brought
+  // them back. Once they have all come in, the animation is taken off them
+  // for good, so nothing that happens later, a hover, a filter, can play
+  // it again.
+  const [arrival, setArrival] = useState<'playing' | 'done'>('playing')
   useEffect(() => {
-    setArrival('playing')
     const done = window.setTimeout(() => setArrival('done'), 3000)
     return () => window.clearTimeout(done)
   }, [])
