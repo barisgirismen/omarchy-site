@@ -1,6 +1,7 @@
 import { inlineJson } from './inline-json'
 
-import { OMARCHY_MARK_PATH } from '@/components/Brand'
+import { MARK_STOPS, OMARCHY_MARK_PATH } from '@/components/Brand'
+import { faviconHref, faviconSvg } from '@/lib/favicon'
 import { runThemeViewTransition } from '@/lib/theme-transition'
 
 import { HOME_THEME, SITE_THEMES } from './site-themes.ts'
@@ -15,12 +16,18 @@ export const THEME_EVENT = 'omarchy-theme'
 export const OPEN_PICKER_EVENT = 'omarchy-open-picker'
 /** Fired with detail { open } whenever the picker opens or closes. */
 export const PICKER_STATE_EVENT = 'omarchy-picker-state'
+/** The last favicon painted, with its theme, so the head script can put
+ *  it up before the first frame: the theme's colours live in the
+ *  stylesheet, which loads after that script runs. */
+export const FAVICON_KEY = 'omarchy-site-favicon'
 
-/** Apply the saved palette before paint, or the default for anyone who hasn't picked one.
- * The favicon is owned outside React so replacing it cannot break reconciliation. */
+/** Apply the saved palette before paint, or the default for anyone who hasn't picked one,
+ * and put up the favicon last painted for it. The page's own link already carries the
+ * default theme's favicon. The favicon is owned outside React so replacing it cannot break
+ * reconciliation. */
 export const themeInitScript = `(function(){var t=${inlineJson(DEFAULT_THEME)};try{var s=localStorage.getItem(${inlineJson(THEME_KEY)});if(${inlineJson(
   SITE_THEMES.map((t) => t.id),
-)}.indexOf(s)>=0)t=s}catch(e){}document.documentElement.dataset.theme=t;if(!document.querySelector('link[rel="icon"][data-theme-icon]')){var l=document.createElement('link');l.rel='icon';l.type='image/svg+xml';l.href='/brand/omarchy-logo.svg';l.setAttribute('data-theme-icon','');document.head.appendChild(l)}})()`
+)}.indexOf(s)>=0)t=s}catch(e){}document.documentElement.dataset.theme=t;var h;try{var f=JSON.parse(localStorage.getItem(${inlineJson(FAVICON_KEY)}));if(f&&f[0]===t)h=f[1]}catch(e){}var o=document.querySelector('link[rel="icon"][data-theme-icon]');if(o&&(!h||o.getAttribute('href')===h))return;var l=document.createElement('link');l.rel='icon';l.type='image/svg+xml';l.href=h||'/brand/omarchy-logo.svg';l.setAttribute('data-theme-icon','');l.setAttribute('data-astro-transition-persist','theme-icon');if(o)o.replaceWith(l);else document.head.appendChild(l)})()`
 
 export function readTheme(): string {
   try {
@@ -32,18 +39,44 @@ export function readTheme(): string {
   return DEFAULT_THEME
 }
 
-/** Replace the favicon link to invalidate browsers that cache it by element. */
+const FIELD_SHADES = ['crest', 'hover', 'lit', 'mid', 'dim']
+
+/** Paint the favicon in the theme's bands, and keep it for the head script. */
 export function paintFavicon() {
-  const brand = getComputedStyle(document.documentElement)
-    .getPropertyValue('--color-brand')
-    .trim()
-  if (!brand) return
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200"><path fill="${brand}" fill-rule="evenodd" clip-rule="evenodd" d="${OMARCHY_MARK_PATH}"/></svg>`
+  const style = getComputedStyle(document.documentElement)
+  const bands = FIELD_SHADES.map((shade) =>
+    style.getPropertyValue(`--t-field-${shade}`).trim().toLowerCase(),
+  )
+  if (bands.some((color) => !/^#[0-9a-f]{6}$/i.test(color))) return
+  const href = faviconHref(
+    faviconSvg(
+      bands,
+      OMARCHY_MARK_PATH,
+      MARK_STOPS.map(([, from, to]) => [from, to] as const),
+    ),
+  )
+  try {
+    localStorage.setItem(
+      FAVICON_KEY,
+      JSON.stringify([document.documentElement.dataset.theme, href]),
+    )
+  } catch {
+    /* storage unavailable */
+  }
+  setFavicon(href)
+}
+
+/** Replace the favicon link to invalidate browsers that cache it by element.
+ *  It keeps the persist id, so a client-side navigation keeps it too. */
+function setFavicon(href: string) {
+  const current = document.querySelector('link[rel="icon"][data-theme-icon]')
+  if (current?.getAttribute('href') === href) return
   const link = document.createElement('link')
   link.rel = 'icon'
   link.type = 'image/svg+xml'
   link.setAttribute('data-theme-icon', '')
-  link.href = `data:image/svg+xml,${encodeURIComponent(svg)}`
+  link.setAttribute('data-astro-transition-persist', 'theme-icon')
+  link.href = href
   document
     .querySelectorAll('link[rel="icon"][data-theme-icon]')
     .forEach((old) => old.remove())
