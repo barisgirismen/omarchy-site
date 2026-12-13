@@ -481,7 +481,7 @@ export function HeroPixelField({
     let cols = 0
     let rows = 0
     // One grid for everything, anchored on the wordmark: the slot rect in
-    // device px, divided into fractional cells. Field cells are the same
+    // device px, divided into whole-pixel cells. Field cells are the same
     // cells as logo pixels, addressed by the same indices, with the
     // wordmark occupying columns 0..80 and rows 0..18; the rest of the
     // field runs into negative and larger indices. Every drawn edge rounds
@@ -573,7 +573,10 @@ export function HeroPixelField({
       const box = host.getBoundingClientRect()
       if (box.width < 1 || box.height < 1) return false
 
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      // The screen's own ratio, uncapped: a canvas drawn at less than the
+      // screen's pixels is stretched to fit, and that blurs or unevens the
+      // cell edges.
+      dpr = window.devicePixelRatio || 1
       const nextWidth = Math.round(box.width * dpr)
       const nextHeight = Math.round(box.height * dpr)
       // Assigning canvas.width wipes the buffer, so only do it when the size
@@ -592,18 +595,39 @@ export function HeroPixelField({
       const slot = isHero
         ? document.querySelector<HTMLElement>('[data-hero-wordmark]')
         : null
+      // Centring can leave the slot on half a pixel, and engines snap the
+      // server-drawn word off it differently (Chrome to whole CSS px).
+      // Nudged onto a whole CSS px, which at 1x, 2x and 3x is a whole
+      // device px too, it paints exactly where the canvas cells land. An
+      // offset, not a translate: Chrome snaps the layout position first and
+      // would then paint a fractional translate on top of that.
+      if (slot) {
+        slot.style.position = 'relative'
+        slot.style.left = ''
+        slot.style.top = ''
+        const raw = slot.getBoundingClientRect()
+        slot.style.left = `${Math.round(raw.left) - raw.left}px`
+        slot.style.top = `${Math.round(raw.top) - raw.top}px`
+      }
       const slotBox = slot?.getBoundingClientRect()
-      const slotWidth =
-        (slotBox?.width ??
-          Math.min(SLOT_FRACTION * (box.width - SLOT_INSET), SLOT_MAX)) * dpr
-      // Align the slotless field to the hero lattice horizontally.
-      wmX = slotBox ? (slotBox.left - box.left) * dpr : (width - slotWidth) / 2
-      wmY = ((slotBox?.top ?? box.top) - box.top) * dpr
-      wmCW = (slotBox ? slotBox.width * dpr : slotWidth) / glyph.width
-      wmCH =
-        (slotBox
-          ? slotBox.height * dpr
-          : (slotWidth * glyph.height) / glyph.width) / glyph.height
+      // Cells are whole device pixels and the lattice starts on one, so
+      // every cell of the field is drawn the same size. The slot is sized
+      // in whole cells already (--pxc in styles.css); rounding here only
+      // drops float noise, or covers a browser without CSS round().
+      if (slotBox) {
+        wmCW = Math.max(1, Math.round((slotBox.width * dpr) / glyph.width))
+        wmCH = Math.max(1, Math.round((slotBox.height * dpr) / glyph.height))
+        wmX = Math.round((slotBox.left - box.left) * dpr)
+        wmY = Math.round((slotBox.top - box.top) * dpr)
+      } else {
+        // Align the slotless field to the hero lattice horizontally.
+        const slotWidth =
+          Math.min(SLOT_FRACTION * (box.width - SLOT_INSET), SLOT_MAX) * dpr
+        wmCW = Math.max(1, Math.round(slotWidth / glyph.width))
+        wmCH = wmCW
+        wmX = Math.round((width - wmCW * glyph.width) / 2)
+        wmY = 0
+      }
 
       // Publish the lattice so DOM controls over the hero (the CTAs, the
       // floating navbar) can snap themselves onto the same grid. Publishing
@@ -614,8 +638,8 @@ export function HeroPixelField({
         window.dispatchEvent(
           new CustomEvent(GRID_EVENT, {
             detail: {
-              x: slotBox?.left ?? 0,
-              y: slotBox?.top ?? 0,
+              x: box.left + wmX / dpr,
+              y: box.top + wmY / dpr,
               cw: wmCW / dpr,
               ch: wmCH / dpr,
             },

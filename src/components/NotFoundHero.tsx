@@ -13,12 +13,16 @@ import {
 import { WORDMARK_HEIGHT } from '@/data/wordmark-bitmap'
 import { Button } from '@/components/ui/button'
 import { useTopLink } from '@/lib/hash-scroll'
+import { bitmapMask } from '@/lib/pixel-grid'
 
 const GLYPH = {
   rows: NOT_FOUND_ROWS,
   width: NOT_FOUND_WIDTH,
   height: NOT_FOUND_HEIGHT,
 }
+
+/** The server-drawn word, cell for cell what the canvas paints over it. */
+const NOT_FOUND_MASK = bitmapMask(NOT_FOUND_ROWS)
 
 export function NotFoundHero() {
   const navigate = useNavigate()
@@ -48,15 +52,21 @@ export function NotFoundHero() {
             style={{ height: `calc(var(--pxr) * ${WORDMARK_HEIGHT})` }}
           >
             <div
-              style={{
-                width: `min(calc(var(--pxc) * ${NOT_FOUND_WIDTH}), 100%)`,
-              }}
+              className="not-found-cells shrink-0"
+              style={
+                {
+                  '--cols': NOT_FOUND_WIDTH,
+                  width: `calc(var(--nfc) * ${NOT_FOUND_WIDTH})`,
+                  height: `calc(var(--nfr) * ${NOT_FOUND_HEIGHT})`,
+                } as React.CSSProperties
+              }
             >
               <NotFoundWordmark
                 data-hero-wordmark
                 label={t('Not found')}
+                mask={NOT_FOUND_MASK}
                 className={
-                  'w-full text-[color:var(--t-field-lit)]' +
+                  'size-full text-[color:var(--t-field-lit)]' +
                   (painted ? ' invisible' : '')
                 }
               />
