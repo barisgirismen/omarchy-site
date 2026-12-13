@@ -19,10 +19,10 @@ export function PageWordmark({
           aspectRatio: '722 / 300',
           backgroundColor: 'currentColor',
           backgroundImage: BRAND_GRADIENT,
-          maskImage: 'url(/brand/oma-logo-mask.svg)',
+          maskImage: 'var(--oma-logo, url(/brand/oma-logo-mask.svg))',
           maskRepeat: 'no-repeat',
           maskSize: '100% 100%',
-          WebkitMaskImage: 'url(/brand/oma-logo-mask.svg)',
+          WebkitMaskImage: 'var(--oma-logo, url(/brand/oma-logo-mask.svg))',
           WebkitMaskRepeat: 'no-repeat',
           WebkitMaskSize: '100% 100%',
         }}
