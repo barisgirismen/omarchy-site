@@ -13,7 +13,7 @@
     "lint": "eslint",
     "format": "prettier --write . && eslint --fix",
     "check": "prettier --check .",
-    "refresh-data": "node scripts/refresh-data.mjs",
+    "refresh-data": "node scripts/refresh-data.mjs && node scripts/meetup-map.mjs",
     "sync:workstations": "python3 scripts/sync-workstations.py",
     "port": "python3 scripts/port_content.py && node scripts/meetup-map.mjs && node scripts/build-content-pages.mjs",
     "assemble": "node scripts/assemble-static.mjs",
