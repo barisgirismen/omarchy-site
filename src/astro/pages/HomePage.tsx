@@ -17,8 +17,12 @@ import {
 } from '@/components/icons'
 import { GlobeIcon } from '@/components/icons/GlobeIcon'
 import { OmarchyWordmark, WORDMARK_BANDS } from '@/components/Brand'
-import { bitmapMask } from '@/lib/pixel-grid'
-import { WORDMARK_ROWS } from '@/data/wordmark-bitmap'
+import { bitmapMask, pixelFitScript } from '@/lib/pixel-grid'
+import {
+  WORDMARK_HEIGHT,
+  WORDMARK_ROWS,
+  WORDMARK_WIDTH,
+} from '@/data/wordmark-bitmap'
 import { HeroNavGhost } from '@/components/SiteHeader'
 import { HeroShader } from '@/components/HeroShader'
 import { EtchPicker } from '@/components/EtchPicker'
@@ -620,7 +624,10 @@ export function HomePage({ data }: { data: HomeData }) {
             isolates everything inside it from the page behind. */}
         <HeroNavGhost />
 
-        <div className="pointer-events-none relative flex flex-1 flex-col items-center px-6">
+        <div
+          data-pixel-column
+          className="pointer-events-none relative flex flex-1 flex-col items-center px-6"
+        >
           <div className="flex-1" />
           {banner ? (
             <div
@@ -636,6 +643,7 @@ export function HomePage({ data }: { data: HomeData }) {
               handed over to the canvas once it has painted the same pixels. */}
           <OmarchyWordmark
             data-hero-wordmark
+            data-hero-cells={`${WORDMARK_WIDTH} ${WORDMARK_HEIGHT}`}
             className={
               'h-[calc(var(--pxr)*19)] w-[calc(var(--pxc)*81)] shrink-0 text-[color:var(--t-field-lit)]' +
               (painted ? ' invisible' : '')
@@ -745,6 +753,11 @@ export function HomePage({ data }: { data: HomeData }) {
           </div>
           <div className="flex-1" />
         </div>
+        {/* Places the column on the grid before first paint. */}
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: pixelFitScript }}
+        />
       </section>
 
       <section id="about">

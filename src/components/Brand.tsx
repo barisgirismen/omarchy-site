@@ -104,6 +104,8 @@ type WordmarkProps = {
   /** A CSS mask image to draw the word through instead of the brand SVG. */
   mask?: string
   'data-hero-wordmark'?: boolean
+  /** The word's size in cells, "columns rows", for fitHeroToGrid. */
+  'data-hero-cells'?: string
 }
 
 /**

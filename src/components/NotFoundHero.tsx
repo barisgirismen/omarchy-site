@@ -13,7 +13,7 @@ import {
 import { WORDMARK_HEIGHT } from '@/data/wordmark-bitmap'
 import { Button } from '@/components/ui/button'
 import { useTopLink } from '@/lib/hash-scroll'
-import { bitmapMask } from '@/lib/pixel-grid'
+import { bitmapMask, pixelFitScript } from '@/lib/pixel-grid'
 
 const GLYPH = {
   rows: NOT_FOUND_ROWS,
@@ -45,7 +45,10 @@ export function NotFoundHero() {
 
         <HeroNavGhost />
 
-        <div className="pointer-events-none relative flex flex-1 flex-col items-center px-6">
+        <div
+          data-pixel-column
+          className="pointer-events-none relative flex flex-1 flex-col items-center px-6"
+        >
           <div className="flex-[0.5]" />
           <div
             className="flex w-full items-center justify-center"
@@ -63,6 +66,7 @@ export function NotFoundHero() {
             >
               <NotFoundWordmark
                 data-hero-wordmark
+                data-hero-cells={`${NOT_FOUND_WIDTH} ${NOT_FOUND_HEIGHT}`}
                 label={t('Not found')}
                 mask={NOT_FOUND_MASK}
                 className={
@@ -110,6 +114,11 @@ export function NotFoundHero() {
           </div>
           <div className="flex-1" />
         </div>
+        {/* Places the column on the grid before first paint. */}
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: pixelFitScript }}
+        />
       </section>
     </main>
   )

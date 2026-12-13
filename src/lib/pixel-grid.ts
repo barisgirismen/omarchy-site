@@ -81,3 +81,62 @@ export function bitmapMask(rows: readonly string[]) {
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${rows[0].length} ${rows.length}' preserveAspectRatio='none' shape-rendering='crispEdges'><path d='${path}'/></svg>`
   return `url("data:image/svg+xml,${svg.replace(/[<>#%"]/g, encodeURIComponent)}")`
 }
+
+/**
+ * Lays a hero out on its pixel grid, treating the canvas as a window onto
+ * an endless grid. Whole-pixel cells almost never divide the window
+ * evenly, so the leftover has to land somewhere, and an edge cut into a
+ * sliver or left as a blank strip both read as broken. Instead:
+ *
+ * - Across, the content column moves (at most half a cell) so both side
+ *   edges cut a cell at the same place, at least halfway, or not at all.
+ * - Down, it moves (at most half a cell) so the top row is whole, and the
+ *   hero grows below the fold, by under a cell, until its bottom row is
+ *   whole too.
+ *
+ * Works in device px, rounding the moves to whole CSS px, where engines
+ * paint the server-drawn word, so it lands on the canvas's pixels. The
+ * growth is padding plus a matching min-height, so the flex spacers don't
+ * give it back by moving the content.
+ *
+ * Runs before first paint from pixelFitScript, and again whenever the
+ * field measures. Self-contained, since pixelFitScript inlines its source.
+ */
+export function fitHeroToGrid(section: HTMLElement) {
+  const column = section.querySelector<HTMLElement>('[data-pixel-column]')
+  const slot = section.querySelector<HTMLElement>('[data-hero-cells]')
+  if (!column || !slot) return
+  column.style.left = ''
+  column.style.top = ''
+  section.style.paddingBottom = ''
+  section.style.minHeight = ''
+  const cells = (slot.getAttribute('data-hero-cells') || '').split(' ')
+  const cols = Number(cells[0])
+  const rows = Number(cells[1])
+  const dpr = window.devicePixelRatio || 1
+  const box = section.getBoundingClientRect()
+  const word = slot.getBoundingClientRect()
+  if (!cols || !rows || word.width < 1) return
+  const cw = Math.round((word.width * dpr) / cols)
+  const ch = Math.round((word.height * dpr) / rows)
+  const spare = Math.round(box.width * dpr) % cw
+  const edge = spare ? Math.floor((spare + cw) / 2) : 0
+  const x = (word.left - box.left) * dpr
+  const left = edge + Math.round((x - edge) / cw) * cw
+  const dx = Math.round(left / dpr) - (word.left - box.left)
+  const y = (word.top - box.top) * dpr
+  const dy = Math.round((Math.round(y / ch) * ch) / dpr) - (word.top - box.top)
+  const border = parseFloat(getComputedStyle(section).borderBottomWidth) || 0
+  const below = Math.round((box.bottom - border - word.top - dy) * dpr)
+  const grow = (ch - (below % ch)) % ch
+  column.style.left = `${dx}px`
+  column.style.top = `${dy}px`
+  if (grow) {
+    section.style.paddingBottom = `${grow / dpr}px`
+    section.style.minHeight = `calc(100svh + ${grow / dpr}px)`
+  }
+}
+
+/** fitHeroToGrid, inline as the hero section's last child, so the server-
+ *  drawn word is placed before the browser first paints it. */
+export const pixelFitScript = `try{(${fitHeroToGrid})(document.currentScript.parentElement)}catch(e){}`
