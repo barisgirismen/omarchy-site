@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { PICKER_STATE_EVENT, THEME_EVENT } from '@/lib/theme'
-import { GRID_CLEAR_EVENT, GRID_EVENT } from '@/lib/pixel-grid'
+import { GRID_CLEAR_EVENT, GRID_EVENT, fitHeroToGrid } from '@/lib/pixel-grid'
 import {
   WORDMARK_HEIGHT,
   WORDMARK_ROWS,
@@ -570,6 +570,9 @@ export function HeroPixelField({
       lo + Math.random() * (hi - lo)
 
     const measure = () => {
+      // Place the hero's content on the grid first: it can change the
+      // hero's height, and it decides where the lattice falls.
+      if (isHero && sectionEl) fitHeroToGrid(sectionEl)
       const box = host.getBoundingClientRect()
       if (box.width < 1 || box.height < 1) return false
 
@@ -595,20 +598,6 @@ export function HeroPixelField({
       const slot = isHero
         ? document.querySelector<HTMLElement>('[data-hero-wordmark]')
         : null
-      // Centring can leave the slot on half a pixel, and engines snap the
-      // server-drawn word off it differently (Chrome to whole CSS px).
-      // Nudged onto a whole CSS px, which at 1x, 2x and 3x is a whole
-      // device px too, it paints exactly where the canvas cells land. An
-      // offset, not a translate: Chrome snaps the layout position first and
-      // would then paint a fractional translate on top of that.
-      if (slot) {
-        slot.style.position = 'relative'
-        slot.style.left = ''
-        slot.style.top = ''
-        const raw = slot.getBoundingClientRect()
-        slot.style.left = `${Math.round(raw.left) - raw.left}px`
-        slot.style.top = `${Math.round(raw.top) - raw.top}px`
-      }
       const slotBox = slot?.getBoundingClientRect()
       // Cells are whole device pixels and the lattice starts on one, so
       // every cell of the field is drawn the same size. The slot is sized
@@ -620,13 +609,19 @@ export function HeroPixelField({
         wmX = Math.round((slotBox.left - box.left) * dpr)
         wmY = Math.round((slotBox.top - box.top) * dpr)
       } else {
-        // Align the slotless field to the hero lattice horizontally.
+        // No word to place: the same cell size as the hero, and the lattice
+        // set so opposite edges cut a cell at the same place, at least
+        // halfway (see fitHeroToGrid).
         const slotWidth =
           Math.min(SLOT_FRACTION * (box.width - SLOT_INSET), SLOT_MAX) * dpr
         wmCW = Math.max(1, Math.round(slotWidth / glyph.width))
         wmCH = wmCW
-        wmX = Math.round((width - wmCW * glyph.width) / 2)
-        wmY = 0
+        const edge = (size: number) => {
+          const spare = size % wmCW
+          return spare ? Math.floor((spare + wmCW) / 2) : 0
+        }
+        wmX = edge(width)
+        wmY = edge(height)
       }
 
       // Publish the lattice so DOM controls over the hero (the CTAs, the
@@ -647,14 +642,10 @@ export function HeroPixelField({
         )
       }
 
-      // Only whole cells: the lattice is anchored on the centred word, so
-      // the canvas rarely ends on a cell line, and a cell sliced by its edge
-      // would read as a pixel of a different size. What's left over, under
-      // a cell, stays plain ground.
-      cMin = Math.ceil(-wmX / wmCW)
-      rMin = Math.ceil(-wmY / wmCH)
-      cols = Math.max(0, Math.floor((width - wmX) / wmCW) - cMin)
-      rows = Math.max(0, Math.floor((height - wmY) / wmCH) - rMin)
+      cMin = -Math.ceil(wmX / wmCW) - 1
+      rMin = -Math.ceil(wmY / wmCH) - 1
+      cols = Math.ceil((width - wmX) / wmCW) - cMin + 1
+      rows = Math.ceil((height - wmY) / wmCH) - rMin + 1
 
       const quietBoxes = isHero
         ? []
