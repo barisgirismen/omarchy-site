@@ -151,6 +151,13 @@ export function GamingShowcase() {
             className={cn(
               'w-[85%] shrink-0 snap-start transition-[opacity,filter] duration-300 ease-out sm:w-[calc((100%_-_1.5rem)/2)] lg:w-[calc((100%_-_4rem)/3)]',
               !rail.inColumn(i) && 'opacity-40 brightness-75',
+              // Before the rail is measured, dim what the first view will:
+              // one card in the column on phones, two on tablets, three wide.
+              !rail.measured && [
+                i >= 1 && 'max-sm:opacity-40 max-sm:brightness-75',
+                i >= 2 && 'sm:max-lg:opacity-40 sm:max-lg:brightness-75',
+                i >= 3 && 'lg:opacity-40 lg:brightness-75',
+              ],
             )}
           >
             <a
