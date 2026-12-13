@@ -1,3 +1,4 @@
+import { inlineJson } from '@/lib/inline-json'
 import { DEFAULT_THEME, THEME_EVENT } from '@/lib/theme'
 
 function downloadName(link: HTMLAnchorElement) {
@@ -82,6 +83,13 @@ async function themedAsset(link: HTMLAnchorElement, preview: HTMLElement) {
     URL.revokeObjectURL(url)
   }
 }
+
+/**
+ * The same renaming as watchBrandDownloads, for /brand to run inline right
+ * after its links, so they paint with the theme's file names. Left to the
+ * module script, they painted as omarchy-wordmark.svg and then changed.
+ */
+export const brandLabelsScript = `(function(){var t=document.documentElement.dataset.theme||${inlineJson(DEFAULT_THEME)};document.querySelectorAll('.brand__files a[download]').forEach(function(a){var n=a.pathname.split('/').pop().replace(/\\.(svg|png)$/,'-'+t+'.$1');a.textContent=n;a.download=n})})()`
 
 export function watchBrandDownloads() {
   const updateLabels = () => {
