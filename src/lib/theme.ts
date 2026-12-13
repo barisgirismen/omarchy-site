@@ -20,14 +20,17 @@ export const PICKER_STATE_EVENT = 'omarchy-picker-state'
  *  it up before the first frame: the theme's colours live in the
  *  stylesheet, which loads after that script runs. */
 export const FAVICON_KEY = 'omarchy-site-favicon'
+/** The theme's two grounds the browser's bar can open on (the page's and
+ *  the hero's), kept with the theme for the head script, as the favicon is. */
+export const CHROME_KEY = 'omarchy-site-chrome'
 
 /** Apply the saved palette before paint, or the default for anyone who hasn't picked one,
- * and put up the favicon last painted for it. The page's own link already carries the
- * default theme's favicon. The favicon is owned outside React so replacing it cannot break
- * reconciliation. */
+ * and put up the browser bar's colour and the favicon last kept for it. The page's own
+ * tags already carry the default theme's. The favicon is owned outside React so
+ * replacing it cannot break reconciliation. */
 export const themeInitScript = `(function(){var t=${inlineJson(DEFAULT_THEME)};try{var s=localStorage.getItem(${inlineJson(THEME_KEY)});if(${inlineJson(
   SITE_THEMES.map((t) => t.id),
-)}.indexOf(s)>=0)t=s}catch(e){}document.documentElement.dataset.theme=t;var h;try{var f=JSON.parse(localStorage.getItem(${inlineJson(FAVICON_KEY)}));if(f&&f[0]===t)h=f[1]}catch(e){}var o=document.querySelector('link[rel="icon"][data-theme-icon]');if(o&&(!h||o.getAttribute('href')===h))return;var l=document.createElement('link');l.rel='icon';l.type='image/svg+xml';l.href=h||'/brand/omarchy-logo.svg';l.setAttribute('data-theme-icon','');l.setAttribute('data-astro-transition-persist','theme-icon');if(o)o.replaceWith(l);else document.head.appendChild(l)})()`
+)}.indexOf(s)>=0)t=s}catch(e){}document.documentElement.dataset.theme=t;try{var c=JSON.parse(localStorage.getItem(${inlineJson(CHROME_KEY)})),m=document.querySelector('meta[name="theme-color"]');if(c&&c[0]===t&&m){var g=c[m.getAttribute('data-ground')==='field-bg'?2:1];if(g)m.setAttribute('content',g)}}catch(e){}var h;try{var f=JSON.parse(localStorage.getItem(${inlineJson(FAVICON_KEY)}));if(f&&f[0]===t)h=f[1]}catch(e){}var o=document.querySelector('link[rel="icon"][data-theme-icon]');if(o&&(!h||o.getAttribute('href')===h))return;var l=document.createElement('link');l.rel='icon';l.type='image/svg+xml';l.href=h||'/brand/omarchy-logo.svg';l.setAttribute('data-theme-icon','');l.setAttribute('data-astro-transition-persist','theme-icon');if(o)o.replaceWith(l);else document.head.appendChild(l)})()`
 
 export function readTheme(): string {
   try {
@@ -189,6 +192,23 @@ function topColor() {
   return groundAt(Math.floor(document.documentElement.clientWidth / 2), 1)
 }
 
+/** Keep the theme's two grounds for the head script (CHROME_KEY). */
+function rememberChrome() {
+  const style = getComputedStyle(document.documentElement)
+  const grounds = ['bg', 'field-bg'].map((name) =>
+    style.getPropertyValue(`--t-${name}`).trim().toLowerCase(),
+  )
+  if (grounds.some((color) => !/^#[0-9a-f]{6}$/.test(color))) return
+  try {
+    localStorage.setItem(
+      CHROME_KEY,
+      JSON.stringify([document.documentElement.dataset.theme, ...grounds]),
+    )
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 export function paintChrome() {
   const root = getComputedStyle(document.documentElement)
   const fallback = root.getPropertyValue('--color-bg').trim()
@@ -212,6 +232,7 @@ export function watchChrome() {
   // couple of style reads, and iOS defers animation frames during a momentum
   // scroll - which is exactly the part of a scroll this needs to keep up
   // with. scrollend catches the settle on the browsers that fire it.
+  rememberChrome()
   paintChrome()
   window.addEventListener('scroll', paintChrome, { passive: true })
   window.addEventListener('scrollend', paintChrome)
@@ -241,6 +262,7 @@ export function applyTheme(id: string) {
   }
   paintFavicon()
   paintChrome()
+  rememberChrome()
   window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: id }))
   requestAnimationFrame(() => {
     requestAnimationFrame(() => root.classList.remove('no-transitions'))
