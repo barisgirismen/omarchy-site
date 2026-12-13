@@ -1128,6 +1128,40 @@ body {
   /* Rows are 50/51 of a column: the wordmark's units are 51x50. */
   --pxr: calc(var(--pxc) * 50 / 51);
 }
+/* Each cell a whole number of device pixels, so every pixel of the field
+   is the same size. A fractional cell can't be drawn: the canvas would
+   round its edges to a mix of narrower and wider pixels. --dpr comes from
+   pixelDprScript in the head. */
+@supports (width: round(1px, 1px)) {
+  .pixel-container > * {
+    --pxc: calc(
+      round(min((100cqw - 48px) * 0.88, 896px) * var(--dpr, 1) / 81, 1px) /
+        var(--dpr, 1)
+    );
+    --pxr: calc(
+      round(var(--pxc) * var(--dpr, 1) * 50 / 51, 1px) / var(--dpr, 1)
+    );
+  }
+}
+
+/* The 404 word is wider than the home wordmark (--cols cells), too wide
+   for --pxc below desktop widths, where its cells shrink to fit. */
+.not-found-cells {
+  --nfc: min(var(--pxc), (100cqw - 48px) / var(--cols));
+  --nfr: calc(var(--nfc) * 50 / 51);
+}
+@supports (width: round(1px, 1px)) {
+  .not-found-cells {
+    --nfc: min(
+      var(--pxc),
+      round(down, (100cqw - 48px) * var(--dpr, 1) / var(--cols), 1px) /
+        var(--dpr, 1)
+    );
+    --nfr: calc(
+      round(var(--nfc) * var(--dpr, 1) * 50 / 51, 1px) / var(--dpr, 1)
+    );
+  }
+}
 
 /* No 300ms double-tap-zoom wait on anything you can press */
 a,

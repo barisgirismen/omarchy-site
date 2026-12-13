@@ -12,6 +12,7 @@ import { PixelSnap } from '@/components/PixelSnap'
 import { MusicControl } from '@/components/MusicControl'
 import { themeInitScript } from '@/lib/theme'
 import { etchInitScript } from '@/lib/etch'
+import { PIXEL_DPR_STYLE, pixelDprScript } from '@/lib/pixel-grid'
 import { socialImage, SITE_DESCRIPTION, SITE_URL } from '@/lib/seo'
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
 import geistCyrillic from '@fontsource-variable/geist/files/geist-cyrillic-wght-normal.woff2?url'
@@ -101,6 +102,8 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
     {fontPreloads.map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />
     ))}
+    <style is:inline data-astro-transition-persist={PIXEL_DPR_STYLE}></style>
+    <script is:inline set:html={pixelDprScript} />
     <script is:inline data-astro-rerun set:html={themeInitScript} />
     <script is:inline data-astro-rerun set:html={etchInitScript} />
   </head>

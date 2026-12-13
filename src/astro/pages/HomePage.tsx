@@ -17,6 +17,8 @@ import {
 } from '@/components/icons'
 import { GlobeIcon } from '@/components/icons/GlobeIcon'
 import { OmarchyWordmark, WORDMARK_BANDS } from '@/components/Brand'
+import { bitmapMask } from '@/lib/pixel-grid'
+import { WORDMARK_ROWS } from '@/data/wordmark-bitmap'
 import { HeroNavGhost } from '@/components/SiteHeader'
 import { HeroShader } from '@/components/HeroShader'
 import { EtchPicker } from '@/components/EtchPicker'
@@ -70,6 +72,10 @@ const release: {
   cn?: Record<string, Download>
   mac?: Download & { version: string }
 } = releaseData
+
+/** The hero's server-drawn word, cell for cell what the canvas paints over it. */
+const WORDMARK_MASK = bitmapMask(WORDMARK_ROWS)
+
 // omarchy.cn's build names its own ISO host, and offers the China edition
 // once its ISOs are served.
 const ISO_ORIGIN = import.meta.env?.PUBLIC_ISO_ORIGIN
@@ -624,16 +630,18 @@ export function HomePage({ data }: { data: HomeData }) {
               <HeroCallout href={banner.href} html={banner.html} />
             </div>
           ) : null}
-          {/* The slot the field measures its cell size from. Server-rendered
+          {/* The slot the field measures its cell size from: 81 by 19 cells
+              of --pxc by --pxr, whole device pixels each. Server-rendered
               as the SVG so the wordmark is there before any script runs, then
               handed over to the canvas once it has painted the same pixels. */}
           <OmarchyWordmark
             data-hero-wordmark
             className={
-              'w-[88%] max-w-4xl text-[color:var(--t-field-lit)]' +
+              'h-[calc(var(--pxr)*19)] w-[calc(var(--pxc)*81)] shrink-0 text-[color:var(--t-field-lit)]' +
               (painted ? ' invisible' : '')
             }
             background={WORDMARK_BANDS}
+            mask={WORDMARK_MASK}
           />
           <div
             data-hero-quiet
