@@ -1,29 +1,43 @@
 ---
 /*
- * The manual's two columns. The chapter list is its own island, kept across
- * chapter changes (transition:persist), so its scroll position and
- * scrollbar stay put while the chapter column beside it is swapped. Astro's
- * island wrappers are display: contents, so both still sit in the grid.
+ * The manual's columns: the chapter list at the window's left edge, the
+ * chapter, and on wide screens the chapter's sections at the right edge.
+ * The two side columns are always the same width, so the chapter sits in
+ * the middle of the window. Below xl there's no room for the sections, and
+ * the chapter is centred in the space right of the list.
+ *
+ * The chapter list is its own island, kept across chapter changes
+ * (transition:persist), so its scroll position and scrollbar stay put while
+ * the chapter and its sections are swapped. Astro's island wrappers are
+ * display: contents, so all three still sit in the grid.
  */
 import { ManualIsland, ManualTocIsland } from '@/astro/ManualIsland'
-import type { getManualToc } from '@/astro/data'
+import type { chapterHeadings, getManualToc } from '@/astro/data'
 
 interface Props {
   toc: ReturnType<typeof getManualToc>
+  headings: ReturnType<typeof chapterHeadings>
   activePath: string
 }
 
-const { toc, activePath } = Astro.props
+const { toc, headings, activePath } = Astro.props
 ---
-<main class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-  <div class="grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8">
+<main class="px-4 py-12 sm:px-6">
+  <div
+    class="grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,var(--measure))_minmax(16rem,1fr)]"
+  >
     <ManualTocIsland
       client:load
       transition:persist="manual-toc"
       toc={toc}
       activePath={activePath}
     />
-    <ManualIsland client:load toc={toc} activePath={activePath}>
+    <ManualIsland
+      client:load
+      toc={toc}
+      headings={headings}
+      activePath={activePath}
+    >
       <slot />
     </ManualIsland>
   </div>
