@@ -211,8 +211,8 @@ export const NAV_GRID_STYLE = 'nav-grid'
  *   the space from the box's edge to the first letter matches the space
  *   from the last letter to the other edge.
  * - The page's content column follows the bar, so the page lines up with
- *   what you see in it: its left edge is the logo's left edge (inside its
- *   square) and its right edge is Install's.
+ *   what you see in it: its left edge is the logo's left edge and its
+ *   right edge is Install's.
  *
  * Works from the header's own width, so it holds on every page, with or
  * without a hero behind it. Runs before first paint from navFitScript and
@@ -310,11 +310,16 @@ export function fitNavToGrid() {
   if (install)
     rules += `[data-nav-install][data-nav-install]{${centred(install, fit(install, 26 * dpr))}}`
   // The page's content column follows the bar: it starts where the logo
-  // itself starts (inside its square, not the square's edge) and ends
-  // where Install ends. The logo's size doesn't depend on these rules.
-  const mark = row.querySelector('.nav-mark > :first-child')
-  if (mark) {
-    const inside = (3 * cell - mark.getBoundingClientRect().width * dpr) / 2
+  // itself starts and ends where Install ends. Measured from the logo's
+  // link, whose width doesn't depend on these rules.
+  const link = row.querySelector('.nav-mark')
+  const mark = link?.firstElementChild
+  if (link && mark) {
+    const inside =
+      ((link.getBoundingClientRect().width -
+        mark.getBoundingClientRect().width) *
+        dpr) /
+      2
     rules += `.mx-auto.max-w-6xl:not(.nav-row){max-width:none;padding-left:${(left + inside) / dpr}px;padding-right:${right / dpr}px}`
   }
   const text = `@media (width >= 64rem){${rules}}`
