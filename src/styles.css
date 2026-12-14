@@ -1179,8 +1179,24 @@ body {
   .nav-row .nav-install {
     margin-left: var(--pxc);
   }
+  /* The logo's link is a 3x3 square, like the icons, with the mark centred
+     in it. The row's one-cell gap separates it from the links, as the same
+     gap separates the icons from Install. */
   .nav-row .nav-mark {
+    width: calc(var(--pxc) * 3);
     height: calc(var(--pxr) * 3);
+    flex-shrink: 0;
+    justify-content: center;
+  }
+  /* The logo and icons inside those 3x3 squares. Screens draw them on
+     whole pixels, so a 2-cell mark in a 3-cell square (22 in 33) can't sit
+     dead centre: it lands 6 px from one side and 5 from the other. Taking
+     a pixel off when the cell is odd leaves an even split: 21 in 33, 6 px
+     every side. */
+  .nav-row .nav-mark > :first-child,
+  .nav-row .nav-icons svg {
+    width: calc(var(--pxc) * 2 - mod(var(--pxc), 2px));
+    height: calc(var(--pxc) * 2 - mod(var(--pxc), 2px));
   }
   /* Buttons carry a 1px transparent border and clip their background
      inside it, so a hover square or Install's fill stopped a pixel short
