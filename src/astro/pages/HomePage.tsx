@@ -615,6 +615,8 @@ export function HomePage({ data }: { data: HomeData }) {
           (intro ? ' hero-intro' : '')
         }
         style={{ background: 'var(--t-field-bg)' }}
+        // pixelFitScript sizes this and the column below before hydration.
+        suppressHydrationWarning
       >
         <HeroShader onPainted={() => setPainted(true)} />
         {etchAsked ? <EtchPicker /> : null}
@@ -626,6 +628,7 @@ export function HomePage({ data }: { data: HomeData }) {
 
         <div
           data-pixel-column
+          suppressHydrationWarning
           className="pointer-events-none relative flex flex-1 flex-col items-center px-6"
         >
           <div className="flex-1" />
