@@ -267,6 +267,10 @@ const HUSH_REACH = 96
 const CLEAR_CURVE = 3
 /** The whole cells the hero's resting field keeps clear around its word and copy. */
 const HUSH_CELLS = 2
+/** Around the bar's items the whole field is dark for this many cells... */
+const BAR_CLEAR = 1
+/** ...and comes back over this many more. */
+const BAR_FADE = 3
 
 type Props = {
   /** Fired once the field has painted, so the SSR wordmark can step aside. */
@@ -500,6 +504,11 @@ export function HeroPixelField({
     let ramp = new Float32Array(0)
     /** Cells the resting field leaves dark, being near the word or copy. */
     let hushed = new Uint8Array(0)
+    /** The bar's items, in device px down and across the hero with the page
+     *  at the top. The bar stays at the top of the window, so the cells it
+     *  clears move down the hero as the page scrolls: draw() shifts these by
+     *  the scroll each frame. */
+    let barItems: { l: number; t: number; r: number; b: number }[] = []
     let publishedGrid = ''
 
     // The quiet block's own box is much taller and wider than the words in
@@ -708,34 +717,22 @@ export function HeroPixelField({
           .querySelector<HTMLElement>('[data-hero-wordmark]')
           ?.getBoundingClientRect()
         const zone = HUSH_CELLS * wmCW
-        // The hero's own copy and the bar's items, not every quiet element:
+        // The hero's own copy and the wordmark, not every quiet element:
         // the music card floating over the corner is one too, and the field
         // runs right up to it.
-        // The bar's items are taken where they sit over the hero with the
-        // page at the top, not wherever the bar has stuck after a scroll:
-        // a reload part way down the hero would otherwise clear the cells
-        // the bar happened to be over then, and keep them clear.
-        const barDrop = window.scrollY
         const near = [
-          ...[
-            ...document.querySelectorAll<HTMLElement>(
-              'header .nav-row a, header .nav-row button',
-            ),
-          ].map((el) => ({ rect: el.getBoundingClientRect(), drop: barDrop })),
           ...[
             ...(sectionEl?.querySelectorAll<HTMLElement>('[data-hero-quiet]') ??
               []),
-          ]
-            .flatMap((el) => [...el.children] as HTMLElement[])
-            .map((el) => ({ rect: el.getBoundingClientRect(), drop: 0 })),
-        ]
-        if (word) near.push({ rect: word, drop: 0 })
-        for (const { rect, drop } of near) {
+          ].flatMap((el) => [...el.children] as HTMLElement[]),
+        ].map((el) => el.getBoundingClientRect())
+        if (word) near.push(word)
+        for (const rect of near) {
           if (rect.width < 1 || rect.height < 1) continue
           const l = (rect.left - box.left) * dpr - zone
-          const t = (rect.top - box.top - drop) * dpr - zone
+          const t = (rect.top - box.top) * dpr - zone
           const r = (rect.right - box.left) * dpr + zone
-          const b = (rect.bottom - box.top - drop) * dpr + zone
+          const b = (rect.bottom - box.top) * dpr + zone
           const c0 = Math.max(0, Math.floor((l - wmX) / wmCW + 0.001) - cMin)
           const c1 = Math.min(cols, Math.ceil((r - wmX) / wmCW - 0.001) - cMin)
           const r0 = Math.max(0, Math.floor((t - wmY) / wmCH + 0.001) - rMin)
@@ -743,6 +740,21 @@ export function HeroPixelField({
           for (let rr = r0; rr < r1; rr++)
             hushed.fill(1, rr * cols + c0, rr * cols + Math.max(c0, c1))
         }
+        // The bar's items, where they sit with the page at the top (taken
+        // from wherever the bar has stuck now, less the scroll).
+        barItems = [
+          ...document.querySelectorAll<HTMLElement>(
+            'header .nav-row a, header .nav-row button',
+          ),
+        ]
+          .map((el) => el.getBoundingClientRect())
+          .filter((rect) => rect.width >= 1 && rect.height >= 1)
+          .map((rect) => ({
+            l: (rect.left - box.left) * dpr,
+            t: (rect.top - box.top - window.scrollY) * dpr,
+            r: (rect.right - box.left) * dpr,
+            b: (rect.bottom - box.top - window.scrollY) * dpr,
+          }))
       }
 
       ramp = new Float32Array(cols * rows)
@@ -903,12 +915,51 @@ export function HeroPixelField({
         return amp
       }
 
+      // Around the bar's items, moved down the hero by the scroll, the
+      // field fades out, whatever lights it: the resting cells, the glow, the
+      // sprite, a stamp, the music. Within BAR_CLEAR cells of an item every
+      // cell is dark, and they come back over the next BAR_FADE cells, so
+      // nothing lights beside a label and nothing needs blurring. The
+      // resting field also keeps HUSH_CELLS clear, as around the hero's text.
+      const drop = isHero ? window.scrollY * dpr : 0
+      const clearIn = BAR_CLEAR * wmCW
+      const fadeOver = BAR_FADE * wmCW
+      const hushOut = HUSH_CELLS * wmCW
+      const bar = barItems.map((item) => ({
+        l: item.l,
+        r: item.r,
+        t: item.t + drop,
+        b: item.b + drop,
+      }))
+      /** How much of the field shows at a cell's centre, 0 to 1. */
+      const barFade = (
+        near: typeof bar,
+        cx: number,
+        cy: number,
+      ): [number, boolean] => {
+        let nearest = Infinity
+        let hush = false
+        for (const item of near) {
+          const dx = Math.max(item.l - cx, 0, cx - item.r)
+          const dy = Math.max(item.t - cy, 0, cy - item.b)
+          if (dx < hushOut && dy < hushOut) hush = true
+          const dist = Math.sqrt(dx * dx + dy * dy)
+          if (dist < nearest) nearest = dist
+        }
+        const k = Math.min(1, Math.max(0, (nearest - clearIn) / fadeOver))
+        return [k * k * (3 - 2 * k), hush]
+      }
+      const reachOut = clearIn + fadeOver
+
       for (let r = 0; r < rows; r++) {
         const row = rMin + r
         const yTop = wmY + row * wmCH
         const y = Math.round(yTop)
         const cellH = Math.round(yTop + wmCH) - y
         const cy = yTop + wmCH / 2
+        const nearBar = bar.filter(
+          (item) => cy > item.t - reachOut && cy < item.b + reachOut,
+        )
         for (let c = 0; c < cols; c++) {
           const col = cMin + c
           if (
@@ -922,7 +973,11 @@ export function HeroPixelField({
             continue
           }
 
-          const shade = hushed[r * cols + c] ? 0 : ramp[r * cols + c]
+          const [show, barHush] = nearBar.length
+            ? barFade(nearBar, wmX + (col + 0.5) * wmCW, cy)
+            : [1, false]
+          if (show <= 0) continue
+          const shade = hushed[r * cols + c] || barHush ? 0 : ramp[r * cols + c]
           let lum = 0
 
           if (shade > 0.002) {
@@ -990,7 +1045,7 @@ export function HeroPixelField({
           const threshold =
             0.78 * ((BAYER[(row & 7) * 8 + (col & 7)] + 0.5) / 64) +
             0.22 * jitter[(row & 63) * 64 + (col & 63)]
-          if (lum <= threshold) continue
+          if (lum * show <= threshold) continue
 
           const heat = Math.max(
             glowAmount,
@@ -1312,6 +1367,12 @@ export function HeroPixelField({
     if (finePointer) {
       window.addEventListener('pointermove', onPointerMove, { passive: true })
     }
+    // A still field (reduced motion) isn't redrawn every frame, but the
+    // cells the bar clears move with the scroll.
+    const onScroll = () => {
+      if (reducedMotion && visible && isHero) draw(0)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
     // Always attached: the wordmark click must work on touch and under
     // reduced motion too. Stamps gate themselves inside the handlers.
     window.addEventListener('pointerdown', onPointerDown, { passive: true })
@@ -1344,6 +1405,7 @@ export function HeroPixelField({
       window.removeEventListener(ETCH_EVENT, onEtch)
       window.removeEventListener(PICKER_STATE_EVENT, onPickerState)
       window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('pointerup', onPointerUp)
       window.removeEventListener('pointercancel', onPointerCancel)
