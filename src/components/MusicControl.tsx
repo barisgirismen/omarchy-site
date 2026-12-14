@@ -1,9 +1,10 @@
 import { t } from '@/i18n/site'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from '@tanstack/react-router'
 import { VolumeIcon, VolumeOffIcon } from '@/components/icons'
 import { MUSIC_EVENT, TRACK, loadMusic, music } from '@/lib/music'
 import type { MusicState } from '@/lib/music'
+import { gridStart } from '@/lib/pixel-grid'
 
 /** Bars in the little meter, and the pixel steps each can climb. */
 const METER_BARS = 4
@@ -157,6 +158,48 @@ export function MusicControl({ path = '/' }: { path?: string }) {
   const readout = useRef<HTMLSpanElement>(null)
   const bars = useRef<Array<HTMLSpanElement | null>>([])
   const scrubbing = useRef(false)
+  const card = useRef<HTMLDivElement>(null)
+  const art = useRef<HTMLButtonElement>(null)
+  // The card sits on the hero's pixel grid: five rows tall, its cover five
+  // cells square, as many whole cells wide as its text needs, and two cells
+  // in from the grid's first line and up from the window's last whole row,
+  // so with the page at the top every edge is a grid line. The lattice is
+  // the one the field draws (gridStart, --pxc-fit), worked out here in
+  // device px. Rerun on resize, once fonts load, and when the text changes.
+  useLayoutEffect(() => {
+    const el = card.current
+    const cover = art.current
+    if (!el || !cover) return
+    const fit = () => {
+      for (const prop of ['width', 'height', 'left', 'bottom'] as const)
+        el.style[prop] = ''
+      cover.style.width = ''
+      cover.style.height = ''
+      if (!matchMedia('(width >= 40rem)').matches) return
+      const dpr = window.devicePixelRatio || 1
+      const root = document.documentElement
+      const cellCss = parseFloat(
+        getComputedStyle(root).getPropertyValue('--pxc-fit'),
+      )
+      if (!(cellCss > 0)) return
+      const cell = Math.round(cellCss * dpr)
+      const across = Math.round(root.clientWidth * dpr)
+      const high = Math.round(root.clientHeight * dpr)
+      // The cover fills the card's height and ends on the fifth line; the
+      // card's own 1px border is inside that.
+      el.style.height = `${(5 * cell) / dpr}px`
+      cover.style.height = '100%'
+      cover.style.width = `${(5 * cell) / dpr - 1}px`
+      const natural = el.getBoundingClientRect().width * dpr
+      el.style.width = `${(Math.ceil(natural / cell - 0.01) * cell) / dpr}px`
+      el.style.left = `${(gridStart(across, cell) + 2 * cell) / dpr}px`
+      el.style.bottom = `${((high % cell) + 2 * cell) / dpr}px`
+    }
+    fit()
+    void document.fonts?.ready.then(fit)
+    addEventListener('resize', fit)
+    return () => removeEventListener('resize', fit)
+  }, [shown, state])
   useEffect(() => {
     if (!shown) return
     const levels = new Float32Array(METER_BARS)
@@ -198,11 +241,13 @@ export function MusicControl({ path = '/' }: { path?: string }) {
 
   return (
     <div
+      ref={card}
       data-hero-quiet
       data-no-stamp
       className="group/card pointer-events-auto fixed bottom-5 left-5 z-(--z-dropdown) hidden h-[46px] items-stretch border border-border-subtle bg-bg/85 supports-backdrop-filter:backdrop-blur-sm sm:flex"
     >
       <button
+        ref={art}
         type="button"
         onClick={() => music.toggle()}
         aria-pressed={on}
@@ -233,10 +278,10 @@ export function MusicControl({ path = '/' }: { path?: string }) {
         </span>
       </button>
       <span className="flex flex-col justify-center pr-4 pl-3 leading-tight">
-        <span className="font-sans text-[12px] font-medium text-text">
+        <span className="font-sans text-[12px] font-medium text-text sm:text-[13px]">
           {state === 'failed' ? t('The sound could not start') : title}
         </span>
-        <span className="relative mt-0.5 font-mono text-[12px] text-text-secondary">
+        <span className="relative mt-0.5 font-mono text-[12px] text-text-secondary sm:text-[13px]">
           <span className="transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-0 group-has-[input:focus-visible]/card:opacity-0 group-has-[input:active]/card:opacity-0">
             {TRACK.artist}
           </span>
