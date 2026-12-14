@@ -711,22 +711,31 @@ export function HeroPixelField({
         // The hero's own copy and the bar's items, not every quiet element:
         // the music card floating over the corner is one too, and the field
         // runs right up to it.
+        // The bar's items are taken where they sit over the hero with the
+        // page at the top, not wherever the bar has stuck after a scroll:
+        // a reload part way down the hero would otherwise clear the cells
+        // the bar happened to be over then, and keep them clear.
+        const barDrop = window.scrollY
         const near = [
-          ...document.querySelectorAll<HTMLElement>(
-            'header .nav-row a, header .nav-row button',
-          ),
+          ...[
+            ...document.querySelectorAll<HTMLElement>(
+              'header .nav-row a, header .nav-row button',
+            ),
+          ].map((el) => ({ rect: el.getBoundingClientRect(), drop: barDrop })),
           ...[
             ...(sectionEl?.querySelectorAll<HTMLElement>('[data-hero-quiet]') ??
               []),
-          ].flatMap((el) => [...el.children] as HTMLElement[]),
-        ].map((el) => el.getBoundingClientRect())
-        if (word) near.push(word)
-        for (const rect of near) {
+          ]
+            .flatMap((el) => [...el.children] as HTMLElement[])
+            .map((el) => ({ rect: el.getBoundingClientRect(), drop: 0 })),
+        ]
+        if (word) near.push({ rect: word, drop: 0 })
+        for (const { rect, drop } of near) {
           if (rect.width < 1 || rect.height < 1) continue
           const l = (rect.left - box.left) * dpr - zone
-          const t = (rect.top - box.top) * dpr - zone
+          const t = (rect.top - box.top - drop) * dpr - zone
           const r = (rect.right - box.left) * dpr + zone
-          const b = (rect.bottom - box.top) * dpr + zone
+          const b = (rect.bottom - box.top - drop) * dpr + zone
           const c0 = Math.max(0, Math.floor((l - wmX) / wmCW + 0.001) - cMin)
           const c1 = Math.min(cols, Math.ceil((r - wmX) / wmCW - 0.001) - cMin)
           const r0 = Math.max(0, Math.floor((t - wmY) / wmCH + 0.001) - rMin)
