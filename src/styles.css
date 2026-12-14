@@ -1166,24 +1166,15 @@ body {
 /* The bar's colour and blur over the hero, painted by the hero itself on
    a sticky strip (HeroNavGhost in SiteHeader), so they end at the hero's
    border as its edge rises through the bar. The hero's own colour, at the
-   bar's 90%. On wide windows fitNavToGrid splits it into the bar's two
-   panels. */
-[data-nav-under]::before,
-[data-nav-under]::after {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background-color: color-mix(
-    in srgb,
-    var(--t-field-bg) var(--nav-wash, 90%),
-    transparent
-  );
-  backdrop-filter: blur(12px);
-}
+   bar's 90%. On wide windows, with the bar split to the edges,
+   fitNavToGrid turns it off: the field keeps the cells around the bar's
+   items dark instead. */
 [data-nav-under]::before {
   content: '';
-  left: 0;
-  right: 0;
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--t-field-bg) 90%, transparent);
+  backdrop-filter: blur(12px);
 }
 
 @media (width >= 64rem) {

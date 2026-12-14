@@ -410,8 +410,10 @@ export function fitNavToGrid() {
   // with the bar's own colour and blur, so the page shows through, and
   // takes the pointer, everywhere between them. The panels wash their
   // colour on at 70%, not the full bar's 90%, so they sit lighter. Over the
-  // hero the bar is bare and the hero's strip ([data-nav-under]) is split
-  // the same way. The bar's inline surface is
+  // hero the bar is bare and the hero's strip ([data-nav-under]) is off:
+  // with the groups out at the edges, clear of the hero's copy, the field
+  // itself keeps the cells around their items dark, as it does around the
+  // hero's text, so nothing needs blurring. The bar's inline surface is
   // switched off, and the two panels sit behind the row inside it.
   if (wide) {
     const header = 'header.pixel-container'
@@ -425,9 +427,7 @@ export function fitNavToGrid() {
       `${bar}::before,${bar}::after{content:'';position:absolute;top:0;bottom:0;z-index:-1;pointer-events:auto;${surface}}` +
       `${bar}::before{left:0;width:${(edge + leftGroup + cell) / dpr}px}` +
       `${bar}::after{right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}` +
-      `[data-nav-under]{--nav-wash:70%}` +
-      `[data-nav-under]::before{right:auto;width:${(edge + leftGroup + cell) / dpr}px}` +
-      `[data-nav-under]::after{content:'';right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}`
+      `[data-nav-under]{display:none}`
   }
   // Doubled to outrank the CSS fallback in styles.css, wherever it loads.
   rules =
