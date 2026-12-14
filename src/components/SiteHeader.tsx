@@ -27,6 +27,7 @@ import { useHashLink } from '@/lib/hash-scroll'
 import { OPEN_PICKER_EVENT, THEME_EVENT, groundOf } from '@/lib/theme'
 import { OPEN_SEARCH_EVENT } from '@/lib/search'
 import { cn } from '@/lib/utils'
+import { fitNavToGrid, navFitScript } from '@/lib/pixel-grid'
 
 function NavTooltip({
   children,
@@ -417,6 +418,18 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
   const transparent = heroInView
 
   useEffect(() => setMenuOpen(false), [pathname])
+  // Keep the desktop bar on the pixel grid as the window, zoom or fonts
+  // change (navFitScript placed it before first paint).
+  useEffect(() => {
+    const fonts = document.fonts
+    fitNavToGrid()
+    window.addEventListener('resize', fitNavToGrid)
+    fonts?.addEventListener('loadingdone', fitNavToGrid)
+    return () => {
+      window.removeEventListener('resize', fitNavToGrid)
+      fonts?.removeEventListener('loadingdone', fitNavToGrid)
+    }
+  }, [])
   useEffect(() => {
     if (!menuOpen) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
@@ -454,7 +467,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
         event.preventDefault()
         window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT))
       }}
-      className="mark-draw-trigger relative flex items-center"
+      className="mark-draw-trigger nav-mark relative flex items-center"
     >
       <OmarchyMarkDrawn className="size-[22px] shrink-0 transition-opacity duration-150 ease-out max-md:group-data-[nav-past-hero]/bar:opacity-0 lg:size-[calc(var(--pxc)*2)]" />
       <OmarchyWordmark className="absolute top-1/2 left-0 w-28 -translate-y-1/2 text-brand opacity-0 transition-opacity duration-150 ease-out group-data-[nav-past-hero]/bar:opacity-100 md:hidden" />
@@ -474,9 +487,13 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
     </Button>
   )
 
+  // Padded like the text links beside it, and at least as wide as the pair
+  // of rail arrows below it (two size-10 buttons and their gap-2). On
+  // desktop, fitNavToGrid rounds it up to whole cells of the hero's grid.
   const install = (
     <Button
-      className="relative h-8 px-4 before:absolute before:-inset-y-1.5 lg:h-[calc(var(--pxr)*3)]"
+      data-nav-install
+      className="relative h-8 min-w-22 px-3 before:absolute before:-inset-y-1.5 lg:h-[calc(var(--pxr)*3)]"
       nativeButton={false}
       onClick={installLink}
       render={<Link to="/" hash="install" />}
@@ -507,11 +524,12 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
             : 'blur(calc(var(--nav-surface, 0) * 12px))',
         }}
       >
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <div className="nav-row mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
           {glyph}
 
           <nav
             data-nav-links
+            data-nav-cells
             aria-label={t('Main')}
             className="hidden items-center md:flex"
           >
@@ -538,7 +556,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-2.5">
-            <div className="hidden items-center gap-1 md:flex">
+            <div className="nav-icons hidden items-center gap-1 md:flex">
               <TooltipProvider delay={300}>
                 <NavTooltip label={t('Change website theme')} shortcut="T">
                   {theme}
@@ -584,7 +602,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                   </Button>
                 </NavTooltip>
               </TooltipProvider>
-              <span className="ml-2 flex">{install}</span>
+              <span className="nav-install ml-2 flex">{install}</span>
             </div>
             <div className="flex items-center gap-1 md:hidden">
               {theme}
@@ -712,6 +730,11 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
           </div>
         </nav>
       </div>
+      {/* Lays the desktop bar on the hero's pixel grid before first paint. */}
+      <script
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: navFitScript }}
+      />
     </header>
   )
 }
@@ -736,12 +759,12 @@ export function HeroNavGhost() {
       style={{ paddingTop: 'env(safe-area-inset-top)', opacity: 1 }}
       suppressHydrationWarning
     >
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
-        <span className="flex items-center">
+      <div className="nav-row mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <span className="nav-mark flex items-center">
           <span className="block size-[22px] shrink-0 lg:size-[calc(var(--pxc)*2)]" />
         </span>
 
-        <span className="hidden items-center md:flex">
+        <span data-nav-cells className="hidden items-center md:flex">
           {navLinks.map((link) => (
             <span
               key={link.label}
@@ -755,7 +778,7 @@ export function HeroNavGhost() {
 
         <span className="ml-auto flex items-center gap-2.5">
           <span
-            className="hidden items-center gap-1 md:flex"
+            className="nav-icons hidden items-center gap-1 md:flex"
             style={{ color: 'var(--t-hdr-text-2)' }}
           >
             <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
@@ -781,7 +804,8 @@ export function HeroNavGhost() {
                 the two layers read as a wiggle. */}
             <span
               aria-hidden="true"
-              className="ml-2 inline-flex h-8 items-center border border-transparent px-4 text-sm font-medium lg:h-[calc(var(--pxr)*3)]"
+              data-nav-install
+              className="nav-install ml-2 inline-flex h-8 min-w-22 items-center justify-center border border-transparent px-3 text-sm font-medium lg:h-[calc(var(--pxr)*3)]"
               style={{ color: 'transparent' }}
             >
               {t('Install')}

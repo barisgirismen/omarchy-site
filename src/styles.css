@@ -1149,6 +1149,45 @@ body {
   }
 }
 
+/* The desktop navbar on the hero's pixel grid. Everything is whole cells:
+   the row sits one cell below the top, its items are 3 rows tall, the
+   icons are 3x3 squares that touch, and the gaps are one cell. The row's
+   ends and the widths of the text links and Install depend on the window
+   and the labels, so fitNavToGrid (lib/pixel-grid.ts) writes those before
+   first paint; until then the row keeps the centred container's edges. */
+@media (width >= 64rem) {
+  .nav-row {
+    max-width: none;
+    padding-inline: max(24px, (100% - 1104px) / 2);
+    align-items: flex-start;
+    padding-top: var(--pxc);
+    column-gap: var(--pxc);
+  }
+  .nav-row [data-nav-cells] > * {
+    display: inline-flex;
+    height: calc(var(--pxr) * 3);
+    align-items: center;
+    justify-content: center;
+    padding-block: 0;
+  }
+  .nav-row .nav-icons {
+    gap: 0;
+  }
+  .nav-row .nav-install {
+    margin-left: var(--pxc);
+  }
+  .nav-row .nav-mark {
+    height: calc(var(--pxr) * 3);
+  }
+  /* Buttons carry a 1px transparent border and clip their background
+     inside it, so a hover square or Install's fill stopped a pixel short
+     of the cell lines, and the field showed through as a 1px ring. */
+  .nav-row .nav-icons :is(a, button),
+  .nav-row [data-nav-install] {
+    background-clip: border-box;
+  }
+}
+
 /* The 404 word is wider than the home wordmark (--cols cells), too wide
    for --pxc below desktop widths, where its cells shrink to fit. */
 .not-found-cells {
