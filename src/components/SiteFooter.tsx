@@ -68,6 +68,11 @@ const ideographic = ['Hans', 'Hant', 'Jpan'].includes(locale.script)
 /** The footer's language list, every reachable edition by script. */
 const languageGroups = scriptGroups()
 
+/** Every name in its own script would make every site fetch whole font
+ *  files for a few words, so the names are set in the brand mono cut down to
+ *  their letters (scripts/lang-name-fonts.mjs). */
+const nameFont = { fontFamily: "'JetBrains Mono Names', var(--font-mono)" }
+
 export function SiteFooter({ path }: { path: string }) {
   const homeLink = useTopLink()
   const currentPath = path
@@ -223,6 +228,7 @@ export function SiteFooter({ path }: { path: string }) {
                         hrefLang={code}
                         lang={code}
                         dir="auto"
+                        style={nameFont}
                         aria-current={language === code ? 'page' : undefined}
                         className={`inline-block max-w-full break-words aria-[current=page]:text-brand aria-[current=page]:decoration-current ${footerLink}`}
                       >
