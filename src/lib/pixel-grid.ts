@@ -204,8 +204,12 @@ export const NAV_GRID_STYLE = 'nav-grid'
  *   whole cells from there. The ends are the nearest lines to where the
  *   centred, 1152 px container would put them.
  * - Each text link is its label plus at least half a cell either side,
- *   rounded up to whole cells; Install is its label plus its own padding,
- *   rounded up the same way. A longer translation still fits.
+ *   rounded up to whole cells; Install is its label plus its 12 px padding
+ *   and border, rounded up the same way. A longer translation still fits.
+ * - Each label is centred on its letters, not its text box: a font leaves
+ *   a little more blank space before some letters than after others, so
+ *   the space from the box's edge to the first letter matches the space
+ *   from the last letter to the other edge.
  *
  * Works from the header's own width, so it holds on every page, with or
  * without a hero behind it. Runs before first paint from navFitScript and
@@ -246,12 +250,62 @@ export function fitNavToGrid() {
       dpr
     return (Math.ceil((text + (sides ?? own) - 0.01) / cell) * cell) / dpr
   }
+  // Where a label's first and last letter start and end, from its text
+  // box's edges. The browser's own glyph bounds are rounded to whole
+  // pixels, so draw the label 8x larger on a scratch canvas and find the
+  // inked columns.
+  const zoom = 8
+  const sheet = document.createElement('canvas')
+  const pen = sheet.getContext('2d', { willReadFrequently: true })
+  const letters = (el: Element) => {
+    range.selectNodeContents(el)
+    const label = range.getBoundingClientRect().width
+    const text = (el.textContent ?? '').trim()
+    const none = { label, before: 0, after: 0 }
+    if (!pen || !text) return none
+    const box = getComputedStyle(el)
+    const size = parseFloat(box.fontSize) * zoom
+    const font = `${box.fontStyle} ${box.fontWeight} ${size}px ${box.fontFamily}`
+    pen.font = font
+    const advance = pen.measureText(text).width
+    sheet.width = Math.ceil(advance + 2 * size)
+    sheet.height = Math.ceil(2 * size)
+    pen.font = font
+    pen.textBaseline = 'middle'
+    pen.fillText(text, size, size)
+    const { data } = pen.getImageData(0, 0, sheet.width, sheet.height)
+    const inked = (x: number) => {
+      for (let y = 0; y < sheet.height; y++)
+        if (data[(y * sheet.width + x) * 4 + 3] > 32) return true
+      return false
+    }
+    let first = 0
+    while (first < sheet.width && !inked(first)) first++
+    if (first === sheet.width) return none
+    let last = sheet.width
+    while (!inked(last - 1)) last--
+    return {
+      label,
+      before: (first - size) / zoom,
+      after: (size + advance - last) / zoom,
+    }
+  }
+  // A box `width` wide with its label centred on its letters.
+  const centred = (el: Element, width: number) => {
+    const { label, before, after } = letters(el)
+    const border = parseFloat(getComputedStyle(el).borderLeftWidth) || 0
+    const pad = Math.max(0, (width - label + after - before) / 2 - border)
+    return `width:${width}px;padding-left:${pad.toFixed(2)}px;padding-right:0;justify-content:flex-start`
+  }
   // Doubled to outrank the CSS fallback in styles.css, wherever it loads.
   let rules = `.nav-row.nav-row{padding-left:${left / dpr}px;padding-right:${right / dpr}px}`
   row.querySelectorAll('[data-nav-cells] > *').forEach((link, i) => {
-    rules += `[data-nav-cells]>:nth-child(${i + 1}){width:${fit(link, cell)}px}`
+    rules += `[data-nav-cells][data-nav-cells]>:nth-child(${i + 1}){${centred(link, fit(link, cell))}}`
   })
-  rules += `[data-nav-install]{width:${fit(row.querySelector('[data-nav-install]'))}px}`
+  // Install's width comes from its usual padding, not the one set here.
+  const install = row.querySelector('[data-nav-install]')
+  if (install)
+    rules += `[data-nav-install][data-nav-install]{${centred(install, fit(install, 26 * dpr))}}`
   const text = `@media (width >= 64rem){${rules}}`
   if (style.textContent !== text) style.textContent = text
 }
