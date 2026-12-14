@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { PICKER_STATE_EVENT, THEME_EVENT } from '@/lib/theme'
-import { GRID_CLEAR_EVENT, GRID_EVENT, fitHeroToGrid } from '@/lib/pixel-grid'
+import {
+  GRID_CLEAR_EVENT,
+  GRID_EVENT,
+  fitCell,
+  fitHeroToGrid,
+} from '@/lib/pixel-grid'
 import {
   WORDMARK_HEIGHT,
   WORDMARK_ROWS,
@@ -255,10 +260,6 @@ function sample(field: Float32Array, x: number, y: number) {
 
 const FIELD_DENSITY = 0.3
 
-/* Match the hero slot width when rendering a field without a wordmark. */
-const SLOT_INSET = 48
-const SLOT_FRACTION = 0.88
-const SLOT_MAX = 896
 const CLEAR_REACH = 150
 const HUSH_REACH = 96
 const CLEAR_CURVE = 3
@@ -512,6 +513,9 @@ export function HeroPixelField({
 
     const clearReachCss = CLEAR_REACH
     const sectionEl = host.closest<HTMLElement>('section, main')
+    // The block a wordless field fills, which it grows to whole rows
+    // through --field-grow.
+    const ground = isHero ? null : host.parentElement
     const pointer = { x: -1e4, y: -1e4 }
     /** The sprite: where it is and how brightly it glows this frame. */
     const sprite = { x: -1e4, y: -1e4, strength: 0 }
@@ -572,7 +576,17 @@ export function HeroPixelField({
     const measure = () => {
       // Place the hero's content on the grid first: it can change the
       // hero's height, and it decides where the lattice falls.
-      if (isHero && sectionEl) fitHeroToGrid(sectionEl)
+      if (isHero && sectionEl) fitHeroToGrid(sectionEl, fitCell)
+      // A field with no word grows its block instead, by under a cell, so
+      // its rows end on the bottom edge.
+      if (ground) {
+        ground.style.setProperty('--field-grow', '0px')
+        const base = host.getBoundingClientRect()
+        const ratio = window.devicePixelRatio || 1
+        const cell = fitCell(Math.round(base.width * ratio), ratio)
+        const grow = (cell - (Math.round(base.height * ratio) % cell)) % cell
+        if (grow) ground.style.setProperty('--field-grow', `${grow / ratio}px`)
+      }
       const box = host.getBoundingClientRect()
       if (box.width < 1 || box.height < 1) return false
 
@@ -609,19 +623,13 @@ export function HeroPixelField({
         wmX = Math.round((slotBox.left - box.left) * dpr)
         wmY = Math.round((slotBox.top - box.top) * dpr)
       } else {
-        // No word to place: the same cell size as the hero, and the lattice
-        // set so opposite edges cut a cell at the same place, at least
-        // halfway (see fitHeroToGrid).
-        const slotWidth =
-          Math.min(SLOT_FRACTION * (box.width - SLOT_INSET), SLOT_MAX) * dpr
-        wmCW = Math.max(1, Math.round(slotWidth / glyph.width))
+        // No word to place: the hero's cell size, rows from the top edge
+        // (the block was grown to fit them, above), and the leftover across
+        // split into an even margin either side (see fitHeroToGrid).
+        wmCW = fitCell(width, dpr)
         wmCH = wmCW
-        const edge = (size: number) => {
-          const spare = size % wmCW
-          return spare ? Math.floor((spare + wmCW) / 2) : 0
-        }
-        wmX = edge(width)
-        wmY = edge(height)
+        wmX = Math.floor((width % wmCW) / 2)
+        wmY = 0
       }
 
       // Publish the lattice so DOM controls over the hero (the CTAs, the
@@ -642,10 +650,14 @@ export function HeroPixelField({
         )
       }
 
-      cMin = -Math.ceil(wmX / wmCW) - 1
-      rMin = -Math.ceil(wmY / wmCH) - 1
-      cols = Math.ceil((width - wmX) / wmCW) - cMin + 1
-      rows = Math.ceil((height - wmY) / wmCH) - rMin + 1
+      // Only whole cells. Down, they fill the block exactly; across, what
+      // they don't fill is the even margin either side. At a fractional
+      // ratio the grown block can come out a device px short of its last
+      // row, which keeps the row rather than leaving a strip.
+      cMin = Math.ceil(-wmX / wmCW)
+      rMin = Math.ceil(-wmY / wmCH)
+      cols = Math.max(0, Math.floor((width - wmX) / wmCW) - cMin)
+      rows = Math.max(0, Math.floor((height - wmY + 1) / wmCH) - rMin)
 
       const quietBoxes = isHero
         ? []
