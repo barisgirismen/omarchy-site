@@ -1167,8 +1167,8 @@ body {
    a sticky strip (HeroNavGhost in SiteHeader), so they end at the hero's
    border as its edge rises through the bar. The hero's own colour, at the
    bar's 90%. On wide windows, with the bar split to the edges,
-   fitNavToGrid turns it off: the field keeps the cells around the bar's
-   items dark instead. */
+   fitNavToGrid narrows it to each group's box in the field's colour, with
+   no blur: the field keeps those cells dark itself. */
 [data-nav-under]::before {
   content: '';
   position: absolute;

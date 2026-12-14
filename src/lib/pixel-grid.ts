@@ -402,6 +402,12 @@ export function fitNavToGrid() {
   const wide =
     gap + cell + leftGroup + cell + cell / 2 <= inset &&
     edgeRight + rightGroup + cell + cell / 2 <= inset
+  // The hero's field reads this: with the bar split it runs right up to
+  // the top of the window, dark only over the groups' boxes.
+  header.toggleAttribute(
+    'data-nav-split',
+    wide && window.matchMedia('(width >= 64rem)').matches,
+  )
   const rowLeft = wide ? edge : left
   const rowRight = wide ? edgeRight : right
   // Split that way, the bar's one full-width surface would cover the page
@@ -411,13 +417,13 @@ export function fitNavToGrid() {
   // takes the pointer, everywhere between them. The panels wash their
   // colour on at 70%, not the full bar's 90%, so they sit lighter. Over the
   // hero the bar is bare: with the groups out at the edges, clear of the
-  // hero's copy, the field itself goes dark around their items, stepping
-  // down through its tones, so nothing needs blurring. The canvas redraws
-  // on its own clock, though, and a fast scroll moves it under the bar
-  // before it catches up, so the hero's sticky strip ([data-nav-under])
-  // covers the part that is always dark, each group and a cell round it,
-  // in the field's own colour: it stays put with the scroll, and can't
-  // be seen (doubled to outrank the full strip in styles.css). The bar's
+  // hero's copy, the field itself goes dark over each group's box, the
+  // same as its panel, so nothing needs blurring. The canvas
+  // redraws on its own clock, though, and a fast scroll moves it under the
+  // bar before it catches up, so the hero's sticky strip ([data-nav-under])
+  // covers those same boxes in the field's own colour: it stays put with
+  // the scroll, and can't be seen (doubled to outrank the full strip in
+  // styles.css). The bar's
   // inline surface is switched off, and the two panels sit behind the row
   // inside it.
   if (wide) {
@@ -433,8 +439,12 @@ export function fitNavToGrid() {
       `${bar}::before{left:0;width:${(edge + leftGroup + cell) / dpr}px}` +
       `${bar}::after{right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}` +
       `[data-nav-under][data-nav-under]::before,[data-nav-under][data-nav-under]::after{content:'';position:absolute;top:0;bottom:0;background-color:var(--t-field-bg);backdrop-filter:none}` +
-      `[data-nav-under][data-nav-under]::before{left:${(edge - cell) / dpr}px;right:auto;width:${(leftGroup + 2 * cell) / dpr}px}` +
-      `[data-nav-under][data-nav-under]::after{left:auto;right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}`
+      `[data-nav-under][data-nav-under]::before{left:0;right:auto;width:${(edge + leftGroup + cell) / dpr}px}` +
+      `[data-nav-under][data-nav-under]::after{left:auto;right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}` +
+      // The logo and Install answer out to the window's edges, so the
+      // panel past each is theirs. Tripled to outrank styles.css.
+      `.nav-row .nav-mark.nav-mark.nav-mark::after{left:${-edge / dpr}px}` +
+      `.nav-row .nav-icons [data-nav-install][data-nav-install]::before{right:${-edgeRight / dpr - 1}px}`
   }
   // Doubled to outrank the CSS fallback in styles.css, wherever it loads.
   rules =

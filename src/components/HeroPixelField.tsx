@@ -267,10 +267,6 @@ const HUSH_REACH = 96
 const CLEAR_CURVE = 3
 /** The whole cells the hero's resting field keeps clear around its word and copy. */
 const HUSH_CELLS = 2
-/** Around the bar's items the whole field is dark for this many cells... */
-const BAR_CLEAR = 1
-/** ...and past that, one tone darker per cell closer, over this many. */
-const BAR_STEPS = 1
 
 type Props = {
   /** Fired once the field has painted, so the SSR wordmark can step aside. */
@@ -504,11 +500,12 @@ export function HeroPixelField({
     let ramp = new Float32Array(0)
     /** Cells the resting field leaves dark, being near the word or copy. */
     let hushed = new Uint8Array(0)
-    /** The bar's items, in device px down and across the hero with the page
-     *  at the top. The bar stays at the top of the window, so the cells it
+    /** The bar's two groups, each from its first item to its last and the
+     *  bar's height, out to the window's edges and a cell into the middle, in device px down and across the hero with the page at
+     *  the top. The bar stays at the top of the window, so the cells it
      *  clears move down the hero as the page scrolls: draw() shifts these by
      *  the scroll each frame. */
-    let barItems: { l: number; t: number; r: number; b: number }[] = []
+    let barBoxes: { l: number; t: number; r: number; b: number }[] = []
     let publishedGrid = ''
 
     // The quiet block's own box is much taller and wider than the words in
@@ -740,29 +737,55 @@ export function HeroPixelField({
           for (let rr = r0; rr < r1; rr++)
             hushed.fill(1, rr * cols + c0, rr * cols + Math.max(c0, c1))
         }
-        // The bar's items, where they sit with the page at the top (taken
-        // from wherever the bar has stuck now, less the scroll).
-        barItems = [
-          ...document.querySelectorAll<HTMLElement>(
-            'header .nav-row a, header .nav-row button',
-          ),
-        ]
-          .map((el) => el.getBoundingClientRect())
-          .filter((rect) => rect.width >= 1 && rect.height >= 1)
-          .map((rect) => ({
-            l: (rect.left - box.left) * dpr,
-            t: (rect.top - box.top - window.scrollY) * dpr,
-            r: (rect.right - box.left) * dpr,
-            b: (rect.bottom - box.top - window.scrollY) * dpr,
-          }))
+        // The bar's groups, where they sit with the page at the top (taken
+        // from wherever the bar has stuck now, less the scroll): the logo
+        // and the links from the window's left edge to a cell past Themes,
+        // then the icons and Install from a cell before the first icon to
+        // the window's right edge. The same boxes as the split bar's
+        // panels, and the cells the logo, Themes, the first icon and
+        // Install answer in.
+        barBoxes = []
+        for (const row of document.querySelectorAll<HTMLElement>(
+          'header .nav-row',
+        )) {
+          const bar = row.getBoundingClientRect()
+          if (bar.width < 1 || bar.height < 1) continue
+          const spans = [Infinity, -Infinity, Infinity, -Infinity]
+          for (const el of row.querySelectorAll<HTMLElement>('a, button')) {
+            const rect = el.getBoundingClientRect()
+            if (rect.width < 1 || rect.height < 1) continue
+            const at = el.closest('.nav-icons, [data-nav-install]') ? 2 : 0
+            spans[at] = Math.min(spans[at], rect.left)
+            spans[at + 1] = Math.max(spans[at + 1], rect.right)
+          }
+          for (const at of [0, 2]) {
+            if (spans[at] > spans[at + 1]) continue
+            barBoxes.push({
+              l: at ? (spans[at] - box.left) * dpr - wmCW : -box.left * dpr,
+              r: at
+                ? (window.innerWidth - box.left) * dpr
+                : (spans[at + 1] - box.left) * dpr + wmCW,
+              t: (bar.top - box.top - window.scrollY) * dpr,
+              b: (bar.bottom - box.top - window.scrollY) * dpr,
+            })
+          }
+        }
       }
 
       ramp = new Float32Array(cols * rows)
+      // On the hero the field thins out towards the top, under a bar that
+      // spans the window. Split, the bar is only its two groups, which
+      // clear their own boxes, so the field runs up to the window's top.
+      const split = document
+        .querySelector('header.pixel-container')
+        ?.hasAttribute('data-nav-split')
       for (let r = 0; r < rows; r++) {
         const y = wmY + (rMin + r + 0.5) * wmCH
         const ny = (y / height) * 2 - 1
         const clear = isHero
-          ? Math.min(1, Math.max(0.16, (y / dpr - 24) / 130))
+          ? split
+            ? 1
+            : Math.min(1, Math.max(0.16, (y / dpr - 24) / 130))
           : FIELD_DENSITY
         for (let c = 0; c < cols; c++) {
           const x = wmX + (cMin + c + 0.5) * wmCW
@@ -915,43 +938,18 @@ export function HeroPixelField({
         return amp
       }
 
-      // Around the bar's items, moved down the hero by the scroll, the
+      // Over the bar's two groups, moved down the hero by the scroll, the
       // field goes dark, whatever lights it: the resting cells, the glow,
-      // the sprite, a stamp, the music. A cell steps down through the
-      // field's own tones as it nears an item, one per cell (over
-      // BAR_STEPS cells: lit to mid, mid to dim, dim to nothing), and within
-      // BAR_CLEAR cells nothing lights, so nothing shows beside a label and
-      // nothing needs blurring. The resting field also keeps HUSH_CELLS
-      // clear, as around the hero's text.
+      // the sprite, a stamp, the music. Just the groups' boxes, on grid
+      // lines, so nothing shows behind a label and nothing needs blurring,
+      // and right past them the field lights as anywhere else.
       const drop = isHero ? window.scrollY * dpr : 0
-      const hushOut = HUSH_CELLS * wmCW
-      const bar = barItems.map((item) => ({
-        l: item.l,
-        r: item.r,
-        t: item.t + drop,
-        b: item.b + drop,
+      const bar = barBoxes.map((group) => ({
+        l: group.l,
+        r: group.r,
+        t: group.t + drop,
+        b: group.b + drop,
       }))
-      /** How many tones darker a cell's centre is drawn, and whether the
-       *  resting field is held back there. */
-      const barFade = (
-        near: typeof bar,
-        cx: number,
-        cy: number,
-      ): [number, boolean] => {
-        let nearest = Infinity
-        let hush = false
-        for (const item of near) {
-          const dx = Math.max(item.l - cx, 0, cx - item.r)
-          const dy = Math.max(item.t - cy, 0, cy - item.b)
-          if (dx < hushOut && dy < hushOut) hush = true
-          const dist = Math.sqrt(dx * dx + dy * dy)
-          if (dist < nearest) nearest = dist
-        }
-        const cells = nearest / wmCW
-        if (cells < BAR_CLEAR) return [Infinity, true]
-        return [Math.max(0, Math.ceil(BAR_CLEAR + BAR_STEPS - cells)), hush]
-      }
-      const reachOut = (BAR_CLEAR + BAR_STEPS) * wmCW
 
       for (let r = 0; r < rows; r++) {
         const row = rMin + r
@@ -959,9 +957,7 @@ export function HeroPixelField({
         const y = Math.round(yTop)
         const cellH = Math.round(yTop + wmCH) - y
         const cy = yTop + wmCH / 2
-        const nearBar = bar.filter(
-          (item) => cy > item.t - reachOut && cy < item.b + reachOut,
-        )
+        const nearBar = bar.filter((group) => cy > group.t && cy < group.b)
         for (let c = 0; c < cols; c++) {
           const col = cMin + c
           if (
@@ -975,11 +971,9 @@ export function HeroPixelField({
             continue
           }
 
-          const [darker, barHush] = nearBar.length
-            ? barFade(nearBar, wmX + (col + 0.5) * wmCW, cy)
-            : [0, false]
-          if (darker === Infinity) continue
-          const shade = hushed[r * cols + c] || barHush ? 0 : ramp[r * cols + c]
+          const mid = wmX + (col + 0.5) * wmCW
+          if (nearBar.some((group) => mid > group.l && mid < group.r)) continue
+          const shade = hushed[r * cols + c] ? 0 : ramp[r * cols + c]
           let lum = 0
 
           if (shade > 0.002) {
@@ -1054,8 +1048,7 @@ export function HeroPixelField({
             waveAmount,
             specAmount * SPECTRUM_HEAT,
           )
-          const tone = (heat > 0.34 ? 2 : heat > 0.1 ? 1 : 0) - darker
-          if (tone < 0) continue
+          const tone = heat > 0.34 ? 2 : heat > 0.1 ? 1 : 0
           ctx.fillStyle =
             tone === 2 ? palette.lit : tone === 1 ? palette.mid : palette.dim
           const x = Math.round(xLeft)
