@@ -269,8 +269,8 @@ const CLEAR_CURVE = 3
 const HUSH_CELLS = 2
 /** Around the bar's items the whole field is dark for this many cells... */
 const BAR_CLEAR = 1
-/** ...and comes back over this many more. */
-const BAR_FADE = 3
+/** ...and past that, one tone darker per cell closer, over this many. */
+const BAR_STEPS = 2
 
 type Props = {
   /** Fired once the field has painted, so the SSR wordmark can step aside. */
@@ -916,14 +916,13 @@ export function HeroPixelField({
       }
 
       // Around the bar's items, moved down the hero by the scroll, the
-      // field fades out, whatever lights it: the resting cells, the glow, the
-      // sprite, a stamp, the music. Within BAR_CLEAR cells of an item every
-      // cell is dark, and they come back over the next BAR_FADE cells, so
-      // nothing lights beside a label and nothing needs blurring. The
-      // resting field also keeps HUSH_CELLS clear, as around the hero's text.
+      // field goes dark, whatever lights it: the resting cells, the glow,
+      // the sprite, a stamp, the music. A cell steps down through the
+      // field's own tones as it nears an item, one per cell (lit, then mid,
+      // then dim), and within BAR_CLEAR cells nothing lights, so nothing
+      // shows beside a label and nothing needs blurring. The resting field
+      // also keeps HUSH_CELLS clear, as around the hero's text.
       const drop = isHero ? window.scrollY * dpr : 0
-      const clearIn = BAR_CLEAR * wmCW
-      const fadeOver = BAR_FADE * wmCW
       const hushOut = HUSH_CELLS * wmCW
       const bar = barItems.map((item) => ({
         l: item.l,
@@ -931,7 +930,8 @@ export function HeroPixelField({
         t: item.t + drop,
         b: item.b + drop,
       }))
-      /** How much of the field shows at a cell's centre, 0 to 1. */
+      /** How many tones darker a cell's centre is drawn, and whether the
+       *  resting field is held back there. */
       const barFade = (
         near: typeof bar,
         cx: number,
@@ -946,10 +946,11 @@ export function HeroPixelField({
           const dist = Math.sqrt(dx * dx + dy * dy)
           if (dist < nearest) nearest = dist
         }
-        const k = Math.min(1, Math.max(0, (nearest - clearIn) / fadeOver))
-        return [k * k * (3 - 2 * k), hush]
+        const cells = nearest / wmCW
+        if (cells < BAR_CLEAR) return [Infinity, true]
+        return [Math.max(0, Math.ceil(BAR_CLEAR + BAR_STEPS - cells)), hush]
       }
-      const reachOut = clearIn + fadeOver
+      const reachOut = (BAR_CLEAR + BAR_STEPS) * wmCW
 
       for (let r = 0; r < rows; r++) {
         const row = rMin + r
@@ -973,10 +974,10 @@ export function HeroPixelField({
             continue
           }
 
-          const [show, barHush] = nearBar.length
+          const [darker, barHush] = nearBar.length
             ? barFade(nearBar, wmX + (col + 0.5) * wmCW, cy)
-            : [1, false]
-          if (show <= 0) continue
+            : [0, false]
+          if (darker === Infinity) continue
           const shade = hushed[r * cols + c] || barHush ? 0 : ramp[r * cols + c]
           let lum = 0
 
@@ -1045,15 +1046,17 @@ export function HeroPixelField({
           const threshold =
             0.78 * ((BAYER[(row & 7) * 8 + (col & 7)] + 0.5) / 64) +
             0.22 * jitter[(row & 63) * 64 + (col & 63)]
-          if (lum * show <= threshold) continue
+          if (lum <= threshold) continue
 
           const heat = Math.max(
             glowAmount,
             waveAmount,
             specAmount * SPECTRUM_HEAT,
           )
+          const tone = (heat > 0.34 ? 2 : heat > 0.1 ? 1 : 0) - darker
+          if (tone < 0) continue
           ctx.fillStyle =
-            heat > 0.34 ? palette.lit : heat > 0.1 ? palette.mid : palette.dim
+            tone === 2 ? palette.lit : tone === 1 ? palette.mid : palette.dim
           const x = Math.round(xLeft)
           ctx.fillRect(x, y, Math.round(xLeft + wmCW) - x, cellH)
         }
