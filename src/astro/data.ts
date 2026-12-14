@@ -35,6 +35,40 @@ function foldHeadingLinks(html: string) {
   )
 }
 
+const HEADING = /<h([23])[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g
+
+const ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  nbsp: '\u00a0',
+}
+
+/** Plain text of a heading's HTML, without its trailing "#" link. */
+function headingText(html: string) {
+  return html
+    .replace(/<a class="manual__heading-link"[^>]*>#<\/a>/g, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&(#?\w+);/g, (whole, name: string) =>
+      name.startsWith('#x')
+        ? String.fromCodePoint(parseInt(name.slice(2), 16))
+        : name.startsWith('#')
+          ? String.fromCodePoint(Number(name.slice(1)))
+          : (ENTITIES[name] ?? whole),
+    )
+    .trim()
+}
+
+/** The chapter's sections, for its "On this page" list. */
+export function chapterHeadings(html: string) {
+  return [...html.matchAll(HEADING)].map(([, level, id, inner]) => ({
+    id,
+    level: Number(level) as 2 | 3,
+    text: headingText(inner),
+  }))
+}
+
 const chapters = manualChapters
 
 export function getManualToc() {
@@ -44,7 +78,11 @@ export function getManualToc() {
 export function getManualChapter(slug: string) {
   const found = chapters.find((c) => c.slug === slug) ?? null
   const chapter = found
-    ? { ...found, html: retargetContentsLink(foldHeadingLinks(found.html)) }
+    ? {
+        ...found,
+        html: retargetContentsLink(foldHeadingLinks(found.html)),
+        headings: chapterHeadings(found.html),
+      }
     : null
   const index = chapters.findIndex((c) => c.slug === slug)
   return {

@@ -13,7 +13,11 @@ if (!locale.manual) return Astro.redirect(locales.en.domain + Astro.url.pathname
 
 ---
 <Base {...head}>
-  <ManualFrame toc={data.toc} activePath="/manual/">
+  <ManualFrame
+    toc={data.toc}
+    headings={data.chapter?.headings ?? []}
+    activePath="/manual/"
+  >
     <ManualChapterView data={data} />
   </ManualFrame>
 </Base>
