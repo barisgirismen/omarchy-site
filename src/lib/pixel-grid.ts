@@ -410,11 +410,16 @@ export function fitNavToGrid() {
   // with the bar's own colour and blur, so the page shows through, and
   // takes the pointer, everywhere between them. The panels wash their
   // colour on at 70%, not the full bar's 90%, so they sit lighter. Over the
-  // hero the bar is bare and the hero's strip ([data-nav-under]) is off:
-  // with the groups out at the edges, clear of the hero's copy, the field
-  // itself keeps the cells around their items dark, as it does around the
-  // hero's text, so nothing needs blurring. The bar's inline surface is
-  // switched off, and the two panels sit behind the row inside it.
+  // hero the bar is bare: with the groups out at the edges, clear of the
+  // hero's copy, the field itself goes dark around their items, stepping
+  // down through its tones, so nothing needs blurring. The canvas redraws
+  // on its own clock, though, and a fast scroll moves it under the bar
+  // before it catches up, so the hero's sticky strip ([data-nav-under])
+  // covers the part that is always dark, each group and a cell round it,
+  // in the field's own colour: it stays put with the scroll, and can't
+  // be seen (doubled to outrank the full strip in styles.css). The bar's
+  // inline surface is switched off, and the two panels sit behind the row
+  // inside it.
   if (wide) {
     const header = 'header.pixel-container'
     const bar = `${header}>div:first-child`
@@ -427,7 +432,9 @@ export function fitNavToGrid() {
       `${bar}::before,${bar}::after{content:'';position:absolute;top:0;bottom:0;z-index:-1;pointer-events:auto;${surface}}` +
       `${bar}::before{left:0;width:${(edge + leftGroup + cell) / dpr}px}` +
       `${bar}::after{right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}` +
-      `[data-nav-under]{display:none}`
+      `[data-nav-under][data-nav-under]::before,[data-nav-under][data-nav-under]::after{content:'';position:absolute;top:0;bottom:0;background-color:var(--t-field-bg);backdrop-filter:none}` +
+      `[data-nav-under][data-nav-under]::before{left:${(edge - cell) / dpr}px;right:auto;width:${(leftGroup + 2 * cell) / dpr}px}` +
+      `[data-nav-under][data-nav-under]::after{left:auto;right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}`
   }
   // Doubled to outrank the CSS fallback in styles.css, wherever it loads.
   rules =

@@ -270,7 +270,7 @@ const HUSH_CELLS = 2
 /** Around the bar's items the whole field is dark for this many cells... */
 const BAR_CLEAR = 1
 /** ...and past that, one tone darker per cell closer, over this many. */
-const BAR_STEPS = 2
+const BAR_STEPS = 1
 
 type Props = {
   /** Fired once the field has painted, so the SSR wordmark can step aside. */
@@ -918,10 +918,11 @@ export function HeroPixelField({
       // Around the bar's items, moved down the hero by the scroll, the
       // field goes dark, whatever lights it: the resting cells, the glow,
       // the sprite, a stamp, the music. A cell steps down through the
-      // field's own tones as it nears an item, one per cell (lit, then mid,
-      // then dim), and within BAR_CLEAR cells nothing lights, so nothing
-      // shows beside a label and nothing needs blurring. The resting field
-      // also keeps HUSH_CELLS clear, as around the hero's text.
+      // field's own tones as it nears an item, one per cell (over
+      // BAR_STEPS cells: lit to mid, mid to dim, dim to nothing), and within
+      // BAR_CLEAR cells nothing lights, so nothing shows beside a label and
+      // nothing needs blurring. The resting field also keeps HUSH_CELLS
+      // clear, as around the hero's text.
       const drop = isHero ? window.scrollY * dpr : 0
       const hushOut = HUSH_CELLS * wmCW
       const bar = barItems.map((item) => ({
@@ -1370,10 +1371,17 @@ export function HeroPixelField({
     if (finePointer) {
       window.addEventListener('pointermove', onPointerMove, { passive: true })
     }
-    // A still field (reduced motion) isn't redrawn every frame, but the
-    // cells the bar clears move with the scroll.
+    // The cells the bar clears move with the scroll, so a scroll redraws at
+    // once rather than on the loop's next tick, and a still field (reduced
+    // motion) is redrawn at all.
     const onScroll = () => {
-      if (reducedMotion && visible && isHero) draw(0)
+      if (!visible || !isHero) return
+      if (reducedMotion) {
+        draw(0)
+        return
+      }
+      lastDraw = performance.now()
+      draw(lastDraw)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     // Always attached: the wordmark click must work on touch and under
