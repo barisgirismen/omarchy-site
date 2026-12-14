@@ -36,6 +36,8 @@ export function NotFoundHero() {
         data-hero-sentinel
         className="pixel-container relative -mt-(--nav-h) flex min-h-svh flex-col overflow-hidden border-b border-border-subtle pt-(--nav-h) select-none [-webkit-touch-callout:none]"
         style={{ background: 'var(--t-field-bg)' }}
+        // pixelFitScript sizes this and the column below before hydration.
+        suppressHydrationWarning
       >
         <HeroShader
           glyph={GLYPH}
@@ -47,6 +49,7 @@ export function NotFoundHero() {
 
         <div
           data-pixel-column
+          suppressHydrationWarning
           className="pointer-events-none relative flex flex-1 flex-col items-center px-6"
         >
           <div className="flex-[0.5]" />
