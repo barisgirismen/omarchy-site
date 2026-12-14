@@ -1194,6 +1194,50 @@ body {
     width: calc(var(--pxc) * 2);
     height: calc(var(--pxc) * 2);
   }
+  /* Bigger targets. The logo and the links also answer in the empty cells
+     around them, so they're easier to hit, while their hover fill stays
+     their own box: a cell above and below each, a cell left of the logo
+     and right of Themes, and the cell between the logo and News split
+     half each. */
+  .nav-row :is(.nav-mark, [data-nav-cells] > a) {
+    position: relative;
+  }
+  .nav-row :is(.nav-mark, [data-nav-cells] > a)::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--pxr) * -1) 0;
+  }
+  /* Doubled to outrank the shared rule above, which counts as the link
+     selector's weight. */
+  .nav-row .nav-mark.nav-mark::after {
+    left: calc(var(--pxc) * -1);
+    right: calc(var(--pxc) / -2);
+  }
+  .nav-row [data-nav-cells] > a:first-child::after {
+    left: calc(var(--pxc) / -2);
+  }
+  .nav-row [data-nav-cells] > a:last-child::after {
+    right: calc(var(--pxc) * -1);
+  }
+  /* The same on the right. The icons and Install already answer a few
+     pixels past their boxes (their ::before); here that becomes a cell
+     above and below each, a cell left of the first icon and right of
+     Install, and the cell between X and Install split half each. Each
+     ::before starts inside the button's 1px border, hence the extra 1px. */
+  .nav-row .nav-icons > :is(a, button)::before,
+  .nav-row [data-nav-install]::before {
+    inset: calc(var(--pxr) * -1 - 1px) -1px;
+  }
+  .nav-row .nav-icons > :first-child::before {
+    left: calc(var(--pxc) * -1 - 1px);
+  }
+  .nav-row .nav-icons > :has(+ .nav-install)::before {
+    right: calc(var(--pxc) / -2 - 1px);
+  }
+  .nav-row .nav-icons [data-nav-install]::before {
+    left: calc(var(--pxc) / -2 - 1px);
+    right: calc(var(--pxc) * -1 - 1px);
+  }
   /* The icons inside their 3x3 squares. Screens draw them on whole pixels,
      so a 2-cell icon in a 3-cell square (22 in 33) can't sit dead centre:
      it lands 6 px from one side and 5 from the other. Taking a pixel off
