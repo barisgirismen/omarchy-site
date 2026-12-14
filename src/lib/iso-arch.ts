@@ -26,6 +26,18 @@ export function isoArch(userAgent: string, hints?: ArchHints): IsoArch {
   return /Windows/.test(userAgent) ? 'snapdragon' : 'aarch64'
 }
 
+/**
+ * isoArch, run in <head> before the page paints, naming an ARM visitor's ISO
+ * in data-iso-arch on <html> so the install cards are in their order from the
+ * first frame (styles.css orders them by it, and the home page sorts its DOM
+ * to match once it hydrates). x86_64 sets nothing, so that paint is the
+ * server's own. Chromium's client hints answer in a promise, which settles
+ * long before the install section is reached; ClientRouter swaps the root's
+ * attributes on every navigation, so the answer is put back after each swap.
+ * Runs once per document load. The tests hold it to isoArch.
+ */
+export const isoArchInitScript = String.raw`(function(){try{var w=window;if(w.__isoArch)return;var h=document.documentElement,u=navigator.userAgent,d=navigator.userAgentData;function a(x){if(/Mac|iPhone|iPad|Android/.test(u))return'x86_64';if(!(/\b(aarch64|arm64)\b/i.test(u)||(x&&x.architecture==='arm'&&x.bitness==='64')))return'x86_64';return/Windows/.test(u)?'snapdragon':'aarch64'}function s(v){w.__isoArch=v;if(v==='x86_64')h.removeAttribute('data-iso-arch');else h.setAttribute('data-iso-arch',v)}s(a());document.addEventListener('astro:after-swap',function(){s(w.__isoArch)});if(d&&d.getHighEntropyValues)d.getHighEntropyValues(['architecture','bitness']).then(function(x){s(a(x))},function(){})}catch(e){}})()`
+
 export type IsoLinks = Array<[string, { url: string }]>
 
 /**
