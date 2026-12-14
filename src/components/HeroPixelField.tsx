@@ -53,7 +53,26 @@ function readPalette() {
     crest: token('--t-field-crest', '#daecc6'),
     /** A national theme's flag on the word, cell by cell. */
     word: wordGrid(style.getPropertyValue('--t-word-grid').trim()),
+    /** A national theme's flag on the square mark, block by block, as the
+     *  navbar's mark and the favicon wear it: a click's stamp wears it too. */
+    mark: markBlocks(style.getPropertyValue('--t-mark')),
   }
+}
+
+/** Reads `--t-mark` (scripts/lib/national-mark.mjs): an SVG of the mark's
+ *  15 by 15 blocks, its rects laid out as a grid of colours. */
+function markBlocks(value: string) {
+  const svg = /^url\("data:image\/svg\+xml,(.*)"\)$/.exec(value.trim())?.[1]
+  if (!svg) return null
+  const grid: string[][] = Array.from({ length: LOGO_SIZE }, () =>
+    Array<string>(LOGO_SIZE).fill(''),
+  )
+  for (const [, x, y, w, h, fill] of decodeURIComponent(svg).matchAll(
+    /<rect x='(\d+)' y='(\d+)' width='(\d+)' height='(\d+)' fill='(#[0-9a-f]+)'/gi,
+  ))
+    for (let row = +y; row < +y + +h; row++)
+      for (let col = +x; col < +x + +w; col++) grid[row][col] = sixDigit(fill)
+  return grid
 }
 
 /** Reads `--t-word-grid` (scripts/lib/national-palette.mjs): its colours,
@@ -799,6 +818,8 @@ export function HeroPixelField({
       }
       const etching = etch !== null || awaitingFirstEtch
 
+      /** The block of the mark the last stampAt found a point in. */
+      let stampBlock = { row: 0, col: 0 }
       /** The strongest live stamp covering a device-px point, if any. */
       const stampAt = (cx: number, cy: number) => {
         let amp = 0
@@ -806,7 +827,10 @@ export function HeroPixelField({
           const lx = Math.floor((cx - stamp.x) / stamp.cellPx + LOGO_SIZE / 2)
           const ly = Math.floor((cy - stamp.y) / stamp.cellPx + LOGO_SIZE / 2)
           if (lx < 0 || ly < 0 || lx >= LOGO_SIZE || ly >= LOGO_SIZE) continue
-          if (LOGO_ROWS[ly][lx] === '1' && stamp.amp > amp) amp = stamp.amp
+          if (LOGO_ROWS[ly][lx] === '1' && stamp.amp > amp) {
+            amp = stamp.amp
+            stampBlock = { row: ly, col: lx }
+          }
         }
         return amp
       }
@@ -905,8 +929,21 @@ export function HeroPixelField({
             waveAmount,
             specAmount * SPECTRUM_HEAT,
           )
-          ctx.fillStyle =
-            heat > 0.34 ? palette.lit : heat > 0.1 ? palette.mid : palette.dim
+          // A click's stamp on a national theme is its flag, each block in
+          // its own colour, fading into the field's dim as it dies.
+          const block =
+            palette.mark && waveAmount >= heat
+              ? palette.mark[stampBlock.row][stampBlock.col]
+              : ''
+          ctx.fillStyle = block
+            ? heat >= 0.85
+              ? block
+              : mix(palette.dim, block, heat / 0.85)
+            : heat > 0.34
+              ? palette.lit
+              : heat > 0.1
+                ? palette.mid
+                : palette.dim
           const x = Math.round(xLeft)
           ctx.fillRect(x, y, Math.round(xLeft + wmCW) - x, cellH)
         }

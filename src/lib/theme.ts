@@ -1,7 +1,12 @@
 import { inlineJson } from './inline-json'
 
 import { MARK_STOPS, OMARCHY_MARK_PATH } from '@/components/Brand'
-import { faviconHref, faviconSvg } from '@/lib/favicon'
+import {
+  blocksFaviconSvg,
+  faviconHref,
+  faviconSvg,
+  imageOf,
+} from '@/lib/favicon'
 import { runThemeViewTransition } from '@/lib/theme-transition'
 
 import { HOME_THEME, SITE_THEMES } from './site-themes.ts'
@@ -47,16 +52,26 @@ const FIELD_SHADES = ['crest', 'hover', 'lit', 'mid', 'dim']
 /** Paint the favicon in the theme's bands, and keep it for the head script. */
 export function paintFavicon() {
   const style = getComputedStyle(document.documentElement)
+  // A national theme's own blocks, its flag on the mark, else the bands.
+  const blocks =
+    imageOf(style.getPropertyValue('--t-favicon')) ??
+    imageOf(style.getPropertyValue('--t-mark'))
   const bands = FIELD_SHADES.map((shade) =>
     style.getPropertyValue(`--t-field-${shade}`).trim().toLowerCase(),
   )
-  if (bands.some((color) => !/^#[0-9a-f]{6}$/i.test(color))) return
+  if (!blocks && bands.some((color) => !/^#[0-9a-f]{6}$/i.test(color))) return
   const href = faviconHref(
-    faviconSvg(
-      bands,
-      OMARCHY_MARK_PATH,
-      MARK_STOPS.map(([, from, to]) => [from, to] as const),
-    ),
+    blocks
+      ? blocksFaviconSvg(
+          blocks,
+          style.getPropertyValue('--t-tab-tones'),
+          OMARCHY_MARK_PATH,
+        )
+      : faviconSvg(
+          bands,
+          OMARCHY_MARK_PATH,
+          MARK_STOPS.map(([, from, to]) => [from, to] as const),
+        ),
   )
   try {
     localStorage.setItem(
