@@ -1169,6 +1169,9 @@ body {
     align-items: center;
     justify-content: center;
     padding-block: 0;
+    /* At least half a cell either side; fitNavToGrid rounds the width up
+       to whole cells and the label stays centred in it. */
+    padding-inline: calc(var(--pxc) / 2);
   }
   .nav-row .nav-icons {
     gap: 0;
