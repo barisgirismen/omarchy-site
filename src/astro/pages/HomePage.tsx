@@ -1,6 +1,11 @@
 import { t, language, locale } from '@/i18n/site'
 import { Link } from '@tanstack/react-router'
-import { useEffect, useLayoutEffect, useState } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import {
   AppleIcon,
   ArrowRightIcon,
@@ -172,8 +177,11 @@ function OptionCard({
   action,
   footer,
   heading: Heading = 'h4',
+  iso,
 }: {
   heading?: 'h4' | 'h5'
+  /** The ISO an install card downloads, which styles.css orders it by. */
+  iso?: string
   icon: React.ComponentType<{ className?: string }>
   title: string
   platform: string
@@ -182,7 +190,10 @@ function OptionCard({
   footer: React.ReactNode
 }) {
   return (
-    <article className="row-span-4 grid min-w-0 grid-rows-subgrid gap-y-0 border border-border-subtle bg-bg p-5">
+    <article
+      data-iso={iso}
+      className="row-span-4 grid min-w-0 grid-rows-subgrid gap-y-0 border border-border-subtle bg-bg p-5"
+    >
       <div className="flex items-center gap-2.5">
         <Icon className="size-5 shrink-0 text-brand" />
         <Heading className="text-base font-semibold text-text">{title}</Heading>
@@ -275,25 +286,51 @@ function TryOmarchy() {
   )
 }
 
+/** The visitor's ISO, as isoArchInitScript names it on <html> before the
+ *  page paints; x86_64 on the server, and wherever it names none. */
+function readIsoArch(): IsoArch {
+  return (document.documentElement.dataset.isoArch as IsoArch) || 'x86_64'
+}
+
+function watchIsoArch(onChange: () => void) {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, {
+    attributeFilter: ['data-iso-arch'],
+  })
+  return () => observer.disconnect()
+}
+
 /** The release's ISOs with the visitor's own first, then the other ISO for
- *  the same kind of CPU, read after mount; x86_64 first until then. */
+ *  the same kind of CPU. styles.css shows them in this order from the first
+ *  paint, by each card's data-iso; the DOM follows once hydrated, so focus
+ *  and screen readers meet them in the order they are seen. */
 function useIsos() {
-  const [arch, setArch] = useState<IsoArch>('x86_64')
+  const arch = useSyncExternalStore(
+    watchIsoArch,
+    readIsoArch,
+    (): IsoArch => 'x86_64',
+  )
+  // Should the head script not have run, detect here as before, a beat late.
   useEffect(() => {
-    if (ISOS.length < 2) return
+    if ('__isoArch' in window) return
+    const name = (value: IsoArch) => {
+      if (value === 'x86_64') return
+      document.documentElement.dataset.isoArch = value
+    }
     const ua = navigator.userAgent
-    const hints = (
+    name(isoArch(ua))
+    ;(
       navigator as Navigator & {
         userAgentData?: {
           getHighEntropyValues(keys: Array<string>): Promise<ArchHints>
         }
       }
     ).userAgentData
-    setArch(isoArch(ua))
-    hints?.getHighEntropyValues(['architecture', 'bitness']).then(
-      (values) => setArch(isoArch(ua, values)),
-      () => {},
-    )
+      ?.getHighEntropyValues(['architecture', 'bitness'])
+      .then(
+        (values) => name(isoArch(ua, values)),
+        () => {},
+      )
   }, [])
   const isArm = (key: string) => key !== 'x86_64'
   const rank = (key: string) =>
@@ -835,6 +872,7 @@ export function HomePage({ data }: { data: HomeData }) {
               {isos.map(([arch, iso]) => (
                 <OptionCard
                   key={arch}
+                  iso={arch}
                   icon={UsbIcon}
                   title={
                     arch === 'snapdragon'
