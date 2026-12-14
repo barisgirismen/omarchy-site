@@ -29,26 +29,20 @@ test('the mask URL needs no escaping inside a style attribute', () => {
   assert.doesNotMatch(bitmapMask(WORDMARK_ROWS).slice(5, -2), /[<>#"]/)
 })
 
-test('common screen widths fill exactly with whole cells', () => {
-  for (const [width, dpr] of [
-    [1280, 1],
-    [1440, 1],
-    [1920, 1],
-    [2560, 1],
-    [3440, 1],
-    [2560, 2],
-    [2880, 2],
-    [1170, 3],
-  ]) {
-    assert.ok(width % fitCell(width, dpr) <= dpr, `${width}@${dpr}`)
+test('desktop cells hold at 11 px, 22 at 2x, whatever the width', () => {
+  for (let width = 1100; width <= 3840; width++) {
+    assert.equal(fitCell(width, 1), 11, `${width}@1`)
+    assert.equal(fitCell(width * 2, 2), 22, `${width}@2`)
   }
 })
 
-test('the cell shrinks at most 2 px, and only to leave less over', () => {
-  for (let width = 320; width <= 3840; width++) {
-    const target = Math.round((Math.min((width - 48) * 0.88, 896) * 1) / 81)
-    const cell = fitCell(width, 1)
-    assert.ok(cell <= target && cell >= target - 2, `${width}`)
-    if (cell < target) assert.ok(width % cell < width % target, `${width}`)
+test('the cell never shrinks as the window widens', () => {
+  for (const dpr of [1, 1.25, 1.5, 2, 3]) {
+    let last = 0
+    for (let css = 320; css <= 3840; css++) {
+      const cell = fitCell(Math.round(css * dpr), dpr)
+      assert.ok(cell >= last, `${css}@${dpr}`)
+      last = cell
+    }
   }
 })
