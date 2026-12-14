@@ -188,3 +188,70 @@ export function fitHeroToGrid(section: HTMLElement, fit: typeof fitCell) {
 /** fitHeroToGrid, inline as the hero section's last child, so the server-
  *  drawn word is placed before the browser first paints it. */
 export const pixelFitScript = `try{(${fitHeroToGrid})(document.currentScript.parentElement,${fitCell})}catch(e){}`
+
+/** The head <style> fitNavToGrid writes the navbar's grid rules into,
+ *  persisted across client navigation like PIXEL_DPR_STYLE. */
+export const NAV_GRID_STYLE = 'nav-grid'
+
+/**
+ * Lays the desktop navbar on the hero's pixel grid, so every item's edges
+ * fall on cell lines. styles.css sizes the items in cells (icons 3x3, rows
+ * 3 tall, gaps whole cells, the row one cell down from the top); what CSS
+ * can't do is written here, into the persisted <style>:
+ *
+ * - The row starts and ends on grid lines: the lattice the hero's cells
+ *   are drawn on starts at the even margin fitHeroToGrid leaves, and runs
+ *   whole cells from there. The ends are the nearest lines to where the
+ *   centred, 1152 px container would put them.
+ * - Each text link and Install is its label plus padding, rounded up to
+ *   whole cells, so a longer translation still fits.
+ *
+ * Works from the header's own width, so it holds on every page, with or
+ * without a hero behind it. Runs before first paint from navFitScript and
+ * again on resize and font loads. Self-contained, since navFitScript
+ * inlines its source.
+ */
+export function fitNavToGrid() {
+  const style = document.querySelector(
+    'style[data-astro-transition-persist="nav-grid"]',
+  )
+  const header = document.querySelector<HTMLElement>('header.pixel-container')
+  const row = header?.querySelector<HTMLElement>('.nav-row')
+  if (!style || !header || !row) return
+  const dpr = window.devicePixelRatio || 1
+  const cell = Math.round(
+    parseFloat(getComputedStyle(row).getPropertyValue('--pxc')) * dpr,
+  )
+  if (!(cell > 0)) return
+  const across = Math.round(header.getBoundingClientRect().width * dpr)
+  const margin = Math.floor((across % cell) / 2)
+  const line = (at: number) => margin + Math.round((at - margin) / cell) * cell
+  const inset = Math.max(24, (across / dpr - 1104) / 2) * dpr
+  const left = line(inset)
+  const right = across - line(across - inset)
+  const range = document.createRange()
+  const fit = (el: Element | null) => {
+    if (!el) return 0
+    range.selectNodeContents(el)
+    const text = range.getBoundingClientRect().width
+    const box = getComputedStyle(el)
+    const sides =
+      parseFloat(box.paddingLeft) +
+      parseFloat(box.paddingRight) +
+      parseFloat(box.borderLeftWidth) +
+      parseFloat(box.borderRightWidth)
+    return (Math.ceil(((text + sides) * dpr - 0.01) / cell) * cell) / dpr
+  }
+  // Doubled to outrank the CSS fallback in styles.css, wherever it loads.
+  let rules = `.nav-row.nav-row{padding-left:${left / dpr}px;padding-right:${right / dpr}px}`
+  row.querySelectorAll('[data-nav-cells] > *').forEach((link, i) => {
+    rules += `[data-nav-cells]>:nth-child(${i + 1}){width:${fit(link)}px}`
+  })
+  rules += `[data-nav-install]{width:${fit(row.querySelector('[data-nav-install]'))}px}`
+  const text = `@media (width >= 64rem){${rules}}`
+  if (style.textContent !== text) style.textContent = text
+}
+
+/** fitNavToGrid, inline as the header's last child, so the bar is laid on
+ *  the grid before the browser first paints it. */
+export const navFitScript = `try{(${fitNavToGrid})()}catch(e){}`
