@@ -58,6 +58,7 @@
     "marked": "18.0.12",
     "prettier": "3.9.6",
     "sharp": "0.35.2",
+    "subset-font": "2.10.0",
     "topojson-client": "3.1.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.69.0",
