@@ -1,5 +1,15 @@
 [
   {
+    "repo": "https://github.com/pedroresende/omarchy-851-theme",
+    "image": "/assets/themes/851.webp",
+    "name": "851"
+  },
+  {
+    "repo": "https://github.com/devSviat/omarchy-abstract-black-theme",
+    "image": "/assets/themes/abstract-black.webp",
+    "name": "Abstract Black"
+  },
+  {
     "repo": "https://github.com/leaflessbranch/omarchy-abyssal-cartographer-theme",
     "image": "/assets/themes/abyssal-cartographer.webp",
     "name": "Abyssal Cartographer"
@@ -20,9 +30,24 @@
     "name": "Amberbyte"
   },
   {
+    "repo": "https://github.com/DavidSom-IT/amstrad-cpc464",
+    "image": "/assets/themes/amstrad-cpc464.webp",
+    "name": "Amstrad CPC 464"
+  },
+  {
+    "repo": "https://github.com/anuj-kosambi/omarchy-apexer-theme",
+    "image": "/assets/themes/apexer.webp",
+    "name": "Apexer"
+  },
+  {
     "repo": "https://github.com/leaflessbranch/omarchy-apollo-after-dark-theme",
     "image": "/assets/themes/apollo-after-dark.webp",
     "name": "Apollo After Dark"
+  },
+  {
+    "repo": "https://github.com/itscallssh/omarchy-aquarelle-theme",
+    "image": "/assets/themes/aquarelle.webp",
+    "name": "Aquarelle"
   },
   {
     "repo": "https://github.com/vale-c/omarchy-arc-blueberry",
@@ -30,14 +55,29 @@
     "name": "Arc Blueberry"
   },
   {
+    "repo": "https://github.com/rymer-software-studios/arc-omarchy-theme",
+    "image": "/assets/themes/arc-omarchy.webp",
+    "name": "Arc Omarchy"
+  },
+  {
     "repo": "https://github.com/davidguttman/archwave",
     "image": "/assets/themes/archwave.webp",
     "name": "Archwave"
   },
   {
+    "repo": "https://github.com/JohnRenatoDev/omarchy-arquibancada-theme",
+    "image": "/assets/themes/arquibancada.webp",
+    "name": "Arquibancada"
+  },
+  {
     "repo": "https://github.com/bjarneo/omarchy-ash-theme",
     "image": "/assets/themes/ash.webp",
     "name": "Ash"
+  },
+  {
+    "repo": "https://github.com/AlxWolfenstein97/omarchy-asphalt-legends-theme",
+    "image": "/assets/themes/asphalt-legends.webp",
+    "name": "Asphalt Legends"
   },
   {
     "repo": "https://github.com/tahfizhabib/omarchy-artzen-theme",
@@ -48,6 +88,11 @@
     "repo": "https://github.com/brmnl/omarchy-astral-theme",
     "image": "/assets/themes/astral.webp",
     "name": "Astral"
+  },
+  {
+    "repo": "https://github.com/sspaeti/omarchy-asia-neon-theme",
+    "image": "/assets/themes/asia-neon.webp",
+    "name": "Asia Neon"
   },
   {
     "repo": "https://github.com/bjarneo/omarchy-aura-theme",
@@ -70,6 +115,16 @@
     "name": "Atelier"
   },
   {
+    "repo": "https://github.com/mass6/omarchy-atlas-deco-theme",
+    "image": "/assets/themes/atlas-deco.webp",
+    "name": "Atlas Deco"
+  },
+  {
+    "repo": "https://github.com/NazzarenoGiannelli/omarchy-aura-dark-theme",
+    "image": "/assets/themes/aura-dark.webp",
+    "name": "Aura Dark"
+  },
+  {
     "repo": "https://github.com/SirJul1337/omarchy-autumn-theme",
     "image": "/assets/themes/autumn.webp",
     "name": "Autumn"
@@ -90,6 +145,11 @@
     "name": "BASH the Linux Boss"
   },
   {
+    "repo": "https://github.com/afterdamage/omarchy-basileous-dark-theme",
+    "image": "/assets/themes/basileous-dark.webp",
+    "name": "Basileous Dark"
+  },
+  {
     "repo": "https://github.com/OldJobobo/omarchy-batman-theme",
     "image": "/assets/themes/batman.webp",
     "name": "Batman"
@@ -100,9 +160,39 @@
     "name": "Batou"
   },
   {
+    "repo": "https://github.com/gaius-codius/omarchy-batroun-theme",
+    "image": "/assets/themes/batroun.webp",
+    "name": "Batroun"
+  },
+  {
     "repo": "https://github.com/somerocketeer/omarchy-bauhaus-theme",
     "image": "/assets/themes/bauhaus.webp",
     "name": "Bauhaus"
+  },
+  {
+    "repo": "https://github.com/elwoodradley/omarchy-bauhaus-dessau-theme",
+    "image": "/assets/themes/bauhaus-dessau.webp",
+    "name": "Bauhaus Dessau"
+  },
+  {
+    "repo": "https://github.com/elwoodradley/omarchy-bauhaus-weimar-theme",
+    "image": "/assets/themes/bauhaus-weimar.webp",
+    "name": "Bauhaus Weimar"
+  },
+  {
+    "repo": "https://github.com/dalejandrot/omarchy-bebop-theme",
+    "image": "/assets/themes/bebop.webp",
+    "name": "Bebop"
+  },
+  {
+    "repo": "https://github.com/rwanglq-ctrl/omarchy-beijing-night-theme",
+    "image": "/assets/themes/beijing-night.webp",
+    "name": "Beijing Night"
+  },
+  {
+    "repo": "https://github.com/gaius-codius/omarchy-beirut-theme",
+    "image": "/assets/themes/beirut.webp",
+    "name": "Beirut"
   },
   {
     "repo": "https://github.com/janooh37-hue/omarchy-bellerophon-theme",
@@ -110,9 +200,19 @@
     "name": "Bellerophon"
   },
   {
+    "repo": "https://github.com/gustavohariel/omarchy-berserk-1997-theme",
+    "image": "/assets/themes/berserk-1997.webp",
+    "name": "Berserk 1997"
+  },
+  {
     "repo": "https://github.com/OldJobobo/omarchy-biscuit-de-mar-dark-theme",
     "image": "/assets/themes/biscuit-de-mar-dark.webp",
     "name": "Biscuit de Mar Dark"
+  },
+  {
+    "repo": "https://github.com/itscallssh/omarchy-bismuth-theme",
+    "image": "/assets/themes/bismuth.webp",
+    "name": "Bismuth"
   },
   {
     "repo": "https://github.com/ankur311sudo/black_arch",
@@ -123,6 +223,11 @@
     "repo": "https://github.com/HANCORE-linux/omarchy-blackgold-theme",
     "image": "/assets/themes/black-gold.webp",
     "name": "Black Gold"
+  },
+  {
+    "repo": "https://github.com/Joeykrod/omarchy-black-hole-theme",
+    "image": "/assets/themes/black-hole.webp",
+    "name": "Black Hole"
   },
   {
     "repo": "https://github.com/Shiver-dev01/omarchy-black-mesa-theme",
@@ -140,9 +245,44 @@
     "name": "Black Turq"
   },
   {
+    "repo": "https://github.com/jennabrinning/omarchy-blade-theme",
+    "image": "/assets/themes/blade.webp",
+    "name": "Blade"
+  },
+  {
+    "repo": "https://github.com/xsmJohnnyDepp/omarchy-blade-runner-2049-theme",
+    "image": "/assets/themes/blade-runner-2049.webp",
+    "name": "Blade Runner 2049"
+  },
+  {
+    "repo": "https://github.com/c8h10n4o2-b/omarchy-blood-and-bone-theme",
+    "image": "/assets/themes/blood-and-bone.webp",
+    "name": "Blood and Bone"
+  },
+  {
+    "repo": "https://github.com/smetak13/omarchy-blood-eclipse-theme",
+    "image": "/assets/themes/blood-eclipse.webp",
+    "name": "Blood Eclipse"
+  },
+  {
     "repo": "https://github.com/supremacyvx/omarchy-bloodmoon-theme",
     "image": "/assets/themes/bloodmoon.webp",
     "name": "Bloodmoon"
+  },
+  {
+    "repo": "https://github.com/biggsjm/omarchy-blue-bubble-theme",
+    "image": "/assets/themes/blue-bubble.webp",
+    "name": "Blue Bubble"
+  },
+  {
+    "repo": "https://github.com/Nirmal314/omarchy-books-and-sunlight-theme",
+    "image": "/assets/themes/books-and-sunlight.webp",
+    "name": "Books and Sunlight"
+  },
+  {
+    "repo": "https://github.com/yumhum/omarchy-blade-rainner-theme",
+    "image": "/assets/themes/blade-rainner.webp",
+    "name": "Blade Rainner"
   },
   {
     "repo": "https://github.com/dotsilva/omarchy-bluedotrb-theme",
@@ -155,14 +295,79 @@
     "name": "Blue Ridge Dark"
   },
   {
+    "repo": "https://github.com/parker-brown-family/omarchy-bright-future-theme",
+    "image": "/assets/themes/bright-future.webp",
+    "name": "Bright Future"
+  },
+  {
+    "repo": "https://gitlab.com/frogec/omarchy-britpop-theme",
+    "image": "/assets/themes/britpop.webp",
+    "name": "Britpop"
+  },
+  {
+    "repo": "https://github.com/xternal/omarchy-brown-study",
+    "image": "/assets/themes/brown-study.webp",
+    "name": "Brown Study"
+  },
+  {
     "repo": "https://github.com/peterholko/omarchy-bubblegum-theme",
     "image": "/assets/themes/bubblegum.webp",
     "name": "Bubblegum"
   },
   {
+    "repo": "https://github.com/stevederico/omarchy-burn-theme",
+    "image": "/assets/themes/burn.webp",
+    "name": "Burn"
+  },
+  {
+    "repo": "https://github.com/richfeather-cpu/omarchy-buddha-theme",
+    "image": "/assets/themes/buddha.webp",
+    "name": "Buddha"
+  },
+  {
+    "repo": "https://github.com/mmilei/omarchy-boca-theme",
+    "image": "/assets/themes/boca.webp",
+    "name": "Boca"
+  },
+  {
+    "repo": "https://github.com/AlxWolfenstein97/omarchy-half-life-caged-theme",
+    "image": "/assets/themes/half-life-caged.webp",
+    "name": "C.A.G.E.D."
+  },
+  {
+    "repo": "https://github.com/ABO3OMDA/omarchy-cairo-dusk-theme",
+    "image": "/assets/themes/cairo-dusk.webp",
+    "name": "Cairo Dusk"
+  },
+  {
+    "repo": "https://github.com/sonderbydk/omarchy-cthulhu-deep-one-theme",
+    "image": "/assets/themes/cthulhu-deep-one.webp",
+    "name": "Call of Cthulhu: Deep One"
+  },
+  {
+    "repo": "https://github.com/sonderbydk/omarchy-cthulhu-rlyeh-theme",
+    "image": "/assets/themes/cthulhu-rlyeh.webp",
+    "name": "Call of Cthulhu: R'lyeh"
+  },
+  {
+    "repo": "https://github.com/sonderbydk/omarchy-cthulhu-colour-out-of-space-theme",
+    "image": "/assets/themes/cthulhu-colour-out-of-space.webp",
+    "name": "Call of Cthulhu: Colour Out of Space"
+  },
+  {
+    "repo": "https://github.com/AryanHamedani/omarchy-carrera-theme",
+    "image": "/assets/themes/carrera.webp",
+    "name": "Carrera"
+  },
+  {
     "repo": "https://github.com/shmall03/omarchy-castle-on-a-lake-theme",
     "image": "/assets/themes/castle-on-a-lake.webp",
     "name": "Castle on a Lake"
+  },
+  {
+    "repo": "https://github.com/agriby-chaniago/omarchy-catch-the-rainbow-theme",
+    "image": "/assets/themes/catch-the-rainbow.webp",
+    "name": "Catch the Rainbow"
   },
   {
     "repo": "https://github.com/leaflessbranch/omarchy-cathedral-of-static-theme",
@@ -178,6 +383,26 @@
     "repo": "https://github.com/tsak/omarchy-cga-theme",
     "image": "/assets/themes/cga.webp",
     "name": "CGA"
+  },
+  {
+    "repo": "https://github.com/chezbrood/omarchy-chicane-theme",
+    "image": "/assets/themes/chicane.webp",
+    "name": "Chicane"
+  },
+  {
+    "repo": "https://github.com/chezbrood/omarchy-chicane-light-theme",
+    "image": "/assets/themes/chicane-light.webp",
+    "name": "Chicane Light"
+  },
+  {
+    "repo": "https://github.com/b0d3ll/omarchy-christmas-theme",
+    "image": "/assets/themes/christmas.webp",
+    "name": "Christmas"
+  },
+  {
+    "repo": "https://github.com/elwoodradley/omarchy-chromancer-theme",
+    "image": "/assets/themes/chromancer.webp",
+    "name": "Chromancer"
   },
   {
     "repo": "https://github.com/jkwuc89/omarchy-cincinnati-theme",
@@ -198,6 +423,16 @@
     "repo": "https://github.com/OldJobobo/omarchy-city-783-theme",
     "image": "/assets/themes/city-783.webp",
     "name": "City-783"
+  },
+  {
+    "repo": "https://github.com/88srzh/omarchy-clarity-theme",
+    "image": "/assets/themes/clarity.webp",
+    "name": "Clarity"
+  },
+  {
+    "repo": "https://github.com/aivm23/omarchy-clonewars-theme",
+    "image": "/assets/themes/clonewars.webp",
+    "name": "CloneWars"
   },
   {
     "repo": "https://github.com/londospark/omarchy-coaster-theme",
@@ -225,6 +460,11 @@
     "name": "Commit"
   },
   {
+    "repo": "https://github.com/AlxWolfenstein97/omarchy-counter-strike-theme",
+    "image": "/assets/themes/counter-strike.webp",
+    "name": "Counter-Strike"
+  },
+  {
     "repo": "https://github.com/arsh240311/omarchy-cozy-ui",
     "image": "/assets/themes/cozy-harbor-ae86.webp",
     "name": "Cozy Harbor AE86"
@@ -233,6 +473,11 @@
     "repo": "https://github.com/stannorbvb-cmd/cpunk",
     "image": "/assets/themes/cpunk.webp",
     "name": "CpUnk"
+  },
+  {
+    "repo": "https://github.com/AdamIshbib/omarchy-creme-brulee-theme",
+    "image": "/assets/themes/creme-brulee.webp",
+    "name": "Cr\u00e8me Br\u00fbl\u00e9e"
   },
   {
     "repo": "https://github.com/PedroAugustoOK/omarchy-crimson-theme",
@@ -255,14 +500,74 @@
     "name": "Cyber Ember"
   },
   {
+    "repo": "https://github.com/derejealemu/omarchy-cyberphunk-theme",
+    "image": "/assets/themes/cyberphunk.webp",
+    "name": "CyberPhunk"
+  },
+  {
+    "repo": "https://github.com/irythill/omarchy-cyberpunk-dreams-theme",
+    "image": "/assets/themes/cyberpunk-dreams.webp",
+    "name": "Cyberpunk Dreams"
+  },
+  {
+    "repo": "https://github.com/Doghouse-Mike/omarchy-daemon-mkii-theme",
+    "image": "/assets/themes/daemon-mkii.webp",
+    "name": "Daemon MKII"
+  },
+  {
+    "repo": "https://github.com/onelegdave/omarchy-cyberarchy",
+    "image": "/assets/themes/cyberarchy.webp",
+    "name": "Cyberarchy"
+  },
+  {
+    "repo": "https://github.com/eliasib13/omarchy-daft-punk-theme",
+    "image": "/assets/themes/daft-punk.webp",
+    "name": "Daft Punk"
+  },
+  {
+    "repo": "https://github.com/AlxWolfenstein97/omarchy-cyber-shadow-theme",
+    "image": "/assets/themes/cyber-shadow.webp",
+    "name": "Cyber Shadow"
+  },
+  {
     "repo": "https://github.com/noahljungberg/omarchy-darcula-theme",
     "image": "/assets/themes/darcula.webp",
     "name": "Darcula"
   },
   {
+    "repo": "https://github.com/davidsmorais/omarchy-dark-magic-theme",
+    "image": "/assets/themes/dark-magic.webp",
+    "name": "Dark Magic"
+  },
+  {
+    "repo": "https://github.com/Bryan-Legend/omarchy-darkroom-night-vision-theme",
+    "image": "/assets/themes/darkroom-night-vision.webp",
+    "name": "Darkroom Night Vision"
+  },
+  {
     "repo": "https://github.com/sebday/omarchy-darkula-theme",
     "image": "/assets/themes/darkula.webp",
     "name": "Darkula"
+  },
+  {
+    "repo": "https://github.com/arkmpm/omarchy-david-theme",
+    "image": "/assets/themes/david.webp",
+    "name": "David"
+  },
+  {
+    "repo": "https://github.com/saikiranandula/omarchy-deccan-night-theme",
+    "image": "/assets/themes/deccan-night.webp",
+    "name": "Deccan Night"
+  },
+  {
+    "repo": "https://github.com/erfinfo/omarchy-deep-field-theme",
+    "image": "/assets/themes/deep-field.webp",
+    "name": "Deep Field"
+  },
+  {
+    "repo": "https://github.com/Nerses-Boghos/omarchy-deep-midnight-theme",
+    "image": "/assets/themes/deep-midnight.webp",
+    "name": "Deep Midnight"
   },
   {
     "repo": "https://github.com/HANCORE-linux/omarchy-demon-theme",
@@ -275,6 +580,26 @@
     "name": "DHV Magellan"
   },
   {
+    "repo": "https://github.com/joeyvigil/omarchy-dionysus-theme",
+    "image": "/assets/themes/dionysus.webp",
+    "name": "Dionysus"
+  },
+  {
+    "repo": "https://github.com/dhh/omarchy-diablo-dreams-theme",
+    "image": "/assets/themes/diablo-dreams.webp",
+    "name": "Diablo Dreams"
+  },
+  {
+    "repo": "https://github.com/AlxWolfenstein97/omarchy-doom-2016-theme",
+    "image": "/assets/themes/doom-2016.webp",
+    "name": "Doom 2016"
+  },
+  {
+    "repo": "https://github.com/AlxWolfenstein97/omarchy-doom-eternal-theme",
+    "image": "/assets/themes/doom-eternal.webp",
+    "name": "Doom Eternal"
+  },
+  {
     "repo": "https://github.com/dotsilva/omarchy-dotrb-theme",
     "image": "/assets/themes/dotrb.webp",
     "name": "Dotrb"
@@ -283,6 +608,11 @@
     "repo": "https://github.com/HANCORE-linux/omarchy-dos-moos-theme",
     "image": "/assets/themes/dos-moos.webp",
     "name": "Dos Moos"
+  },
+  {
+    "repo": "https://github.com/X15964623340/omarchy-doubao-pixel-theme",
+    "image": "/assets/themes/doubao-pixel.webp",
+    "name": "Doubao Pixel"
   },
   {
     "repo": "https://github.com/ShehabShaef/omarchy-drac-theme",
@@ -310,9 +640,24 @@
     "name": "Eldritch"
   },
   {
+    "repo": "https://github.com/Binz120/equinox",
+    "image": "/assets/themes/equinox.webp",
+    "name": "Equinox"
+  },
+  {
+    "repo": "https://github.com/Nerses-Boghos/omarchy-ember-theme",
+    "image": "/assets/themes/ember.webp",
+    "name": "Ember"
+  },
+  {
     "repo": "https://github.com/ql1max/omarchy-eva-01",
     "image": "/assets/themes/eva-01.webp",
     "name": "Eva 01"
+  },
+  {
+    "repo": "https://github.com/so1omon563/omarchy-evangelion-theme",
+    "image": "/assets/themes/evangelion.webp",
+    "name": "Evangelion"
   },
   {
     "repo": "https://github.com/OldJobobo/omarchy-event-horizon-theme",
@@ -345,6 +690,11 @@
     "name": "Fireside"
   },
   {
+    "repo": "https://github.com/raphaeldanu/omarchy-firewatch-theme",
+    "image": "/assets/themes/firewatch-night.webp",
+    "name": "Firewatch Night"
+  },
+  {
     "repo": "https://github.com/OldJobobo/omarchy-flat-dracula-theme",
     "image": "/assets/themes/flat-dracula.webp",
     "name": "Flat Dracula"
@@ -353,6 +703,16 @@
     "repo": "https://github.com/euandeas/omarchy-flexoki-dark-theme",
     "image": "/assets/themes/flexoki-dark.webp",
     "name": "Flexoki Dark"
+  },
+  {
+    "repo": "https://github.com/felipeazvedo/omarchy-focus-dark-theme",
+    "image": "/assets/themes/focus-dark.webp",
+    "name": "Focus Dark"
+  },
+  {
+    "repo": "https://github.com/felipeazvedo/omarchy-focus-light-theme",
+    "image": "/assets/themes/focus-light.webp",
+    "name": "Focus Light"
   },
   {
     "repo": "https://github.com/abhijeet-swami/omarchy-forest-green-theme",
@@ -370,9 +730,24 @@
     "name": "Frost"
   },
   {
+    "repo": "https://github.com/FrostWolfAI/omarchy-frosty-theme",
+    "image": "/assets/themes/frosty.webp",
+    "name": "Frosty"
+  },
+  {
+    "repo": "https://github.com/prjoni99/omarchy-fsociety-theme",
+    "image": "/assets/themes/fsociety.webp",
+    "name": "fsociety"
+  },
+  {
     "repo": "https://github.com/fuchsblau/omarchy-fuchsblau-theme",
     "image": "/assets/themes/fuchsblau.webp",
     "name": "fuchsblau"
+  },
+  {
+    "repo": "https://github.com/thepixelgardener-create/omarchy-fugue-theme",
+    "image": "/assets/themes/fugue.webp",
+    "name": "Fugue"
   },
   {
     "repo": "https://github.com/bjarneo/omarchy-futurism-theme",
@@ -400,6 +775,21 @@
     "name": "Ghostwire"
   },
   {
+    "repo": "https://github.com/dhh/omarchy-giants-theme",
+    "image": "/assets/themes/giants.webp",
+    "name": "Giants"
+  },
+  {
+    "repo": "https://github.com/MatthewBoss96/omarchy-gilded-theme",
+    "image": "/assets/themes/gilded.webp",
+    "name": "Gilded"
+  },
+  {
+    "repo": "https://github.com/ezerfrlux/github-green",
+    "image": "/assets/themes/github-green.webp",
+    "name": "GitHub Green"
+  },
+  {
     "repo": "https://github.com/tahayvr/omarchy-gold-rush-theme",
     "image": "/assets/themes/gold-rush.webp",
     "name": "Gold Rush"
@@ -413,6 +803,16 @@
     "repo": "https://github.com/JeoCrypto/omarchy-golden-gate-theme",
     "image": "/assets/themes/golden-gate.webp",
     "name": "Golden Gate"
+  },
+  {
+    "repo": "https://github.com/nmajestic/omarchy-graphite-theme",
+    "image": "/assets/themes/graphite.webp",
+    "name": "Graphite"
+  },
+  {
+    "repo": "https://github.com/omacom/omarchy-osaka-jade-theme",
+    "image": "/assets/themes/osaka-jade.webp",
+    "name": "Osaka Jade"
   },
   {
     "repo": "https://github.com/HANCORE-linux/omarchy-thegreek-theme",
@@ -450,9 +850,34 @@
     "name": "Gruvu"
   },
   {
+    "repo": "https://github.com/PuroDelphi/omarchy-theme-halloween-theme",
+    "image": "/assets/themes/halloween.webp",
+    "name": "Halloween"
+  },
+  {
     "repo": "https://github.com/debpalash/omarchy-gta6-theme",
     "image": "/assets/themes/gta6.webp",
     "name": "GTA6"
+  },
+  {
+    "repo": "https://github.com/rwanglq-ctrl/omarchy-guilin-night-theme",
+    "image": "/assets/themes/guilin-night.webp",
+    "name": "Guilin Night"
+  },
+  {
+    "repo": "https://github.com/xvvhang/omarchy-hacker-news-theme",
+    "image": "/assets/themes/hacker-news.webp",
+    "name": "Hacker News"
+  },
+  {
+    "repo": "https://github.com/ggregoro/hackerboy",
+    "image": "/assets/themes/hackerboy.webp",
+    "name": "Hackerboy"
+  },
+  {
+    "repo": "https://github.com/itscallssh/omarchy-halo-theme",
+    "image": "/assets/themes/halo.webp",
+    "name": "Halo"
   },
   {
     "repo": "https://github.com/HANCORE-linux/omarchy-harbor-theme",
@@ -465,9 +890,19 @@
     "name": "Harbor Dark"
   },
   {
+    "repo": "https://github.com/simoz/omarchy-haven-theme",
+    "image": "/assets/themes/haven.webp",
+    "name": "Haven"
+  },
+  {
     "repo": "https://github.com/randallyash/omarchy-hearthgrove-theme",
     "image": "/assets/themes/hearthgrove.webp",
     "name": "Hearthgrove"
+  },
+  {
+    "repo": "https://github.com/randallyash/omarchy-hardlight-theme",
+    "image": "/assets/themes/hardlight.webp",
+    "name": "Hardlight"
   },
   {
     "repo": "https://github.com/archer-clawbot/omarchy-hermarchy-theme",
@@ -480,9 +915,29 @@
     "name": "Hermes Blue"
   },
   {
+    "repo": "https://github.com/justinhhorner/omarchy-hero-theme",
+    "image": "/assets/themes/hero.webp",
+    "name": "Hero"
+  },
+  {
+    "repo": "https://github.com/AlxWolfenstein97/omarchy-hev-suit-theme",
+    "image": "/assets/themes/hev-suit.webp",
+    "name": "HEV Suit"
+  },
+  {
+    "repo": "https://github.com/xternal/omarchy-highland-morning",
+    "image": "/assets/themes/highland-morning.webp",
+    "name": "Highland Morning"
+  },
+  {
     "repo": "https://github.com/OldJobobo/omarchy-hinterlands-theme",
     "image": "/assets/themes/hinterlands.webp",
     "name": "Hinterlands"
+  },
+  {
+    "repo": "https://github.com/keylimesoda/omarchy-ibm-ansi",
+    "image": "/assets/themes/ibm-ansi.webp",
+    "name": "IBM ANSI"
   },
   {
     "repo": "https://github.com/RiO7MAKK3R/omarchy-infernium-dark-theme",
@@ -500,9 +955,24 @@
     "name": "Inky Pinky"
   },
   {
+    "repo": "https://github.com/Benadict-Git/omarchy-iron-man-theme",
+    "image": "/assets/themes/iron-man.webp",
+    "name": "Iron Man"
+  },
+  {
     "repo": "https://github.com/ciancomerford21-spec/omarchy-itachi-theme",
     "image": "/assets/themes/itachi.webp",
     "name": "Itachi"
+  },
+  {
+    "repo": "https://github.com/rafalyovson/omarchy-jade-crane-dark-theme",
+    "image": "/assets/themes/jade-crane-dark.webp",
+    "name": "Jade Crane Dark"
+  },
+  {
+    "repo": "https://github.com/rafalyovson/omarchy-jade-crane-light-theme",
+    "image": "/assets/themes/jade-crane-light.webp",
+    "name": "Jade Crane Light"
   },
   {
     "repo": "https://github.com/devgtv/omarchy-japan-night-theme",
@@ -510,9 +980,49 @@
     "name": "Japan Night"
   },
   {
+    "repo": "https://github.com/chrisduvillard/omarchy-jungle-theme",
+    "image": "/assets/themes/jungle.webp",
+    "name": "Jungle"
+  },
+  {
+    "repo": "https://github.com/huyhuyhuy8s/omarchy-kda-firestarter-theme",
+    "image": "/assets/themes/kda-firestarter.webp",
+    "name": "KDA Firestarter"
+  },
+  {
+    "repo": "https://github.com/J-V-Studios/omarchy-kelp-theme",
+    "image": "/assets/themes/kelp.webp",
+    "name": "Kelp"
+  },
+  {
+    "repo": "https://github.com/AlxWolfenstein97/omarchy-killer-instinct-theme",
+    "image": "/assets/themes/killer-instinct.webp",
+    "name": "Killer Instinct"
+  },
+  {
+    "repo": "https://github.com/othavi0/omarchy-kirisame-theme",
+    "image": "/assets/themes/kirisame.webp",
+    "name": "Kirisame"
+  },
+  {
+    "repo": "https://github.com/dalejandrot/omarchy-kokaku-theme",
+    "image": "/assets/themes/kokaku.webp",
+    "name": "Kokaku"
+  },
+  {
+    "repo": "https://github.com/ja-818/omarchy-kokirish-theme",
+    "image": "/assets/themes/kokirish.webp",
+    "name": "Kokirish"
+  },
+  {
     "repo": "https://github.com/Anhelm01/omarchy-kupola-theme",
     "image": "/assets/themes/kupola.webp",
     "name": "Kupola"
+  },
+  {
+    "repo": "https://github.com/L0nE-F0x/omarchy-kyuubi-theme",
+    "image": "/assets/themes/kyuubi.webp",
+    "name": "Kyuubi"
   },
   {
     "repo": "https://github.com/thisisgm/omarchy-lamplight-theme",
@@ -525,14 +1035,59 @@
     "name": "Lawson Night"
   },
   {
+    "repo": "https://github.com/LioHeimberg/omarchy-lcars-theme",
+    "image": "/assets/themes/lcars.webp",
+    "name": "LCARS"
+  },
+  {
+    "repo": "https://github.com/l1secx/linuxing-max",
+    "image": "/assets/themes/linuxing-max.webp",
+    "name": "Linuxing Max"
+  },
+  {
+    "repo": "https://github.com/dmcarrington/omarchy-liverpool-theme",
+    "image": "/assets/themes/liverpool.webp",
+    "name": "Liverpool"
+  },
+  {
     "repo": "https://github.com/leaflessbranch/omarchy-living-ink-theme",
     "image": "/assets/themes/living-ink.webp",
     "name": "Living Ink"
   },
   {
+    "repo": "https://github.com/kyryl-bogach/omarchy-luna-xp-theme",
+    "image": "/assets/themes/luna-xp.webp",
+    "name": "Luna XP"
+  },
+  {
+    "repo": "https://github.com/DR0P-database/omarchy-lunar-graphite-theme",
+    "image": "/assets/themes/lunar-graphite.webp",
+    "name": "Lunar Graphite (NieR:Automata)"
+  },
+  {
+    "repo": "https://github.com/phuclh/omarchy-lawson-morning-theme",
+    "image": "/assets/themes/lawson-morning.webp",
+    "name": "Lawson Morning"
+  },
+  {
+    "repo": "https://github.com/Assem130/omarchy-macos-tahoe-dark-theme",
+    "image": "/assets/themes/macos-tahoe-dark.webp",
+    "name": "macOS Tahoe Dark"
+  },
+  {
+    "repo": "https://github.com/Assem130/omarchy-macos-tahoe-light-theme",
+    "image": "/assets/themes/macos-tahoe-light.webp",
+    "name": "macOS Tahoe Light"
+  },
+  {
     "repo": "https://github.com/ItsABigIgloo/omarchy-mapquest-theme",
     "image": "/assets/themes/map-quest.webp",
     "name": "Map Quest"
+  },
+  {
+    "repo": "https://github.com/leolimasnts/Maplemarchy",
+    "image": "/assets/themes/maplemarchy.webp",
+    "name": "Maplemarchy"
   },
   {
     "repo": "https://github.com/steve-lohmeyer/omarchy-mars-theme",
@@ -550,14 +1105,44 @@
     "name": "TheMatrix"
   },
   {
+    "repo": "https://github.com/sazardev/omarchy-mecha-green-theme",
+    "image": "/assets/themes/mecha-green.webp",
+    "name": "Mecha Green"
+  },
+  {
+    "repo": "https://github.com/sazardev/omarchy-mecha-green-light-theme",
+    "image": "/assets/themes/mecha-green-light.webp",
+    "name": "Mecha Green Light"
+  },
+  {
     "repo": "https://github.com/HANCORE-linux/omarchy-mechanoonna-theme",
     "image": "/assets/themes/mechanoonna.webp",
     "name": "Mechanoonna"
   },
   {
+    "repo": "https://github.com/xvvhang/omarchy-melange-dark-theme",
+    "image": "/assets/themes/melange-dark.webp",
+    "name": "Melange Dark"
+  },
+  {
+    "repo": "https://github.com/xvvhang/omarchy-melange-light-theme",
+    "image": "/assets/themes/melange-light.webp",
+    "name": "Melange Light"
+  },
+  {
+    "repo": "https://github.com/hanakin/omarchy-miami-wind-theme",
+    "image": "/assets/themes/miami-wind.webp",
+    "name": "Miami Wind"
+  },
+  {
     "repo": "https://github.com/iamtiagomadeira/omarchy-metal-garurumon-theme",
     "image": "/assets/themes/metal-garurumon.webp",
     "name": "Metal Garurumon"
+  },
+  {
+    "repo": "https://github.com/AlxWolfenstein97/omarchy-metal-gear-rising-theme",
+    "image": "/assets/themes/metal-gear-rising.webp",
+    "name": "Metal Gear Rising"
   },
   {
     "repo": "https://github.com/JaxonWright/omarchy-midnight-theme",
@@ -570,9 +1155,19 @@
     "name": "Milky Matcha"
   },
   {
+    "repo": "https://github.com/mosestyrone616/omarchy-minecraft-theme",
+    "image": "/assets/themes/minecraft.webp",
+    "name": "Minecraft"
+  },
+  {
     "repo": "https://github.com/davydotcom/omarchy-mini-jcw-theme",
     "image": "/assets/themes/mini-jcw.webp",
     "name": "Mini Jcw"
+  },
+  {
+    "repo": "https://github.com/athoulmuwafiq/omarchy-minimalist-theme",
+    "image": "/assets/themes/minimalist.webp",
+    "name": "Minimalist"
   },
   {
     "repo": "https://github.com/codingquark/omarchy-modus-operandi-theme",
@@ -585,6 +1180,11 @@
     "name": "Modus Vivendi"
   },
   {
+    "repo": "https://github.com/philippe-nougaillon/omarchy-mondrian-theme",
+    "image": "/assets/themes/mondrian.webp",
+    "name": "Mondrian"
+  },
+  {
     "repo": "https://github.com/Swarnim114/omarchy-monochrome-theme",
     "image": "/assets/themes/monochrome.webp",
     "name": "Monochrome"
@@ -595,14 +1195,49 @@
     "name": "Monokai"
   },
   {
+    "repo": "https://github.com/jaapie/omarchy-monokai-gradient-theme",
+    "image": "/assets/themes/monokai-gradient.webp",
+    "name": "Monokai Gradient"
+  },
+  {
+    "repo": "https://github.com/jaapie/omarchy-monokai-gradient-light-theme",
+    "image": "/assets/themes/monokai-gradient-light.webp",
+    "name": "Monokai Gradient Light"
+  },
+  {
     "repo": "https://github.com/HANCORE-linux/omarchy-moodpeak-theme",
     "image": "/assets/themes/moodpeak.webp",
     "name": "Moodpeak"
   },
   {
+    "repo": "https://github.com/saiddis/omarchy-moonfly-theme",
+    "image": "/assets/themes/moonfly.webp",
+    "name": "Moonfly"
+  },
+  {
+    "repo": "https://github.com/erikrjohansson/omarchy-motion-blur-theme",
+    "image": "/assets/themes/motion-blur.webp",
+    "name": "Motion Blur"
+  },
+  {
+    "repo": "https://github.com/Amos-Huckleberry/omarchy-mount-rushmore-of-wrestling-theme",
+    "image": "/assets/themes/mount-rushmore-of-wrestling.webp",
+    "name": "Mount Rushmore Of Wrestling"
+  },
+  {
     "repo": "https://github.com/jeremydixon22/omarchy-multi-million-theme",
     "image": "/assets/themes/multi-million.webp",
     "name": "Multi-Million"
+  },
+  {
+    "repo": "https://github.com/mscurtescu/omarchy-munch-solen-dark-theme",
+    "image": "/assets/themes/munch-solen-dark.webp",
+    "name": "Munch Solen Dark"
+  },
+  {
+    "repo": "https://github.com/mscurtescu/omarchy-munch-solen-light-theme",
+    "image": "/assets/themes/munch-solen-light.webp",
+    "name": "Munch Solen Light"
   },
   {
     "repo": "https://github.com/somerocketeer/omarchy-nagai-poolside-theme",
@@ -625,6 +1260,11 @@
     "name": "Neo Sploosh"
   },
   {
+    "repo": "https://github.com/ggregoro/omarchy-neon-crossing-theme",
+    "image": "/assets/themes/neon-crossing.webp",
+    "name": "Neon Crossing"
+  },
+  {
     "repo": "https://github.com/daniel-felipe/omarchy-neon-dusk-theme",
     "image": "/assets/themes/neon-dusk.webp",
     "name": "Neon Dusk"
@@ -633,6 +1273,11 @@
     "repo": "https://github.com/leaflessbranch/omarchy-neon-fossil-theme",
     "image": "/assets/themes/neon-fossil.webp",
     "name": "Neon Fossil"
+  },
+  {
+    "repo": "https://github.com/egulay/neon-foundry",
+    "image": "/assets/themes/neon-foundry.webp",
+    "name": "Neon Foundry"
   },
   {
     "repo": "https://github.com/RiO7MAKK3R/omarchy-neovoid-theme",
@@ -655,6 +1300,21 @@
     "name": "NES"
   },
   {
+    "repo": "https://github.com/Prof-bilal/omarchy-neural-noir",
+    "image": "/assets/themes/neural-noir.webp",
+    "name": "Neural Noir"
+  },
+  {
+    "repo": "https://github.com/spacerodent/night-city",
+    "image": "/assets/themes/night-city.webp",
+    "name": "Night City"
+  },
+  {
+    "repo": "https://github.com/othavi0/omarchy-noctua-theme",
+    "image": "/assets/themes/noctua.webp",
+    "name": "Noctua"
+  },
+  {
     "repo": "https://github.com/tahadx/omarchy-noir-theme",
     "image": "/assets/themes/noir.webp",
     "name": "Noir"
@@ -665,9 +1325,59 @@
     "name": "Noir Dawn"
   },
   {
+    "repo": "https://github.com/Z1Z0R/omarchy-nordic-nightfall-theme",
+    "image": "/assets/themes/nordic-nightfall.webp",
+    "name": "Nordic Nightfall"
+  },
+  {
+    "repo": "https://github.com/lookiyam-94/omarchy-nothing-theme",
+    "image": "/assets/themes/nothing.webp",
+    "name": "Nothing"
+  },
+  {
+    "repo": "https://github.com/xvvhang/omarchy-nothing-dark-theme",
+    "image": "/assets/themes/nothing-dark.webp",
+    "name": "Nothing Dark"
+  },
+  {
+    "repo": "https://github.com/xvvhang/omarchy-nothing-light-theme",
+    "image": "/assets/themes/nothing-light.webp",
+    "name": "Nothing Light"
+  },
+  {
     "repo": "https://github.com/HalmyLyseas/omarchy-nujabes-theme",
     "image": "/assets/themes/nujabes.webp",
     "name": "Nujabes"
+  },
+  {
+    "repo": "https://github.com/JB3AZ/omarchy-november-theme",
+    "image": "/assets/themes/november.webp",
+    "name": "November"
+  },
+  {
+    "repo": "https://github.com/mlive1992/omarchy-null-theme",
+    "image": "/assets/themes/null.webp",
+    "name": "Null"
+  },
+  {
+    "repo": "https://github.com/ismailytics/nycarchy",
+    "image": "/assets/themes/nycarchy.webp",
+    "name": "Nycarchy"
+  },
+  {
+    "repo": "https://github.com/Orrok/omarchy-nz-forest-theme",
+    "image": "/assets/themes/nz-forest.webp",
+    "name": "NZ Forest"
+  },
+  {
+    "repo": "https://github.com/Orrok/omarchy-nz-mountains-and-lakes-theme",
+    "image": "/assets/themes/nz-mountains-and-lakes.webp",
+    "name": "NZ Mountains and Lakes"
+  },
+  {
+    "repo": "https://github.com/ramaanindyaa/omarchy-obsidian-veil-theme",
+    "image": "/assets/themes/obsidian-veil.webp",
+    "name": "Obsidian Veil"
   },
   {
     "repo": "https://github.com/EF-Code/omarchy-oligarchy-theme",
@@ -675,9 +1385,19 @@
     "name": "Oligarchy"
   },
   {
+    "repo": "https://github.com/JeanpiDev/omarchy-olympus-theme",
+    "image": "/assets/themes/olympus.webp",
+    "name": "Olympus"
+  },
+  {
     "repo": "https://github.com/RiO7MAKK3R/omarchy-omacarchy-theme",
     "image": "/assets/themes/omacarchy.webp",
     "name": "Omacarchy"
+  },
+  {
+    "repo": "https://github.com/rogunlimited-hub/omarchy-omadore-64-theme",
+    "image": "/assets/themes/omadore-64.webp",
+    "name": "Omadore 64"
   },
   {
     "repo": "https://github.com/brianblakely/omarchy-omaled-theme",
@@ -685,9 +1405,34 @@
     "name": "OmaLED"
   },
   {
+    "repo": "https://github.com/tonydeagle/omarchy-omarchmas-theme",
+    "image": "/assets/themes/omarchmas.webp",
+    "name": "Omarchmas"
+  },
+  {
+    "repo": "https://github.com/itsMattGuenther/omarchy-omarchy-raiders-theme",
+    "image": "/assets/themes/omarchy-raiders.webp",
+    "name": "Omarchy Raiders"
+  },
+  {
+    "repo": "https://github.com/itsMattGuenther/omarchy-omarchy-things-theme",
+    "image": "/assets/themes/omarchy-things.webp",
+    "name": "Omarchy Things"
+  },
+  {
+    "repo": "https://github.com/D-Molohon/omarchy-omasim-theme",
+    "image": "/assets/themes/omasim.webp",
+    "name": "Omasim"
+  },
+  {
     "repo": "https://github.com/0x1ocean/omarchy-omatrix-theme",
     "image": "/assets/themes/omatrix.webp",
     "name": "Omatrix"
+  },
+  {
+    "repo": "https://github.com/rogunlimited-hub/omarchy-omiga-500-theme",
+    "image": "/assets/themes/omiga-500.webp",
+    "name": "Omiga 500"
   },
   {
     "repo": "https://github.com/joaopinto15/omarchy-one-dark-theme",
@@ -700,14 +1445,34 @@
     "name": "One Dark Pro"
   },
   {
+    "repo": "https://github.com/AlxWolfenstein97/omarchy-operation-galuga-theme",
+    "image": "/assets/themes/operation-galuga.webp",
+    "name": "Operation Galuga"
+  },
+  {
+    "repo": "https://github.com/AnoopLamba/omarchy-osaka-tree-theme",
+    "image": "/assets/themes/osaka-tree.webp",
+    "name": "Osaka Tree"
+  },
+  {
     "repo": "https://github.com/simoz/omarchy-outpost-theme",
     "image": "/assets/themes/outpost.webp",
     "name": "Outpost"
   },
   {
+    "repo": "https://github.com/ggregoro/onyx",
+    "image": "/assets/themes/onyx.webp",
+    "name": "Onyx"
+  },
+  {
     "repo": "https://github.com/HANCORE-linux/omarchy-oxocarbon-theme",
     "image": "/assets/themes/oxo-carbon.webp",
     "name": "Oxo Carbon"
+  },
+  {
+    "repo": "https://github.com/itsMattGuenther/omarchy-ozark-theme",
+    "image": "/assets/themes/ozark.webp",
+    "name": "Ozark"
   },
   {
     "repo": "https://github.com/c0ze/omarchy-pagan-theme",
@@ -720,14 +1485,54 @@
     "name": "Pandora"
   },
   {
+    "repo": "https://github.com/papyrus448/omarchy-papyrus-islands",
+    "image": "/assets/themes/papyrus-islands.webp",
+    "name": "Papyrus Islands"
+  },
+  {
+    "repo": "https://github.com/EmoStomper/omarchy-paradise-theme",
+    "image": "/assets/themes/paradise.webp",
+    "name": "Paradise"
+  },
+  {
+    "repo": "https://github.com/maospy/omarchy-paraguay",
+    "image": "/assets/themes/paraguay.webp",
+    "name": "Paraguay"
+  },
+  {
     "repo": "https://github.com/Haflier/omarchy-pathos-theme",
     "image": "/assets/themes/pathos.webp",
     "name": "Pathos"
   },
   {
+    "repo": "https://github.com/Binz120/peacock",
+    "image": "/assets/themes/peacock.webp",
+    "name": "Peacock"
+  },
+  {
+    "repo": "https://github.com/ottojimb/omarchy-peacocks-in-space-theme",
+    "image": "/assets/themes/peacocks-in-space.webp",
+    "name": "Peacocks in Space"
+  },
+  {
+    "repo": "https://github.com/ottojimb/omarchy-peacocks-in-space-contrast-theme",
+    "image": "/assets/themes/peacocks-in-space-contrast.webp",
+    "name": "Peacocks in Space Contrast"
+  },
+  {
+    "repo": "https://github.com/ottojimb/omarchy-peacocks-in-space-light-theme",
+    "image": "/assets/themes/peacocks-in-space-light.webp",
+    "name": "Peacocks in Space Light"
+  },
+  {
     "repo": "https://github.com/r-bart/omarchy-periphery-theme",
     "image": "/assets/themes/periphery.webp",
     "name": "Periphery"
+  },
+  {
+    "repo": "https://github.com/sam-f-gh/omarchy-pieta-theme",
+    "image": "/assets/themes/pieta.webp",
+    "name": "Pieta"
   },
   {
     "repo": "https://github.com/bjarneo/omarchy-pina-theme",
@@ -745,9 +1550,19 @@
     "name": "Pripyat"
   },
   {
+    "repo": "https://github.com/BrunooMoniz/omarchy-pomarchy-theme",
+    "image": "/assets/themes/pomarchy.webp",
+    "name": "Pomarchy"
+  },
+  {
     "repo": "https://github.com/BrunooMoniz/omarchy-pomarchy-escuro-theme",
     "image": "/assets/themes/pomarchy-escuro.webp",
     "name": "Pomarchy Escuro"
+  },
+  {
+    "repo": "https://github.com/jennabrinning/omarchy-pocket-planet-theme",
+    "image": "/assets/themes/pocket-planet.webp",
+    "name": "Pocket Planet"
   },
   {
     "repo": "https://github.com/bjarneo/omarchy-pulsar-theme",
@@ -770,6 +1585,16 @@
     "name": "Q2DM1"
   },
   {
+    "repo": "https://github.com/xguot/omarchy-qianli-theme",
+    "image": "/assets/themes/qianli.webp",
+    "name": "Qianli"
+  },
+  {
+    "repo": "https://github.com/r-bart/omarchy-quattrocento-theme",
+    "image": "/assets/themes/quattrocento.webp",
+    "name": "Quattrocento"
+  },
+  {
     "repo": "https://github.com/r-bart/omarchy-quattrocento-light-theme",
     "image": "/assets/themes/quattrocento-light.webp",
     "name": "Quattrocento Light"
@@ -778,6 +1603,16 @@
     "repo": "https://github.com/Ahmed-Sinkeat/omarchy-quicksilver-theme",
     "image": "/assets/themes/quicksilver.webp",
     "name": "Quicksilver"
+  },
+  {
+    "repo": "https://github.com/avinashjoshi/omarchy-quiet-galaxy-theme",
+    "image": "/assets/themes/quiet-galaxy.webp",
+    "name": "Quiet Galaxy"
+  },
+  {
+    "repo": "https://github.com/itscallssh/omarchy-rainshift-theme",
+    "image": "/assets/themes/rainshift.webp",
+    "name": "Rain Shift"
   },
   {
     "repo": "https://github.com/atif-1402/omarchy-rainynight-theme",
@@ -790,6 +1625,21 @@
     "name": "Red Monarch"
   },
   {
+    "repo": "https://github.com/NotProniss/reds-not-dead",
+    "image": "/assets/themes/reds-not-dead.webp",
+    "name": "Reds Not Dead"
+  },
+  {
+    "repo": "https://github.com/andybarilla/omarchy-retro-74-theme",
+    "image": "/assets/themes/retro-74.webp",
+    "name": "Retro 74"
+  },
+  {
+    "repo": "https://github.com/OldJobobo/omarchy-retro-82-theme",
+    "image": "/assets/themes/retro-82.webp",
+    "name": "Retro 82"
+  },
+  {
     "repo": "https://github.com/ferlemes/omarchy-red-pill-theme",
     "image": "/assets/themes/red-pill.webp",
     "name": "Red Pill"
@@ -800,14 +1650,39 @@
     "name": "Retro Bloom"
   },
   {
+    "repo": "https://github.com/gtanner/omarchy-retroc64-theme",
+    "image": "/assets/themes/retro-c64.webp",
+    "name": "RetroC64"
+  },
+  {
     "repo": "https://github.com/rondilley/omarchy-retropc-theme",
     "image": "/assets/themes/retropc.webp",
     "name": "RetroPC"
   },
   {
+    "repo": "https://github.com/IlTere/omarchy-rgb-bubble-theme",
+    "image": "/assets/themes/rgb-bubble.webp",
+    "name": "RGB Bubble"
+  },
+  {
+    "repo": "https://github.com/Gleasonmt/omarchy-ringside-royalty-theme",
+    "image": "/assets/themes/ringside-royalty.webp",
+    "name": "Ringside Royalty"
+  },
+  {
+    "repo": "https://github.com/thiagoladeira/omarchy-rio-night-theme",
+    "image": "/assets/themes/rio-night.webp",
+    "name": "Rio Night"
+  },
+  {
     "repo": "https://github.com/brokkoli71/omarchy-ristretto-light-theme",
     "image": "/assets/themes/ristretto-light.webp",
     "name": "Ristretto Light"
+  },
+  {
+    "repo": "https://github.com/IM0001GT/omarchy-roadster-theme",
+    "image": "/assets/themes/roadster.webp",
+    "name": "Roadster"
   },
   {
     "repo": "https://github.com/IM0001GT/omarchy-roadster-dark-theme",
@@ -818,6 +1693,16 @@
     "repo": "https://github.com/robzolkos/omarchy-robzee84-theme",
     "image": "/assets/themes/robzee84.webp",
     "name": "RobZee84"
+  },
+  {
+    "repo": "https://github.com/42lizard/omarchy-roots-reggae-theme",
+    "image": "/assets/themes/roots-reggae.webp",
+    "name": "Roots Reggae"
+  },
+  {
+    "repo": "https://github.com/whelanh/omarchy-rosary-theme",
+    "image": "/assets/themes/rosary.webp",
+    "name": "Rosary"
   },
   {
     "repo": "https://github.com/guilhermetk/omarchy-rose-pine-dark",
@@ -835,9 +1720,19 @@
     "name": "Rose of Dune"
   },
   {
+    "repo": "https://github.com/vlaktaks/rundfunk",
+    "image": "/assets/themes/rundfunk.webp",
+    "name": "Rundfunk"
+  },
+  {
     "repo": "https://github.com/HANCORE-linux/omarchy-ryu-theme",
     "image": "/assets/themes/ryu.webp",
     "name": "Ryu"
+  },
+  {
+    "repo": "https://github.com/Saimper/omarchy-saimper-glass-theme",
+    "image": "/assets/themes/saimper-glass.webp",
+    "name": "Saimper Glass"
   },
   {
     "repo": "https://github.com/bjarneo/omarchy-sakura-theme",
@@ -855,6 +1750,11 @@
     "name": "Saga"
   },
   {
+    "repo": "https://github.com/YassineSawahi/omarchy-sandstone-dark-theme",
+    "image": "/assets/themes/sandstone-dark.webp",
+    "name": "Sandstone Dark"
+  },
+  {
     "repo": "https://github.com/majesticio/omarchy-santa-fe-theme",
     "image": "/assets/themes/santa-fe.webp",
     "name": "Santa Fe"
@@ -867,12 +1767,37 @@
   {
     "repo": "https://github.com/ElijahL/omarchy-saule-theme",
     "image": "/assets/themes/saule.webp",
-    "name": "Säule"
+    "name": "S\u00e4ule"
+  },
+  {
+    "repo": "https://github.com/Minihercules317/omarchy-scuderia-theme",
+    "image": "/assets/themes/scuderia.webp",
+    "name": "Scuderia"
   },
   {
     "repo": "https://github.com/HANCORE-linux/omarchy-shadesofjade-theme",
     "image": "/assets/themes/shades-of-jade.webp",
     "name": "Shades of Jade"
+  },
+  {
+    "repo": "https://github.com/rwanglq-ctrl/omarchy-shanghai-night-theme",
+    "image": "/assets/themes/shanghai-night.webp",
+    "name": "Shanghai Night"
+  },
+  {
+    "repo": "https://github.com/vispobish01-netizen/omarchy-shadow-theme",
+    "image": "/assets/themes/shadow.webp",
+    "name": "Shadow"
+  },
+  {
+    "repo": "https://github.com/rwanglq-ctrl/omarchy-shanxi-theme",
+    "image": "/assets/themes/shanxi.webp",
+    "name": "Shanxi"
+  },
+  {
+    "repo": "https://github.com/Madhukumar511/omarchy-shinsekai-theme",
+    "image": "/assets/themes/shinsekai.webp",
+    "name": "Shinsekai"
   },
   {
     "repo": "https://github.com/arsh240311/omarchy-silver-phantom",
@@ -885,9 +1810,19 @@
     "name": "Singularity"
   },
   {
+    "repo": "https://github.com/Minihercules317/omarchy-skyrim-theme",
+    "image": "/assets/themes/skyrim.webp",
+    "name": "Skyrim"
+  },
+  {
     "repo": "https://github.com/TyRichards/omarchy-space-monkey-theme/",
     "image": "/assets/themes/space-monkey.webp",
     "name": "Space Monkey"
+  },
+  {
+    "repo": "https://github.com/qempexe/omarchy-spectral-theme/",
+    "image": "/assets/themes/spectral.webp",
+    "name": "Spectral"
   },
   {
     "repo": "https://github.com/WhiskeyTangoFussell/omarchy-spectrum-theme",
@@ -903,6 +1838,11 @@
     "repo": "https://github.com/ankur311sudo/snow_black",
     "image": "/assets/themes/snow-black.webp",
     "name": "Snow Black"
+  },
+  {
+    "repo": "https://github.com/michtesar/omarchy-socrates-theme",
+    "image": "/assets/themes/socrates.webp",
+    "name": "Socrates"
   },
   {
     "repo": "https://github.com/leaflessbranch/omarchy-solar-relic-theme",
@@ -925,9 +1865,44 @@
     "name": "Solarized Osaka"
   },
   {
+    "repo": "https://github.com/isti2415/omarchy-sorbet-noir-theme",
+    "image": "/assets/themes/sorbet-noir.webp",
+    "name": "Sorbet Noir"
+  },
+  {
+    "repo": "https://github.com/YassineSawahi/omarchy-sovereign-theme",
+    "image": "/assets/themes/sovereign.webp",
+    "name": "Sovereign"
+  },
+  {
     "repo": "https://github.com/SirJul1337/omarchy-spring-theme",
     "image": "/assets/themes/spring.webp",
     "name": "Spring"
+  },
+  {
+    "repo": "https://github.com/stevederico/omarchy-space-theme",
+    "image": "/assets/themes/space.webp",
+    "name": "Space"
+  },
+  {
+    "repo": "https://github.com/anmolsharma152/omarchy-space-marine-theme",
+    "image": "/assets/themes/space-marine.webp",
+    "name": "Space Marine"
+  },
+  {
+    "repo": "https://github.com/jstxn/omarchy-stable-dark-theme",
+    "image": "/assets/themes/stable-dark.webp",
+    "name": "Stable Dark"
+  },
+  {
+    "repo": "https://github.com/jstxn/omarchy-stable-light-theme",
+    "image": "/assets/themes/stable-light.webp",
+    "name": "Stable Light"
+  },
+  {
+    "repo": "https://github.com/vwillcox/omarchy-stargate-sg1-theme",
+    "image": "/assets/themes/stargate-sg1.webp",
+    "name": "Stargate SG-1"
   },
   {
     "repo": "https://github.com/juangalt/omarchy-starry-night-theme",
@@ -940,9 +1915,34 @@
     "name": "Starsend"
   },
   {
+    "repo": "https://github.com/sam-f-gh/omarchy-stella-maris-theme",
+    "image": "/assets/themes/stella-maris.webp",
+    "name": "Stella Maris"
+  },
+  {
     "repo": "https://github.com/hammwl55-creator/omarchy-sticker-bomarchy-theme",
     "image": "/assets/themes/sticker-bomarchy.webp",
     "name": "StIcKeR bOmArChY"
+  },
+  {
+    "repo": "https://github.com/AlxWolfenstein97/omarchy-street-fighter-6-theme",
+    "image": "/assets/themes/street-fighter-6.webp",
+    "name": "Street Fighter 6"
+  },
+  {
+    "repo": "https://github.com/cbeaujoin/omarchy-stuck-in-customs-theme",
+    "image": "/assets/themes/stuck-in-customs.webp",
+    "name": "Stuck In Customs"
+  },
+  {
+    "repo": "https://github.com/sgt-nylle/omarchy-sub-theme",
+    "image": "/assets/themes/sub.webp",
+    "name": "Sub"
+  },
+  {
+    "repo": "https://github.com/Giposfila/omarchy-sunbringer-theme",
+    "image": "/assets/themes/sunbringer.webp",
+    "name": "Sunbringer"
   },
   {
     "repo": "https://github.com/rondilley/omarchy-sunset-theme",
@@ -975,9 +1975,19 @@
     "name": "Temerald"
   },
   {
+    "repo": "https://github.com/parker-brown-family/omarchy-terminal-delight-theme",
+    "image": "/assets/themes/terminal-delight.webp",
+    "name": "Terminal Delight"
+  },
+  {
     "repo": "https://github.com/benwillems/omarchy-terminator-theme",
     "image": "/assets/themes/terminator.webp",
     "name": "Terminator"
+  },
+  {
+    "repo": "https://github.com/AlxWolfenstein97/omarchy-terminator-2d-no-fate-theme",
+    "image": "/assets/themes/terminator-2d-no-fate.webp",
+    "name": "Terminator 2D: NO FATE"
   },
   {
     "repo": "https://github.com/r-bart/omarchy-terminus-theme",
@@ -985,9 +1995,39 @@
     "name": "Terminus"
   },
   {
+    "repo": "https://github.com/qempexe/omarchy-terra-theme",
+    "image": "/assets/themes/terra.webp",
+    "name": "Terra"
+  },
+  {
+    "repo": "https://github.com/xvvhang/omarchy-tesla-roadster-theme",
+    "image": "/assets/themes/tesla-roadster.webp",
+    "name": "Tesla Roadster"
+  },
+  {
+    "repo": "https://github.com/GazzasaurusRex/omarchy-hive-theme",
+    "image": "/assets/themes/the-hive.webp",
+    "name": "The Hive"
+  },
+  {
     "repo": "https://github.com/leaflessbranch/omarchy-the-impossible-hotel-theme",
     "image": "/assets/themes/the-impossible-hotel.webp",
     "name": "The Impossible Hotel"
+  },
+  {
+    "repo": "https://github.com/c0ze/omarchy-the-seventh-shadow-theme",
+    "image": "/assets/themes/the-seventh-shadow.webp",
+    "name": "The Seventh Shadow"
+  },
+  {
+    "repo": "https://github.com/eliasib13/omarchy-the-slow-rush-theme",
+    "image": "/assets/themes/the-slow-rush.webp",
+    "name": "The Slow Rush"
+  },
+  {
+    "repo": "https://github.com/AlxWolfenstein97/omarchy-stanley-parable-theme",
+    "image": "/assets/themes/stanley-parable.webp",
+    "name": "The Stanley Parable"
   },
   {
     "repo": "https://github.com/lexeko/omarchy-tokyo-day-theme",
@@ -1000,9 +2040,24 @@
     "name": "Tokyo Night OLED"
   },
   {
+    "repo": "https://github.com/ramaanindyaa/omarchy-tron-grid-theme",
+    "image": "/assets/themes/tron-grid.webp",
+    "name": "Tron Grid"
+  },
+  {
+    "repo": "https://github.com/Murillofilho86/omarchy-tron-the-legacy-theme",
+    "image": "/assets/themes/tron-the-legacy.webp",
+    "name": "Tron The Legacy"
+  },
+  {
     "repo": "https://github.com/simoz/omarchy-turner-theme",
     "image": "/assets/themes/turner.webp",
     "name": "Turner"
+  },
+  {
+    "repo": "https://github.com/d34dh0r53/omarchy-tux-ninja-theme",
+    "image": "/assets/themes/tux-ninja.webp",
+    "name": "Tux Ninja"
   },
   {
     "repo": "https://github.com/leonardobetti/omarchy-tycho",
@@ -1010,9 +2065,29 @@
     "name": "Tycho"
   },
   {
+    "repo": "https://github.com/AlxWolfenstein97/omarchy-ultra-street-fighter-iv-theme",
+    "image": "/assets/themes/ultra-street-fighter-iv.webp",
+    "name": "Ultra Street Fighter IV"
+  },
+  {
+    "repo": "https://github.com/Binz120/umbrae",
+    "image": "/assets/themes/umbrae.webp",
+    "name": "Umbrae"
+  },
+  {
     "repo": "https://github.com/mmilei/omarchy-unit-eva-001-theme",
     "image": "/assets/themes/unit-eva-001.webp",
     "name": "Unit-EVA-001"
+  },
+  {
+    "repo": "https://github.com/itscallssh/omarchy-urushi-theme",
+    "image": "/assets/themes/urushi.webp",
+    "name": "Urushi"
+  },
+  {
+    "repo": "https://github.com/stevederico/omarchy-usa-theme",
+    "image": "/assets/themes/usa.webp",
+    "name": "USA"
   },
   {
     "repo": "https://github.com/OldJobobo/omarchy-waffle-cat-theme",
@@ -1030,6 +2105,11 @@
     "name": "White Gold"
   },
   {
+    "repo": "https://github.com/cycclon/omarchy-white-rabbit-theme",
+    "image": "/assets/themes/white-rabbit.webp",
+    "name": "White Rabbit"
+  },
+  {
     "repo": "https://github.com/oldjobobo/omarchy-windows-dark-mode-theme",
     "image": "/assets/themes/windows-dark-mode.webp",
     "name": "Windows Dark Mode"
@@ -1038,6 +2118,11 @@
     "repo": "https://github.com/chipkoziara/omarchy-winslow-theme",
     "image": "/assets/themes/winslow.webp",
     "name": "Winslow"
+  },
+  {
+    "repo": "https://github.com/rwanglq-ctrl/omarchy-wuxia-night-theme",
+    "image": "/assets/themes/wuxia-night.webp",
+    "name": "Wuxia Night"
   },
   {
     "repo": "https://github.com/ManogyaDahal/omarchy-vague-theme",
@@ -1070,14 +2155,39 @@
     "name": "Vesper"
   },
   {
+    "repo": "https://github.com/This-Is-NPC/omarchy-vesperas-theme",
+    "image": "/assets/themes/vesperas.webp",
+    "name": "V\u00e9speras"
+  },
+  {
     "repo": "https://github.com/tahayvr/omarchy-vhs80-theme",
     "image": "/assets/themes/vhs-80.webp",
     "name": "VHS 80"
   },
   {
+    "repo": "https://github.com/jlopezlira/omarchy-vice-afterglow-theme",
+    "image": "/assets/themes/vice-afterglow.webp",
+    "name": "Vice Afterglow"
+  },
+  {
+    "repo": "https://github.com/p3lusa/video-wallpaper",
+    "image": "/assets/themes/video-wallpaper.webp",
+    "name": "Video Wallpaper"
+  },
+  {
+    "repo": "https://github.com/42lizard/omarchy-vienna-theme",
+    "image": "/assets/themes/vienna.webp",
+    "name": "Vienna"
+  },
+  {
     "repo": "https://github.com/ekholme/omarchy-virginia-tech-theme",
     "image": "/assets/themes/virginia-tech.webp",
     "name": "Virginia Tech"
+  },
+  {
+    "repo": "https://github.com/ggregoro/violet-tide",
+    "image": "/assets/themes/violet-tide.webp",
+    "name": "Violet Tide"
   },
   {
     "repo": "https://github.com/vyrx-dev/omarchy-void-theme",
@@ -1093,5 +2203,280 @@
     "repo": "https://github.com/leaflessbranch/omarchy-xenobotany-lab-no-7-theme",
     "image": "/assets/themes/xenobotany-lab-no-7.webp",
     "name": "Xenobotany Lab No. 7"
+  },
+  {
+    "repo": "https://github.com/rogunlimited-hub/omarchy-xp-horizon-theme",
+    "image": "/assets/themes/xp-horizon.webp",
+    "name": "XP Horizon"
+  },
+  {
+    "repo": "https://github.com/efrenaguilar95/yorha",
+    "image": "/assets/themes/yorha.webp",
+    "name": "YoRHa"
+  },
+  {
+    "repo": "https://github.com/phuclh/omarchy-konaha-naruto-theme",
+    "image": "/assets/themes/konaha-naruto.webp",
+    "name": "Konaha Naruto"
+  },
+  {
+    "repo": "https://github.com/Eyasuk/omarchy-ethiopia-theme",
+    "image": "/assets/themes/ethiopia.webp",
+    "name": "Ethiopia"
+  },
+  {
+    "repo": "https://github.com/eliasstravik/omarchy-2049-theme",
+    "image": "/assets/themes/2049.webp",
+    "name": "2049"
+  },
+  {
+    "repo": "https://github.com/ianswope/omarchy-cherenkov-theme",
+    "image": "/assets/themes/cherenkov.webp",
+    "name": "Cherenkov"
+  },
+  {
+    "repo": "https://github.com/ckyfan89/omarchy-hacker-keycode-theme",
+    "image": "/assets/themes/hacker-keycode.webp",
+    "name": "Hacker Keycode"
+  },
+  {
+    "repo": "https://github.com/demian0311/omarchy-slate-dark-theme",
+    "image": "/assets/themes/slate-dark.webp",
+    "name": "Slate Dark"
+  },
+  {
+    "repo": "https://github.com/demian0311/omarchy-slate-light-theme",
+    "image": "/assets/themes/slate-light.webp",
+    "name": "Slate Light"
+  },
+  {
+    "repo": "https://github.com/zigmoo/omarchy-amber-console-theme",
+    "image": "/assets/themes/amber-console.webp",
+    "name": "Amber Console"
+  },
+  {
+    "repo": "https://github.com/SpendIce/omarchy-one-piece-theme",
+    "image": "/assets/themes/one-piece.webp",
+    "name": "One Piece"
+  },
+  {
+    "repo": "https://github.com/simoz/omarchy-1800-theme",
+    "image": "/assets/themes/1800.webp",
+    "name": "1800"
+  },
+  {
+    "repo": "https://github.com/simoz/omarchy-another-world-theme",
+    "image": "/assets/themes/another-world.webp",
+    "name": "Another World"
+  },
+  {
+    "repo": "https://github.com/SoujiOkita98/omarchy-kato-megumi-theme",
+    "image": "/assets/themes/kato-megumi.webp",
+    "name": "Kato Megumi"
+  },
+  {
+    "repo": "https://github.com/SoujiOkita98/omarchy-kato-megumi-dark-theme",
+    "image": "/assets/themes/kato-megumi-dark.webp",
+    "name": "Kato Megumi Dark"
+  },
+  {
+    "repo": "https://github.com/redeye1011/omarchy-the-origin-theme",
+    "image": "/assets/themes/the-origin.webp",
+    "name": "The Origin"
+  },
+  {
+    "repo": "https://github.com/dennisp80/omarchy-orion-1993-theme",
+    "image": "/assets/themes/orion-1993.webp",
+    "name": "Orion 1993"
+  },
+  {
+    "repo": "https://github.com/codereport/omarchy-yosecula-theme",
+    "image": "/assets/themes/yosecula.webp",
+    "name": "Yosecula"
+  },
+  {
+    "repo": "https://github.com/unwrap-nicolas/omarchy-dracula-soft-theme",
+    "image": "/assets/themes/dracula-soft.webp",
+    "name": "Dracula Soft"
+  },
+  {
+    "repo": "https://github.com/rwanglq-ctrl/omarchy-zhufeng-night-theme",
+    "image": "/assets/themes/zhufeng-night.webp",
+    "name": "Zhufeng Night"
+  },
+  {
+    "repo": "https://github.com/ncr/omarchy-p-bloom-theme",
+    "image": "/assets/themes/p-bloom.webp",
+    "name": "p(bloom)"
+  },
+  {
+    "repo": "https://github.com/jtreguer/omarchy-dystopia-theme",
+    "image": "/assets/themes/dystopia.webp",
+    "name": "Dystopia"
+  },
+  {
+    "repo": "https://github.com/jtreguer/omarchy-dust-storm-theme",
+    "image": "/assets/themes/dust-storm.webp",
+    "name": "Dust Storm"
+  },
+  {
+    "repo": "https://github.com/neilofneils404/omarchy-yautja-theme",
+    "image": "/assets/themes/yautja.webp",
+    "name": "Yautja"
+  },
+  {
+    "repo": "https://github.com/carloschida/omarchy-las-meninas-theme",
+    "image": "/assets/themes/las-meninas.webp",
+    "name": "Las Meninas"
+  },
+  {
+    "repo": "https://github.com/carloschida/omarchy-las-meninas-light-theme",
+    "image": "/assets/themes/las-meninas-light.webp",
+    "name": "Las Meninas Light"
+  },
+  {
+    "repo": "https://github.com/carloschida/omarchy-jardin-de-las-delicias-claro-theme",
+    "image": "/assets/themes/el-jardin-de-las-delicias-claro.webp",
+    "name": "El jard\u00edn de las delicias (claro)"
+  },
+  {
+    "repo": "https://github.com/carloschida/omarchy-jardin-de-las-delicias-oscuro-theme",
+    "image": "/assets/themes/el-jardin-de-las-delicias-oscuro.webp",
+    "name": "El jard\u00edn de las delicias (oscuro)"
+  },
+  {
+    "repo": "https://github.com/rlimberger/omarchy-sgi-irix-theme",
+    "image": "/assets/themes/sgi-irix.webp",
+    "name": "SGI Irix"
+  },
+  {
+    "repo": "https://github.com/BennetMC2/omarchy-australiana-theme",
+    "image": "/assets/themes/australiana.webp",
+    "name": "Australiana"
+  },
+  {
+    "repo": "https://github.com/MahderK/omarchy-lone-snow-theme",
+    "image": "/assets/themes/lone-snow.webp",
+    "name": "Lone Snow"
+  },
+  {
+    "repo": "https://github.com/santiagoei/omarchy-argentina",
+    "image": "/assets/themes/argentina.webp",
+    "name": "Argentina"
+  },
+  {
+    "repo": "https://github.com/santiagoei/omarchy-argentina-light",
+    "image": "/assets/themes/argentina-light.webp",
+    "name": "Argentina Light"
+  },
+  {
+    "repo": "https://github.com/Angelo-Tassi/omarchy-mycelium-theme",
+    "image": "/assets/themes/mycelium.webp",
+    "name": "Mycelium"
+  },
+  {
+    "repo": "https://github.com/bryanperdana/omarchy-hermes-black-theme",
+    "image": "/assets/themes/hermes-black.webp",
+    "name": "Hermes Black"
+  },
+  {
+    "repo": "https://github.com/mapski/omarchy-haldo-phosphor-theme",
+    "image": "/assets/themes/haldo-phosphor.webp",
+    "name": "HALDO Phosphor"
+  },
+  {
+    "repo": "https://github.com/Ninnix/omarchy-nthing-theme",
+    "image": "/assets/themes/nthing.webp",
+    "name": "Nothing"
+  },
+  {
+    "repo": "https://github.com/gustavohariel/omarchy-friday-the-13th-theme",
+    "image": "/assets/themes/friday-the-13th.webp",
+    "name": "Friday the 13th"
+  },
+  {
+    "repo": "https://github.com/AkaraChen/omarchy-vitesse-dark-theme",
+    "image": "/assets/themes/vitesse-dark.webp",
+    "name": "Vitesse Dark"
+  },
+  {
+    "repo": "https://github.com/AkaraChen/omarchy-vitesse-light-theme",
+    "image": "/assets/themes/vitesse-light.webp",
+    "name": "Vitesse Light"
+  },
+  {
+    "repo": "https://github.com/AkaraChen/omarchy-vitesse-light-soft-theme",
+    "image": "/assets/themes/vitesse-light-soft.webp",
+    "name": "Vitesse Light Soft"
+  },
+  {
+    "repo": "https://github.com/AkaraChen/omarchy-vitesse-dark-soft-theme",
+    "image": "/assets/themes/vitesse-dark-soft.webp",
+    "name": "Vitesse Dark Soft"
+  },
+  {
+    "repo": "https://github.com/AkaraChen/omarchy-vitesse-black-theme",
+    "image": "/assets/themes/vitesse-black.webp",
+    "name": "Vitesse Black"
+  },
+  {
+    "repo": "https://github.com/noisyloop/omachy-templeos-theme",
+    "image": "/assets/themes/templeos.webp",
+    "name": "TempleOS"
+  },
+  {
+    "repo": "https://github.com/dmcarrington/omarchy-i-want-to-believe-theme",
+    "image": "/assets/themes/i-want-to-believe.webp",
+    "name": "I Want To Believe"
+  },
+  {
+    "repo": "https://github.com/erikrjohansson/omarchy-cumulus-theme",
+    "image": "/assets/themes/cumulus.webp",
+    "name": "Cumulus"
+  },
+  {
+    "repo": "https://github.com/ArveLomsland/norwegian-wood-sunrise",
+    "image": "/assets/themes/norwegian-wood-sunrise.webp",
+    "name": "Norwegian Wood Sunrise"
+  },
+  {
+    "repo": "https://github.com/stewartjarod/omarchy-house-special-dark-theme",
+    "image": "/assets/themes/house-special-dark.webp",
+    "name": "House Special Dark"
+  },
+  {
+    "repo": "https://github.com/stewartjarod/omarchy-house-special-light-theme",
+    "image": "/assets/themes/house-special-light.webp",
+    "name": "House Special Light"
+  },
+  {
+    "repo": "https://github.com/arsh240311/omarchy-god-of-stories",
+    "image": "/assets/themes/god-of-stories.webp",
+    "name": "God of Stories"
+  },
+  {
+    "repo": "https://github.com/Binz120/holo-black",
+    "image": "/assets/themes/holo-black.webp",
+    "name": "Holo Black"
+  },
+  {
+    "repo": "https://github.com/enderkus/omarchy-sadame-theme",
+    "image": "/assets/themes/sadame.webp",
+    "name": "Sadame"
+  },
+  {
+    "repo": "https://github.com/fsrodrig/omarchy-japan-autumn-theme",
+    "image": "/assets/themes/japan-autumn.webp",
+    "name": "Japan Autumn"
+  },
+  {
+    "repo": "https://github.com/Gleasonmt/omarchy-thunder-tassels-theme",
+    "image": "/assets/themes/thunder-tassels.webp",
+    "name": "Thunder Tassels"
+  },
+  {
+    "repo": "https://github.com/dhh/omarchy-zonda-zoom-theme",
+    "image": "/assets/themes/zonda-zoom.webp",
+    "name": "Zonda Zoom"
   }
 ]
