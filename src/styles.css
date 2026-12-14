@@ -1083,9 +1083,16 @@ body,
   font-family: var(--font-mono);
 }
 
-/* Shared height for the sticky bar, hero offset, and mobile menu. */
+/* Shared height for the sticky bar, hero offset, and mobile menu. On a
+   desktop the bar is 5 rows of the pixel grid (.nav-row below); --pxc-fit
+   is the grid's cell, set before first paint. */
 :root {
   --nav-h: calc(3.5rem + env(safe-area-inset-top, 0px));
+}
+@media (width >= 64rem) {
+  :root {
+    --nav-h: calc(var(--pxc-fit, 0.7rem) * 5 + env(safe-area-inset-top, 0px));
+  }
 }
 
 /* Home sections alternate their ground by position, so adding, removing, or
@@ -1150,8 +1157,9 @@ body {
 }
 
 /* The desktop navbar on the hero's pixel grid. Everything is whole cells:
-   the row sits one cell below the top, its items are 3 rows tall, the
-   icons are 3x3 squares that touch, and the gaps are one cell. The row's
+   the bar is 5 rows tall, its items the 3 rows in the middle, with one
+   above and one below, so its bottom edge is a grid line too. The icons
+   are 3x3 squares that touch, and the gaps are one cell. The row's
    ends and the widths of the text links and Install depend on the window
    and the labels, so fitNavToGrid (lib/pixel-grid.ts) writes those before
    first paint; until then the row keeps the centred container's edges. */
@@ -1160,6 +1168,7 @@ body {
     max-width: none;
     padding-inline: max(24px, (100% - 1104px) / 2);
     align-items: flex-start;
+    height: calc(var(--pxr) * 5);
     padding-top: var(--pxc);
     column-gap: var(--pxc);
   }

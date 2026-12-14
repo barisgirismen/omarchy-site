@@ -63,15 +63,50 @@ export const PIXEL_DPR_STYLE = 'pixel-dpr'
  * its 81 columns, rounded to a whole device px. It only grows as the
  * window widens, and holds steady once the slot is capped, so the word
  * never jumps between sizes while a window is resized. Whole, square cells
- * rarely divide the window evenly; what's left over becomes an even margin
- * either side (see fitHeroToGrid), under half a cell each. Self-contained,
- * since the inline scripts carry its source.
+ * rarely divide the window evenly; what's left over, under a cell, becomes
+ * a margin at the left edge, so the last line is the window's right edge
+ * (see gridStart), and the bottom edge cuts through a row.
+ *
+ * Given the window's `height` too, a size up to a tenth either way takes
+ * over when it divides both exactly, so a window the size of a common
+ * screen (1920x1080, 2560x1440, 1440x900) is whole cells edge to edge,
+ * with no margin and no cut row. Of two that fit, the nearer wins, then
+ * the smaller, which keeps the word inside its 896 px. Any other window
+ * keeps the usual size, so a resize only changes it on those exact sizes.
+ * Self-contained, since the inline scripts carry its source.
  */
-export function fitCell(width: number, dpr: number) {
-  return Math.max(
+export function fitCell(width: number, dpr: number, height?: number) {
+  const cell = Math.max(
     1,
     Math.round((Math.min((width / dpr - 48) * 0.88, 896) * dpr) / 81),
   )
+  if (!height || (width % cell) + (height % cell) === 0) return cell
+  let best = cell
+  for (let c = Math.round(cell * 0.9); c <= Math.round(cell * 1.1); c++) {
+    if (c < 1 || width % c || height % c) continue
+    const nearer = Math.abs(c - cell) - Math.abs(best - cell)
+    if (best === cell || nearer < 0 || (nearer === 0 && c < best)) best = c
+  }
+  return best
+}
+
+/** The window's height in device px, for fitCell. */
+export function viewportHeight(dpr: number) {
+  return Math.round(document.documentElement.clientHeight * dpr)
+}
+
+/**
+ * Where the field's lattice starts, in device px, across a field `across`
+ * device px wide with `cell` px cells: all the leftover goes to the left,
+ * so the last line is the window's right edge. The navbar's top row is
+ * one cell below the window's top; on a wide window Install is the same
+ * one cell from the right edge, and that is only a grid line when the
+ * grid ends there. Splitting the leftover evenly would put the wordmark
+ * no closer to the middle: on average, and at worst, it lands as far off
+ * either way. Self-contained, since the inline scripts carry its source.
+ */
+export function gridStart(across: number, cell: number) {
+  return across % cell
 }
 
 /**
@@ -80,7 +115,7 @@ export function fitCell(width: number, dpr: number) {
  * hero's cells (--pxc in styles.css). Keeps both current through window
  * resizes, browser zoom and moves between screens.
  */
-export const pixelDprScript = `(function(){var s=document.querySelector('style[data-astro-transition-persist="${PIXEL_DPR_STYLE}"]');if(!s)return;var f=${fitCell},d,w,q;function u(){var n=window.devicePixelRatio||1,x=Math.round(document.documentElement.clientWidth*n);if(n!==d){if(q)q.removeEventListener('change',u);q=matchMedia('(resolution: '+n+'dppx)');q.addEventListener('change',u)}if(n===d&&x===w)return;d=n;w=x;s.textContent=':root{--dpr:'+n+';--pxc-fit:'+f(x,n)/n+'px}'}u();addEventListener('resize',u)})()`
+export const pixelDprScript = `(function(){var s=document.querySelector('style[data-astro-transition-persist="${PIXEL_DPR_STYLE}"]');if(!s)return;var f=${fitCell},d,w,h,q;function u(){var n=window.devicePixelRatio||1,e=document.documentElement,x=Math.round(e.clientWidth*n),y=Math.round(e.clientHeight*n);if(n!==d){if(q)q.removeEventListener('change',u);q=matchMedia('(resolution: '+n+'dppx)');q.addEventListener('change',u)}if(n===d&&x===w&&y===h)return;d=n;w=x;h=y;s.textContent=':root{--dpr:'+n+';--pxc-fit:'+f(x,n,y)/n+'px}'}u();addEventListener('resize',u)})()`
 
 /**
  * A bitmap's lit cells as a CSS mask image, one SVG unit per cell, that
@@ -107,7 +142,7 @@ export function bitmapMask(rows: readonly string[]) {
  *
  * - The cell size comes from fitCell, for the hero's own width, and is
  *   written to the head style, so the header's cells agree. Whatever the
- *   cells don't fill across becomes an even margin either side.
+ *   cells don't fill across becomes a margin at the left (see gridStart).
  * - Across, the content column moves onto the lattice that margin
  *   starts: at most half a cell at 1x and 2x, a little more where a CSS px
  *   is several device px (see snap).
@@ -122,9 +157,14 @@ export function bitmapMask(rows: readonly string[]) {
  *
  * Runs before first paint from pixelFitScript, and again whenever the
  * field measures. Self-contained, since pixelFitScript inlines its source;
- * the cell picker comes in as `fit` for the same reason.
+ * the cell picker and the lattice's start come in as `fit` and `start` for
+ * the same reason.
  */
-export function fitHeroToGrid(section: HTMLElement, fit: typeof fitCell) {
+export function fitHeroToGrid(
+  section: HTMLElement,
+  fit: typeof fitCell,
+  start: typeof gridStart,
+) {
   const column = section.querySelector<HTMLElement>('[data-pixel-column]')
   const slot = section.querySelector<HTMLElement>('[data-hero-cells]')
   if (!column || !slot) return
@@ -141,7 +181,8 @@ export function fitHeroToGrid(section: HTMLElement, fit: typeof fitCell) {
   )
   if (style) {
     const across = Math.round(section.getBoundingClientRect().width * dpr)
-    const rule = `:root{--dpr:${dpr};--pxc-fit:${fit(across, dpr) / dpr}px}`
+    const high = Math.round(document.documentElement.clientHeight * dpr)
+    const rule = `:root{--dpr:${dpr};--pxc-fit:${fit(across, dpr, high) / dpr}px}`
     if (style.textContent !== rule) style.textContent = rule
   }
   const box = section.getBoundingClientRect()
@@ -169,7 +210,7 @@ export function fitHeroToGrid(section: HTMLElement, fit: typeof fitCell) {
     }
     return best
   }
-  const margin = Math.floor((Math.round(box.width * dpr) % cw) / 2)
+  const margin = start(Math.round(box.width * dpr), cw)
   const left = snap((word.left - box.left) * dpr, margin, cw)
   const dx = Math.round(left / dpr) - (word.left - box.left)
   const top = snap((word.top - box.top) * dpr, 0, ch)
@@ -187,7 +228,7 @@ export function fitHeroToGrid(section: HTMLElement, fit: typeof fitCell) {
 
 /** fitHeroToGrid, inline as the hero section's last child, so the server-
  *  drawn word is placed before the browser first paints it. */
-export const pixelFitScript = `try{(${fitHeroToGrid})(document.currentScript.parentElement,${fitCell})}catch(e){}`
+export const pixelFitScript = `try{(${fitHeroToGrid})(document.currentScript.parentElement,${fitCell},${gridStart})}catch(e){}`
 
 /** The head <style> fitNavToGrid writes the navbar's grid rules into,
  *  persisted across client navigation like PIXEL_DPR_STYLE. */
@@ -196,12 +237,12 @@ export const NAV_GRID_STYLE = 'nav-grid'
 /**
  * Lays the desktop navbar on the hero's pixel grid, so every item's edges
  * fall on cell lines. styles.css sizes the items in cells (icons 3x3, rows
- * 3 tall, gaps whole cells, the row one cell down from the top); what CSS
+ * 3 tall, gaps whole cells, the row two cells down from the top); what CSS
  * can't do is written here, into the persisted <style>:
  *
  * - The row starts and ends on grid lines: the lattice the hero's cells
- *   are drawn on starts at the even margin fitHeroToGrid leaves, and runs
- *   whole cells from there. The ends are the nearest lines to where the
+ *   are drawn on starts at the margin fitHeroToGrid leaves at the left
+ *   (gridStart), and runs whole cells from there to the right edge. The ends are the nearest lines to where the
  *   centred, 1152 px container would put them.
  * - Each text link is its label plus at least half a cell either side,
  *   rounded up to whole cells; Install is its label plus its 12 px padding
@@ -213,6 +254,10 @@ export const NAV_GRID_STYLE = 'nav-grid'
  * - The page's content column follows the bar, so the page lines up with
  *   what you see in it: its left edge is the logo's left edge and its
  *   right edge is Install's.
+ * - On a window wide enough that the logo and links fit in the space left
+ *   of the content, and the icons and Install in the space right of it,
+ *   the two groups move out to the window's edges instead. Both or
+ *   neither, so the bar never sits half in and half out.
  *
  * Works from the header's own width, so it holds on every page, with or
  * without a hero behind it. Runs before first paint from navFitScript and
@@ -232,7 +277,7 @@ export function fitNavToGrid() {
   )
   if (!(cell > 0)) return
   const across = Math.round(header.getBoundingClientRect().width * dpr)
-  const margin = Math.floor((across % cell) / 2)
+  const margin = across % cell
   const line = (at: number) => margin + Math.round((at - margin) / cell) * cell
   const inset = Math.max(24, (across / dpr - 1104) / 2) * dpr
   const left = line(inset)
@@ -300,28 +345,88 @@ export function fitNavToGrid() {
     const pad = Math.max(0, (width - label + after - before) / 2 - border)
     return `width:${width}px;padding-left:${pad.toFixed(2)}px;padding-right:0;justify-content:flex-start`
   }
-  // Doubled to outrank the CSS fallback in styles.css, wherever it loads.
-  let rules = `.nav-row.nav-row{padding-left:${left / dpr}px;padding-right:${right / dpr}px}`
-  row.querySelectorAll('[data-nav-cells] > *').forEach((link, i) => {
-    rules += `[data-nav-cells][data-nav-cells]>:nth-child(${i + 1}){${centred(link, fit(link, cell))}}`
+  let rules = ''
+  // Widths in device px of the bar's two groups: the logo and the links on
+  // the left, the icons and Install on the right. Each group's items sit
+  // edge to edge, with the row's one-cell gap after the logo and the cell
+  // before Install.
+  const width = (el: Element | null) =>
+    el ? el.getBoundingClientRect().width * dpr : 0
+  const link = row.querySelector('.nav-mark')
+  let leftGroup = width(link) + cell
+  // The space from the logo to News's first letter, in device px.
+  let gap = 2 * cell
+  row.querySelectorAll('[data-nav-cells] > *').forEach((item, i) => {
+    const fitted = fit(item, cell)
+    leftGroup += fitted * dpr
+    if (i === 0) {
+      const { label, before, after } = letters(item)
+      gap = cell + ((fitted - (label - before - after)) / 2) * dpr
+    }
+    rules += `[data-nav-cells][data-nav-cells]>:nth-child(${i + 1}){${centred(item, fitted)}}`
+  })
+  let rightGroup = 0
+  row.querySelectorAll('.nav-icons > :is(a, button)').forEach((icon) => {
+    rightGroup += width(icon)
   })
   // Install's width comes from its usual padding, not the one set here.
   const install = row.querySelector('[data-nav-install]')
-  if (install)
-    rules += `[data-nav-install][data-nav-install]{${centred(install, fit(install, 26 * dpr))}}`
+  if (install) {
+    const fitted = fit(install, 26 * dpr)
+    rightGroup += cell + fitted * dpr
+    rules += `[data-nav-install][data-nav-install]{${centred(install, fitted)}}`
+  }
   // The page's content column follows the bar: it starts where the logo
   // itself starts and ends where Install ends. Measured from the logo's
   // link, whose width doesn't depend on these rules.
-  const link = row.querySelector('.nav-mark')
   const mark = link?.firstElementChild
-  if (link && mark) {
-    const inside =
-      ((link.getBoundingClientRect().width -
-        mark.getBoundingClientRect().width) *
-        dpr) /
-      2
+  const inside = link && mark ? (width(link) - width(mark)) / 2 : 0
+  if (link && mark)
     rules += `.mx-auto.max-w-6xl:not(.nav-row){max-width:none;padding-left:${(left + inside) / dpr}px;padding-right:${right / dpr}px}`
+  // On a wide window the two groups move out to the window's edges, on grid
+  // lines. Install sits one cell from the right edge, the space it has
+  // above it: the grid ends at that edge (gridStart), so that's a line. The
+  // logo sits on the line nearest the space it has to News, at least a
+  // cell in, so the end of the row looks no tighter than the row: the grid
+  // starts up to a cell in from the left edge, so that space varies a
+  // little with the window. But only when the left group, with the cell of
+  // its background past it (below), fits in the space left of the content,
+  // and the right group in the space right of it. Both move or neither
+  // does, and the content column stays put.
+  const edge = margin + Math.max(1, Math.round((gap - margin) / cell)) * cell
+  const edgeRight = cell
+  // Tested against the unrounded inset, with the most the snapping can add
+  // (the logo's line is at most a cell past the gap to News, the content's
+  // edge at most half a cell inside the inset), so the test only flips once
+  // as the window widens, however the grid's start moves.
+  const wide =
+    gap + cell + leftGroup + cell + cell / 2 <= inset &&
+    edgeRight + rightGroup + cell + cell / 2 <= inset
+  const rowLeft = wide ? edge : left
+  const rowRight = wide ? edgeRight : right
+  // Split that way, the bar's one full-width surface would cover the page
+  // between the groups for nothing. Each group gets its own instead, from
+  // the window's edge to one cell past its last item, the bar's height,
+  // with the bar's own colour and blur, so the page shows through, and
+  // takes the pointer, everywhere between them. The bar's inline surface is
+  // switched off, and the two panels sit behind the row inside it.
+  if (wide) {
+    const header = 'header.pixel-container'
+    const bar = `${header}>div:first-child`
+    const surface =
+      'background-color:color-mix(in srgb,var(--nav-ground,var(--color-bg)) calc(var(--nav-surface,0)*var(--nav-fill,1)*90%),transparent);backdrop-filter:blur(calc(var(--nav-surface,0)*12px))'
+    rules +=
+      `${header}{pointer-events:none}` +
+      `${bar}{position:relative;isolation:isolate;pointer-events:none;background-color:transparent!important;backdrop-filter:none!important}` +
+      `${bar}>.nav-row>*{pointer-events:auto}` +
+      `${bar}::before,${bar}::after{content:'';position:absolute;top:0;bottom:0;z-index:-1;pointer-events:auto;${surface}}` +
+      `${bar}::before{left:0;width:${(edge + leftGroup + cell) / dpr}px}` +
+      `${bar}::after{right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}`
   }
+  // Doubled to outrank the CSS fallback in styles.css, wherever it loads.
+  rules =
+    `.nav-row.nav-row{padding-left:${rowLeft / dpr}px;padding-right:${rowRight / dpr}px}` +
+    rules
   const text = `@media (width >= 64rem){${rules}}`
   if (style.textContent !== text) style.textContent = text
 }
