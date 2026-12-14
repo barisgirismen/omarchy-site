@@ -408,20 +408,26 @@ export function fitNavToGrid() {
   // between the groups for nothing. Each group gets its own instead, from
   // the window's edge to one cell past its last item, the bar's height,
   // with the bar's own colour and blur, so the page shows through, and
-  // takes the pointer, everywhere between them. The bar's inline surface is
+  // takes the pointer, everywhere between them. The panels wash their
+  // colour on at 70%, not the full bar's 90%, so they sit lighter. Over the
+  // hero the bar is bare and the hero's strip ([data-nav-under]) is split
+  // the same way. The bar's inline surface is
   // switched off, and the two panels sit behind the row inside it.
   if (wide) {
     const header = 'header.pixel-container'
     const bar = `${header}>div:first-child`
     const surface =
-      'background-color:color-mix(in srgb,var(--nav-ground,var(--color-bg)) calc(var(--nav-surface,0)*var(--nav-fill,1)*90%),transparent);backdrop-filter:blur(calc(var(--nav-surface,0)*12px))'
+      'background-color:color-mix(in srgb,var(--nav-ground,var(--color-bg)) calc(var(--nav-surface,0)*var(--nav-fill,1)*var(--nav-wash)),transparent);backdrop-filter:blur(calc(var(--nav-surface,0)*12px))'
     rules +=
       `${header}{pointer-events:none}` +
-      `${bar}{position:relative;isolation:isolate;pointer-events:none;background-color:transparent!important;backdrop-filter:none!important}` +
+      `${bar}{--nav-wash:70%;position:relative;isolation:isolate;pointer-events:none;background-color:transparent!important;background-image:none!important;backdrop-filter:none!important}` +
       `${bar}>.nav-row>*{pointer-events:auto}` +
       `${bar}::before,${bar}::after{content:'';position:absolute;top:0;bottom:0;z-index:-1;pointer-events:auto;${surface}}` +
       `${bar}::before{left:0;width:${(edge + leftGroup + cell) / dpr}px}` +
-      `${bar}::after{right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}`
+      `${bar}::after{right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}` +
+      `[data-nav-under]{--nav-wash:70%}` +
+      `[data-nav-under]::before{right:auto;width:${(edge + leftGroup + cell) / dpr}px}` +
+      `[data-nav-under]::after{content:'';right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}`
   }
   // Doubled to outrank the CSS fallback in styles.css, wherever it loads.
   rules =

@@ -1163,6 +1163,29 @@ body {
    ends and the widths of the text links and Install depend on the window
    and the labels, so fitNavToGrid (lib/pixel-grid.ts) writes those before
    first paint; until then the row keeps the centred container's edges. */
+/* The bar's colour and blur over the hero, painted by the hero itself on
+   a sticky strip (HeroNavGhost in SiteHeader), so they end at the hero's
+   border as its edge rises through the bar. The hero's own colour, at the
+   bar's 90%. On wide windows fitNavToGrid splits it into the bar's two
+   panels. */
+[data-nav-under]::before,
+[data-nav-under]::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-color: color-mix(
+    in srgb,
+    var(--t-field-bg) var(--nav-wash, 90%),
+    transparent
+  );
+  backdrop-filter: blur(12px);
+}
+[data-nav-under]::before {
+  content: '';
+  left: 0;
+  right: 0;
+}
+
 @media (width >= 64rem) {
   .nav-row {
     max-width: none;
