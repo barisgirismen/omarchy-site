@@ -203,8 +203,9 @@ export const NAV_GRID_STYLE = 'nav-grid'
  *   are drawn on starts at the even margin fitHeroToGrid leaves, and runs
  *   whole cells from there. The ends are the nearest lines to where the
  *   centred, 1152 px container would put them.
- * - Each text link and Install is its label plus padding, rounded up to
- *   whole cells, so a longer translation still fits.
+ * - Each text link is its label plus at least half a cell either side,
+ *   rounded up to whole cells; Install is its label plus its own padding,
+ *   rounded up the same way. A longer translation still fits.
  *
  * Works from the header's own width, so it holds on every page, with or
  * without a hero behind it. Runs before first paint from navFitScript and
@@ -230,22 +231,25 @@ export function fitNavToGrid() {
   const left = line(inset)
   const right = across - line(across - inset)
   const range = document.createRange()
-  const fit = (el: Element | null) => {
+  // Width in CSS px: the label plus `sides` device px, up to whole cells.
+  // Without `sides`, the element's own padding and borders.
+  const fit = (el: Element | null, sides?: number) => {
     if (!el) return 0
     range.selectNodeContents(el)
-    const text = range.getBoundingClientRect().width
+    const text = range.getBoundingClientRect().width * dpr
     const box = getComputedStyle(el)
-    const sides =
-      parseFloat(box.paddingLeft) +
-      parseFloat(box.paddingRight) +
-      parseFloat(box.borderLeftWidth) +
-      parseFloat(box.borderRightWidth)
-    return (Math.ceil(((text + sides) * dpr - 0.01) / cell) * cell) / dpr
+    const own =
+      (parseFloat(box.paddingLeft) +
+        parseFloat(box.paddingRight) +
+        parseFloat(box.borderLeftWidth) +
+        parseFloat(box.borderRightWidth)) *
+      dpr
+    return (Math.ceil((text + (sides ?? own) - 0.01) / cell) * cell) / dpr
   }
   // Doubled to outrank the CSS fallback in styles.css, wherever it loads.
   let rules = `.nav-row.nav-row{padding-left:${left / dpr}px;padding-right:${right / dpr}px}`
   row.querySelectorAll('[data-nav-cells] > *').forEach((link, i) => {
-    rules += `[data-nav-cells]>:nth-child(${i + 1}){width:${fit(link)}px}`
+    rules += `[data-nav-cells]>:nth-child(${i + 1}){width:${fit(link, cell)}px}`
   })
   rules += `[data-nav-install]{width:${fit(row.querySelector('[data-nav-install]'))}px}`
   const text = `@media (width >= 64rem){${rules}}`
