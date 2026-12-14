@@ -40,6 +40,8 @@ import {
   WORD_COLUMNS,
   WORD_ROWS,
 } from './word-shade.ts'
+import { markGrid, markImage, oneColourMark } from './national-mark.mjs'
+import { TAB_CONTRAST, TAB_GROUNDS } from '../../src/lib/favicon.ts'
 export { WORD_COLUMNS, WORD_ROWS }
 
 // ------------------------------------------------------------ colour math
@@ -122,6 +124,55 @@ export function oklch(l, c, h) {
       (v) => toGamma(Math.min(1, Math.max(0, v))) * 255,
     ),
   )
+}
+
+/**
+ * A flag colour as a favicon wears it: itself where it stands off both a
+ * light tab and a dark one, else moved only as far toward the middle in
+ * lightness as it takes to, keeping its hue.
+ */
+export function onTabs(hex) {
+  const tabs = Object.values(TAB_GROUNDS)
+  const fits = (c) => tabs.every((g) => contrast(c, g) >= TAB_CONTRAST)
+  if (fits(hex)) return hex.toLowerCase()
+  const { l, c, h } = hexToOklch(hex)
+  for (let step = 1; step <= 100; step++) {
+    const t = step / 100
+    const moved = oklch(l + (0.62 - l) * t, c, h)
+    if (fits(moved)) return moved
+  }
+  return oklch(0.62, c, h)
+}
+
+/**
+ * `--t-tab-tones`: each colour of a favicon that one tab would swallow,
+ * then its tone on a light tab and on a dark one; the page paints the
+ * favicon from these (flagFaviconSvg in src/lib/favicon.ts). A flag's
+ * whites, in every tone, sink a fifth toward grey on a light tab, and its
+ * blacks lift a quarter toward white on a dark one. That is gentler than
+ * the floor a one-colour favicon's field is held to (onTabs): the field is
+ * the mark's whole outline, while a white or black stripe of a flag sits
+ * among the flag's other colours, which keep the outline, and moving every
+ * tone to the floor would flatten the shading down the mark.
+ */
+export function tabTones(image) {
+  const colors = new Set(
+    [...decodeURIComponent(image).matchAll(/fill='(#[0-9a-f]{6})'/gi)].map(
+      ([, hex]) => hex.toLowerCase(),
+    ),
+  )
+  return [...colors]
+    .flatMap((hex) => {
+      const rgb = parseHex(hex)
+      const grey = Math.max(...rgb) - Math.min(...rgb) < 24
+      if (grey && Math.min(...rgb) > 150)
+        return [[hex, toHex(rgb.map((v) => v * 0.81)), hex]]
+      if (grey && Math.max(...rgb) < 64)
+        return [[hex, hex, toHex(rgb.map((v) => v + (255 - v) * 0.25))]]
+      return []
+    })
+    .map((tones) => tones.join(' '))
+    .join(', ')
 }
 
 /** Part way from one colour to another, in sRGB as the stock themes mix. */
@@ -527,6 +578,23 @@ function tokensWith(theme, lifts) {
     ),
   )
 
+  // The square mark wears the flag in its own 15 by 15 blocks, or, where
+  // the flag names one, its field round its emblem; the favicon is drawn
+  // from that, or from its own one-colour image.
+  const faviconInks = theme.favicon && [theme.favicon].flat().map(color)
+  const marked = Array.isArray(theme.favicon)
+    ? oneColourMark(
+        wordColour(faviconInks[0], fieldBg, dark, lifts),
+        fieldBg,
+        wordColour(faviconInks[1], fieldBg, dark, lifts),
+      )
+    : markGrid({ ...theme, fieldBg }, shown)
+  const mark = markImage(marked)
+  const favicon =
+    faviconInks &&
+    markImage(oneColourMark(onTabs(faviconInks[0]), fieldBg, faviconInks[1]))
+  const tones = tabTones(favicon || mark)
+
   const [elevation, elevationHover, imgOutline, scrollThumb] =
     ELEVATION[theme.ground]
 
@@ -561,11 +629,21 @@ function tokensWith(theme, lifts) {
       : mix(fieldLit, '#000000', 0.45),
     '--t-word': word,
     '--t-word-grid': gridToken(grid),
+    '--t-mark': mark,
+    '--t-mark-bands': 'transparent',
+    ...(favicon && { '--t-favicon': favicon }),
+    ...(tones && { '--t-tab-tones': tones }),
     'color-scheme': theme.ground,
     '--t-hdr-text-2': hdr,
   }
-  const colors = [...new Set([...shown.keys()].map(color))]
-  return { tokens, grid, fieldBg, dark, colors }
+  // The favicon's field and emblem colour the mark too, where the word
+  // may not wear them at all (Bosnia's blue), so they are lifted with the
+  // word's colours.
+  const colors = [
+    ...new Set([...[...shown.keys()].map(color), ...(faviconInks || [])]),
+  ]
+  // The mark's cells are held to the same floors as the word's.
+  return { tokens, grid: [...grid, ...marked], fieldBg, dark, colors }
 }
 
 /** Checks a theme's own description before any tokens are made from it. */
