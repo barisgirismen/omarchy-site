@@ -5,6 +5,8 @@ import {
   GRID_EVENT,
   fitCell,
   fitHeroToGrid,
+  gridStart,
+  viewportHeight,
 } from '@/lib/pixel-grid'
 import {
   WORDMARK_HEIGHT,
@@ -263,6 +265,8 @@ const FIELD_DENSITY = 0.3
 const CLEAR_REACH = 150
 const HUSH_REACH = 96
 const CLEAR_CURVE = 3
+/** The whole cells the hero's resting field keeps clear around its word and copy. */
+const HUSH_CELLS = 2
 
 type Props = {
   /** Fired once the field has painted, so the SSR wordmark can step aside. */
@@ -494,6 +498,8 @@ export function HeroPixelField({
     let cMin = 0
     let rMin = 0
     let ramp = new Float32Array(0)
+    /** Cells the resting field leaves dark, being near the word or copy. */
+    let hushed = new Uint8Array(0)
     let publishedGrid = ''
 
     // The quiet block's own box is much taller and wider than the words in
@@ -576,14 +582,18 @@ export function HeroPixelField({
     const measure = () => {
       // Place the hero's content on the grid first: it can change the
       // hero's height, and it decides where the lattice falls.
-      if (isHero && sectionEl) fitHeroToGrid(sectionEl, fitCell)
+      if (isHero && sectionEl) fitHeroToGrid(sectionEl, fitCell, gridStart)
       // A field with no word grows its block instead, by under a cell, so
       // its rows end on the bottom edge.
       if (ground) {
         ground.style.setProperty('--field-grow', '0px')
         const base = host.getBoundingClientRect()
         const ratio = window.devicePixelRatio || 1
-        const cell = fitCell(Math.round(base.width * ratio), ratio)
+        const cell = fitCell(
+          Math.round(base.width * ratio),
+          ratio,
+          viewportHeight(ratio),
+        )
         const grow = (cell - (Math.round(base.height * ratio) % cell)) % cell
         if (grow) ground.style.setProperty('--field-grow', `${grow / ratio}px`)
       }
@@ -625,10 +635,11 @@ export function HeroPixelField({
       } else {
         // No word to place: the hero's cell size, rows from the top edge
         // (the block was grown to fit them, above), and the leftover across
-        // split into an even margin either side (see fitHeroToGrid).
-        wmCW = fitCell(width, dpr)
+        // a margin at the left, the grid ending on the right edge (see
+        // gridStart).
+        wmCW = fitCell(width, dpr, viewportHeight(dpr))
         wmCH = wmCW
-        wmX = Math.floor((width % wmCW) / 2)
+        wmX = gridStart(width, wmCW)
         wmY = 0
       }
 
@@ -651,7 +662,7 @@ export function HeroPixelField({
       }
 
       // Only whole cells. Down, they fill the block exactly; across, what
-      // they don't fill is the even margin either side. At a fractional
+      // they don't fill is the margin at the left. At a fractional
       // ratio the grown block can come out a device px short of its last
       // row, which keeps the row rather than leaving a strip.
       cMin = Math.ceil(-wmX / wmCW)
@@ -682,6 +693,47 @@ export function HeroPixelField({
         }
         if (nearest >= clearReach) return 1
         return (nearest / clearReach) ** CLEAR_CURVE
+      }
+
+      // On the hero, the resting field stays dark within HUSH_CELLS of the
+      // word's box (its counters included), a line of copy or a control in
+      // the bar: the ramp only thins it near them, so a cell could still
+      // flicker on beside a letter. What a visitor sets off (a click's
+      // stamp, the word breaking apart, the cursor's glow) still crosses it.
+      // A cell this far off or more stays free, so the clear space is whole
+      // cells.
+      hushed = new Uint8Array(cols * rows)
+      if (isHero) {
+        const word = document
+          .querySelector<HTMLElement>('[data-hero-wordmark]')
+          ?.getBoundingClientRect()
+        const zone = HUSH_CELLS * wmCW
+        // The hero's own copy and the bar's items, not every quiet element:
+        // the music card floating over the corner is one too, and the field
+        // runs right up to it.
+        const near = [
+          ...document.querySelectorAll<HTMLElement>(
+            'header .nav-row a, header .nav-row button',
+          ),
+          ...[
+            ...(sectionEl?.querySelectorAll<HTMLElement>('[data-hero-quiet]') ??
+              []),
+          ].flatMap((el) => [...el.children] as HTMLElement[]),
+        ].map((el) => el.getBoundingClientRect())
+        if (word) near.push(word)
+        for (const rect of near) {
+          if (rect.width < 1 || rect.height < 1) continue
+          const l = (rect.left - box.left) * dpr - zone
+          const t = (rect.top - box.top) * dpr - zone
+          const r = (rect.right - box.left) * dpr + zone
+          const b = (rect.bottom - box.top) * dpr + zone
+          const c0 = Math.max(0, Math.floor((l - wmX) / wmCW + 0.001) - cMin)
+          const c1 = Math.min(cols, Math.ceil((r - wmX) / wmCW - 0.001) - cMin)
+          const r0 = Math.max(0, Math.floor((t - wmY) / wmCH + 0.001) - rMin)
+          const r1 = Math.min(rows, Math.ceil((b - wmY) / wmCH - 0.001) - rMin)
+          for (let rr = r0; rr < r1; rr++)
+            hushed.fill(1, rr * cols + c0, rr * cols + Math.max(c0, c1))
+        }
       }
 
       ramp = new Float32Array(cols * rows)
@@ -861,7 +913,7 @@ export function HeroPixelField({
             continue
           }
 
-          const shade = ramp[r * cols + c]
+          const shade = hushed[r * cols + c] ? 0 : ramp[r * cols + c]
           let lum = 0
 
           if (shade > 0.002) {
