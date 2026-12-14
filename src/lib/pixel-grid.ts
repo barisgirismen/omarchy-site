@@ -58,28 +58,20 @@ export function clearGridSnap() {
 export const PIXEL_DPR_STYLE = 'pixel-dpr'
 
 /**
- * The field's cell size, in device px, for a field `width` device px wide.
- * A whole, square cell almost never divides a window evenly, and the
- * leftover would show as cut cells at the edges. So the cell may shrink by
- * up to 2 px from the size the layout asks for (the wordmark slot, 88% of
- * the padded width capped at 896 CSS px, over 81 columns) to the size that
- * leaves the least over. Common screen widths come out exact. What's left,
- * when anything is, becomes an even margin either side, a few px at most.
- * A leftover of one CSS px or less counts as none, so the word doesn't
- * shrink for a margin nobody can see. Self-contained, since the inline
- * scripts carry its source.
+ * The field's cell size, in device px, for a field `width` device px wide:
+ * the wordmark slot (88% of the padded width, capped at 896 CSS px) over
+ * its 81 columns, rounded to a whole device px. It only grows as the
+ * window widens, and holds steady once the slot is capped, so the word
+ * never jumps between sizes while a window is resized. Whole, square cells
+ * rarely divide the window evenly; what's left over becomes an even margin
+ * either side (see fitHeroToGrid), under half a cell each. Self-contained,
+ * since the inline scripts carry its source.
  */
 export function fitCell(width: number, dpr: number) {
-  const target = Math.max(
+  return Math.max(
     1,
     Math.round((Math.min((width / dpr - 48) * 0.88, 896) * dpr) / 81),
   )
-  const over = (c: number) => (width % c <= dpr ? 0 : width % c)
-  let best = target
-  for (let c = target - 1; c >= Math.max(1, target - 2); c--) {
-    if (over(c) < over(best)) best = c
-  }
-  return best
 }
 
 /**

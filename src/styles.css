@@ -1114,11 +1114,11 @@ body {
 }
 
 /* Sticky stacking contexts prevent blending with the hero; labels blend inside the hero instead. */
-/* The hero field's cell size. --pxc-fit, set on the root before first
-   paint (fitCell in lib/pixel-grid.ts), is a whole, square number of
-   device pixels picked so the cells fill the window's width. Without it,
-   the size comes from CSS alone: the wordmark slot is 88% of the padded
-   container capped at 896px, split into 81 columns. Elements sized with
+/* The hero field's cell size: the wordmark slot, 88% of the padded
+   container capped at 896px, split into 81 columns, as a whole, square
+   number of device pixels. --pxc-fit, set on the root before first paint
+   (fitCell in lib/pixel-grid.ts), carries it for browsers without CSS
+   round(); the CSS below works it out the same way. Elements sized with
    --pxc multiples fit the grid. The header and the hero section are both
    containers of the same width, so the value agrees across them. */
 .pixel-container {
