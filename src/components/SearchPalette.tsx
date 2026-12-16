@@ -1,5 +1,12 @@
 import { t } from '@/i18n/site'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { SearchIcon } from '@/components/icons'
 import type { SearchEntry } from '@/lib/content'
@@ -58,23 +65,62 @@ export function SearchPalette() {
   const pointer = useRef({ x: -1, y: -1 })
   const restore = useRef<HTMLElement | null>(null)
 
-  const [open, setOpen] = useState(false)
+  // Mounted while it's on screen or fading out; shown while it's open, which
+  // is what the fade and scale transition to and from.
+  const [mounted, setMounted] = useState(false)
+  const [shown, setShown] = useState(false)
+  const leaving = useRef(0)
+  const results = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState(0)
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState<SearchEntry[] | null>(null)
   const [active, setActive] = useState(0)
 
   const show = useCallback(() => {
+    window.clearTimeout(leaving.current)
     restore.current = document.activeElement as HTMLElement | null
-    setOpen(true)
+    setMounted(true)
     setQuery('')
     setActive(0)
     void getSearchIndex().then(setIndex)
   }, [])
 
   const close = useCallback(() => {
-    setOpen(false)
+    setShown(false)
     restore.current?.focus({ focusVisible: false })
+    // Unmounted once the 150 ms fade out is over.
+    leaving.current = window.setTimeout(() => setMounted(false), 150)
   }, [])
+
+  // In the frame after mounting, so the closed styles are painted first and
+  // the open ones transition from them.
+  useEffect(() => {
+    if (!mounted) return
+    const frame = requestAnimationFrame(() =>
+      requestAnimationFrame(() => setShown(true)),
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [mounted])
+
+  // The results' own height, up to the area's limit, for the area to ease
+  // to. Capped here, not just by max-height, or a long list would ease far
+  // past the limit and the visible part of the change would be over at once.
+  useLayoutEffect(() => {
+    const box = results.current
+    const area = box?.closest<HTMLElement>('[data-search-area]')
+    if (!box || !area) return
+    const measure = () =>
+      setHeight(
+        Math.min(
+          box.offsetHeight,
+          parseFloat(getComputedStyle(area).maxHeight),
+        ),
+      )
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [mounted])
 
   const groups = useMemo<Group[]>(() => {
     if (!query.trim()) return []
@@ -100,7 +146,7 @@ export function SearchPalette() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (open) return
+      if (mounted) return
       if (typing(event.target as HTMLElement)) return
       const command = (event.metaKey || event.ctrlKey) && event.key === 'k'
       // Cmd-K belongs to search everywhere. A bare slash belongs to the page
@@ -121,12 +167,12 @@ export function SearchPalette() {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener(OPEN_SEARCH_EVENT, onRequest)
     }
-  }, [open, show])
+  }, [mounted, show])
 
   // Focus lands in the field, the dialog's only tab stop.
   useEffect(() => {
-    if (open) input.current?.focus()
-  }, [open])
+    if (mounted) input.current?.focus()
+  }, [mounted])
 
   // The arrows move a selection, not focus, so keep the selected row in view
   // by moving the list exactly as far as it's out of it, and nothing else.
@@ -141,7 +187,7 @@ export function SearchPalette() {
       box.scrollTop += rect.bottom - view.bottom
   }, [active, rows])
 
-  if (!open) return null
+  if (!mounted) return null
 
   const go = (row: Row) => {
     close()
@@ -199,16 +245,21 @@ export function SearchPalette() {
       aria-modal="true"
       aria-label={t('Search Omarchy')}
       onKeyDown={onKeyDown}
-      className="fixed inset-0 z-(--z-modal) flex items-start justify-center px-4 pt-[12vh]"
+      data-open={shown ? '' : undefined}
+      // The overlay and the panel open and close as one: the same duration
+      // and curve, 200 ms in and 150 ms out, and still for reduced motion.
+      className={`group/search fixed inset-0 z-(--z-modal) flex items-center justify-center px-4 ${
+        shown ? '' : 'pointer-events-none'
+      }`}
     >
       <div
         aria-hidden="true"
         onClick={close}
         // The theme picker dims the page the same way.
-        className="absolute inset-0 bg-bg/60 supports-backdrop-filter:backdrop-blur-xs"
+        className="absolute inset-0 bg-bg/60 opacity-0 transition-opacity duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-open/search:opacity-100 group-data-open/search:duration-200 supports-backdrop-filter:backdrop-blur-xs motion-reduce:transition-none"
       />
 
-      <div className="relative flex max-h-[min(36rem,76vh)] w-full max-w-xl flex-col border border-border-strong bg-surface shadow-2xl">
+      <div className="relative flex w-full max-w-xl scale-[0.97] flex-col border border-border-strong bg-surface opacity-0 shadow-2xl transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform group-data-open/search:scale-100 group-data-open/search:opacity-100 group-data-open/search:duration-200 motion-reduce:transition-none">
         <label className="flex h-14 shrink-0 items-center gap-3 px-4">
           <SearchIcon className="size-4 shrink-0 text-text-muted" />
           <input
@@ -244,80 +295,99 @@ export function SearchPalette() {
             : ''}
         </div>
 
-        {searched ? (
+        {/* Eases to the results' height as they change: 150 ms, so it
+            never trails the typing, and only this box, whose height the
+            dialog's layout is all that depends on. */}
+        <div
+          data-search-area
+          style={{ height }}
+          className="max-h-[min(30rem,62vh)] overflow-hidden transition-[height] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+        >
           <div
             ref={list}
             id="search-results"
             role="listbox"
             aria-label={t('Search results')}
-            className="scroll-accent min-h-0 flex-1 overflow-y-auto border-t border-border-subtle py-2"
+            className="scroll-accent h-full max-h-[min(30rem,62vh)] overflow-y-auto"
           >
-            {rows.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-text-muted">
-                {index ? (
-                  <>
-                    {t('Nothing matches')}{' '}
-                    <span className="text-text-secondary">“{searched}”</span>
-                  </>
-                ) : (
-                  '…'
-                )}
-              </p>
-            ) : (
-              groups.map((group) => (
-                <div key={group.label} role="group" aria-label={group.label}>
-                  <div className="px-4 pt-3 pb-1 font-mono text-[11px] tracking-wide text-text-muted uppercase">
-                    {group.label}
-                  </div>
-                  {group.rows.map((row) => {
-                    at += 1
-                    const mine = at
-                    return (
+            <div ref={results}>
+              {searched ? (
+                <div className="border-t border-border-subtle pt-1">
+                  {rows.length === 0 ? (
+                    <p className="px-4 py-6 text-sm text-text-muted">
+                      {index ? (
+                        <>
+                          {t('Nothing matches')}{' '}
+                          <span className="text-text-secondary">
+                            “{searched}”
+                          </span>
+                        </>
+                      ) : (
+                        '…'
+                      )}
+                    </p>
+                  ) : (
+                    groups.map((group) => (
                       <div
-                        key={rowKey(row, mine)}
-                        id={`search-row-${mine}`}
-                        role="option"
-                        aria-selected={mine === active}
-                        // Pressing keeps focus in the field; the click is what
-                        // acts, so a finger scrolling the list opens nothing.
-                        onPointerDown={(event) => event.preventDefault()}
-                        onClick={() => go(row)}
-                        onPointerMove={(event) => {
-                          // Arrowing scrolls the list under a still pointer,
-                          // and the row that slides under it would take the
-                          // selection back.
-                          if (
-                            event.clientX === pointer.current.x &&
-                            event.clientY === pointer.current.y
-                          )
-                            return
-                          pointer.current = {
-                            x: event.clientX,
-                            y: event.clientY,
-                          }
-                          setActive(mine)
-                        }}
-                        className={`cursor-pointer px-4 py-2 ${
-                          // The page's text at 8%: surface-2 collapses onto
-                          // surface in several themes.
-                          mine === active
-                            ? 'bg-[color-mix(in_srgb,var(--color-text)_8%,transparent)]'
-                            : ''
-                        }`}
+                        key={group.label}
+                        role="group"
+                        aria-label={group.label}
                       >
-                        {row.sort === 'page' ? (
-                          <PageRow item={row.item} query={searched} />
-                        ) : (
-                          <HitRow hit={row.hit} query={searched} />
-                        )}
+                        <div className="px-4 pt-3 pb-1 font-mono text-[11px] tracking-wide text-text-muted uppercase">
+                          {group.label}
+                        </div>
+                        {group.rows.map((row) => {
+                          at += 1
+                          const mine = at
+                          return (
+                            <div
+                              key={rowKey(row, mine)}
+                              id={`search-row-${mine}`}
+                              role="option"
+                              aria-selected={mine === active}
+                              // Pressing keeps focus in the field; the click is what
+                              // acts, so a finger scrolling the list opens nothing.
+                              onPointerDown={(event) => event.preventDefault()}
+                              onClick={() => go(row)}
+                              onPointerMove={(event) => {
+                                // Arrowing scrolls the list under a still pointer,
+                                // and the row that slides under it would take the
+                                // selection back.
+                                if (
+                                  event.clientX === pointer.current.x &&
+                                  event.clientY === pointer.current.y
+                                )
+                                  return
+                                pointer.current = {
+                                  x: event.clientX,
+                                  y: event.clientY,
+                                }
+                                setActive(mine)
+                              }}
+                              className={`cursor-pointer px-4 py-2 ${
+                                // The page's text at 8%: surface-2 collapses onto
+                                // surface in several themes.
+                                mine === active
+                                  ? 'bg-[color-mix(in_srgb,var(--color-text)_8%,transparent)]'
+                                  : ''
+                              }`}
+                            >
+                              {row.sort === 'page' ? (
+                                <PageRow item={row.item} query={searched} />
+                              ) : (
+                                <HitRow hit={row.hit} query={searched} />
+                              )}
+                            </div>
+                          )
+                        })}
                       </div>
-                    )
-                  })}
+                    ))
+                  )}
                 </div>
-              ))
-            )}
+              ) : null}
+            </div>
           </div>
-        ) : null}
+        </div>
       </div>
     </div>
   )
