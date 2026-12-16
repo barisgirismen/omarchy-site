@@ -227,7 +227,9 @@ export function fitHeroToGrid(
 }
 
 /** fitHeroToGrid, inline as the hero section's last child, so the server-
- *  drawn word is placed before the browser first paints it. */
+ *  drawn word is placed before the browser first paints it. A client
+ *  navigation runs it too late for that, so Base.astro also runs
+ *  fitHeroToGrid on astro:after-swap. */
 export const pixelFitScript = `try{(${fitHeroToGrid})(document.currentScript.parentElement,${fitCell},${gridStart})}catch(e){}`
 
 /** The head <style> fitNavToGrid writes the navbar's grid rules into,
