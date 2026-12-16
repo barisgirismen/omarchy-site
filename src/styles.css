@@ -1217,9 +1217,9 @@ h6 {
 /* On a window wide enough (100rem), a manual page keeps its side columns in
    place to the very end (they're fixed to the window, ManualLayout.tsx), and
    its footer fills the space between them exactly: from the chapter list's
-   divider to the line down the side of "On this page". The columns are the
-   same width, so it sits in the middle, and their lines meet its top edge,
-   so it reads as the bottom of the same page rather than a box of its own.
+   divider to where "On this page" starts. The columns are the same width,
+   so it sits in the middle, and the list's divider meets its top edge, so
+   it reads as the bottom of the same page rather than a box of its own.
    Its content keeps the 72rem container it has elsewhere, without the
    navbar's alignment padding, which is for full-width containers. Narrower,
    the middle is too tight for the footer's desktop layout, and the page
