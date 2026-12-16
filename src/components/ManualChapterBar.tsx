@@ -25,10 +25,10 @@ const numbered = (index: number) => String(index + 1).padStart(2, '0')
  * its number and name in the brand colour, as a manual's contents would.
  * It reads the chapter from the page's own location, on the server too.
  *
- * Once it is stuck under the navbar, it tucks up under it while you scroll
- * down into a chapter and comes back as soon as you scroll up, the way a
- * phone's browser bars do. It stays out while its list is open, and while
- * it holds the keyboard's focus.
+ * Scrolling down a chapter slides it up under the navbar with the scroll,
+ * and scrolling up brings it back the same way, the way a phone browser's
+ * own bars do. It stays out while its list is open, and while it holds
+ * the keyboard's focus.
  */
 export function ManualChapterBar({ toc }: { toc: Toc }) {
   const { pathname } = useLocation()
@@ -44,47 +44,104 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
   // A new chapter closes the list.
   useEffect(() => setOpen(false), [pathname])
 
-  // Tuck the bar away on the way down and bring it back on the way up. The
-  // direction has to hold for a few pixels before it counts, so a finger's
-  // wobble doesn't flicker it, and the scroll is read clamped to the page,
-  // so the bounce past either end on iOS isn't taken for a turn. Written
-  // straight to the element, as an attribute the styles answer: a render
-  // per scroll event would be wasted on it.
+  // Bring the bar fully out: set by the scroll effect below.
+  const reveal = useRef<() => void>(() => {})
+
+  // The bar is tied to the scroll the way a phone browser's own bars are:
+  // scrolling down slides it up under the navbar pixel for pixel, scrolling
+  // up slides it back the same way, and wherever it is left part way when
+  // the page comes to rest, it finishes the way you were going. The part
+  // that has gone up is clipped off at the navbar's edge, so it slides under
+  // the navbar as if that were solid; seen through the navbar's 90% surface
+  // and blur, its lines would otherwise still show. The scroll is read
+  // clamped to the page, so the bounce past either end on iOS doesn't move
+  // it. Written straight to the element: a render per scroll event would be
+  // wasted on it.
   useEffect(() => {
     const bar = root.current
     // The bar comes first in its column, so the column's top is where the
     // bar would be if it never stuck.
     const column = bar?.parentElement
     if (!bar || !column) return
-    const TURN = 6
     const scrollY = () =>
       Math.min(
         Math.max(window.scrollY, 0),
         document.documentElement.scrollHeight - window.innerHeight,
       )
     let last = scrollY()
-    let tucked = false
-    const tuck = (on: boolean) => {
-      if (on === tucked) return
-      tucked = on
-      bar.toggleAttribute('data-tucked', on)
+    let shift = 0
+    let heading = 0
+    let touching = false
+    let rest = 0
+
+    const draw = () => {
+      bar.style.translate = shift ? `0 ${-shift}px` : ''
+      bar.style.clipPath = shift ? `inset(${shift}px 0 0 0)` : ''
+    }
+    /** Finish on its own, eased, rather than with the scroll. */
+    const glide = (to: number) => {
+      if (to === shift) return
+      bar.setAttribute('data-gliding', '')
+      shift = to
+      draw()
+    }
+    // Never further than the page has moved under the bar's own place, so
+    // at the top of a chapter it goes no faster than the page.
+    const room = () =>
+      Math.min(
+        bar.offsetHeight,
+        parseFloat(getComputedStyle(bar).top) -
+          column.getBoundingClientRect().top,
+      )
+    const settle = () => {
+      window.clearTimeout(rest)
+      rest = window.setTimeout(() => {
+        if (touching) return
+        const most = room()
+        if (shift > 0 && shift < most) glide(heading > 0 ? most : 0)
+      }, 120)
     }
     const onScroll = () => {
       const y = scrollY()
       const moved = y - last
-      if (Math.abs(moved) < TURN) return
       last = y
-      // Only once the page has moved a bar's height under it: short of
-      // that, at the top of a chapter, it has nothing to make room for.
-      const away =
-        column.getBoundingClientRect().top <
-        parseFloat(getComputedStyle(bar).top) - bar.offsetHeight
-      tuck(moved > 0 && away && !bar.hasAttribute('data-open'))
+      if (!moved) return
+      heading = moved
+      bar.removeAttribute('data-gliding')
+      const held =
+        bar.hasAttribute('data-open') || bar.contains(document.activeElement)
+      shift = held ? 0 : Math.max(0, Math.min(shift + moved, room()))
+      draw()
+      settle()
     }
+    const onTouchStart = () => {
+      touching = true
+    }
+    const onTouchEnd = () => {
+      touching = false
+      settle()
+    }
+
+    const show = () => glide(0)
+    reveal.current = show
     // A new chapter starts with the bar out.
-    bar.removeAttribute('data-tucked')
+    bar.removeAttribute('data-gliding')
+    draw()
+    bar.addEventListener('focusin', show)
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchend', onTouchEnd, { passive: true })
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    return () => {
+      window.clearTimeout(rest)
+      bar.removeEventListener('focusin', show)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchend', onTouchEnd)
+      window.removeEventListener('touchcancel', onTouchEnd)
+      bar.style.translate = ''
+      bar.style.clipPath = ''
+    }
   }, [pathname])
 
   useEffect(() => {
@@ -114,18 +171,22 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
       ref={root}
       data-manual-chapter-bar
       data-open={open ? '' : undefined}
-      // One below the navbar, so tucked away it goes under the bar rather
-      // than over it, and fades as it goes: through the navbar's 90% and
-      // blur its lines would still show. Back out on the same curve.
-      className="sticky top-(--nav-h) z-[calc(var(--z-nav)-1)] -mx-4 mb-8 transition-[translate,opacity] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] data-tucked:not-focus-within:pointer-events-none data-tucked:not-focus-within:-translate-y-full data-tucked:not-focus-within:opacity-0 motion-reduce:transition-none sm:-mx-6 lg:hidden"
+      // One below the navbar, so it goes under the navbar rather than over
+      // it. Eased only when it finishes on its own; with the scroll, it
+      // follows the scroll.
+      className="sticky top-(--nav-h) z-[calc(var(--z-nav)-1)] -mx-4 mb-8 data-gliding:transition-[translate,clip-path] data-gliding:duration-200 data-gliding:ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none sm:-mx-6 lg:hidden"
     >
       <button
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((was) => !was)}
+        onClick={() => {
+          reveal.current()
+          setOpen((was) => !was)
+        }}
         // The navbar's own surface: the page's colour at 90% over a blur.
-        className="flex h-14 w-full items-center gap-3 border-y border-border-subtle bg-[color-mix(in_srgb,var(--color-bg)_90%,transparent)] px-4 text-start backdrop-blur-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
+        // Only a line under it: the navbar already draws the one above.
+        className="flex h-14 w-full items-center gap-3 border-b border-border-subtle bg-[color-mix(in_srgb,var(--color-bg)_90%,transparent)] px-4 text-start backdrop-blur-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
       >
         <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-text">
           {current?.title ?? t('Chapters')}
