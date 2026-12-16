@@ -1234,6 +1234,10 @@ h6 {
     margin-right: calc(
       var(--nav-split-right, 1.5rem) + var(--manual-sections-w, 16rem)
     );
+    /* The chapter list's divider runs down to the footer's left edge; the
+       sections column has no line of its own, so the footer draws the one
+       on its right. Only here, where it sits between the columns. */
+    border-right: 1px solid var(--color-border-subtle);
   }
   body:has([data-manual-toc]) footer:not(#main footer) .mx-auto.max-w-6xl {
     max-width: 72rem;
