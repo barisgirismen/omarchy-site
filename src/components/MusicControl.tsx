@@ -9,6 +9,30 @@ import type { MusicState } from '@/lib/music'
 const METER_BARS = 4
 const METER_STEPS = 5
 
+/**
+ * The meter's bars are drawn at their full height and scaled down to their
+ * level, so the meter moves by transform alone. With reduced motion asked
+ * for, they hold one still shape instead of dancing.
+ */
+const STILL_STEPS = [3, 5, 4, 2]
+const stillMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+function drawBars(
+  bars: Array<HTMLSpanElement | null>,
+  levels: Float32Array,
+  smoothed: Float32Array,
+) {
+  const still = stillMotion()
+  for (let i = 0; i < METER_BARS; i++) {
+    const rise = levels[i] > smoothed[i]
+    smoothed[i] += (levels[i] - smoothed[i]) * (rise ? 0.7 : 0.2)
+    const steps = still
+      ? STILL_STEPS[i % STILL_STEPS.length]
+      : Math.max(1, Math.round(smoothed[i] * METER_STEPS))
+    const bar = bars[i]
+    if (bar) bar.style.transform = `scaleY(${steps / METER_STEPS})`
+  }
+}
+
 const clock = (seconds: number) => {
   const s = Math.max(0, Math.floor(seconds))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -58,13 +82,7 @@ export function MusicMenuControl({
     const tick = () => {
       frame = requestAnimationFrame(tick)
       music.meter(levels)
-      for (let i = 0; i < METER_BARS; i++) {
-        const rise = levels[i] > shownLevels[i]
-        shownLevels[i] += (levels[i] - shownLevels[i]) * (rise ? 0.7 : 0.2)
-        const bar = bars.current[i]
-        if (bar)
-          bar.style.height = `${Math.max(1, Math.round(shownLevels[i] * METER_STEPS)) * 2}px`
-      }
+      drawBars(bars.current, levels, shownLevels)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
@@ -75,7 +93,6 @@ export function MusicMenuControl({
     <button
       type="button"
       onClick={() => music.toggle()}
-      aria-pressed={on}
       data-no-stamp
       className="flex h-[47px] w-full items-center gap-2.5 text-left text-[15px] text-text-secondary touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
@@ -89,7 +106,7 @@ export function MusicMenuControl({
           className={
             'motion-reduce:transition-none ' +
             (on
-              ? '-translate-y-3 transition-transform duration-200 ease-in-out'
+              ? '-translate-y-3 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]'
               : 'translate-y-0 transition-transform duration-150 ease-in')
           }
         >
@@ -104,7 +121,7 @@ export function MusicMenuControl({
           className={
             'absolute inset-x-0 top-[27px] flex items-center gap-1.5 text-[12px] leading-tight motion-reduce:transition-none ' +
             (on
-              ? 'translate-y-0 opacity-100 blur-none [transition:translate_200ms_ease-in-out,opacity_200ms_ease-in,filter_200ms_ease-in]'
+              ? 'translate-y-0 opacity-100 blur-none [transition:translate_200ms_cubic-bezier(0.23,1,0.32,1),opacity_200ms_cubic-bezier(0.23,1,0.32,1),filter_200ms_cubic-bezier(0.23,1,0.32,1)]'
               : '-translate-y-2 opacity-0 blur-[2px] [transition:translate_150ms_ease-in,opacity_150ms_ease-out,filter_150ms_ease-out]')
           }
         >
@@ -125,7 +142,7 @@ export function MusicMenuControl({
         className={
           'flex w-[18px] shrink-0 items-end gap-[2px] motion-reduce:transition-none ' +
           (on
-            ? 'opacity-100 transition-opacity duration-200 ease-in-out'
+            ? 'opacity-100 transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]'
             : 'opacity-0 transition-opacity duration-150 ease-in')
         }
         style={{ height: METER_STEPS * 2 + 2 }}
@@ -136,8 +153,11 @@ export function MusicMenuControl({
             ref={(el) => {
               bars.current[i] = el
             }}
-            className="block w-[3px] shrink-0 bg-brand"
-            style={{ height: 2 }}
+            className="block w-[3px] shrink-0 origin-bottom bg-brand"
+            style={{
+              height: METER_STEPS * 2,
+              transform: `scaleY(${1 / METER_STEPS})`,
+            }}
           />
         ))}
       </span>
@@ -157,6 +177,17 @@ export function MusicControl({ path = '/' }: { path?: string }) {
   const readout = useRef<HTMLSpanElement>(null)
   const bars = useRef<Array<HTMLSpanElement | null>>([])
   const scrubbing = useRef(false)
+  /** The time, shown in the readout and said by the range ("1:23 / 4:59", not
+   *  "277 of 1000"); written only when it changes. */
+  const told = useRef('')
+  const tell = (seconds: number) => {
+    const now = clock(seconds)
+    const total = clock(music.duration)
+    if (now + total === told.current) return
+    told.current = now + total
+    if (readout.current) readout.current.textContent = `${now} / ${total}`
+    range.current?.setAttribute('aria-valuetext', `${now} / ${total}`)
+  }
   useEffect(() => {
     if (!shown) return
     const levels = new Float32Array(METER_BARS)
@@ -168,17 +199,10 @@ export function MusicControl({ path = '/' }: { path?: string }) {
         const at = music.progress
         if (line.current) line.current.style.transform = `scaleX(${at})`
         if (range.current) range.current.value = String(at * 1000)
-        if (readout.current)
-          readout.current.textContent = `${clock(music.time)} / ${clock(music.duration)}`
+        tell(music.time)
       }
       music.meter(levels)
-      for (let i = 0; i < METER_BARS; i++) {
-        const rise = levels[i] > smoothed[i]
-        smoothed[i] += (levels[i] - smoothed[i]) * (rise ? 0.7 : 0.2)
-        const bar = bars.current[i]
-        if (bar)
-          bar.style.height = `${Math.max(1, Math.round(smoothed[i] * METER_STEPS)) * 2}px`
-      }
+      drawBars(bars.current, levels, smoothed)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
@@ -188,8 +212,7 @@ export function MusicControl({ path = '/' }: { path?: string }) {
   const onScrub = (value: number) => {
     const at = value / 1000
     if (line.current) line.current.style.transform = `scaleX(${at})`
-    if (readout.current)
-      readout.current.textContent = `${clock(at * music.duration)} / ${clock(music.duration)}`
+    tell(at * music.duration)
     music.seek(at * music.duration)
   }
 
@@ -205,7 +228,9 @@ export function MusicControl({ path = '/' }: { path?: string }) {
       <button
         type="button"
         onClick={() => music.toggle()}
-        aria-pressed={on}
+        // The label says what a press does, so it isn't also a pressed /
+        // not-pressed toggle: both together read "turn the sound off,
+        // pressed".
         aria-label={on ? t('Turn the sound off') : t('Turn the sound on')}
         title={on ? t('Sound off') : t('Sound on')}
         className="relative size-11 shrink-0 self-center border-r border-border-subtle bg-cover bg-center text-white touch-manipulation focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
@@ -232,67 +257,85 @@ export function MusicControl({ path = '/' }: { path?: string }) {
           )}
         </span>
       </button>
-      <span className="flex flex-col justify-center pr-4 pl-3 leading-tight">
-        <span className="font-sans text-[12px] font-medium text-text">
-          {state === 'failed' ? t('The sound could not start') : title}
-        </span>
-        <span className="relative mt-0.5 font-mono text-[12px] text-text-secondary">
-          <span className="transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-0 group-has-[input:focus-visible]/card:opacity-0 group-has-[input:active]/card:opacity-0">
-            {TRACK.artist}
+      {/* Everything right of the cover: the text, the meter, and the
+          progress line with its range along the foot. The line starts at
+          the cover's edge rather than under it, so early progress isn't a
+          notch on the cover's corner. */}
+      <div className="relative flex min-w-0 flex-1 items-stretch">
+        <span className="flex flex-col justify-center pr-4 pl-3 leading-tight">
+          <span className="font-sans text-[12px] font-medium text-text">
+            {state === 'failed' ? t('The sound could not start') : title}
           </span>
-          <span
-            ref={readout}
-            aria-hidden="true"
-            className="absolute inset-0 opacity-0 transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-100 group-has-[input:focus-visible]/card:opacity-100 group-has-[input:active]/card:opacity-100"
-          />
+          <span className="relative mt-0.5 font-mono text-[12px] text-text-secondary">
+            <span className="transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-0 group-has-[input:focus-visible]/card:opacity-0 group-has-[input:active]/card:opacity-0">
+              {TRACK.artist}
+            </span>
+            <span
+              ref={readout}
+              aria-hidden="true"
+              className="absolute inset-0 opacity-0 transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-100 group-has-[input:focus-visible]/card:opacity-100 group-has-[input:active]/card:opacity-100"
+            />
+          </span>
         </span>
-      </span>
-      <span
-        aria-hidden="true"
-        className="mr-3 flex w-[18px] items-end gap-[2px] self-center"
-        style={{ height: METER_STEPS * 2 + 2 }}
-      >
-        {Array.from({ length: METER_BARS }, (_, i) => (
-          <span
-            key={i}
-            ref={(el) => {
-              bars.current[i] = el
-            }}
-            className="block w-[3px] shrink-0 bg-brand"
-            style={{ height: 2 }}
-          />
-        ))}
-      </span>
-      {/* Progress and seeking, along the foot of the card. The painted line
+        <span
+          aria-hidden="true"
+          // Pushed to the right, so the width the grid adds to the card lands
+          // between the text and the meter, and the meter sits as far in from
+          // the right edge as the text is from the cover.
+          className="mr-3 ml-auto flex w-[18px] items-end gap-[2px] self-center"
+          style={{ height: METER_STEPS * 2 + 2 }}
+        >
+          {Array.from({ length: METER_BARS }, (_, i) => (
+            <span
+              key={i}
+              ref={(el) => {
+                bars.current[i] = el
+              }}
+              className="block w-[3px] shrink-0 origin-bottom bg-brand"
+              style={{
+                height: METER_STEPS * 2,
+                transform: `scaleY(${1 / METER_STEPS})`,
+              }}
+            />
+          ))}
+        </span>
+        {/* Progress and seeking, along the foot of the card. The painted line
           is the span; the range on top of it is the control, with a hit
           area a good deal taller than the line it draws and no handle of
           its own: the end of the line is the handle. */}
-      <span
-        ref={line}
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-brand transition-[height] duration-150 ease-out group-hover/card:h-[4px] group-has-[:focus-visible]/card:h-[4px]"
-        style={{ transform: 'scaleX(0)' }}
-      />
-      <input
-        ref={range}
-        type="range"
-        min={0}
-        max={1000}
-        step={5}
-        defaultValue={0}
-        aria-label={t('Position in the track')}
-        onPointerDown={() => {
-          scrubbing.current = true
-        }}
-        onPointerUp={() => {
-          scrubbing.current = false
-        }}
-        onPointerCancel={() => {
-          scrubbing.current = false
-        }}
-        onInput={(event) => onScrub(Number(event.currentTarget.value))}
-        className="music-seek absolute inset-x-0 -bottom-[6px] h-[14px] w-full cursor-pointer touch-none appearance-none bg-transparent focus-visible:outline-none"
-      />
+        {/* Thickens on hover by scaling, not by height: the outer span
+          scales up and down, the inner one across with the track. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[4px] origin-bottom scale-y-50 transition-transform duration-150 ease-out group-hover/card:scale-y-100 group-has-[:focus-visible]/card:scale-y-100 motion-reduce:transition-none"
+        >
+          <span
+            ref={line}
+            className="block h-full origin-left bg-brand"
+            style={{ transform: 'scaleX(0)' }}
+          />
+        </span>
+        <input
+          ref={range}
+          type="range"
+          min={0}
+          max={1000}
+          step={5}
+          defaultValue={0}
+          aria-label={t('Position in the track')}
+          onPointerDown={() => {
+            scrubbing.current = true
+          }}
+          onPointerUp={() => {
+            scrubbing.current = false
+          }}
+          onPointerCancel={() => {
+            scrubbing.current = false
+          }}
+          onInput={(event) => onScrub(Number(event.currentTarget.value))}
+          className="music-seek absolute inset-x-0 -bottom-[6px] h-[14px] w-full cursor-pointer touch-none appearance-none bg-transparent focus-visible:outline-none"
+        />
+      </div>
     </div>
   )
 }
