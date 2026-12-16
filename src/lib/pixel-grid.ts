@@ -473,3 +473,48 @@ export function fitNavToGrid() {
 /** fitNavToGrid, inline as the header's last child, so the bar is laid on
  *  the grid before the browser first paints it. */
 export const navFitScript = `try{(${fitNavToGrid})()}catch(e){}`
+
+/**
+ * Puts the music card (MusicControl) on the hero's grid: five rows tall,
+ * its cover five cells square, as many whole cells wide as its text needs,
+ * and two cells in from the grid's first line and up from the window's last
+ * whole row, so with the page at the top every edge is a grid line. The
+ * lattice is the one the field draws (gridStart, --pxc-fit), in device px.
+ * Self-contained, since musicFitScript inlines its source; gridStart comes
+ * in as `start` for the same reason.
+ */
+export function fitMusicCard(el: HTMLElement, start: typeof gridStart) {
+  const cover = el.firstElementChild as HTMLElement | null
+  if (!cover) return
+  for (const prop of ['width', 'height', 'left', 'bottom'] as const)
+    el.style[prop] = ''
+  cover.style.width = ''
+  cover.style.height = ''
+  if (!matchMedia('(width >= 40rem)').matches) return
+  const dpr = window.devicePixelRatio || 1
+  const root = document.documentElement
+  const cellCss = parseFloat(
+    getComputedStyle(root).getPropertyValue('--pxc-fit'),
+  )
+  if (!(cellCss > 0)) return
+  const cell = Math.round(cellCss * dpr)
+  const across = Math.round(root.clientWidth * dpr)
+  const high = Math.round(root.clientHeight * dpr)
+  // The cover fills the card's height and ends on the fifth line; the
+  // card's own 1px border is inside that.
+  el.style.height = `${(5 * cell) / dpr}px`
+  cover.style.height = '100%'
+  cover.style.width = `${(5 * cell) / dpr - 1}px`
+  const natural = el.getBoundingClientRect().width * dpr
+  el.style.width = `${(Math.ceil(natural / cell - 0.01) * cell) / dpr}px`
+  el.style.left = `${(start(across, cell) + 2 * cell) / dpr}px`
+  el.style.bottom = `${((high % cell) + 2 * cell) / dpr}px`
+}
+
+/**
+ * fitMusicCard, inline right after the server-rendered card, so it's on the
+ * grid before the browser first paints it rather than jumping there when
+ * the island hydrates. Its width follows its text, so if the web fonts
+ * aren't in yet the card waits for them hidden, and appears at its size.
+ */
+export const musicFitScript = `try{(function(c){var f=${fitMusicCard},s=${gridStart},d=document.fonts;f(c,s);if(d&&d.status!=='loaded'){c.style.visibility='hidden';d.ready.then(function(){f(c,s);c.style.visibility=''})}})(document.currentScript.previousElementSibling)}catch(e){}`
