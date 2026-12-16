@@ -1005,12 +1005,13 @@ export function HeroPixelField({
       const ground = recede()
       ctx.globalAlpha = ground
 
-      // The split bar's panels are solid, the field's own colour, so that
-      // nothing of the field shows behind a label. A stamp is the one
-      // exception: the part of it under a panel is drawn on a layer over
-      // the panel instead, softened there as if seen through it, so the
-      // logo blooms out across the whole field rather than being cut off
-      // square at the panels' edges. Placed from where the two layers are
+      // The split bar's panels are the field's colour at 90% over a blur,
+      // and the field draws nothing under them, so nothing of it shows
+      // behind a label. A stamp is the one exception: through that much
+      // colour and blur a cell all but vanishes, so the part of a stamp
+      // under a panel is drawn on a layer over the panel instead, softened
+      // there as if seen through it, and the logo blooms out across the
+      // whole field rather than being cut off square at the panels' edges. Placed from where the two layers are
       // in the window now.
       if (over && overInked) {
         over.ctx.clearRect(0, 0, over.el.width, over.el.height)
