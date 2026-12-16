@@ -71,7 +71,8 @@ export const PIXEL_DPR_STYLE = 'pixel-dpr'
  * over when it divides both exactly, so a window the size of a common
  * screen (1920x1080, 2560x1440, 1440x900) is whole cells edge to edge,
  * with no margin and no cut row. Of two that fit, the nearer wins, then
- * the smaller, which keeps the word inside its 896 px. Any other window
+ * the bigger: the smaller fit made the word a size down from the site
+ * as it was (11 px cells), and the bigger is a size up. Any other window
  * keeps the usual size, so a resize only changes it on those exact sizes.
  * Self-contained, since the inline scripts carry its source.
  */
@@ -85,7 +86,7 @@ export function fitCell(width: number, dpr: number, height?: number) {
   for (let c = Math.round(cell * 0.9); c <= Math.round(cell * 1.1); c++) {
     if (c < 1 || width % c || height % c) continue
     const nearer = Math.abs(c - cell) - Math.abs(best - cell)
-    if (best === cell || nearer < 0 || (nearer === 0 && c < best)) best = c
+    if (best === cell || nearer < 0 || (nearer === 0 && c > best)) best = c
   }
   return best
 }
