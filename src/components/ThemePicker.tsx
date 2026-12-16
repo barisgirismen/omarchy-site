@@ -38,6 +38,11 @@ const isTyping = (target: EventTarget | null) => {
 export function ThemePicker() {
   const portrait = useIsNarrow()
   const [open, setOpen] = useState(false)
+  // Mounted while it's on screen or fading out; shown while it's open, which
+  // the fade and scale transition to and from - the way search opens.
+  const [mounted, setMounted] = useState(false)
+  const [shown, setShown] = useState(false)
+  const leaving = useRef(0)
   const [index, setIndex] = useState(0)
   const dialogRef = useRef<HTMLDivElement>(null)
   const restoreFocus = useRef<HTMLElement | null>(null)
@@ -54,11 +59,19 @@ export function ThemePicker() {
     const trigger = document.activeElement as HTMLElement | null
     restoreFocus.current = trigger
     restoreRing.current = trigger?.matches(':focus-visible') ?? false
+    window.clearTimeout(leaving.current)
+    setMounted(true)
     setOpen(true)
   }, [])
 
-  const close = useCallback(() => {
+  /** Close, fading out; or at once, for the theme wipe (see choose). */
+  const close = useCallback((now = false) => {
     setOpen(false)
+    setShown(false)
+    window.clearTimeout(leaving.current)
+    if (now) setMounted(false)
+    // Unmounted once the 150 ms fade out is over.
+    else leaving.current = window.setTimeout(() => setMounted(false), 150)
     // Restore focus and the trigger's original focus-visible state.
     restoreFocus.current?.focus({
       focusVisible: restoreRing.current,
@@ -88,7 +101,7 @@ export function ThemePicker() {
     // element that disappears mid-transition makes the browser drop the
     // whole wipe. Hence the flush, rather than letting React close it on
     // its own schedule a frame later.
-    switchTheme(next.id, () => flushSync(() => close()), { frosted: true })
+    switchTheme(next.id, () => flushSync(() => close(true)), { frosted: true })
   }, [close])
 
   // The entry point is T. Omarchy's own chord still works for anyone not on
@@ -198,13 +211,27 @@ export function ThemePicker() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [open, step, close, choose])
 
-  if (!open) return null
+  // In the frame after mounting, so the closed styles are painted first and
+  // the open ones transition from them.
+  useEffect(() => {
+    if (!mounted) return
+    const frame = requestAnimationFrame(() =>
+      requestAnimationFrame(() => setShown(true)),
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [mounted])
+
+  if (!mounted) return null
 
   return (
     <>
+      {/* The dimmer and the deck open and close as one, as search does:
+          the same curve, 200 ms in and 150 ms out, and still for reduced
+          motion. */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-(--z-modal) isolate bg-black/55 supports-backdrop-filter:backdrop-blur-xs"
+        data-open={shown ? '' : undefined}
+        className="fixed inset-0 z-(--z-modal) isolate bg-black/55 opacity-0 transition-opacity duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] supports-backdrop-filter:backdrop-blur-xs data-open:opacity-100 data-open:duration-200 motion-reduce:transition-none"
       />
       <div
         ref={dialogRef}
@@ -238,7 +265,11 @@ export function ThemePicker() {
           event.stopPropagation()
         }}
         // Disable native panning so it cannot cancel the deck's pointer gesture.
-        className="fixed inset-0 z-(--z-modal) flex touch-none flex-col items-center justify-center outline-none"
+        data-open={shown ? '' : undefined}
+        className={cn(
+          'fixed inset-0 z-(--z-modal) flex touch-none flex-col items-center justify-center opacity-0 outline-none scale-[0.97] transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] data-open:scale-100 data-open:opacity-100 data-open:duration-200 motion-reduce:transition-none',
+          !shown && 'pointer-events-none',
+        )}
         // Its own layer in the theme wipe (see theme-transition.css): kept out
         // of the page's snapshot so the page can be frosted as it is on
         // screen while the cards stay sharp, and both open along the slit.
@@ -246,7 +277,11 @@ export function ThemePicker() {
       >
         {/* A click on the dimmer closes the picker. The dimmer itself is
           drawn above, outside the dialog; this is only its click target. */}
-        <div aria-hidden="true" onClick={close} className="absolute inset-0" />
+        <div
+          aria-hidden="true"
+          onClick={() => close()}
+          className="absolute inset-0"
+        />
 
         <div
           className={cn(
