@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { t } from '@/i18n/site'
@@ -113,10 +113,10 @@ export function ManualContent({
 
 /**
  * The chapter's sections, the right column on wide screens. The section
- * you're reading is marked: the last heading that has reached its
- * scroll-margin line below the bar, or the last one once the page can't
- * scroll further. Chapters with fewer than two sections leave the column
- * empty, so the chapter stays centred.
+ * you're reading is marked, by a line that slides to it: the last heading
+ * that has reached its scroll-margin line below the bar, or the last one
+ * once the page can't scroll further. Chapters with fewer than two sections
+ * leave the column empty, so the chapter stays centred.
  */
 function OnThisPage({ headings }: { headings: Headings }) {
   const [active, setActive] = useState<string | null>(null)
@@ -126,6 +126,7 @@ function OnThisPage({ headings }: { headings: Headings }) {
   // after, even when the page can't scroll it all the way up.
   const pinned = useRef(false)
   const settleList = useRef(0)
+  const marker = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const targets = headings
@@ -167,6 +168,24 @@ function OnThisPage({ headings }: { headings: Headings }) {
       removeEventListener('resize', schedule)
     }
   }, [headings])
+
+  // One marker slides to the section you're on, rather than each row's own
+  // edge switching on and off, so the eye can follow where it went. It's
+  // placed without moving the first time, so it doesn't sweep in when the
+  // page opens; transform only (a 1 px line scaled to the row's height).
+  useLayoutEffect(() => {
+    const line = marker.current
+    const item = list.current?.querySelector<HTMLElement>('[aria-current]')
+    if (!line) return
+    if (!item) {
+      line.style.opacity = '0'
+      return
+    }
+    line.style.transform = `translateY(${item.offsetTop}px) scaleY(${item.offsetHeight})`
+    line.style.opacity = '1'
+    if (!line.dataset.placed)
+      requestAnimationFrame(() => (line.dataset.placed = ''))
+  }, [active])
 
   // Keep the marked section in view when the list is taller than the window.
   // Only the list scrolls: scrollIntoView would also nudge the page, and cut
@@ -214,7 +233,12 @@ function OnThisPage({ headings }: { headings: Headings }) {
         {t('On this page')}
       </p>
       <ScrollArea className="h-[calc(100dvh-var(--nav-h)-8.5rem)]" scrollFade>
-        <ol ref={list} className="border-l border-border-subtle">
+        <ol ref={list} className="relative border-l border-border-subtle">
+          <span
+            ref={marker}
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 -left-px h-px w-px origin-top bg-text opacity-0 data-placed:transition-transform data-placed:duration-[220ms] data-placed:ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+          />
           {headings.map((heading) => (
             <li key={heading.id}>
               <a
@@ -224,12 +248,12 @@ function OnThisPage({ headings }: { headings: Headings }) {
                   pinned.current = true
                   setActive(heading.id)
                 }}
-                className={`-ml-px block border-l py-1.5 pr-2 text-[13px] leading-snug transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
+                className={`block py-1.5 pr-2 text-[13px] leading-snug transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
                   heading.level === 3 ? 'pl-6' : 'pl-3'
                 } ${
                   heading.id === active
-                    ? 'border-text font-medium text-text'
-                    : 'border-transparent text-text-secondary hover:text-text'
+                    ? 'text-text'
+                    : 'text-text-secondary hover:text-text'
                 }`}
               >
                 {heading.text}
