@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { NOT_FOUND_HEIGHT, NOT_FOUND_WIDTH } from '@/data/not-found-bitmap'
 import { cn } from '@/lib/utils'
 
@@ -49,9 +50,65 @@ const BAND_STOPS = BRAND_BANDS.reduce<{
   { stops: [], rows: 0 },
 ).stops
 
+/** How long the pointer has to rest on the mark's link before it redraws. */
+const MARK_HOVER_INTENT_MS = 300
+
+/**
+ * Plays the mark's un-draw and redraw (see .mark-draw in styles.css) once a
+ * mouse has rested on the surrounding .mark-draw-trigger link. Leaving while
+ * the strokes are still going out plays them back in from where they are;
+ * leaving once they are coming back lets them finish. Either way the mark
+ * ends whole, and the attribute comes off only then.
+ */
+function useMarkRedraw() {
+  const ref = useRef<SVGSVGElement>(null)
+  useEffect(() => {
+    const svg = ref.current
+    const trigger = svg?.closest<HTMLElement>('.mark-draw-trigger')
+    if (!svg || !trigger) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let timer = 0
+
+    const play = () => {
+      svg.setAttribute('data-drawing', '')
+      Promise.all(svg.getAnimations({ subtree: true }).map((a) => a.finished))
+        .then(() => svg.removeAttribute('data-drawing'))
+        .catch(() => {})
+    }
+    const enter = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
+      if (still.matches || svg.hasAttribute('data-drawing')) return
+      timer = window.setTimeout(play, MARK_HOVER_INTENT_MS)
+    }
+    const leave = () => {
+      window.clearTimeout(timer)
+      const animations = svg.getAnimations({ subtree: true })
+      // The second run on each path is the redraw; until one has begun,
+      // the strokes are only going out, so send them straight back (once).
+      const returning = animations.some(
+        (a) =>
+          a.playbackRate < 0 ||
+          (a.effect?.getTiming().direction !== 'reverse' &&
+            a.effect?.getComputedTiming().progress != null),
+      )
+      if (!returning) animations.forEach((a) => a.reverse())
+    }
+    trigger.addEventListener('pointerenter', enter)
+    trigger.addEventListener('pointerleave', leave)
+    return () => {
+      window.clearTimeout(timer)
+      trigger.removeEventListener('pointerenter', enter)
+      trigger.removeEventListener('pointerleave', leave)
+    }
+  }, [])
+  return ref
+}
+
 export function OmarchyMarkDrawn({ className }: { className?: string }) {
+  const ref = useMarkRedraw()
   return (
     <svg
+      ref={ref}
       viewBox="0 0 1200 1200"
       fill="none"
       stroke="url(#mark-bands)"
