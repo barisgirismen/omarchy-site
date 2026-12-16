@@ -506,13 +506,6 @@ export function HeroPixelField({
      *  clears move down the hero as the page scrolls: draw() shifts these by
      *  the scroll each frame. */
     let barBoxes: { l: number; t: number; r: number; b: number }[] = []
-    /** With the bar split, the layer over its panels (HeroNavGhost) that
-     *  the part of a stamp under them is drawn on, and whether it holds
-     *  anything to clear. */
-    let over: { el: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null =
-      null
-    let overInked = false
-    let splitBar = false
     let publishedGrid = ''
 
     // The quiet block's own box is much taller and wider than the words in
@@ -786,25 +779,6 @@ export function HeroPixelField({
       const split = document
         .querySelector('header.pixel-container')
         ?.hasAttribute('data-nav-split')
-      splitBar = isHero && !!split
-      const overEl = splitBar
-        ? document.querySelector<HTMLCanvasElement>('[data-nav-under-stamps]')
-        : null
-      const overBox = overEl?.getBoundingClientRect()
-      const overCtx =
-        overBox && overBox.width >= 1 ? overEl?.getContext('2d') : null
-      if (overEl && overBox && overCtx) {
-        const w = Math.round(overBox.width * dpr)
-        const h = Math.round(overBox.height * dpr)
-        if (overEl.width !== w || overEl.height !== h) {
-          overEl.width = w
-          overEl.height = h
-        }
-        over = { el: overEl, ctx: overCtx }
-      } else {
-        over?.ctx.clearRect(0, 0, over.el.width, over.el.height)
-        over = null
-      }
       for (let r = 0; r < rows; r++) {
         const y = wmY + (rMin + r + 0.5) * wmCH
         const ny = (y / height) * 2 - 1
@@ -1004,34 +978,6 @@ export function HeroPixelField({
       // gone, they aren't drawn at all.
       const ground = recede()
       ctx.globalAlpha = ground
-
-      // The split bar's panels are the field's colour at 90% over a blur,
-      // and the field draws nothing under them, so nothing of it shows
-      // behind a label. A stamp is the one exception: through that much
-      // colour and blur a cell all but vanishes, so the part of a stamp
-      // under a panel is drawn on a layer over the panel instead, softened
-      // there as if seen through it, and the logo blooms out across the
-      // whole field rather than being cut off square at the panels' edges. Placed from where the two layers are
-      // in the window now.
-      if (over && overInked) {
-        over.ctx.clearRect(0, 0, over.el.width, over.el.height)
-        overInked = false
-      }
-      let lift: {
-        ctx: CanvasRenderingContext2D
-        dx: number
-        dy: number
-      } | null = null
-      if (over && splitBar && stamps.length > 0 && bar.length > 0) {
-        const field = host.getBoundingClientRect()
-        const layer = over.el.getBoundingClientRect()
-        lift = {
-          ctx: over.ctx,
-          dx: Math.round((field.left - layer.left) * dpr),
-          dy: Math.round((field.top - layer.top) * dpr),
-        }
-        lift.ctx.globalAlpha = ground
-      }
       for (let r = 0; ground > 0.005 && r < rows; r++) {
         const row = rMin + r
         const yTop = wmY + row * wmCH
@@ -1137,17 +1083,6 @@ export function HeroPixelField({
           ctx.fillStyle =
             tone === 2 ? palette.lit : tone === 1 ? palette.mid : palette.dim
           const x = Math.round(xLeft)
-          if (underBar && lift) {
-            lift.ctx.fillStyle = ctx.fillStyle
-            lift.ctx.fillRect(
-              x + lift.dx,
-              y + lift.dy,
-              Math.round(xLeft + wmCW) - x,
-              cellH,
-            )
-            overInked = true
-            continue
-          }
           ctx.fillRect(x, y, Math.round(xLeft + wmCW) - x, cellH)
         }
       }
