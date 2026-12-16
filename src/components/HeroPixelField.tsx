@@ -799,6 +799,27 @@ export function HeroPixelField({
       return true
     }
 
+    /**
+     * How much of the field's ground shows as the hero scrolls away: all of
+     * it at the top, 40% halfway, none once only the navbar's height and
+     * 2rem of hero are left, so no cells crowd the bar. The word is drawn
+     * at full strength over it whatever this is: it's the hero's subject,
+     * not its ground.
+     */
+    const recede = () => {
+      if (!isHero) return 1
+      const bottom = host.getBoundingClientRect().bottom
+      const bar = document.querySelector('header')?.getBoundingClientRect()
+      const rem = parseFloat(
+        getComputedStyle(document.documentElement).fontSize,
+      )
+      const end = (bar ? bar.bottom : 0) + 2 * (rem || 16)
+      const span = innerHeight - end
+      if (span <= 0) return 1
+      const e = Math.min(1, Math.max(0, (innerHeight - bottom) / span))
+      return e <= 0.5 ? 1 - 1.2 * e : 0.8 * (1 - e)
+    }
+
     const draw = (time: number) => {
       const t = reducedMotion ? 0 : time / 1000
 
@@ -951,7 +972,11 @@ export function HeroPixelField({
         b: group.b + drop,
       }))
 
-      for (let r = 0; r < rows; r++) {
+      // The ground's cells fade into the ground colour as the hero leaves;
+      // gone, they aren't drawn at all.
+      const ground = recede()
+      ctx.globalAlpha = ground
+      for (let r = 0; ground > 0.005 && r < rows; r++) {
         const row = rMin + r
         const yTop = wmY + row * wmCH
         const y = Math.round(yTop)
@@ -1055,6 +1080,8 @@ export function HeroPixelField({
           ctx.fillRect(x, y, Math.round(xLeft + wmCW) - x, cellH)
         }
       }
+
+      ctx.globalAlpha = 1
 
       const glowsOnWordmark = isHero
         ? glows.filter(
@@ -1422,7 +1449,7 @@ export function HeroPixelField({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={`hero-canvas-in absolute inset-0 h-full w-full select-none ${isHero ? 'hero-field-recede' : ''}`}
+      className="hero-canvas-in absolute inset-0 h-full w-full select-none"
     />
   )
 }
