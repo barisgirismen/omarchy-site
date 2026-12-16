@@ -14,6 +14,12 @@
  * under Install (--manual-sections-w, in styles.css). Otherwise they keep
  * the page's usual 1.5rem, and the sections column its usual 16rem.
  *
+ * The logo and Install aren't the same distance from their edges, so the
+ * page's padding is Install's on both sides, which keeps the chapter on the
+ * window's exact centre (with uneven padding it sat 1px off, and its
+ * wordmark with it, against News and Themes). The chapter list makes up the
+ * difference with a margin of its own.
+ *
  * The chapter list is its own island, kept across chapter changes
  * (transition:persist), so its scroll position and scrollbar stay put while
  * the chapter and its sections are swapped. Astro's island wrappers are
@@ -31,7 +37,7 @@ interface Props {
 const { toc, headings, activePath } = Astro.props
 ---
 <main
-  class="px-4 pt-8 pb-12 sm:px-6 lg:pr-[var(--nav-split-right,1.5rem)] lg:pl-[calc(var(--nav-split-left,2rem)-0.5rem)]"
+  class="px-4 pt-8 pb-12 sm:px-6 lg:px-[var(--nav-split-right,1.5rem)]"
 >
   <div
     class="grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,var(--measure))_minmax(16rem,1fr)]"
