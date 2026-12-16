@@ -46,31 +46,38 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
 
   // Bring the bar fully out: set by the scroll effect below.
   const reveal = useRef<() => void>(() => {})
+  /** Sets where in the page the bar is held; see the effect below. */
+  const lift = useRef<HTMLDivElement>(null)
 
   // Scrolling down a chapter, the bar goes up under the navbar with the
   // page, and scrolling up brings it back down with the page, the way a
-  // phone browser's own bars do. The browser does the moving: a bar moved
-  // from the scroll event trails the page by a frame or more on a phone,
-  // where scrolling runs off the main thread, and that reads as lag. So the
-  // scroll event only switches the bar between two ways of being placed,
-  // at the moment the direction turns:
+  // phone browser's own bars do. The browser does all of the moving. A bar
+  // moved from the scroll event trails the page on a phone, where scrolling
+  // runs off the main thread, and a bar stuck from it again on its way back
+  // overshoots the navbar for a frame first. So the scroll event only
+  // switches how the bar is placed, at the moment the direction turns:
   //
-  //   stuck   - sticky under the navbar, as it starts out;
-  //   in page - held at a place in the page, so it scrolls exactly as the
-  //             page does: up under the navbar while you go down, and back
-  //             in from under it as you come up, sticking again once it is
-  //             all the way out.
+  //   stuck - sticky to the navbar's bottom edge, as it starts out;
+  //   held  - at a place in the page, so it scrolls with the page: up under
+  //           the navbar while you go down, and back in from under it as
+  //           you come up. Its sticky inset is then its bottom one, set so
+  //           its top can come no lower than the navbar's bottom edge: the
+  //           browser stops it there on its way back, in the same frame.
   //
-  // "In page" is relative positioning, so the bar keeps its own place in
-  // the page and nothing below it moves. Only cached numbers are read on a
-  // scroll, so it costs no layout, and the scroll is clamped to the page,
-  // so the bounce past either end on iOS isn't taken for a turn.
+  // Held, its place is set by the empty block before it. Sticking needs
+  // room to move inside its column, which a block that is the bar's own
+  // (a margin or padding) wouldn't give it, and the bar takes the same
+  // height back from its bottom margin, so nothing below it moves. Only
+  // cached numbers are read on a scroll, so it costs no layout, and the
+  // scroll is clamped to the page, so the bounce past either end on iOS
+  // isn't taken for a turn.
   useEffect(() => {
     const bar = root.current
-    // The bar comes first in its column, so the column's top is the bar's
-    // own place in the page.
+    const spacer = lift.current
+    // The block comes first in the column, so the column's top is the
+    // bar's own place in the page.
     const column = bar?.parentElement
-    if (!bar || !column) return
+    if (!bar || !spacer || !column) return
     /** The bar's top in the page while it is held there; null when stuck. */
     let held: number | null = null
     let home = 0
@@ -78,7 +85,7 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
     let height = 0
     const measure = () => {
       home = column.getBoundingClientRect().top + window.scrollY
-      // Its sticky top, which a held bar's own top would hide.
+      // Its sticky top, which a held bar sets aside.
       if (held === null) navH = parseFloat(getComputedStyle(bar).top) || 0
       height = bar.offsetHeight
     }
@@ -90,15 +97,20 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
 
     const stick = () => {
       held = null
-      bar.style.position = ''
+      spacer.style.height = ''
       bar.style.top = ''
+      bar.style.bottom = ''
+      bar.style.marginBottom = ''
     }
     const hold = (at: number) => {
       // At or above its own place, held and stuck are the same.
       if (at <= home) return stick()
       held = at
-      bar.style.position = 'relative'
-      bar.style.top = `${at - home}px`
+      const by = at - home
+      spacer.style.height = `${by}px`
+      bar.style.marginBottom = `calc(2rem - ${by}px)`
+      bar.style.top = 'auto'
+      bar.style.bottom = `calc(100dvh - var(--nav-h) - ${height}px)`
     }
 
     let last = scrollY()
@@ -115,7 +127,7 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
         return
       }
       if (held === null) return
-      // All the way back out: stick again.
+      // Back out, the browser holds it at the navbar; stuck is the same.
       if (held - y >= navH) stick()
       // Coming back up from well past it: wait just above the window's
       // edge, under the navbar, so it comes in with the page.
@@ -168,73 +180,76 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
   }, [open])
 
   return (
-    <div
-      ref={root}
-      data-manual-chapter-bar
-      data-open={open ? '' : undefined}
-      // One below the navbar, so it goes under the navbar rather than over it.
-      className="sticky top-(--nav-h) z-[calc(var(--z-nav)-1)] -mx-4 mb-8 sm:-mx-6 lg:hidden"
-    >
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => {
-          reveal.current()
-          setOpen((was) => !was)
-        }}
-        // The navbar's own surface: the page's colour at 90% over a blur.
-        // Only a line under it: the navbar already draws the one above.
-        className="flex h-14 w-full items-center gap-3 border-b border-border-subtle bg-[color-mix(in_srgb,var(--color-bg)_90%,transparent)] px-4 text-start backdrop-blur-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
+    <>
+      <div ref={lift} aria-hidden="true" />
+      <div
+        ref={root}
+        data-manual-chapter-bar
+        data-open={open ? '' : undefined}
+        // One below the navbar, so it goes under the navbar rather than over it.
+        className="sticky top-(--nav-h) z-[calc(var(--z-nav)-1)] -mx-4 mb-8 sm:-mx-6 lg:hidden"
       >
-        <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-text">
-          {current?.title ?? t('Chapters')}
-        </span>
-        {current ? (
-          <span className="shrink-0 font-mono text-[11px] text-text-muted tabular-nums">
-            {numbered(at)}/{toc.length}
-          </span>
-        ) : null}
-        <ChevronDownIcon
-          className={`size-4 shrink-0 text-text-muted transition-transform duration-200 ease-out motion-reduce:transition-none ${
-            open ? 'rotate-180' : ''
-          }`}
-        />
-      </button>
-
-      <nav
-        id={id}
-        aria-label={t('Manual chapters')}
-        hidden={!open}
-        className="absolute inset-x-0 top-full border-b border-border-subtle bg-bg shadow-xl"
-      >
-        <ol
-          ref={list}
-          className="scroll-accent max-h-[min(60dvh,28rem)] overflow-y-auto overscroll-contain py-2"
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => {
+            reveal.current()
+            setOpen((was) => !was)
+          }}
+          // The navbar's own surface: the page's colour at 90% over a blur.
+          // Only a line under it: the navbar already draws the one above.
+          className="flex h-14 w-full items-center gap-3 border-b border-border-subtle bg-[color-mix(in_srgb,var(--color-bg)_90%,transparent)] px-4 text-start backdrop-blur-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
         >
-          {toc.map((entry, index) => (
-            <li key={entry.slug}>
-              <Link
-                {...chapterLink(entry.slug)}
-                aria-current={index === at ? 'page' : undefined}
-                onClick={() => setOpen(false)}
-                className={`flex min-h-11 items-baseline gap-4 px-4 py-3 font-mono text-[13px] leading-snug sm:px-6 ${
-                  index === at
-                    ? 'text-brand'
-                    : 'text-text-secondary active:text-text'
-                }`}
-              >
-                <span
-                  className={`w-5 shrink-0 tabular-nums ${index === at ? '' : 'text-text-muted'}`}
+          <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-text">
+            {current?.title ?? t('Chapters')}
+          </span>
+          {current ? (
+            <span className="shrink-0 font-mono text-[11px] text-text-muted tabular-nums">
+              {numbered(at)}/{toc.length}
+            </span>
+          ) : null}
+          <ChevronDownIcon
+            className={`size-4 shrink-0 text-text-muted transition-transform duration-200 ease-out motion-reduce:transition-none ${
+              open ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        <nav
+          id={id}
+          aria-label={t('Manual chapters')}
+          hidden={!open}
+          className="absolute inset-x-0 top-full border-b border-border-subtle bg-bg shadow-xl"
+        >
+          <ol
+            ref={list}
+            className="scroll-accent max-h-[min(60dvh,28rem)] overflow-y-auto overscroll-contain py-2"
+          >
+            {toc.map((entry, index) => (
+              <li key={entry.slug}>
+                <Link
+                  {...chapterLink(entry.slug)}
+                  aria-current={index === at ? 'page' : undefined}
+                  onClick={() => setOpen(false)}
+                  className={`flex min-h-11 items-baseline gap-4 px-4 py-3 font-mono text-[13px] leading-snug sm:px-6 ${
+                    index === at
+                      ? 'text-brand'
+                      : 'text-text-secondary active:text-text'
+                  }`}
                 >
-                  {numbered(index)}
-                </span>
-                {entry.title}
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </nav>
-    </div>
+                  <span
+                    className={`w-5 shrink-0 tabular-nums ${index === at ? '' : 'text-text-muted'}`}
+                  >
+                    {numbered(index)}
+                  </span>
+                  {entry.title}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+    </>
   )
 }
