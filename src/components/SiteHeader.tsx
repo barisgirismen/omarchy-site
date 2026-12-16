@@ -718,9 +718,27 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
 
 /** Render inside the hero stacking context so labels can blend with its canvas. */
 export function HeroNavGhost() {
+  // Whether the theme is light or dark decides how the copy blends
+  // (styles.css). A theme only says so in its color-scheme, which a
+  // selector can't read, so it's copied onto the node as each theme lands.
+  const ghost = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const read = () =>
+      ghost.current?.setAttribute(
+        'data-scheme',
+        getComputedStyle(document.documentElement).colorScheme.includes('light')
+          ? 'light'
+          : 'dark',
+      )
+    read()
+    window.addEventListener(THEME_EVENT, read)
+    return () => window.removeEventListener(THEME_EVENT, read)
+  }, [])
+
   // Use the header's shared hero state to keep both label layers synchronized.
   return (
     <div
+      ref={ghost}
       aria-hidden="true"
       dir="ltr"
       data-nav-ghost

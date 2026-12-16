@@ -1164,6 +1164,17 @@ h6 {
   scroll-margin-top: calc(var(--nav-h) + 3rem);
 }
 
+/* Over a dark hero the navbar's blended copy adds its light to what is
+   behind it (plus-lighter) rather than taking the difference: the labels
+   read in their usual colour over the dark field and only get brighter
+   over a lit cell, a stamp or the word, where a difference turned them
+   dark. Adding light can't draw dark text on a light hero, so light themes
+   keep the difference, with its colours compensated for it. */
+[data-nav-ghost][data-scheme='dark'] {
+  mix-blend-mode: plus-lighter;
+  --t-hdr-text-2: var(--t-text-secondary);
+}
+
 /* Theme switches must not animate: every color would tween independently */
 .no-transitions,
 .no-transitions * {
