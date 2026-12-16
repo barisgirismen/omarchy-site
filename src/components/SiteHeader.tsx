@@ -183,60 +183,6 @@ function useHeroInView(seed: boolean) {
   return heroInView
 }
 
-/**
- * On a phone, over a hero, the logo turns from the square mark into the
- * wordmark along the hero's bottom edge, pixel by pixel, as that edge passes
- * up through the bar: above the edge the mark, below it the wordmark. The
- * browser runs it on the page's scroll timeline, in the same frame as the
- * scroll (styles.css, nav-wipe); this only tells it at which scroll
- * positions the edge crosses each of the two, measured again whenever the
- * layout moves. Where scroll timelines aren't supported, the two still
- * swap at once as the bar leaves the hero.
- */
-function useLogoWipe(bar: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const el = bar.current
-    if (!el || !CSS.supports('animation-timeline: scroll()')) return
-    let watched: Element | null = null
-    const sizes = new ResizeObserver(() => measure())
-    const measure = () => {
-      const hero = document.querySelector('[data-hero-sentinel]')
-      // The hero is watched for as long as it is on the page: it is fitted
-      // to the window and the grid, which moves its edge.
-      if (hero !== watched) {
-        sizes.disconnect()
-        if (hero) sizes.observe(hero)
-        watched = hero
-      }
-      if (!hero) return el.removeAttribute('data-nav-wipe')
-      const edge = hero.getBoundingClientRect().bottom + window.scrollY
-      for (const part of ['mark', 'word']) {
-        // Each logo is moved back by exactly as much as its window, so it
-        // always measures where it really sits, wipe on or off.
-        const box = el
-          .querySelector(`.nav-wipe-${part} > *`)
-          ?.getBoundingClientRect()
-        if (!box?.height) return el.removeAttribute('data-nav-wipe')
-        // The edge is at the logo's bottom at the first, its top at the
-        // second. The bar doesn't scroll, so those are scroll positions.
-        el.style.setProperty(`--wipe-${part}-from`, `${edge - box.bottom}px`)
-        el.style.setProperty(`--wipe-${part}-to`, `${edge - box.top}px`)
-      }
-      el.setAttribute('data-nav-wipe', '')
-    }
-    measure()
-    // A new page may bring a hero, or take it away.
-    document.addEventListener('astro:page-load', measure)
-    window.addEventListener('resize', measure)
-    return () => {
-      sizes.disconnect()
-      document.removeEventListener('astro:page-load', measure)
-      window.removeEventListener('resize', measure)
-      el.removeAttribute('data-nav-wipe')
-    }
-  }, [bar])
-}
-
 /** Write surface opacity to CSS while scrolling; measure section geometry once per layout. */
 function useNavSurface(
   sheetOpen: boolean,
@@ -488,7 +434,6 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
   const bar = useRef<HTMLDivElement>(null)
   // Continue tracking section colors after the hero leaves the viewport.
   useNavSurface(menuOpen, transparent, bar, pathname)
-  useLogoWipe(bar)
 
   const glyph = (
     <Link
@@ -511,14 +456,16 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
       }}
       className="mark-draw-trigger relative flex items-center"
     >
-      {/* Each sits in a window of its own height, so on a phone the two can
-          trade places along the hero's edge (useLogoWipe). */}
-      <span className="nav-wipe-mark block shrink-0 transition-opacity duration-150 ease-out max-md:group-data-[nav-past-hero]/bar:opacity-0">
-        <OmarchyMarkDrawn className="block size-[22px] lg:size-[calc(var(--pxc)*2)]" />
-      </span>
-      <span className="nav-wipe-word absolute top-1/2 left-0 block w-28 -translate-y-1/2 opacity-0 transition-opacity duration-150 ease-out group-data-[nav-past-hero]/bar:opacity-100 md:hidden">
-        <OmarchyWordmark className="block w-full text-brand" />
-      </span>
+      {/* On a phone, leaving the hero, the square mark gives way to the
+          wordmark in one crossfade: the mark shrinks a little and blurs as
+          it goes, the wordmark grows out of the same corner and sharpens as
+          it comes, and the blur bridges the two, so it reads as the logo
+          turning rather than one picture cut for another. Back over the
+          hero it plays the other way, and a scroll that turns back midway
+          turns it around from wherever it is. Plain fades with less
+          motion. */}
+      <OmarchyMarkDrawn className="size-[22px] shrink-0 origin-left transition-[opacity,scale,filter] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-opacity max-md:group-data-[nav-past-hero]/bar:scale-90 max-md:group-data-[nav-past-hero]/bar:opacity-0 max-md:group-data-[nav-past-hero]/bar:blur-[2px] motion-reduce:max-md:group-data-[nav-past-hero]/bar:scale-100 motion-reduce:max-md:group-data-[nav-past-hero]/bar:blur-none lg:size-[calc(var(--pxc)*2)]" />
+      <OmarchyWordmark className="absolute top-1/2 left-0 w-28 origin-left -translate-y-1/2 scale-95 text-brand opacity-0 blur-[2px] transition-[opacity,scale,filter] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[nav-past-hero]/bar:scale-100 group-data-[nav-past-hero]/bar:opacity-100 group-data-[nav-past-hero]/bar:blur-none motion-reduce:scale-100 motion-reduce:blur-none motion-reduce:transition-opacity md:hidden" />
     </Link>
   )
 
