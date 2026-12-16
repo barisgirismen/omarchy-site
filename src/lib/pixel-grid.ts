@@ -423,17 +423,15 @@ export function fitNavToGrid() {
   // Split that way, the bar's one full-width surface would cover the page
   // between the groups for nothing. Each group gets its own instead, from
   // the window's edge to one cell past its last item, the bar's height,
-  // with the bar's own colour and blur, so the page shows through, and
-  // takes the pointer, everywhere between them. The panels are the full
-  // bar's own surface, its colour at 90% over a 12px blur. Over the hero
-  // the bar is bare, and the field itself goes dark over each group's box;
-  // the hero's sticky strip ([data-nav-under]) gives those same boxes the
-  // surface the strip has over the hero on a narrow window, the field's
-  // colour at 90% over the blur, so the split bar wears the same glass as
-  // the whole one, over the hero and past it. The strip stays put with the
-  // scroll, so it also covers the field where a fast scroll has moved it
-  // under the bar before the canvas redraws (doubled to outrank the full
-  // strip in styles.css). The bar's
+  // so the page shows through, and takes the pointer, everywhere between
+  // them. The panels are a 12px blur and no colour of their own: what's
+  // behind them, blurred, is the section's own ground already. Over the
+  // hero the bar is bare, and the field itself goes dark over each group's
+  // box; the hero's sticky strip ([data-nav-under]) blurs those same boxes,
+  // so the split bar is the same glass over the hero and past it. The strip
+  // stays put with the scroll, so it also blurs the field where a fast
+  // scroll has moved it under the bar before the canvas redraws (doubled to
+  // outrank the full strip in styles.css). The bar's
   // inline surface is switched off, and the two panels sit behind the row
   // inside it.
   if (wide) {
@@ -443,12 +441,12 @@ export function fitNavToGrid() {
       'background-color:color-mix(in srgb,var(--nav-ground,var(--color-bg)) calc(var(--nav-surface,0)*var(--nav-fill,1)*var(--nav-wash)),transparent);backdrop-filter:blur(calc(var(--nav-surface,0)*12px))'
     rules +=
       `${header}{pointer-events:none}` +
-      `${bar}{--nav-wash:90%;position:relative;isolation:isolate;pointer-events:none;background-color:transparent!important;background-image:none!important;backdrop-filter:none!important}` +
+      `${bar}{--nav-wash:0%;position:relative;isolation:isolate;pointer-events:none;background-color:transparent!important;background-image:none!important;backdrop-filter:none!important}` +
       `${bar}>.nav-row>*{pointer-events:auto}` +
       `${bar}::before,${bar}::after{content:'';position:absolute;top:0;bottom:0;z-index:-1;pointer-events:auto;${surface}}` +
       `${bar}::before{left:0;width:${(edge + leftGroup + cell) / dpr}px}` +
       `${bar}::after{right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}` +
-      `[data-nav-under][data-nav-under]::before,[data-nav-under][data-nav-under]::after{content:'';position:absolute;top:0;bottom:0;background-color:color-mix(in srgb,var(--t-field-bg) 90%,transparent);backdrop-filter:blur(12px)}` +
+      `[data-nav-under][data-nav-under]::before,[data-nav-under][data-nav-under]::after{content:'';position:absolute;top:0;bottom:0;background-color:transparent;backdrop-filter:blur(12px)}` +
       `[data-nav-under][data-nav-under]::before{left:0;right:auto;width:${(edge + leftGroup + cell) / dpr}px}` +
       `[data-nav-under][data-nav-under]::after{left:auto;right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}` +
       // The logo and Install answer out to the window's edges, so the
