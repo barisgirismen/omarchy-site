@@ -326,10 +326,12 @@ export function MusicControl({ path = '/' }: { path?: string }) {
           area a good deal taller than the line it draws and no handle of
           its own: the end of the line is the handle. */}
         {/* Thickens on hover by scaling, not by height: the outer span
-          scales up and down, the inner one across with the track. */}
+          scales up and down, the inner one across with the track. It sits
+          over the card's bottom border, level with the cover's foot, rather
+          than a pixel above it. */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[4px] origin-bottom scale-y-50 transition-transform duration-150 ease-out group-hover/card:scale-y-100 group-has-[:focus-visible]/card:scale-y-100 motion-reduce:transition-none"
+          className="pointer-events-none absolute inset-x-0 -bottom-px h-[4px] origin-bottom scale-y-50 transition-transform duration-150 ease-out group-hover/card:scale-y-100 group-has-[:focus-visible]/card:scale-y-100 motion-reduce:transition-none"
         >
           <span
             ref={line}
