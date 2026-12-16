@@ -73,7 +73,7 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
         aria-controls={id}
         onClick={() => setOpen((was) => !was)}
         // The navbar's own surface: the page's colour at 90% over a blur.
-        className="flex h-14 w-full items-center gap-3 border-b border-border-subtle bg-[color-mix(in_srgb,var(--color-bg)_90%,transparent)] px-4 text-start backdrop-blur-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
+        className="flex h-14 w-full items-center gap-3 border-y border-border-subtle bg-[color-mix(in_srgb,var(--color-bg)_90%,transparent)] px-4 text-start backdrop-blur-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
       >
         <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-text">
           {current?.title ?? t('Chapters')}
