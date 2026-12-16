@@ -1209,10 +1209,11 @@ h6 {
   background: var(--t-field-crest);
 }
 
-/* The width of the manual's "On this page" column while the navbar is split
-   out to the window's edges: from under the bar's first icon (the column's
-   labels are inset 0.75rem) to under Install. While the bar's variables are
-   unset this is invalid, and the column keeps its 16rem fallback. */
+/* The width of the manual's side columns while the navbar is split out to
+   the window's edges: "On this page" runs from under the bar's first icon
+   (its labels are inset 0.75rem) to under Install, and the chapter list is
+   as wide, so the two columns frame the middle evenly. While the bar's
+   variables are unset this is invalid, and both keep their 16rem fallback. */
 :root {
   --manual-sections-w: calc(
     var(--nav-split-icons) - var(--nav-split-right) + 0.75rem
