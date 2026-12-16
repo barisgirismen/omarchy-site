@@ -46,48 +46,50 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
 
   // Bring the bar fully out: set by the scroll effect below.
   const reveal = useRef<() => void>(() => {})
-  /** Sets where in the page the bar is held; see the effect below. */
-  const lift = useRef<HTMLDivElement>(null)
+  /** The box the bar sticks inside; see the effect below. */
+  const track = useRef<HTMLDivElement>(null)
 
   // Scrolling down a chapter, the bar goes up under the navbar with the
   // page, and scrolling up brings it back down with the page, the way a
-  // phone browser's own bars do. The browser does all of the moving. A bar
-  // moved from the scroll event trails the page on a phone, where scrolling
-  // runs off the main thread, and a bar stuck from it again on its way back
-  // overshoots the navbar for a frame first. So the scroll event only
-  // switches how the bar is placed, at the moment the direction turns:
+  // phone browser's own bars do. The browser does all of the moving, in
+  // the same frame as the scroll: anything moved from the scroll event runs
+  // behind the page on a phone, where scrolling is off the main thread.
   //
-  //   stuck - sticky to the navbar's bottom edge, as it starts out;
-  //   held  - at a place in the page, so it scrolls with the page: up under
-  //           the navbar while you go down, and back in from under it as
-  //           you come up. Its sticky inset is then its bottom one, set so
-  //           its top can come no lower than the navbar's bottom edge: the
-  //           browser stops it there on its way back, in the same frame.
+  // A sticky bar can't leave the box it sticks in, so the box's end pushes
+  // it up the way a list's next section pushes the last one's header off.
+  // Normally that box is the chapter's whole column (the track is
+  // display: contents), and the bar stays under the navbar to the end.
+  // Scrolling down, the track becomes a box of its own that ends right
+  // under the bar where it is, so the page takes the bar up from there.
+  // Scrolling back up from further down than it is, the box is moved to
+  // end where the bar sits just above the window's edge, under the navbar:
+  // it comes in with the page, and its own sticky top stops it at the
+  // navbar. Both are measured from the top of the window only - not its
+  // bottom, which Safari moves while its toolbar slides in and out - so
+  // nothing but the scroll moves it. The track takes its height back from
+  // its bottom margin, so nothing below it moves.
   //
-  // Held, its place is set by the empty block before it. Sticking needs
-  // room to move inside its column, which a block that is the bar's own
-  // (a margin or padding) wouldn't give it, and the bar takes the same
-  // height back from its bottom margin, so nothing below it moves. Only
-  // cached numbers are read on a scroll, so it costs no layout, and the
-  // scroll is clamped to the page, so the bounce past either end on iOS
-  // isn't taken for a turn.
+  // The scroll event only resizes the box, when the direction turns, from
+  // cached numbers, so it costs no layout, and the scroll is clamped to the
+  // page, so the bounce past either end on iOS isn't taken for a turn.
   useEffect(() => {
     const bar = root.current
-    const spacer = lift.current
-    // The block comes first in the column, so the column's top is the
+    const box = track.current
+    // The track comes first in its column, so the column's top is the
     // bar's own place in the page.
-    const column = bar?.parentElement
-    if (!bar || !spacer || !column) return
-    /** The bar's top in the page while it is held there; null when stuck. */
+    const column = box?.parentElement
+    if (!bar || !box || !column) return
+    /** Where the bar's top is held in the page; null when stuck. */
     let held: number | null = null
     let home = 0
     let navH = 0
     let height = 0
+    let gap = 0
     const measure = () => {
       home = column.getBoundingClientRect().top + window.scrollY
-      // Its sticky top, which a held bar sets aside.
-      if (held === null) navH = parseFloat(getComputedStyle(bar).top) || 0
+      navH = parseFloat(getComputedStyle(bar).top) || 0
       height = bar.offsetHeight
+      gap = parseFloat(getComputedStyle(bar).marginBottom) || 0
     }
     const scrollY = () =>
       Math.min(
@@ -97,20 +99,20 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
 
     const stick = () => {
       held = null
-      spacer.style.height = ''
-      bar.style.top = ''
-      bar.style.bottom = ''
-      bar.style.marginBottom = ''
+      box.style.display = ''
+      box.style.height = ''
+      box.style.marginBottom = ''
     }
     const hold = (at: number) => {
       // At or above its own place, held and stuck are the same.
       if (at <= home) return stick()
       held = at
-      const by = at - home
-      spacer.style.height = `${by}px`
-      bar.style.marginBottom = `calc(2rem - ${by}px)`
-      bar.style.top = 'auto'
-      bar.style.bottom = `calc(100dvh - var(--nav-h) - ${height}px)`
+      // A sticky box keeps its margin inside the box it sticks in too, so
+      // the box ends the gap under the bar below it.
+      const tall = at + height + gap - home
+      box.style.display = 'block'
+      box.style.height = `${tall}px`
+      box.style.marginBottom = `${height + gap - tall}px`
     }
 
     let last = scrollY()
@@ -118,26 +120,26 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
       const y = scrollY()
       const moved = y - last
       last = y
-      if (!moved) return
+      // Nothing to do where the bar is hidden (desktop, beside the sidebar).
+      if (!moved || !height) return
       if (bar.hasAttribute('data-open') || bar.contains(document.activeElement))
         return stick()
       if (moved > 0) {
-        // Going down: let go of it where it is, and the page takes it up.
-        if (held === null) hold(y + navH)
-        return
+        // Going down from under the navbar: let go of it where it is.
+        if (held === null || held - y >= navH) hold(y + navH)
+      } else if (held !== null && held < y + navH - height) {
+        // Coming back up from further down than it is: wait just above
+        // the window's edge, under the navbar.
+        hold(y + navH - height)
       }
-      if (held === null) return
-      // Back out, the browser holds it at the navbar; stuck is the same.
-      if (held - y >= navH) stick()
-      // Coming back up from well past it: wait just above the window's
-      // edge, under the navbar, so it comes in with the page.
-      else if (held < y + navH - height) hold(y + navH - height)
     }
     // The page grows as images and fonts land; a held bar keeps its place
     // in the page through that.
     const onResize = () => {
+      const at = held
+      stick()
       measure()
-      if (held !== null) hold(held)
+      if (at !== null) hold(at)
     }
 
     const show = () => stick()
@@ -180,14 +182,13 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
   }, [open])
 
   return (
-    <>
-      <div ref={lift} aria-hidden="true" />
+    <div ref={track} className="pointer-events-none contents">
       <div
         ref={root}
         data-manual-chapter-bar
         data-open={open ? '' : undefined}
         // One below the navbar, so it goes under the navbar rather than over it.
-        className="sticky top-(--nav-h) z-[calc(var(--z-nav)-1)] -mx-4 mb-8 sm:-mx-6 lg:hidden"
+        className="pointer-events-auto sticky top-(--nav-h) z-[calc(var(--z-nav)-1)] -mx-4 mb-8 sm:-mx-6 lg:hidden"
       >
         <button
           type="button"
@@ -250,6 +251,6 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
           </ol>
         </nav>
       </div>
-    </>
+    </div>
   )
 }
