@@ -128,6 +128,10 @@ export function LanguageSwitcher({ path }: { path: string }) {
           side="bottom"
           align="end"
           collisionPadding={16}
+          // Pinned to the window, as the bar it hangs from is. Placed in the
+          // page, it scrolled with the page for a frame or more before being
+          // put back under the bar, so an open menu stuttered on a scroll.
+          positionMethod="fixed"
           // Placed in the header's own direction, which is always ltr, so on
           // right-to-left editions the popup still ends at the globe's
           // right edge; its content reads in the edition's direction.
