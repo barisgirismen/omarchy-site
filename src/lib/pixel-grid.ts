@@ -258,8 +258,8 @@ export const NAV_GRID_STYLE = 'nav-grid'
  *   of the content, and the icons and Install in the space right of it,
  *   the two groups move out to the window's edges instead. Both or
  *   neither, so the bar never sits half in and half out. Split, it sets
- *   --nav-split-left and --nav-split-right, so layouts that run to the
- *   window's edges can line up with it too.
+ *   --nav-split-left, --nav-split-right and --nav-split-icons, so layouts
+ *   that run to the window's edges can line up with it too.
  *
  * Works from the header's own width, so it holds on every page, with or
  * without a hero behind it. Runs before first paint from navFitScript and
@@ -368,9 +368,15 @@ export function fitNavToGrid() {
     rules += `[data-nav-cells][data-nav-cells]>:nth-child(${i + 1}){${centred(item, fitted)}}`
   })
   let rightGroup = 0
-  row.querySelectorAll('.nav-icons > :is(a, button)').forEach((icon) => {
+  const icons = row.querySelectorAll('.nav-icons > :is(a, button)')
+  icons.forEach((icon) => {
     rightGroup += width(icon)
   })
+  // How far inside its box the first icon's glyph starts, in device px.
+  const firstIcon = icons[0]
+  const iconInside = firstIcon
+    ? (width(firstIcon) - width(firstIcon.querySelector('svg'))) / 2
+    : 0
   // Install's width comes from its usual padding, not the one set here.
   const install = row.querySelector('[data-nav-install]')
   if (install) {
@@ -449,9 +455,10 @@ export function fitNavToGrid() {
       `.nav-row .nav-icons [data-nav-install][data-nav-install]::before{right:${-edgeRight / dpr - 1}px}` +
       // Layouts that run out to the window's edges line up with the split
       // bar through these: where the logo itself starts (inside its
-      // square), and where Install ends, each from its own edge. Unset
-      // while the bar isn't split.
-      `:root{--nav-split-left:${(edge + inside) / dpr}px;--nav-split-right:${edgeRight / dpr}px}`
+      // square), where Install ends, and where the first icon's glyph
+      // starts, the last two from the right edge. Unset while the bar
+      // isn't split.
+      `:root{--nav-split-left:${(edge + inside) / dpr}px;--nav-split-right:${edgeRight / dpr}px;--nav-split-icons:${(edgeRight + rightGroup - iconInside) / dpr}px}`
   }
   // Doubled to outrank the CSS fallback in styles.css, wherever it loads.
   rules =
