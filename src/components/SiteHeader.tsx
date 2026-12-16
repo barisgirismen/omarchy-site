@@ -653,7 +653,14 @@ export function HeroNavGhost() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[1] hidden md:block"
       >
-        <div data-nav-under className="sticky top-0 h-(--nav-h)" />
+        <div data-nav-under className="sticky top-0 h-(--nav-h)">
+          {/* Over the split bar's solid panels, the part of a stamp under
+              them, from the hero's field: softened, as if seen through. */}
+          <canvas
+            data-nav-under-stamps
+            className="absolute inset-0 z-[1] size-full opacity-70 blur-[2px]"
+          />
+        </div>
       </div>
       <div
         aria-hidden="true"
