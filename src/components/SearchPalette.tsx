@@ -88,7 +88,9 @@ export function SearchPalette() {
 
   const close = useCallback(() => {
     setShown(false)
-    restore.current?.focus({ focusVisible: false })
+    // Focus goes back where it was, without scrolling there: if that was a
+    // link further up the page, the page would otherwise jump to it.
+    restore.current?.focus({ focusVisible: false, preventScroll: true })
     // Unmounted once the 150 ms fade out is over.
     leaving.current = window.setTimeout(() => setMounted(false), 150)
   }, [])
@@ -172,7 +174,7 @@ export function SearchPalette() {
 
   // Focus lands in the field, the dialog's only tab stop.
   useEffect(() => {
-    if (mounted) input.current?.focus()
+    if (mounted) input.current?.focus({ preventScroll: true })
   }, [mounted])
 
   const viewport = () =>
