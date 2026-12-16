@@ -24,6 +24,11 @@ const numbered = (index: number) => String(index + 1).padStart(2, '0')
  * it moves. The chapters are numbered, and the one you're in is marked by
  * its number and name in the brand colour, as a manual's contents would.
  * It reads the chapter from the page's own location, on the server too.
+ *
+ * Once it is stuck under the navbar, it tucks up under it while you scroll
+ * down into a chapter and comes back as soon as you scroll up, the way a
+ * phone's browser bars do. It stays out while its list is open, and while
+ * it holds the keyboard's focus.
  */
 export function ManualChapterBar({ toc }: { toc: Toc }) {
   const { pathname } = useLocation()
@@ -38,6 +43,49 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
 
   // A new chapter closes the list.
   useEffect(() => setOpen(false), [pathname])
+
+  // Tuck the bar away on the way down and bring it back on the way up. The
+  // direction has to hold for a few pixels before it counts, so a finger's
+  // wobble doesn't flicker it, and the scroll is read clamped to the page,
+  // so the bounce past either end on iOS isn't taken for a turn. Written
+  // straight to the element, as an attribute the styles answer: a render
+  // per scroll event would be wasted on it.
+  useEffect(() => {
+    const bar = root.current
+    // The bar comes first in its column, so the column's top is where the
+    // bar would be if it never stuck.
+    const column = bar?.parentElement
+    if (!bar || !column) return
+    const TURN = 6
+    const scrollY = () =>
+      Math.min(
+        Math.max(window.scrollY, 0),
+        document.documentElement.scrollHeight - window.innerHeight,
+      )
+    let last = scrollY()
+    let tucked = false
+    const tuck = (on: boolean) => {
+      if (on === tucked) return
+      tucked = on
+      bar.toggleAttribute('data-tucked', on)
+    }
+    const onScroll = () => {
+      const y = scrollY()
+      const moved = y - last
+      if (Math.abs(moved) < TURN) return
+      last = y
+      // Only once the page has moved a bar's height under it: short of
+      // that, at the top of a chapter, it has nothing to make room for.
+      const away =
+        column.getBoundingClientRect().top <
+        parseFloat(getComputedStyle(bar).top) - bar.offsetHeight
+      tuck(moved > 0 && away && !bar.hasAttribute('data-open'))
+    }
+    // A new chapter starts with the bar out.
+    bar.removeAttribute('data-tucked')
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [pathname])
 
   useEffect(() => {
     if (!open) return
@@ -65,7 +113,11 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
     <div
       ref={root}
       data-manual-chapter-bar
-      className="sticky top-(--nav-h) z-(--z-dropdown) -mx-4 mb-8 sm:-mx-6 lg:hidden"
+      data-open={open ? '' : undefined}
+      // One below the navbar, so tucked away it goes under the bar rather
+      // than over it, and fades as it goes: through the navbar's 90% and
+      // blur its lines would still show. Back out on the same curve.
+      className="sticky top-(--nav-h) z-[calc(var(--z-nav)-1)] -mx-4 mb-8 transition-[translate,opacity] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] data-tucked:not-focus-within:pointer-events-none data-tucked:not-focus-within:-translate-y-full data-tucked:not-focus-within:opacity-0 motion-reduce:transition-none sm:-mx-6 lg:hidden"
     >
       <button
         type="button"
