@@ -1,5 +1,5 @@
-import { t } from '@/i18n/site'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { searchable, t } from '@/i18n/site'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons'
 import {
@@ -35,22 +35,64 @@ const isTyping = (target: EventTarget | null) => {
   )
 }
 
+type SiteTheme = (typeof SITE_THEMES)[number]
+
+/**
+ * The themes a filter finds, as Omarchy's own picker finds them: the filter
+ * anywhere in the name or the id, ignoring case, and here accents too, so
+ * "rose" finds Rosé Pine. In the deck's order, which is the list's.
+ */
+const themesMatching = (filter: string) => {
+  const needle = searchable(filter)
+  if (!needle) return SITE_THEMES
+  return SITE_THEMES.filter(
+    (theme) =>
+      searchable(theme.name).includes(needle) || theme.id.includes(needle),
+  )
+}
+
+/** The filter without its last word, for Ctrl+Backspace. */
+const dropWord = (filter: string) => filter.replace(/\S*\s*$/, '')
+
 export function ThemePicker() {
   const portrait = useIsNarrow()
   const [open, setOpen] = useState(false)
-  const [index, setIndex] = useState(0)
+  const [selected, setSelected] = useState(SITE_THEMES[0].id)
+  /** Typed while the picker is open, as in Omarchy: no field, just keys. */
+  const [filter, setFilter] = useState('')
+  const themes = useMemo(() => themesMatching(filter), [filter])
+  const at = themes.findIndex((theme) => theme.id === selected)
   const dialogRef = useRef<HTMLDivElement>(null)
   const restoreFocus = useRef<HTMLElement | null>(null)
   /** Whether the trigger was wearing a focus ring when it opened the picker. */
   const restoreRing = useRef(false)
-  const indexRef = useRef(0)
+  const selectedRef = useRef(selected)
+  const filterRef = useRef(filter)
+
+  const select = useCallback((id: string) => {
+    selectedRef.current = id
+    setSelected(id)
+  }, [])
+
+  // The theme in front stays while the filter still finds it; otherwise the
+  // first theme it finds comes forward, the way Omarchy's picker does it.
+  const refilter = useCallback(
+    (next: string) => {
+      filterRef.current = next
+      setFilter(next)
+      const found = themesMatching(next)
+      if (found.length && !found.some((t) => t.id === selectedRef.current))
+        select(found[0].id)
+    },
+    [select],
+  )
 
   const openPicker = useCallback(() => {
     const current = readTheme()
-    const at = SITE_THEMES.findIndex((t) => t.id === current)
-    const i = at >= 0 ? at : 0
-    indexRef.current = i
-    setIndex(i)
+    refilter('')
+    select(
+      SITE_THEMES.some((t) => t.id === current) ? current : SITE_THEMES[0].id,
+    )
     const trigger = document.activeElement as HTMLElement | null
     restoreFocus.current = trigger
     restoreRing.current = trigger?.matches(':focus-visible') ?? false
@@ -69,17 +111,26 @@ export function ThemePicker() {
   /** Where a finger went down, and how far it has travelled since. */
   const swipe = useRef({ id: -1, from: 0, moved: 0 })
 
-  const step = useCallback((delta: number) => {
-    setIndex((at) => {
-      const next = (at + delta + SITE_THEMES.length) % SITE_THEMES.length
-      indexRef.current = next
-      return next
-    })
-  }, [])
+  /** Steps through the themes the filter finds, wrapping at either end. */
+  const step = useCallback(
+    (delta: number) => {
+      const found = themesMatching(filterRef.current)
+      if (!found.length) return
+      const from = Math.max(
+        0,
+        found.findIndex((t) => t.id === selectedRef.current),
+      )
+      select(found[(from + delta + found.length) % found.length].id)
+    },
+    [select],
+  )
 
   const choose = useCallback(() => {
-    const next = SITE_THEMES[indexRef.current]
-    if (next.id === readTheme()) {
+    const next = themesMatching(filterRef.current).find(
+      (t) => t.id === selectedRef.current,
+    )
+    // Nothing found, nothing to take: Enter just closes, as in Omarchy.
+    if (!next || next.id === readTheme()) {
       close()
       return
     }
@@ -112,6 +163,8 @@ export function ThemePicker() {
         !event.altKey &&
         !isTyping(event.target)
       if (!chord && !plainT) return
+      // Open, a T is a letter of the filter (see the picker's own keys).
+      if (open && !chord) return
       event.preventDefault()
       if (open) close()
       else openPicker()
@@ -141,10 +194,10 @@ export function ThemePicker() {
 
   // Decode only the visible previews and their neighbors before opening the picker.
   const warmed = useRef(new Set<string>())
-  const warmAround = useCallback((at: number) => {
+  const warmAround = useCallback((list: readonly SiteTheme[], at: number) => {
+    if (!list.length) return
     for (let d = -2; d <= 2; d++) {
-      const theme =
-        SITE_THEMES[(at + d + SITE_THEMES.length) % SITE_THEMES.length]
+      const theme = list[(at + d + list.length * 3) % list.length]
       if (warmed.current.has(theme.id)) continue
       warmed.current.add(theme.id)
       const img = new Image()
@@ -164,21 +217,23 @@ export function ThemePicker() {
       ((cb: () => void) => window.setTimeout(cb, 1500))
     idle(() => {
       if (cancelled) return
-      const at = SITE_THEMES.findIndex((t) => t.id === readTheme())
-      warmAround(at >= 0 ? at : 0)
+      const current = SITE_THEMES.findIndex((t) => t.id === readTheme())
+      warmAround(SITE_THEMES, current >= 0 ? current : 0)
     })
     return () => {
       cancelled = true
     }
   }, [warmAround])
   useEffect(() => {
-    if (open) warmAround(index)
-  }, [open, index, warmAround])
+    if (open) warmAround(themes, Math.max(0, at))
+  }, [open, themes, at, warmAround])
 
   useEffect(() => {
     if (!open) return
     dialogRef.current?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing) return
+      const typed = filterRef.current
       // IE/embedded WebViews deliver the legacy names, so accept both.
       if (event.key === 'ArrowLeft' || event.key === 'Left') {
         event.preventDefault()
@@ -190,15 +245,41 @@ export function ThemePicker() {
         event.preventDefault()
         choose()
       } else if (event.key === 'Escape') {
+        // A first Escape clears the filter; the next one closes.
         event.preventDefault()
-        close()
+        if (typed) refilter('')
+        else close()
+      } else if (event.key === 'Backspace') {
+        if (!typed) return
+        event.preventDefault()
+        refilter(
+          event.ctrlKey || event.altKey || event.metaKey
+            ? dropWord(typed)
+            : typed.slice(0, -1),
+        )
+      } else if (event.ctrlKey && event.key.toLowerCase() === 'u') {
+        if (!typed) return
+        event.preventDefault()
+        refilter('')
+      } else if (
+        event.key.length === 1 &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        (typed || event.key !== ' ')
+      ) {
+        // Any printable key filters the deck, as in Omarchy's picker.
+        event.preventDefault()
+        refilter(typed + event.key)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, step, close, choose])
+  }, [open, step, close, choose, refilter])
 
   if (!open) return null
+
+  const front = at >= 0 ? themes[at] : undefined
 
   return (
     <>
@@ -253,16 +334,16 @@ export function ThemePicker() {
             'pointer-events-none relative flex w-full items-center justify-center',
           )}
         >
-          {SITE_THEMES.map((theme, i) => {
+          {themes.map((theme, i) => {
             // Signed distance from the front card, wrapped so the fan is
             // symmetric around the front of the deck.
-            const raw = i - index
-            const half = SITE_THEMES.length / 2
+            const raw = i - at
+            const half = themes.length / 2
             const offset =
               raw > half
-                ? raw - SITE_THEMES.length
+                ? raw - themes.length
                 : raw < -half
-                  ? raw + SITE_THEMES.length
+                  ? raw + themes.length
                   : raw
             const depth = Math.abs(offset)
             if (depth > 2) return null
@@ -344,29 +425,55 @@ export function ThemePicker() {
           />
         </div>
 
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={`Use ${SITE_THEMES[index].name}`}
-          onClick={choose}
-          className={cn(
-            'relative mt-1.5 cursor-pointer px-4 py-3.5 text-center transition-[filter] duration-150 ease-out hover:brightness-125',
-          )}
-        >
-          <span
-            data-theme={SITE_THEMES[index].id}
-            className="block font-sans text-2xl font-semibold tracking-tight"
+        {front ? (
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={`Use ${front.name}`}
+            onClick={choose}
+            className={cn(
+              'relative mt-1.5 cursor-pointer px-4 py-3.5 text-center transition-[filter] duration-150 ease-out hover:brightness-125',
+            )}
+          >
+            <span
+              data-theme={front.id}
+              className="block font-sans text-2xl font-semibold tracking-tight"
+              style={{
+                color: front.light ? 'var(--t-bg)' : 'var(--t-text)',
+                WebkitTextStroke: front.light
+                  ? '2px var(--t-text)'
+                  : '2px var(--t-bg)',
+                paintOrder: 'stroke fill',
+              }}
+            >
+              {front.name}
+            </span>
+          </button>
+        ) : (
+          <p
+            className="relative mt-1.5 px-4 py-3.5 text-center font-sans text-2xl font-semibold tracking-tight text-text-muted"
             style={{
-              color: SITE_THEMES[index].light ? 'var(--t-bg)' : 'var(--t-text)',
-              WebkitTextStroke: SITE_THEMES[index].light
-                ? '2px var(--t-text)'
-                : '2px var(--t-bg)',
+              WebkitTextStroke: '2px var(--color-bg)',
               paintOrder: 'stroke fill',
             }}
           >
-            {SITE_THEMES[index].name}
+            {t('No matches')}
+          </p>
+        )}
+
+        {/* What's been typed, under the name as in Omarchy's picker. Its line
+            is held while empty, so the deck doesn't move as you start. */}
+        <p
+          aria-live="polite"
+          className={cn(
+            'relative flex h-7 items-center',
+            !filter && 'invisible',
+          )}
+        >
+          <span className="border border-border-subtle bg-bg px-2 py-0.5 font-mono text-sm whitespace-pre text-text">
+            {filter}
           </span>
-        </button>
+        </p>
 
         <button
           type="button"
@@ -377,6 +484,7 @@ export function ThemePicker() {
           }}
           className={cn(
             'absolute left-3 top-1/2 flex size-11 cursor-pointer -translate-y-1/2 items-center justify-center border border-border-subtle bg-bg text-text transition-colors duration-150 ease-out hover:bg-surface-2 sm:left-6',
+            themes.length < 2 && 'invisible',
           )}
         >
           <ChevronLeftIcon className="size-5" />
@@ -390,6 +498,7 @@ export function ThemePicker() {
           }}
           className={cn(
             'absolute right-3 top-1/2 flex size-11 cursor-pointer -translate-y-1/2 items-center justify-center border border-border-subtle bg-bg text-text transition-colors duration-150 ease-out hover:bg-surface-2 sm:right-6',
+            themes.length < 2 && 'invisible',
           )}
         >
           <ChevronRightIcon className="size-5" />
