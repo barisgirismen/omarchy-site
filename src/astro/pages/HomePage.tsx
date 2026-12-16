@@ -741,7 +741,7 @@ export function HomePage({ data }: { data: HomeData }) {
 
       <section id="about">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-28">
-          <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-20">
+          <div className="grid gap-8 md:grid-cols-[1.35fr_1fr] md:gap-10 lg:gap-20">
             <div>
               <h2
                 data-typed-block
@@ -791,7 +791,7 @@ export function HomePage({ data }: { data: HomeData }) {
               </p>
             </div>
 
-            <div className="lg:justify-self-end lg:self-center lg:[&>figure]:-mt-[3px]">
+            <div className="md:justify-self-end md:self-center md:[&>figure]:-mt-[3px]">
               <DhhQuote />
             </div>
           </div>
