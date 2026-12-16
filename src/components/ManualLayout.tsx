@@ -41,7 +41,7 @@ export function ManualToc({
     <nav
       aria-label="Manual chapters"
       data-manual-toc
-      className="hidden w-64 self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+3rem)] lg:block min-[100rem]:fixed min-[100rem]:left-[calc(var(--nav-split-left,2rem)-0.5rem)]"
+      className="hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+3rem)] lg:block min-[100rem]:fixed min-[100rem]:left-[calc(var(--nav-split-left,2rem)-0.5rem)]"
     >
       {/* The scroll viewport needs a definite height to constrain its contents. */}
       <ScrollArea className="h-[calc(100dvh-var(--nav-h)-6rem)]" scrollFade>
