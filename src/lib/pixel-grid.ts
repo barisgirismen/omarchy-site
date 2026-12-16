@@ -186,5 +186,7 @@ export function fitHeroToGrid(section: HTMLElement, fit: typeof fitCell) {
 }
 
 /** fitHeroToGrid, inline as the hero section's last child, so the server-
- *  drawn word is placed before the browser first paints it. */
+ *  drawn word is placed before the browser first paints it. A client
+ *  navigation runs it too late for that, so Base.astro also runs
+ *  fitHeroToGrid on astro:after-swap. */
 export const pixelFitScript = `try{(${fitHeroToGrid})(document.currentScript.parentElement,${fitCell})}catch(e){}`
