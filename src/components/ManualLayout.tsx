@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { ManualChapterBar } from '@/components/ManualChapterBar'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import type { getManualToc } from '@/astro/data'
 
@@ -60,26 +61,7 @@ export function ManualLayout({
         </nav>
 
         <div className="min-w-0 lg:ml-auto lg:w-full lg:max-w-(--measure)">
-          {/* Mobile chapter picker */}
-          <details className="mb-8 border border-border-subtle lg:hidden">
-            <summary className="cursor-pointer px-4 py-2.5 font-mono text-[13px] text-text-secondary select-none">
-              Chapters
-            </summary>
-            <ol className="scroll-accent max-h-80 overflow-y-auto border-t border-border-subtle p-2">
-              {toc.map((entry) => (
-                <li key={entry.slug}>
-                  <Link
-                    {...chapterLink(entry.slug)}
-                    className="block px-2 py-1.5 text-[13px] text-text-secondary"
-                    activeProps={{ className: 'text-text font-medium' }}
-                    activeOptions={{ exact: true }}
-                  >
-                    {entry.title}
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </details>
+          <ManualChapterBar toc={toc} activePath={activePath} />
 
           {children}
         </div>
