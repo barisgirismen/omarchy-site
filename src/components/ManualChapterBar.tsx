@@ -210,8 +210,11 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
               {numbered(at)}/{toc.length}
             </span>
           ) : null}
+          {/* Centred under the navbar's menu bars, whose centre sits 9px in
+              from the content edge (#75); the chevron's 16px box ends 1px
+              short of the edge to put its centre there too. */}
           <ChevronDownIcon
-            className={`size-4 shrink-0 text-text-muted transition-transform duration-200 ease-out motion-reduce:transition-none ${
+            className={`mr-px size-4 shrink-0 text-text-muted transition-transform duration-200 ease-out motion-reduce:transition-none ${
               open ? 'rotate-180' : ''
             }`}
           />
