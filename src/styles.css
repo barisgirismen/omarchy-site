@@ -1209,6 +1209,29 @@ h6 {
   background: var(--t-field-crest);
 }
 
+/* On a window wide enough (100rem), a manual page keeps its side columns in
+   place to the very end (they're fixed to the window, ManualLayout.tsx), and
+   its footer sits between them, the width of the middle, instead of spanning
+   the window and pushing the columns away. Its content keeps the 72rem
+   container it has elsewhere, without the navbar's alignment padding, which
+   is for full-width containers. Narrower, the middle is too tight for the
+   footer's desktop layout, and the page scrolls the columns away as before. */
+@media (width >= 100rem) {
+  body:has([data-manual-toc]) footer:not(#main footer) {
+    margin-left: calc(var(--nav-split-left, 2rem) - 0.5rem + 16rem + 2rem);
+    border-inline: 1px solid var(--color-border-subtle);
+  }
+  body:has([data-manual-sections]) footer:not(#main footer) {
+    margin-right: calc(
+      var(--nav-split-right, 1.5rem) + var(--manual-sections-w, 16rem) + 2rem
+    );
+  }
+  body:has([data-manual-toc]) footer:not(#main footer) .mx-auto.max-w-6xl {
+    max-width: 72rem;
+    padding-inline: 2rem;
+  }
+}
+
 /* The width of the manual's "On this page" column while the navbar is split
    out to the window's edges: from under the bar's first icon (the column's
    labels are inset 0.75rem) to under Install. While the bar's variables are

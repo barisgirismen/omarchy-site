@@ -18,7 +18,10 @@ const chapterPath = (slug: string) =>
   slug === 'index' ? '/manual/' : `/manual/${slug}/`
 
 /**
- * The manual's sticky chapter list, the left column on desktop. The manual
+ * The manual's sticky chapter list, the left column on desktop. On windows
+ * wide enough for the footer to sit between the side columns (100rem), it's
+ * fixed to the window instead, so it stays put to the very end of the page,
+ * with the footer beside it (see styles.css). The manual
  * pages keep its island across chapter changes (transition:persist in
  * ManualFrame.astro), so the list, where it's scrolled to and its scrollbar
  * stay put, and only the current chapter changes. Rebuilt with every page,
@@ -38,7 +41,7 @@ export function ManualToc({
     <nav
       aria-label="Manual chapters"
       data-manual-toc
-      className="hidden w-64 self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+3rem)] lg:block"
+      className="hidden w-64 self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+3rem)] lg:block min-[100rem]:fixed min-[100rem]:left-[calc(var(--nav-split-left,2rem)-0.5rem)]"
     >
       {/* The scroll viewport needs a definite height to constrain its contents. */}
       <ScrollArea className="h-[calc(100dvh-var(--nav-h)-6rem)]" scrollFade>
@@ -82,7 +85,9 @@ export function ManualContent({
 }) {
   return (
     <>
-      <div className="min-w-0 lg:mx-auto lg:w-full lg:max-w-(--measure)">
+      {/* The side columns can be fixed, out of the grid, so the chapter
+          keeps its own column by name. */}
+      <div className="min-w-0 lg:col-start-2 lg:mx-auto lg:w-full lg:max-w-(--measure)">
         {/* Mobile chapter picker */}
         <details className="mb-8 border border-border-subtle lg:hidden">
           <summary className="cursor-pointer px-4 py-2.5 font-mono text-[13px] text-text-secondary select-none">
@@ -116,7 +121,8 @@ export function ManualContent({
  * you're reading is marked, by a line that slides to it: the last heading
  * that has reached its scroll-margin line below the bar, or the last one
  * once the page can't scroll further. Chapters with fewer than two sections
- * leave the column empty, so the chapter stays centred.
+ * leave the column empty, so the chapter stays centred. Fixed to the window
+ * from 100rem, like the chapter list.
  */
 function OnThisPage({ headings }: { headings: Headings }) {
   const [active, setActive] = useState<string | null>(null)
@@ -224,7 +230,7 @@ function OnThisPage({ headings }: { headings: Headings }) {
     <nav
       aria-labelledby="on-this-page"
       data-manual-sections
-      className="sticky top-[calc(var(--nav-h)+3rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block"
+      className="sticky top-[calc(var(--nav-h)+3rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block min-[100rem]:fixed min-[100rem]:right-[var(--nav-split-right,1.5rem)]"
     >
       <p
         id="on-this-page"
