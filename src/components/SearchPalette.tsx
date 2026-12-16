@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { SearchIcon } from '@/components/icons'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import type { SearchEntry } from '@/lib/content'
 import { getSearchIndex } from '@/lib/content'
 import type { SearchHit } from '@/lib/search'
@@ -174,10 +175,23 @@ export function SearchPalette() {
     if (mounted) input.current?.focus()
   }, [mounted])
 
+  const viewport = () =>
+    list.current?.querySelector<HTMLElement>(
+      '[data-slot="scroll-area-viewport"]',
+    )
+
+  // New results start from the top.
+  useEffect(() => {
+    const box = viewport()
+    if (box) box.scrollTop = 0
+  }, [query])
+
   // The arrows move a selection, not focus, so keep the selected row in view
   // by moving the list exactly as far as it's out of it, and nothing else.
+  // Only on the arrows: new results can still be easing to their height, and
+  // measured then, the first row would look out of view.
   useEffect(() => {
-    const box = list.current
+    const box = viewport()
     const row = box?.querySelector<HTMLElement>('[aria-selected="true"]')
     if (!box || !row) return
     const view = box.getBoundingClientRect()
@@ -185,7 +199,7 @@ export function SearchPalette() {
     if (rect.top < view.top) box.scrollTop -= view.top - rect.top
     else if (rect.bottom > view.bottom)
       box.scrollTop += rect.bottom - view.bottom
-  }, [active, rows])
+  }, [active])
 
   if (!mounted) return null
 
@@ -303,89 +317,94 @@ export function SearchPalette() {
           style={{ height }}
           className="max-h-[min(30rem,62vh)] overflow-hidden transition-[height] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
         >
-          <div
-            ref={list}
-            id="search-results"
-            role="listbox"
-            aria-label={t('Search results')}
-            className="scroll-accent h-full max-h-[min(30rem,62vh)] overflow-y-auto"
-          >
-            <div ref={results}>
-              {searched ? (
-                <div className="border-t border-border-subtle pt-1">
-                  {rows.length === 0 ? (
-                    <p className="px-4 py-6 text-sm text-text-muted">
-                      {index ? (
-                        <>
-                          {t('Nothing matches')}{' '}
-                          <span className="text-text-secondary">
-                            “{searched}”
-                          </span>
-                        </>
-                      ) : (
-                        '…'
-                      )}
-                    </p>
-                  ) : (
-                    groups.map((group) => (
-                      <div
-                        key={group.label}
-                        role="group"
-                        aria-label={group.label}
-                      >
-                        <div className="px-4 pt-3 pb-1 font-mono text-[11px] tracking-wide text-text-muted uppercase">
-                          {group.label}
-                        </div>
-                        {group.rows.map((row) => {
-                          at += 1
-                          const mine = at
-                          return (
-                            <div
-                              key={rowKey(row, mine)}
-                              id={`search-row-${mine}`}
-                              role="option"
-                              aria-selected={mine === active}
-                              // Pressing keeps focus in the field; the click is what
-                              // acts, so a finger scrolling the list opens nothing.
-                              onPointerDown={(event) => event.preventDefault()}
-                              onClick={() => go(row)}
-                              onPointerMove={(event) => {
-                                // Arrowing scrolls the list under a still pointer,
-                                // and the row that slides under it would take the
-                                // selection back.
-                                if (
-                                  event.clientX === pointer.current.x &&
-                                  event.clientY === pointer.current.y
-                                )
-                                  return
-                                pointer.current = {
-                                  x: event.clientX,
-                                  y: event.clientY,
+          {/* The manual's sidebar scrolls the same way: a thin thumb that
+              shows while scrolling or hovered, and soft edges. */}
+          <div ref={list} className="h-full">
+            <ScrollArea scrollFade>
+              <div
+                ref={results}
+                id="search-results"
+                role="listbox"
+                aria-label={t('Search results')}
+              >
+                {searched ? (
+                  <div className="border-t border-border-subtle pt-1">
+                    {rows.length === 0 ? (
+                      <p className="px-4 py-6 text-sm text-text-muted">
+                        {index ? (
+                          <>
+                            {t('Nothing matches')}{' '}
+                            <span className="text-text-secondary">
+                              “{searched}”
+                            </span>
+                          </>
+                        ) : (
+                          '…'
+                        )}
+                      </p>
+                    ) : (
+                      groups.map((group) => (
+                        <div
+                          key={group.label}
+                          role="group"
+                          aria-label={group.label}
+                        >
+                          <div className="px-4 pt-3 pb-1 font-mono text-[11px] tracking-wide text-text-muted uppercase">
+                            {group.label}
+                          </div>
+                          {group.rows.map((row) => {
+                            at += 1
+                            const mine = at
+                            return (
+                              <div
+                                key={rowKey(row, mine)}
+                                id={`search-row-${mine}`}
+                                role="option"
+                                aria-selected={mine === active}
+                                // Pressing keeps focus in the field; the click is what
+                                // acts, so a finger scrolling the list opens nothing.
+                                onPointerDown={(event) =>
+                                  event.preventDefault()
                                 }
-                                setActive(mine)
-                              }}
-                              className={`cursor-pointer px-4 py-2 ${
-                                // The page's text at 8%: surface-2 collapses onto
-                                // surface in several themes.
-                                mine === active
-                                  ? 'bg-[color-mix(in_srgb,var(--color-text)_8%,transparent)]'
-                                  : ''
-                              }`}
-                            >
-                              {row.sort === 'page' ? (
-                                <PageRow item={row.item} query={searched} />
-                              ) : (
-                                <HitRow hit={row.hit} query={searched} />
-                              )}
-                            </div>
-                          )
-                        })}
-                      </div>
-                    ))
-                  )}
-                </div>
-              ) : null}
-            </div>
+                                onClick={() => go(row)}
+                                onPointerMove={(event) => {
+                                  // Arrowing scrolls the list under a still pointer,
+                                  // and the row that slides under it would take the
+                                  // selection back.
+                                  if (
+                                    event.clientX === pointer.current.x &&
+                                    event.clientY === pointer.current.y
+                                  )
+                                    return
+                                  pointer.current = {
+                                    x: event.clientX,
+                                    y: event.clientY,
+                                  }
+                                  setActive(mine)
+                                }}
+                                className={`cursor-pointer px-4 py-2 ${
+                                  // The page's text at 8%: surface-2 collapses onto
+                                  // surface in several themes.
+                                  mine === active
+                                    ? 'bg-[color-mix(in_srgb,var(--color-text)_8%,transparent)]'
+                                    : ''
+                                }`}
+                              >
+                                {row.sort === 'page' ? (
+                                  <PageRow item={row.item} query={searched} />
+                                ) : (
+                                  <HitRow hit={row.hit} query={searched} />
+                                )}
+                              </div>
+                            )
+                          })}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                ) : null}
+              </div>
+            </ScrollArea>
           </div>
         </div>
       </div>
