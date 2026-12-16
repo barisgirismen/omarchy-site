@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import { useEffect, useId, useRef, useState } from 'react'
 import { ChevronDownIcon } from '@/components/icons'
 import { chapterLink } from '@/components/ManualLayout'
@@ -10,30 +10,34 @@ type Toc = Awaited<ReturnType<typeof getManualToc>>
 const chapterPath = (slug: string) =>
   slug === 'index' ? '/manual/' : `/manual/${slug}/`
 
+const bare = (path: string) => path.replace(/\/+$/, '')
+
+/** A chapter's number, the way the bar counts them (07 of 51). */
+const numbered = (index: number) => String(index + 1).padStart(2, '0')
+
 /**
  * The manual's chapters on a phone: a bar that stays under the navbar as
  * a second row of it (its height, its surface, the window's full width),
  * naming the chapter you're in. Tapped, the chapters drop down over the
  * page, opened on the current one, and close on a pick, a tap outside or
  * Escape. The bar's own content never changes as it opens, so nothing in
- * it moves.
+ * it moves. The chapters are numbered, and the one you're in is marked by
+ * its number and name in the brand colour, as a manual's contents would.
+ * It reads the chapter from the page's own location, on the server too.
  */
-export function ManualChapterBar({
-  toc,
-  activePath,
-}: {
-  toc: Toc
-  activePath: string
-}) {
+export function ManualChapterBar({ toc }: { toc: Toc }) {
+  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLOListElement>(null)
   const id = useId()
-  const at = toc.findIndex((entry) => chapterPath(entry.slug) === activePath)
+  const at = toc.findIndex(
+    (entry) => bare(chapterPath(entry.slug)) === bare(pathname),
+  )
   const current = at >= 0 ? toc[at] : null
 
   // A new chapter closes the list.
-  useEffect(() => setOpen(false), [activePath])
+  useEffect(() => setOpen(false), [pathname])
 
   useEffect(() => {
     if (!open) return
@@ -76,7 +80,7 @@ export function ManualChapterBar({
         </span>
         {current ? (
           <span className="shrink-0 font-mono text-[11px] text-text-muted tabular-nums">
-            {at + 1}/{toc.length}
+            {numbered(at)}/{toc.length}
           </span>
         ) : null}
         <ChevronDownIcon
@@ -102,12 +106,17 @@ export function ManualChapterBar({
                 {...chapterLink(entry.slug)}
                 aria-current={index === at ? 'page' : undefined}
                 onClick={() => setOpen(false)}
-                className={`flex min-h-11 items-center px-4 font-mono text-[13px] sm:px-6 ${
+                className={`flex min-h-11 items-baseline gap-4 px-4 py-3 font-mono text-[13px] leading-snug sm:px-6 ${
                   index === at
-                    ? 'bg-surface-2 text-text shadow-[inset_2px_0_0_var(--color-brand)]'
-                    : 'text-text-secondary active:bg-surface-2'
+                    ? 'text-brand'
+                    : 'text-text-secondary active:text-text'
                 }`}
               >
+                <span
+                  className={`w-5 shrink-0 tabular-nums ${index === at ? '' : 'text-text-muted'}`}
+                >
+                  {numbered(index)}
+                </span>
                 {entry.title}
               </Link>
             </li>

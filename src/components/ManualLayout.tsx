@@ -61,7 +61,7 @@ export function ManualLayout({
         </nav>
 
         <div className="min-w-0 lg:ml-auto lg:w-full lg:max-w-(--measure)">
-          <ManualChapterBar toc={toc} activePath={activePath} />
+          <ManualChapterBar toc={toc} />
 
           {children}
         </div>
