@@ -223,7 +223,16 @@ export function MusicControl({ path = '/' }: { path?: string }) {
     <div
       data-hero-quiet
       data-no-stamp
-      className="group/card pointer-events-auto fixed bottom-5 left-5 z-(--z-dropdown) hidden h-[46px] items-stretch border border-border-subtle bg-bg/85 supports-backdrop-filter:backdrop-blur-sm sm:flex"
+      // The whole card turns the sound on and off, not only the cover:
+      // a click on the title, the name or the meter is the same press.
+      // The cover stays the one button (and the one tab stop); the seek
+      // range along the foot keeps its own clicks.
+      onClick={(event) => {
+        const target = event.target as HTMLElement
+        if (target.closest('button, input')) return
+        music.toggle()
+      }}
+      className="group/card pointer-events-auto fixed bottom-5 left-5 z-(--z-dropdown) hidden h-[46px] cursor-pointer items-stretch border border-border-subtle bg-bg/85 transition-colors duration-150 ease-out supports-backdrop-filter:backdrop-blur-sm hover:border-border-strong sm:flex"
     >
       <button
         type="button"
@@ -270,8 +279,16 @@ export function MusicControl({ path = '/' }: { path?: string }) {
             {state === 'failed' ? t('The sound could not start') : title}
           </span>
           <span className="relative mt-0.5 font-mono text-[12px] text-text-secondary">
-            <span className="transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-0 group-has-[input:focus-visible]/card:opacity-0 group-has-[input:active]/card:opacity-0">
-              {TRACK.artist}
+            {/* Until the sound has first been turned on, the line says what
+                the card does; after that it's the artist. The hint is
+                narrower than the title, so the card's width doesn't move. */}
+            <span
+              className={
+                'transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-0 group-has-[input:focus-visible]/card:opacity-0 group-has-[input:active]/card:opacity-0' +
+                (untouched ? ' text-brand' : '')
+              }
+            >
+              {untouched ? t('Turn the sound on') : TRACK.artist}
             </span>
             <span
               ref={readout}
