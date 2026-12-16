@@ -65,7 +65,7 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
     <div
       ref={root}
       data-manual-chapter-bar
-      className="sticky top-(--nav-h) z-(--z-dropdown) -mx-4 -mt-12 mb-8 sm:-mx-6 lg:hidden"
+      className="sticky top-(--nav-h) z-(--z-dropdown) -mx-4 mb-8 sm:-mx-6 lg:hidden"
     >
       <button
         type="button"
