@@ -38,10 +38,10 @@ export function ManualToc({
     <nav
       aria-label="Manual chapters"
       data-manual-toc
-      className="hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+3rem)] lg:block"
+      className="hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:block"
     >
       {/* The scroll viewport needs a definite height to constrain its contents. */}
-      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-6rem)]" scrollFade>
+      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-5rem)]" scrollFade>
         <ol className="flex flex-col pr-6">
           {toc.map((entry) => (
             <li key={entry.slug}>
@@ -224,7 +224,7 @@ function OnThisPage({ headings }: { headings: Headings }) {
     <nav
       aria-labelledby="on-this-page"
       data-manual-sections
-      className="sticky top-[calc(var(--nav-h)+3rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block"
+      className="sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block"
     >
       <p
         id="on-this-page"
@@ -232,7 +232,7 @@ function OnThisPage({ headings }: { headings: Headings }) {
       >
         {t('On this page')}
       </p>
-      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-8.5rem)]" scrollFade>
+      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-7.5rem)]" scrollFade>
         <ol ref={list} className="relative border-l border-border-subtle">
           <span
             ref={marker}
