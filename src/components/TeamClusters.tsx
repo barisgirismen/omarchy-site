@@ -143,6 +143,11 @@ export function TeamClusters({
               })}
               {rest > 0 ? (
                 <li
+                  // The bubble isn't a person: reaching it clears the last
+                  // name, or that name would read as the bubble's.
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === 'mouse') setHovered(null)
+                  }}
                   className="team-face relative"
                   style={
                     { '--z': 0, '--i': shown.length } as React.CSSProperties
