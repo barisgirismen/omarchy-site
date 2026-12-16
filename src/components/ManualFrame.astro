@@ -10,7 +10,9 @@
  * --nav-split-left and --nav-split-right), the side columns line up with
  * it: the chapter titles start under the logo (each link has 0.5rem of its
  * own padding, so the column starts that much before it), and the sections
- * end under Install. Otherwise they keep the page's usual 1.5rem.
+ * column runs from under the first icon (its labels are inset 0.75rem) to
+ * under Install (--manual-sections-w, in styles.css). Otherwise they keep
+ * the page's usual 1.5rem, and the sections column its usual 16rem.
  *
  * The chapter list is its own island, kept across chapter changes
  * (transition:persist), so its scroll position and scrollbar stay put while
