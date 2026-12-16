@@ -224,7 +224,7 @@ function OnThisPage({ headings }: { headings: Headings }) {
     <nav
       aria-labelledby="on-this-page"
       data-manual-sections
-      className="sticky top-[calc(var(--nav-h)+3rem)] hidden w-64 self-start justify-self-end xl:block"
+      className="sticky top-[calc(var(--nav-h)+3rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block"
     >
       <p
         id="on-this-page"
