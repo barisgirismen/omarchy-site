@@ -183,6 +183,60 @@ function useHeroInView(seed: boolean) {
   return heroInView
 }
 
+/**
+ * On a phone, over a hero, the logo turns from the square mark into the
+ * wordmark along the hero's bottom edge, pixel by pixel, as that edge passes
+ * up through the bar: above the edge the mark, below it the wordmark. The
+ * browser runs it on the page's scroll timeline, in the same frame as the
+ * scroll (styles.css, nav-wipe); this only tells it at which scroll
+ * positions the edge crosses each of the two, measured again whenever the
+ * layout moves. Where scroll timelines aren't supported, the two still
+ * swap at once as the bar leaves the hero.
+ */
+function useLogoWipe(bar: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = bar.current
+    if (!el || !CSS.supports('animation-timeline: scroll()')) return
+    let watched: Element | null = null
+    const sizes = new ResizeObserver(() => measure())
+    const measure = () => {
+      const hero = document.querySelector('[data-hero-sentinel]')
+      // The hero is watched for as long as it is on the page: it is fitted
+      // to the window and the grid, which moves its edge.
+      if (hero !== watched) {
+        sizes.disconnect()
+        if (hero) sizes.observe(hero)
+        watched = hero
+      }
+      if (!hero) return el.removeAttribute('data-nav-wipe')
+      const edge = hero.getBoundingClientRect().bottom + window.scrollY
+      for (const part of ['mark', 'word']) {
+        // Each logo is moved back by exactly as much as its window, so it
+        // always measures where it really sits, wipe on or off.
+        const box = el
+          .querySelector(`.nav-wipe-${part} > *`)
+          ?.getBoundingClientRect()
+        if (!box?.height) return el.removeAttribute('data-nav-wipe')
+        // The edge is at the logo's bottom at the first, its top at the
+        // second. The bar doesn't scroll, so those are scroll positions.
+        el.style.setProperty(`--wipe-${part}-from`, `${edge - box.bottom}px`)
+        el.style.setProperty(`--wipe-${part}-to`, `${edge - box.top}px`)
+      }
+      el.setAttribute('data-nav-wipe', '')
+    }
+    measure()
+    // A new page may bring a hero, or take it away.
+    document.addEventListener('astro:page-load', measure)
+    window.addEventListener('resize', measure)
+    return () => {
+      sizes.disconnect()
+      document.removeEventListener('astro:page-load', measure)
+      window.removeEventListener('resize', measure)
+      el.removeAttribute('data-nav-wipe')
+    }
+  }, [bar])
+}
+
 /** Write surface opacity to CSS while scrolling; measure section geometry once per layout. */
 function useNavSurface(
   sheetOpen: boolean,
@@ -434,6 +488,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
   const bar = useRef<HTMLDivElement>(null)
   // Continue tracking section colors after the hero leaves the viewport.
   useNavSurface(menuOpen, transparent, bar, pathname)
+  useLogoWipe(bar)
 
   const glyph = (
     <Link
@@ -456,8 +511,14 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
       }}
       className="mark-draw-trigger relative flex items-center"
     >
-      <OmarchyMarkDrawn className="size-[22px] shrink-0 transition-opacity duration-150 ease-out max-md:group-data-[nav-past-hero]/bar:opacity-0 lg:size-[calc(var(--pxc)*2)]" />
-      <OmarchyWordmark className="absolute top-1/2 left-0 w-28 -translate-y-1/2 text-brand opacity-0 transition-opacity duration-150 ease-out group-data-[nav-past-hero]/bar:opacity-100 md:hidden" />
+      {/* Each sits in a window of its own height, so on a phone the two can
+          trade places along the hero's edge (useLogoWipe). */}
+      <span className="nav-wipe-mark block shrink-0 transition-opacity duration-150 ease-out max-md:group-data-[nav-past-hero]/bar:opacity-0">
+        <OmarchyMarkDrawn className="block size-[22px] lg:size-[calc(var(--pxc)*2)]" />
+      </span>
+      <span className="nav-wipe-word absolute top-1/2 left-0 block w-28 -translate-y-1/2 opacity-0 transition-opacity duration-150 ease-out group-data-[nav-past-hero]/bar:opacity-100 md:hidden">
+        <OmarchyWordmark className="block w-full text-brand" />
+      </span>
     </Link>
   )
 
