@@ -2316,6 +2316,52 @@ h6 {
   }
 }
 
+/* As the hero scrolls away, its field dims into its own ground and goes,
+   gone before the last strip of it slides under the navbar, so no bright
+   cells are left crowding the bar. The canvas paints the ground colour the
+   section has too, so fading it reads as the cells darkening, not as a hole.
+   Scroll-driven, so it tracks the scroll exactly and costs no script. It's
+   filter: opacity(), not opacity, so it multiplies with the warm-up above
+   instead of replacing it. Browsers without scroll timelines would run it as
+   a zero-length animation and hide the field outright, hence the @supports;
+   they keep the field as it was. Not motion, so it stays for reduced
+   motion. The timeline is the hero section's own, named: the section clips
+   its overflow, which makes it the scroll container a plain view() on the
+   canvas would track, and it never scrolls. */
+@keyframes hero-field-recede {
+  from {
+    filter: opacity(1);
+  }
+  45% {
+    filter: opacity(0.4);
+  }
+  85%,
+  to {
+    filter: opacity(0);
+  }
+}
+@supports (animation-timeline: view()) {
+  #home {
+    view-timeline: --hero-field block;
+  }
+  .hero-canvas-in.hero-field-recede {
+    animation:
+      canvas-warmup 900ms ease-out both,
+      hero-field-recede linear both;
+    animation-timeline: auto, --hero-field;
+    animation-range:
+      normal,
+      exit 0% exit 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-canvas-in.hero-field-recede {
+      animation: hero-field-recede linear both;
+      animation-timeline: --hero-field;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
 @media (max-width: 639.98px) {
   html:not([data-nav-menu='open']) [data-nav-past-hero] {
     box-shadow: inset 0 -1px 0 var(--color-border-subtle);

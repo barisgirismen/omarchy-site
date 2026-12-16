@@ -1295,7 +1295,7 @@ export function HeroPixelField({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="hero-canvas-in absolute inset-0 h-full w-full select-none"
+      className={`hero-canvas-in absolute inset-0 h-full w-full select-none ${isHero ? 'hero-field-recede' : ''}`}
     />
   )
 }
