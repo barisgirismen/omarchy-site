@@ -26,13 +26,28 @@ export function MeetupShowcase({ action }: { action?: ReactNode }) {
     count: upcoming.length,
     align: 'start',
   })
+  // Every card is a fixed share of the column (the widths on the <li>
+  // below): 42.5% on phones, so two fit, a third from sm, a quarter from lg.
+  // Whether the row can scroll follows from the count alone, so CSS drops the
+  // arrows, the scrollbar and the grab cursor wherever every card already
+  // fits: right in the server-rendered page, and live as the window resizes.
+  const n = upcoming.length
+  const whenAllFit = (phone: string, tablet: string, desktop: string) =>
+    cn(n <= 2 && phone, n <= 3 && tablet, n <= 4 && desktop)
+  const fitHidden = whenAllFit('max-sm:hidden', 'sm:max-lg:hidden', 'lg:hidden')
+  const fitStill = whenAllFit(
+    'max-sm:cursor-auto max-sm:active:cursor-auto',
+    'sm:max-lg:cursor-auto sm:max-lg:active:cursor-auto',
+    'lg:cursor-auto lg:active:cursor-auto',
+  )
+
   const turn = (dir: 1 | -1) => {
     const to = rail.nearest() + dir * rail.perView()
     rail.glideTo(Math.max(0, Math.min(upcoming.length - 1, to)))
   }
 
   const arrows = (
-    <div className="flex items-center gap-2">
+    <div className={cn('flex items-center gap-2', fitHidden)}>
       <Button
         variant="outline"
         size="icon"
@@ -86,7 +101,10 @@ export function MeetupShowcase({ action }: { action?: ReactNode }) {
         ref={rail.scroller}
         {...rail.scrollerProps}
         aria-label={t('Upcoming Omarchy meetups')}
-        className="rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-6 overflow-x-auto select-none active:cursor-grabbing motion-reduce:scroll-auto"
+        className={cn(
+          'rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-6 overflow-x-auto select-none active:cursor-grabbing motion-reduce:scroll-auto',
+          fitStill,
+        )}
       >
         {upcoming.map((event, i) => (
           <li
@@ -138,7 +156,10 @@ export function MeetupShowcase({ action }: { action?: ReactNode }) {
       </ul>
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <RailBar rail={rail} />
+        <RailBar
+          rail={rail}
+          className={cn('mt-5 h-2 bg-border-subtle/50', fitHidden)}
+        />
         <p className="mt-6 text-[15px] leading-relaxed text-text-secondary">
           {t("Don't see a meetup in your city?")}{' '}
           <a
