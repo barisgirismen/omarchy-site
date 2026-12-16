@@ -93,9 +93,6 @@ function useNavSurface(
       bottom: number
       colour: string
       hero: boolean
-      /** Its own top and bottom borders, as [width, colour], or null. */
-      lineTop: [number, string] | null
-      lineBottom: [number, string] | null
     }
     let grounds: Ground[] = []
     let height = 0
@@ -137,30 +134,13 @@ function useNavSurface(
 
       // The hero is a ground like any other, with its own colour (the
       // field's), so the bar wears it over the hero too.
-      const line = (width: string, style: string, colour: string) => {
-        const px = parseFloat(width)
-        return style !== 'none' && px > 0
-          ? ([px, colour] as [number, string])
-          : null
-      }
       grounds = nodes.map((node) => {
         const box = node.getBoundingClientRect()
-        const css = getComputedStyle(node)
         return {
           top: box.top + window.scrollY,
           bottom: box.bottom + window.scrollY,
           colour: groundOf(node) ?? 'var(--color-bg)',
           hero: node.hasAttribute('data-hero-sentinel'),
-          lineTop: line(
-            css.borderTopWidth,
-            css.borderTopStyle,
-            css.borderTopColor,
-          ),
-          lineBottom: line(
-            css.borderBottomWidth,
-            css.borderBottomStyle,
-            css.borderBottomColor,
-          ),
         }
       })
       return grounds.length > 0
@@ -204,23 +184,6 @@ function useNavSurface(
       const bottom = groundAt(y + height)
       const whole = top && top === bottom ? top : null
       const crossing = top !== bottom && !sheetOpen
-      // Where the edge is, down the bar, while one is crossing it.
-      const edgeIn = () => {
-        const edge =
-          top && bottom
-            ? Math.min(top.bottom, bottom.top > y ? bottom.top : Infinity)
-            : top
-              ? top.bottom
-              : bottom!.top
-        return {
-          split: Math.round(edge - y),
-          // Measured at a fractional scroll, two touching grounds can
-          // disagree about their shared edge by a hair.
-          out: top && Math.abs(top.bottom - edge) < 0.5 ? top.lineBottom : null,
-          into:
-            bottom && Math.abs(bottom.top - edge) < 0.5 ? bottom.lineTop : null,
-        }
-      }
       // On a desktop the bar is bare over the hero and while the hero's edge
       // crosses it: the hero paints the bar's colour and blur itself, on a
       // strip that sticks to the top of the window inside it (HeroNavGhost),
@@ -235,18 +198,18 @@ function useNavSurface(
       let image = ''
       let fill = '1'
       if (phone.matches && crossing) {
-        const { split, out, into } = edgeIn()
+        // Where the edge is, down the bar. Only the two colours meet there:
+        // the sections' own border lines stay out of a phone's bar.
+        const edge =
+          top && bottom
+            ? Math.min(top.bottom, bottom.top > y ? bottom.top : Infinity)
+            : top
+              ? top.bottom
+              : bottom!.top
+        const split = Math.round(edge - y)
         const above = top ? wash(top.colour) : 'transparent'
         const below = bottom ? wash(bottom.colour) : 'transparent'
-        // The sections' own borders at the edge are drawn too, so the line
-        // between them shows through the bar.
-        const from = split - (out ? out[0] : 0)
-        const to = split + (into ? into[0] : 0)
-        const stops = [`${above} ${from}px`]
-        if (out) stops.push(`${out[1]} ${from}px`, `${out[1]} ${split}px`)
-        if (into) stops.push(`${into[1]} ${split}px`, `${into[1]} ${to}px`)
-        stops.push(`${below} ${to}px`)
-        image = `linear-gradient(to bottom, ${stops.join(', ')})`
+        image = `linear-gradient(to bottom, ${above} ${split}px, ${below} ${split}px)`
         fill = '0'
       }
       el.style.backgroundImage = image
