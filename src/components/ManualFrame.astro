@@ -6,6 +6,12 @@
  * the middle of the window. Below xl there's no room for the sections, and
  * the chapter is centred in the space right of the list.
  *
+ * When the navbar splits out to the window's edges (fitNavToGrid sets
+ * --nav-split-left and --nav-split-right), the side columns line up with
+ * it: the chapter titles start under the logo (each link has 0.5rem of its
+ * own padding, so the column starts that much before it), and the sections
+ * end under Install. Otherwise they keep the page's usual 1.5rem.
+ *
  * The chapter list is its own island, kept across chapter changes
  * (transition:persist), so its scroll position and scrollbar stay put while
  * the chapter and its sections are swapped. Astro's island wrappers are
@@ -22,7 +28,9 @@ interface Props {
 
 const { toc, headings, activePath } = Astro.props
 ---
-<main class="px-4 py-12 sm:px-6">
+<main
+  class="px-4 py-12 sm:px-6 lg:pr-[var(--nav-split-right,1.5rem)] lg:pl-[calc(var(--nav-split-left,2rem)-0.5rem)]"
+>
   <div
     class="grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,var(--measure))_minmax(16rem,1fr)]"
   >
