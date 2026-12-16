@@ -257,7 +257,9 @@ export const NAV_GRID_STYLE = 'nav-grid'
  * - On a window wide enough that the logo and links fit in the space left
  *   of the content, and the icons and Install in the space right of it,
  *   the two groups move out to the window's edges instead. Both or
- *   neither, so the bar never sits half in and half out.
+ *   neither, so the bar never sits half in and half out. Split, it sets
+ *   --nav-split-left and --nav-split-right, so layouts that run to the
+ *   window's edges can line up with it too.
  *
  * Works from the header's own width, so it holds on every page, with or
  * without a hero behind it. Runs before first paint from navFitScript and
@@ -444,7 +446,12 @@ export function fitNavToGrid() {
       // The logo and Install answer out to the window's edges, so the
       // panel past each is theirs. Tripled to outrank styles.css.
       `.nav-row .nav-mark.nav-mark.nav-mark::after{left:${-edge / dpr}px}` +
-      `.nav-row .nav-icons [data-nav-install][data-nav-install]::before{right:${-edgeRight / dpr - 1}px}`
+      `.nav-row .nav-icons [data-nav-install][data-nav-install]::before{right:${-edgeRight / dpr - 1}px}` +
+      // Layouts that run out to the window's edges line up with the split
+      // bar through these: where the logo itself starts (inside its
+      // square), and where Install ends, each from its own edge. Unset
+      // while the bar isn't split.
+      `:root{--nav-split-left:${(edge + inside) / dpr}px;--nav-split-right:${edgeRight / dpr}px}`
   }
   // Doubled to outrank the CSS fallback in styles.css, wherever it loads.
   rules =
