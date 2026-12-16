@@ -47,100 +47,101 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
   // Bring the bar fully out: set by the scroll effect below.
   const reveal = useRef<() => void>(() => {})
 
-  // The bar is tied to the scroll the way a phone browser's own bars are:
-  // scrolling down slides it up under the navbar pixel for pixel, scrolling
-  // up slides it back the same way, and wherever it is left part way when
-  // the page comes to rest, it finishes the way you were going. The part
-  // that has gone up is clipped off at the navbar's edge, so it slides under
-  // the navbar as if that were solid; seen through the navbar's 90% surface
-  // and blur, its lines would otherwise still show. The scroll is read
-  // clamped to the page, so the bounce past either end on iOS doesn't move
-  // it. Written straight to the element: a render per scroll event would be
-  // wasted on it.
+  // Scrolling down a chapter, the bar goes up under the navbar with the
+  // page, and scrolling up brings it back down with the page, the way a
+  // phone browser's own bars do. The browser does the moving: a bar moved
+  // from the scroll event trails the page by a frame or more on a phone,
+  // where scrolling runs off the main thread, and that reads as lag. So the
+  // scroll event only switches the bar between two ways of being placed,
+  // at the moment the direction turns:
+  //
+  //   stuck   - sticky under the navbar, as it starts out;
+  //   in page - held at a place in the page, so it scrolls exactly as the
+  //             page does: up under the navbar while you go down, and back
+  //             in from under it as you come up, sticking again once it is
+  //             all the way out.
+  //
+  // "In page" is relative positioning, so the bar keeps its own place in
+  // the page and nothing below it moves. Only cached numbers are read on a
+  // scroll, so it costs no layout, and the scroll is clamped to the page,
+  // so the bounce past either end on iOS isn't taken for a turn.
   useEffect(() => {
     const bar = root.current
-    // The bar comes first in its column, so the column's top is where the
-    // bar would be if it never stuck.
+    // The bar comes first in its column, so the column's top is the bar's
+    // own place in the page.
     const column = bar?.parentElement
     if (!bar || !column) return
+    /** The bar's top in the page while it is held there; null when stuck. */
+    let held: number | null = null
+    let home = 0
+    let navH = 0
+    let height = 0
+    const measure = () => {
+      home = column.getBoundingClientRect().top + window.scrollY
+      // Its sticky top, which a held bar's own top would hide.
+      if (held === null) navH = parseFloat(getComputedStyle(bar).top) || 0
+      height = bar.offsetHeight
+    }
     const scrollY = () =>
       Math.min(
         Math.max(window.scrollY, 0),
         document.documentElement.scrollHeight - window.innerHeight,
       )
-    let last = scrollY()
-    let shift = 0
-    let heading = 0
-    let touching = false
-    let rest = 0
 
-    const draw = () => {
-      bar.style.translate = shift ? `0 ${-shift}px` : ''
-      bar.style.clipPath = shift ? `inset(${shift}px 0 0 0)` : ''
+    const stick = () => {
+      held = null
+      bar.style.position = ''
+      bar.style.top = ''
     }
-    /** Finish on its own, eased, rather than with the scroll. */
-    const glide = (to: number) => {
-      if (to === shift) return
-      bar.setAttribute('data-gliding', '')
-      shift = to
-      draw()
+    const hold = (at: number) => {
+      // At or above its own place, held and stuck are the same.
+      if (at <= home) return stick()
+      held = at
+      bar.style.position = 'relative'
+      bar.style.top = `${at - home}px`
     }
-    // Never further than the page has moved under the bar's own place, so
-    // at the top of a chapter it goes no faster than the page.
-    const room = () =>
-      Math.min(
-        bar.offsetHeight,
-        parseFloat(getComputedStyle(bar).top) -
-          column.getBoundingClientRect().top,
-      )
-    const settle = () => {
-      window.clearTimeout(rest)
-      rest = window.setTimeout(() => {
-        if (touching) return
-        const most = room()
-        if (shift > 0 && shift < most) glide(heading > 0 ? most : 0)
-      }, 120)
-    }
+
+    let last = scrollY()
     const onScroll = () => {
       const y = scrollY()
       const moved = y - last
       last = y
       if (!moved) return
-      heading = moved
-      bar.removeAttribute('data-gliding')
-      const held =
-        bar.hasAttribute('data-open') || bar.contains(document.activeElement)
-      shift = held ? 0 : Math.max(0, Math.min(shift + moved, room()))
-      draw()
-      settle()
+      if (bar.hasAttribute('data-open') || bar.contains(document.activeElement))
+        return stick()
+      if (moved > 0) {
+        // Going down: let go of it where it is, and the page takes it up.
+        if (held === null) hold(y + navH)
+        return
+      }
+      if (held === null) return
+      // All the way back out: stick again.
+      if (held - y >= navH) stick()
+      // Coming back up from well past it: wait just above the window's
+      // edge, under the navbar, so it comes in with the page.
+      else if (held < y + navH - height) hold(y + navH - height)
     }
-    const onTouchStart = () => {
-      touching = true
-    }
-    const onTouchEnd = () => {
-      touching = false
-      settle()
+    // The page grows as images and fonts land; a held bar keeps its place
+    // in the page through that.
+    const onResize = () => {
+      measure()
+      if (held !== null) hold(held)
     }
 
-    const show = () => glide(0)
+    const show = () => stick()
     reveal.current = show
+    measure()
     // A new chapter starts with the bar out.
-    bar.removeAttribute('data-gliding')
-    draw()
+    stick()
+    const sizes = new ResizeObserver(onResize)
+    sizes.observe(column)
     bar.addEventListener('focusin', show)
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('touchstart', onTouchStart, { passive: true })
-    window.addEventListener('touchend', onTouchEnd, { passive: true })
-    window.addEventListener('touchcancel', onTouchEnd, { passive: true })
     return () => {
-      window.clearTimeout(rest)
+      sizes.disconnect()
       bar.removeEventListener('focusin', show)
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('touchstart', onTouchStart)
-      window.removeEventListener('touchend', onTouchEnd)
-      window.removeEventListener('touchcancel', onTouchEnd)
-      bar.style.translate = ''
-      bar.style.clipPath = ''
+      stick()
     }
   }, [pathname])
 
@@ -171,10 +172,8 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
       ref={root}
       data-manual-chapter-bar
       data-open={open ? '' : undefined}
-      // One below the navbar, so it goes under the navbar rather than over
-      // it. Eased only when it finishes on its own; with the scroll, it
-      // follows the scroll.
-      className="sticky top-(--nav-h) z-[calc(var(--z-nav)-1)] -mx-4 mb-8 data-gliding:transition-[translate,clip-path] data-gliding:duration-200 data-gliding:ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none sm:-mx-6 lg:hidden"
+      // One below the navbar, so it goes under the navbar rather than over it.
+      className="sticky top-(--nav-h) z-[calc(var(--z-nav)-1)] -mx-4 mb-8 sm:-mx-6 lg:hidden"
     >
       <button
         type="button"
