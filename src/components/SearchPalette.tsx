@@ -319,15 +319,22 @@ export function SearchPalette() {
           style={{ height }}
           className="max-h-[min(30rem,62vh)] overflow-hidden transition-[height] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
         >
-          {/* The manual's sidebar scrolls the same way: a thin thumb that
-              shows while scrolling or hovered, and soft edges. */}
+          {/* Scrolls the way the language menu does: when the results run
+              past the box, they stop where the thin bar starts, so the bar
+              sits beside them and never over a row, and the bar shows for
+              as long as there's more to scroll. Soft edges, as the manual's
+              sidebar has. */}
           <div ref={list} className="h-full">
-            <ScrollArea scrollFade>
+            <ScrollArea
+              scrollFade
+              className="[&>[data-slot=scroll-area-scrollbar]]:opacity-100"
+            >
               <div
                 ref={results}
                 id="search-results"
                 role="listbox"
                 aria-label={t('Search results')}
+                className="[[data-has-overflow-y]_&]:me-1.5"
               >
                 {searched ? (
                   <div className="border-t border-border-subtle pt-1">
