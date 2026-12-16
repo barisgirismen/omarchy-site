@@ -262,7 +262,10 @@ export function MusicControl({ path = '/' }: { path?: string }) {
           the cover's edge rather than under it, so early progress isn't a
           notch on the cover's corner. */}
       <div className="relative flex min-w-0 flex-1 items-stretch">
-        <span className="flex flex-col justify-center pr-4 pl-3 leading-tight">
+        {/* One grid cell in from the cover and the right edge (10 px without
+              the grid), about what's left above and below the letters, so
+              the card is inset the same all round. */}
+        <span className="flex flex-col justify-center px-[var(--pxc-fit,0.625rem)] leading-tight">
           <span className="font-sans text-[12px] font-medium text-text">
             {state === 'failed' ? t('The sound could not start') : title}
           </span>
@@ -282,7 +285,7 @@ export function MusicControl({ path = '/' }: { path?: string }) {
           // Pushed to the right, so the width the grid adds to the card lands
           // between the text and the meter, and the meter sits as far in from
           // the right edge as the text is from the cover.
-          className="mr-3 ml-auto flex w-[18px] items-end gap-[2px] self-center"
+          className="mr-[var(--pxc-fit,0.625rem)] ml-auto flex w-[18px] items-center gap-[2px] self-center"
           style={{ height: METER_STEPS * 2 + 2 }}
         >
           {Array.from({ length: METER_BARS }, (_, i) => (
@@ -291,7 +294,9 @@ export function MusicControl({ path = '/' }: { path?: string }) {
               ref={(el) => {
                 bars.current[i] = el
               }}
-              className="block w-[3px] shrink-0 origin-bottom bg-brand"
+              // From the middle, so the meter's weight sits on the text's
+              // centre line rather than below it.
+              className="block w-[3px] shrink-0 origin-center bg-brand"
               style={{
                 height: METER_STEPS * 2,
                 transform: `scaleY(${1 / METER_STEPS})`,
