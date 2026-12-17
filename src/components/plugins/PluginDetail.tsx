@@ -347,7 +347,7 @@ export function PluginDetail({
                 mono
                 term={
                   <>
-                    <Icon className="size-3.5 shrink-0" />
+                    <Icon className="me-1.5 inline size-3.5 -translate-y-px align-middle" />
                     {label}
                   </>
                 }
@@ -394,16 +394,25 @@ function ShortVerification({
     </External>
   )
   if (!plugin.snapshotVerified) return <>{t('Not verified')}</>
+  // Verified at the commit it's listed at; when it's had pushes since, only
+  // at that commit, which isn't what the install command fetches.
   return (
-    <span className="inline-flex flex-wrap items-baseline justify-end gap-x-1.5">
+    <span className="flex flex-col items-end">
       <span className="inline-flex items-center gap-1 text-brand">
-        <VerifiedIcon className="size-3.5 shrink-0 self-center" />
+        <VerifiedIcon className="size-3.5 shrink-0" />
         {t('Verified')}
       </span>
-      {commit}
-      {plugin.updateUnverified ? (
-        <span className="text-text-muted">{t('not since')}</span>
-      ) : null}
+      <span className="font-mono text-[12px] text-text-muted">
+        {plugin.updateUnverified ? (
+          <>
+            {commit} {t('only')}
+          </>
+        ) : (
+          <>
+            {t('at')} {commit}
+          </>
+        )}
+      </span>
     </span>
   )
 }

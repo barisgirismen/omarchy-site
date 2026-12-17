@@ -379,7 +379,7 @@ export function SideFact({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-1.5 pr-2 pl-3 text-[13px] leading-snug">
-      <dt className="flex shrink-0 items-center gap-1.5 font-mono text-[12px] text-text-muted">
+      <dt className="shrink-0 font-mono text-[12px] text-text-muted">
         {term}
       </dt>
       <dd
