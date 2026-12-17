@@ -177,7 +177,7 @@ export function GamingShowcase() {
                 alt={game.alt}
                 width={1600}
                 height={1000}
-                loading="lazy"
+                loading={rail.near ? 'eager' : 'lazy'}
                 decoding="async"
                 draggable={false}
                 className="aspect-16/10 w-full object-cover"

@@ -78,6 +78,10 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
   const offset = looping ? count : 0
   const [index, setIndex] = useState(0)
   const touching = useRef(false)
+  // Once a looping rail is close, its images all load: a copy, or the real
+  // slide it hands over to, must never be the first of its kind on screen
+  // and show blank while its image loads.
+  const [near, setNear] = useState(false)
   const [edges, setEdges] = useState({ start: true, end: false })
   // Whether the slides have been lit by measuring the rail yet. Until then
   // each rail predicts its first view in CSS.
@@ -213,16 +217,13 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     const bar = thumb.current
     if (!el) return
     if (looping) {
-      // The track stands for one round of the real slides; the thumb, for
-      // the ones in view, running off the end onto the start when the
-      // last and the first are in view together.
-      const style = getComputedStyle(el)
-      const pad =
-        parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) || 0
+      // The track stands for one round of the real slides, and the thumb
+      // for one slide: the one the rail is on, running off the end onto
+      // the start on its way from the last slide to the first.
       const round = Math.max(1, setWidth(el))
       const first = el.children[offset] as HTMLElement | undefined
       const home = first ? targetFor(el, first) : 0
-      const ratio = Math.min(1, (el.clientWidth - pad) / round)
+      const ratio = 1 / count
       const progress = mod(el.scrollLeft - home, round) / round
       for (const [part, from] of [
         [bar, progress],
@@ -282,8 +283,12 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     const at = nearestPos()
     if (at >= count && at < count * 2) return
     el.scrollLeft += (at < count ? 1 : -1) * setWidth(el)
+    // Light the real slides now, not on the scroll event: that comes a
+    // frame after the move is painted, and for that frame the slides now
+    // in view would still be dimmed from when they were out of it.
+    syncThumb()
     setIndex(mod(nearestPos() - offset, count))
-  }, [looping, nearestPos, count, offset])
+  }, [looping, nearestPos, count, offset, syncThumb])
 
   /**
    * Animates the strip to a slide and owns the motion for its whole
@@ -452,6 +457,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     const first = el.children[offset] as HTMLElement | undefined
     const home = first ? targetFor(el, first) : 0
     el.scrollLeft = home + mod(to - home, d.reach)
+    syncThumb()
   }
 
   const onThumbUp = () => {
@@ -459,6 +465,29 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     thumbDrag.current.active = false
     glidePos(nearestPos())
   }
+
+  useEffect(() => {
+    const el = scroller.current
+    if (!loop || !el) return
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        setNear(true)
+        io.disconnect()
+      },
+      { rootMargin: '800px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [loop])
+
+  // Loaded isn't enough: an image is decoded the first time it's painted,
+  // and until then it paints nothing. Decode them all up front.
+  useEffect(() => {
+    const el = scroller.current
+    if (!near || !looping || !el) return
+    for (const img of el.querySelectorAll('img')) img.decode().catch(() => {})
+  }, [near, looping])
 
   // Draw the copies once in the browser, then, before they're ever painted,
   // move to the real slide the rail was on (the first, unless the browser
@@ -596,6 +625,9 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     wrap,
     slides,
     looping,
+    /** Whether a looping rail is close enough that its images should all
+     *  load now (`loading={rail.near ? 'eager' : 'lazy'}`). */
+    near,
     index,
     atStart: edges.start,
     atEnd: edges.end,
