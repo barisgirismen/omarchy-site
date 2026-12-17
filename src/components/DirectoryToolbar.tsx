@@ -1,6 +1,7 @@
 import type { ReactNode, SVGProps } from 'react'
+import { Select } from '@base-ui/react/select'
 import { t } from '@/i18n/site'
-import { ChevronDownIcon } from '@/components/icons'
+import { CheckIcon, ChevronDownIcon } from '@/components/icons'
 import { fieldClass } from '@/components/SearchField'
 import { cn } from '@/lib/utils'
 
@@ -90,9 +91,11 @@ export function DirectoryCount({
 }
 
 /**
- * The sort: a native select (its list is the system's, on every device)
- * dressed as the search field, as wide as the order it shows. The select is
- * laid over the box, unseen, at the 16px a phone needs to not zoom in.
+ * The sort: the search field's box, as wide as the order it shows, and a
+ * list that opens under it in the same box: the same border, ground and
+ * type, a row the control's height for each order, the one pointed at lit
+ * and the one in use checked. Base UI's select, for the keys and the
+ * screen reader a native one has.
  */
 export function DirectorySort<T extends string>({
   value,
@@ -103,43 +106,96 @@ export function DirectorySort<T extends string>({
   options: ReadonlyArray<{ value: T; label: string }>
   onChange: (value: T) => void
 }) {
-  const shown = options.find((option) => option.value === value)
   return (
-    <label
-      className={cn(
-        directoryControlClass,
-        'relative items-center ps-3 pe-10 has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-ring',
-      )}
+    <Select.Root
+      items={options}
+      value={value}
+      onValueChange={(next) => {
+        if (next != null) onChange(next as T)
+      }}
     >
-      <span className="sr-only">{t('Sort by')}</span>
-      <span aria-hidden="true" className="truncate">
-        {shown?.label}
-      </span>
-      <ChevronDownIcon className="pointer-events-none absolute end-2.5 top-1/2 size-5 -translate-y-1/2 text-text-muted" />
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
-        className="absolute inset-0 cursor-pointer appearance-none text-base opacity-0"
+      <Select.Trigger
+        aria-label={t('Sort by')}
+        className={cn(
+          directoryControlClass,
+          'relative cursor-pointer items-center ps-3 pe-10 text-start select-none hover:bg-surface-2 data-popup-open:bg-surface-2',
+        )}
       >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+        <Select.Value className="truncate" />
+        <ChevronDownIcon className="pointer-events-none absolute end-2.5 top-1/2 size-5 -translate-y-1/2 text-text-muted" />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner
+          alignItemWithTrigger={false}
+          side="bottom"
+          align="start"
+          sideOffset={4}
+          className="z-(--z-dropdown) outline-none"
+        >
+          <Select.Popup className="min-w-(--anchor-width) origin-(--transform-origin) border border-border-strong bg-bg-deep py-1 font-mono text-base text-text outline-none transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none">
+            <Select.List className="max-h-(--available-height) overflow-y-auto">
+              {options.map((option) => (
+                <Select.Item
+                  key={option.value}
+                  value={option.value}
+                  className="flex h-10 cursor-pointer items-center gap-3 ps-3 pe-3 whitespace-nowrap outline-none select-none data-highlighted:bg-surface-2"
+                >
+                  <Select.ItemText className="flex-1">
+                    {option.label}
+                  </Select.ItemText>
+                  <Select.ItemIndicator className="flex size-5 items-center justify-center text-brand">
+                    <CheckIcon className="size-4" />
+                  </Select.ItemIndicator>
+                </Select.Item>
+              ))}
+            </Select.List>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
   )
 }
 
 export type DirectoryView = 'list' | 'grid'
 
-/** The view: list or grid, two squares in the search field's box. */
+/**
+ * Before a directory's island is up, the view the head script marked on
+ * <html> (markDirectoryViews): the page the server built holds both views,
+ * and these show the one picked, and press its button, from the first
+ * paint, where the default view used to show and then switch. Each
+ * directory's default needs no mark; the other view is `data-<dir>-view`.
+ */
+export const pendingView = {
+  plugins: {
+    list: '[html[data-plugins-view=grid]_&]:hidden',
+    grid: 'hidden [html[data-plugins-view=grid]_&]:grid',
+    more: 'mt-2 [html[data-plugins-view=grid]_&]:mt-10',
+    press: {
+      list: '[html[data-plugins-view=grid]_&]:bg-transparent [html[data-plugins-view=grid]_&]:text-text-muted',
+      grid: '[html[data-plugins-view=grid]_&]:bg-surface-2 [html[data-plugins-view=grid]_&]:text-text',
+    },
+  },
+  themes: {
+    list: 'hidden [html[data-themes-view=list]_&]:block',
+    grid: '[html[data-themes-view=list]_&]:hidden',
+    more: 'mt-10 [html[data-themes-view=list]_&]:mt-2',
+    press: {
+      list: '[html[data-themes-view=list]_&]:bg-surface-2 [html[data-themes-view=list]_&]:text-text',
+      grid: '[html[data-themes-view=list]_&]:bg-transparent [html[data-themes-view=list]_&]:text-text-muted',
+    },
+  },
+} as const
+
+/** The view: list or grid, two squares in the search field's box. Until
+ *  the directory is up, `pending` presses the one the head script read. */
 export function DirectoryViewToggle({
   value,
   onChange,
+  pending,
 }: {
   value: DirectoryView
   onChange: (value: DirectoryView) => void
+  pending?: Record<DirectoryView, string>
 }) {
   const option = (view: DirectoryView, label: string, icon: ReactNode) => (
     <button
@@ -148,7 +204,10 @@ export function DirectoryViewToggle({
       title={label}
       aria-pressed={value === view}
       onClick={() => onChange(view)}
-      className="relative flex w-10 items-center justify-center text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-text"
+      className={cn(
+        'relative flex w-10 items-center justify-center text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-text',
+        pending?.[view],
+      )}
     >
       {icon}
     </button>
