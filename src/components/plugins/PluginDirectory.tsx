@@ -1,11 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Dialog as Sheet } from '@base-ui/react/dialog'
-import { CheckIcon, ChevronDownIcon, CrossIcon } from '@/components/icons'
+import { CheckIcon, CrossIcon } from '@/components/icons'
 import { PageHeading } from '@/components/PageHeading'
-import { SearchField, fieldClass } from '@/components/SearchField'
-import { centerClass, sectionsClass } from '@/components/ManualLayout'
-import { PluginRow } from '@/components/plugins/PluginRow'
+import { SearchField } from '@/components/SearchField'
+import {
+  DirectoryCount,
+  DirectorySort,
+  DirectoryToolbar,
+  DirectoryViewToggle,
+  directoryControlClass,
+  directoryGridClass,
+  rememberView,
+  rememberedView,
+} from '@/components/DirectoryToolbar'
+import type { DirectoryView } from '@/components/DirectoryToolbar'
+import { PluginRow, PluginTile } from '@/components/plugins/PluginRow'
 import {
   LOCATION_EVENT,
   PluginsNav,
@@ -40,6 +50,23 @@ const SORT_LABELS: Record<PluginSort, string> = {
   updated: t('Recently updated'),
   name: t('Name'),
 }
+const SORT_OPTIONS = SORTS.map((value) => ({
+  value,
+  label: SORT_LABELS[value],
+}))
+
+/** The view an address asks for: `view=grid`, or a list when it says none. */
+const viewIn = (search: string): DirectoryView | null => {
+  const view = new URLSearchParams(search).get('view')
+  return view === 'list' || view === 'grid' ? view : null
+}
+
+/** The address's search for a query and a view; a list is the default. */
+const searchFor = (query: PluginQuery, view: DirectoryView) => {
+  const search = writeQuery(query)
+  if (view === 'list') return search
+  return `${search ? `${search}&` : '?'}view=${view}`
+}
 
 /** The scroll position and how many plugins were shown, kept with the
  *  page's history entry so Back from a plugin finds the list as it was. */
@@ -60,10 +87,11 @@ const counted = (n: number) =>
   `${number(n)} ${n === 1 ? t('plugin') : t('plugins')}`
 
 /**
- * The plugin directory: search, sort and the results in the middle column,
- * and on wide screens Refine in the right one, where the manual lists a
- * chapter's sections. The collection (every community plugin, a category,
- * or the built-in plugins) is picked in the left column.
+ * The plugin directory: what narrows the list in the left column (the
+ * collections, then Refine), and the search, sort, view and results in the
+ * middle, which runs on over the empty right column. The toolbar is the
+ * theme directory's too (DirectoryToolbar.tsx). The results are rows, or a
+ * grid of cards.
  *
  * The build renders the first plugins of the whole community list. The
  * list itself (about 6,000 plugins, /data/plugins.json) loads once the page
@@ -85,6 +113,10 @@ export function PluginDirectory({
   const [all, setAll] = useState<Array<PluginEntry> | null>(null)
   const [failed, setFailed] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
+  // A list until the page is up, as the build renders it; then the
+  // address's view, or the one last picked here.
+  const [view, setView] = useState<DirectoryView>('list')
+  const [mounted, setMounted] = useState(false)
   const results = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLOListElement>(null)
   const restore = useRef<number | null>(null)
@@ -95,6 +127,8 @@ export function PluginDirectory({
     const kept = history.state as Kept
     setQuery(readQuery(location.search))
     setShown(Math.max(PAGE_SIZE, kept?.pluginsShown ?? PAGE_SIZE))
+    setView(viewIn(location.search) ?? rememberedView('plugins', 'list'))
+    setMounted(true)
     restore.current = kept?.scrollY || null
     let live = true
     loadPluginList().then(
@@ -116,18 +150,25 @@ export function PluginDirectory({
     }
   }, [])
 
-  // The address follows the query: a search once typing pauses, anything
-  // else at once.
+  // The address follows the query and the view: a search once typing
+  // pauses, anything else at once.
   const typing = useRef(false)
   useEffect(() => {
-    const search = writeQuery(query)
+    if (!mounted) return
+    const search = searchFor(query, view)
     if (search === location.search) return
     const write = () =>
       history.replaceState(history.state, '', `${location.pathname}${search}`)
     if (!typing.current) return write()
     const wait = window.setTimeout(write, 300)
     return () => window.clearTimeout(wait)
-  }, [query])
+  }, [query, view, mounted])
+
+  const pickView = (next: DirectoryView) => {
+    typing.current = false
+    setView(next)
+    rememberView('plugins', next)
+  }
 
   const listing = useMemo(
     () =>
@@ -204,7 +245,10 @@ export function PluginDirectory({
         </div>
       </PluginsNav>
 
-      <div className={centerClass}>
+      {/* The directory has no sections column, so its middle runs on over
+          that column too: the left edge where the manual's chapter starts,
+          the right where its sections end. */}
+      <div className="min-w-0 lg:col-start-2 xl:col-[2/4]">
         <PageHeading title={t('Plugins')} to="/plugins/">
           <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
             {t(
@@ -213,110 +257,96 @@ export function PluginDirectory({
           </p>
         </PageHeading>
 
-        <div className="flex gap-2">
-          <SearchField
-            className="flex-1"
-            value={query.q}
-            onChange={(q) => change({ q })}
-            placeholder={t('Search plugins')}
-            label={t('Search plugins by name, description, author or tag')}
-            trailing={
-              query.q ? (
-                <button
-                  type="button"
-                  onClick={() => change({ q: '' })}
-                  aria-label={t('Clear search')}
-                  className="relative flex size-6 items-center justify-center text-text-muted transition-colors duration-150 ease-out before:absolute before:-inset-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  <CrossIcon className="size-4" />
-                </button>
-              ) : null
-            }
-          />
-          <SortSelect
-            value={query.sort}
-            onChange={(sort) => change({ sort })}
-            className="hidden sm:flex"
-          />
-        </div>
-
-        {/* The count, and on a phone, where the search takes the row
-            above, the sort; below xl, Filters opens Refine. */}
-        <div
-          ref={results}
-          className="mt-3 flex min-h-10 items-center gap-2 border-b border-border-subtle pb-3"
-        >
-          <p
-            aria-live="polite"
-            className="me-auto min-w-0 font-mono text-[12px] leading-snug text-text-muted tabular-nums"
-          >
-            {listing ? counted(total) : t('Loading plugins…')}
-            {listing && collection?.category ? (
-              // On a phone the collection takes a line of its own under the
-              // count, so it isn't cut off beside the sort and Filters.
-              <span className="block sm:inline">
-                <span className="hidden sm:inline"> </span>
-                {t('in')} {collection.label}
-              </span>
-            ) : null}
-          </p>
-          <SortSelect
-            value={query.sort}
-            onChange={(sort) => change({ sort })}
-            className="sm:hidden"
-          />
-          <Sheet.Root open={sheetOpen} onOpenChange={setSheetOpen}>
-            <Sheet.Trigger
-              className={cn(
-                FIELD,
-                'items-center gap-2 px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:hidden',
-                refined && 'border-text',
-              )}
-            >
-              {t('Filters')}
-              {refined ? (
-                <span className="text-brand tabular-nums">{refined}</span>
-              ) : null}
-            </Sheet.Trigger>
-            <Sheet.Portal>
-              <Sheet.Backdrop className="fixed inset-0 z-(--z-modal) bg-black/40 transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
-              <Sheet.Popup className="fixed inset-x-0 bottom-0 z-(--z-modal) flex max-h-[85dvh] flex-col border-t border-border-strong bg-bg pb-[env(safe-area-inset-bottom)] text-text transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] outline-none data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none">
-                <div className="flex h-14 shrink-0 items-center justify-between border-b border-border-subtle px-4 sm:px-6">
-                  <Sheet.Title className="font-mono text-[13px] text-text">
-                    {t('Filters')}
-                  </Sheet.Title>
-                  <Sheet.Close
-                    aria-label={t('Close')}
-                    className="relative -mr-1 flex size-8 items-center justify-center text-text-secondary before:absolute before:-inset-1.5 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        <DirectoryToolbar
+          countRef={results}
+          search={
+            <SearchField
+              value={query.q}
+              onChange={(q) => change({ q })}
+              placeholder={t('Search plugins')}
+              label={t('Search plugins by name, description, author or tag')}
+              trailing={
+                query.q ? (
+                  <button
+                    type="button"
+                    onClick={() => change({ q: '' })}
+                    aria-label={t('Clear search')}
+                    className="relative flex size-6 items-center justify-center text-text-muted transition-colors duration-150 ease-out before:absolute before:-inset-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
-                    <CrossIcon className="size-5" />
-                  </Sheet.Close>
-                </div>
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 py-3 sm:px-3">
-                  <Collections
-                    nav={nav}
-                    category={query.category}
-                    pick={(category) => change({ category })}
-                  />
-                  <div className="mt-3 border-t border-border-subtle pt-3">
-                    {refine}
+                    <CrossIcon className="size-4" />
+                  </button>
+                ) : null
+              }
+            />
+          }
+          sort={
+            <DirectorySort
+              value={query.sort}
+              options={SORT_OPTIONS}
+              onChange={(sort) => change({ sort })}
+            />
+          }
+          view={<DirectoryViewToggle value={view} onChange={pickView} />}
+          count={
+            <DirectoryCount
+              text={listing ? counted(total) : t('Loading plugins…')}
+              group={listing && query.category ? collection?.label : null}
+            />
+          }
+          filters={
+            <Sheet.Root open={sheetOpen} onOpenChange={setSheetOpen}>
+              <Sheet.Trigger
+                className={cn(
+                  directoryControlClass,
+                  'items-center gap-2 px-3',
+                  refined && 'border-text',
+                )}
+              >
+                {t('Filters')}
+                {refined ? (
+                  <span className="text-brand tabular-nums">{refined}</span>
+                ) : null}
+              </Sheet.Trigger>
+              <Sheet.Portal>
+                <Sheet.Backdrop className="fixed inset-0 z-(--z-modal) bg-black/40 transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
+                <Sheet.Popup className="fixed inset-x-0 bottom-0 z-(--z-modal) flex max-h-[85dvh] flex-col border-t border-border-strong bg-bg pb-[env(safe-area-inset-bottom)] text-text transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] outline-none data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none">
+                  <div className="flex h-14 shrink-0 items-center justify-between border-b border-border-subtle px-4 sm:px-6">
+                    <Sheet.Title className="font-mono text-[13px] text-text">
+                      {t('Filters')}
+                    </Sheet.Title>
+                    <Sheet.Close
+                      aria-label={t('Close')}
+                      className="relative -mr-1 flex size-8 items-center justify-center text-text-secondary before:absolute before:-inset-1.5 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      <CrossIcon className="size-5" />
+                    </Sheet.Close>
                   </div>
-                  <a
-                    href="/plugins/publish/"
-                    className="mt-3 flex min-h-11 items-center border-t border-border-subtle px-2 pt-3 text-[13px] text-text-secondary"
-                  >
-                    {t('Publish a plugin')}
-                  </a>
-                </div>
-                <div className="shrink-0 border-t border-border-subtle p-4 sm:px-6">
-                  <Sheet.Close className="flex h-11 w-full items-center justify-center bg-primary font-mono text-[13px] text-primary-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-[color-mix(in_oklch,var(--color-primary)_85%,black)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]">
-                    {listing ? `${t('Show')} ${counted(total)}` : t('Done')}
-                  </Sheet.Close>
-                </div>
-              </Sheet.Popup>
-            </Sheet.Portal>
-          </Sheet.Root>
-        </div>
+                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 py-3 sm:px-3">
+                    <Collections
+                      nav={nav}
+                      category={query.category}
+                      pick={(category) => change({ category })}
+                    />
+                    <div className="mt-3 border-t border-border-subtle pt-3">
+                      {refine}
+                    </div>
+                    <a
+                      href="/plugins/publish/"
+                      className="mt-3 flex min-h-11 items-center border-t border-border-subtle px-2 pt-3 text-[13px] text-text-secondary"
+                    >
+                      {t('Publish a plugin')}
+                    </a>
+                  </div>
+                  <div className="shrink-0 border-t border-border-subtle p-4 sm:px-6">
+                    <Sheet.Close className="flex h-11 w-full items-center justify-center bg-primary font-mono text-[13px] text-primary-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-[color-mix(in_oklch,var(--color-primary)_85%,black)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]">
+                      {listing ? `${t('Show')} ${counted(total)}` : t('Done')}
+                    </Sheet.Close>
+                  </div>
+                </Sheet.Popup>
+              </Sheet.Portal>
+            </Sheet.Root>
+          }
+        />
 
         {failed && !all ? (
           <p role="alert" className="mt-6 text-[13px] text-text-secondary">
@@ -334,18 +364,31 @@ export function PluginDirectory({
           <ol
             ref={list}
             aria-label={t('Plugins')}
-            className="divide-y divide-border-subtle"
+            className={
+              view === 'grid'
+                ? cn(directoryGridClass, 'pt-6')
+                : 'divide-y divide-border-subtle'
+            }
           >
             {items.map((plugin) => (
               <li key={plugin.id}>
-                <PluginRow plugin={plugin} />
+                {view === 'grid' ? (
+                  <PluginTile plugin={plugin} />
+                ) : (
+                  <PluginRow plugin={plugin} />
+                )}
               </li>
             ))}
           </ol>
         )}
 
         {listing && total > items.length ? (
-          <div className="mt-2 flex flex-col items-center gap-3 border-t border-border-subtle pt-8">
+          <div
+            className={cn(
+              'flex flex-col items-center gap-3 border-t border-border-subtle pt-8',
+              view === 'grid' ? 'mt-10' : 'mt-2',
+            )}
+          >
             <button
               type="button"
               onClick={showMore}
@@ -360,57 +403,7 @@ export function PluginDirectory({
           </div>
         ) : null}
       </div>
-
-      {/* The right column stays, empty, so the list sits where the
-          manual's chapter does. */}
-      <div aria-hidden="true" data-manual-sections className={sectionsClass} />
     </>
-  )
-}
-
-/** The search field's box (SearchField.tsx), for the controls beside it. */
-const FIELD = cn(fieldClass, 'flex shrink-0 font-mono')
-
-/**
- * The sort, a native select (its list is the system's, on every device)
- * dressed as the search field: the same box and type, the site's chevron,
- * and as wide as the order it shows. The select itself is laid over the
- * box, unseen, at the 16px a phone needs to not zoom in on it.
- */
-function SortSelect({
-  value,
-  onChange,
-  className,
-}: {
-  value: PluginSort
-  onChange: (sort: PluginSort) => void
-  className?: string
-}) {
-  return (
-    <label
-      className={cn(
-        FIELD,
-        'relative items-center ps-3 pe-10 has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-ring',
-        className,
-      )}
-    >
-      <span className="sr-only">{t('Sort by')}</span>
-      <span aria-hidden="true" className="truncate">
-        {SORT_LABELS[value]}
-      </span>
-      <ChevronDownIcon className="pointer-events-none absolute end-2.5 top-1/2 size-5 -translate-y-1/2 text-text-muted" />
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as PluginSort)}
-        className="absolute inset-0 cursor-pointer appearance-none text-base opacity-0"
-      >
-        {SORTS.map((sort) => (
-          <option key={sort} value={sort}>
-            {SORT_LABELS[sort]}
-          </option>
-        ))}
-      </select>
-    </label>
   )
 }
 
@@ -479,7 +472,7 @@ function Refine({
   const refined = query.verified || query.installable || query.tag || query.q
   return (
     <div className="flex flex-col gap-4">
-      <Group label={t('Refine')}>
+      <Group>
         <Option
           on={query.verified}
           count={facets.verified}

@@ -140,3 +140,46 @@ export function PluginRow({ plugin }: { plugin: PluginEntry }) {
     </article>
   )
 }
+
+/**
+ * One plugin in the grid view: its picture on top, then the row's name,
+ * author, line of description and marks, in the row's sizes. The name is
+ * the link and stretches over the whole card, as in the row.
+ */
+export function PluginTile({ plugin }: { plugin: PluginEntry }) {
+  return (
+    <article className="group relative flex flex-col gap-3">
+      <PluginThumb plugin={plugin} className="w-full" />
+      <div className="flex min-w-0 flex-col gap-1">
+        <h3 className="min-w-0 truncate text-[15px] leading-snug font-medium text-text">
+          <a
+            href={pluginHref(plugin)}
+            className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
+          >
+            <span className="absolute inset-0" aria-hidden="true" />
+            {plugin.name}
+          </a>
+        </h3>
+        {plugin.author ? (
+          <p className="truncate font-mono text-[11px] leading-snug text-text-muted">
+            {plugin.author}
+          </p>
+        ) : null}
+        <p className="truncate text-[13px] leading-snug text-text-secondary">
+          {plugin.description}
+        </p>
+        {plugin.verified || plugin.installable ? (
+          <MetaLine className="text-[11px]">
+            {plugin.verified ? <VerifiedMark /> : null}
+            {plugin.installable ? <InstallMark /> : null}
+          </MetaLine>
+        ) : null}
+      </div>
+      {/* The stretched link's focus ring, drawn around the whole card. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-2 group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:-outline-offset-2 group-has-[a:focus-visible]:outline-ring"
+      />
+    </article>
+  )
+}
