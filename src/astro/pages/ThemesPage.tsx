@@ -4,10 +4,21 @@ import { Dialog } from '@base-ui/react/dialog'
 import { t } from '@/i18n/site'
 import { number } from '@/i18n/format'
 import { PageHeading } from '@/components/PageHeading'
-import { SearchField, fieldClass } from '@/components/SearchField'
-import { ChevronDownIcon, CrossIcon } from '@/components/icons'
-import { centerClass, sectionsClass } from '@/components/ManualLayout'
-import { ThemeTile } from '@/components/ThemeTile'
+import { SearchField } from '@/components/SearchField'
+import { CrossIcon } from '@/components/icons'
+import { centerClass } from '@/components/ManualLayout'
+import {
+  DirectoryCount,
+  DirectorySort,
+  DirectoryToolbar,
+  DirectoryViewToggle,
+  directoryControlClass,
+  directoryGridClass,
+  rememberView,
+  rememberedView,
+} from '@/components/DirectoryToolbar'
+import type { DirectoryView } from '@/components/DirectoryToolbar'
+import { ThemeRow, ThemeTile } from '@/components/ThemeTile'
 import {
   CollectionLinks,
   ThemesNav,
@@ -53,8 +64,6 @@ const placeKey = () => {
 
 const quietLink =
   'inline-flex min-h-10 items-center text-[13px] text-text-secondary underline decoration-border-strong underline-offset-4 transition-colors duration-150 ease-out hover:text-text hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-const button =
-  'inline-flex min-h-10 items-center gap-2 border border-border-strong bg-surface px-4 font-mono text-[13px] text-text transition-[background-color,scale] duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.96]'
 
 /**
  * The theme directory: the collections on the left, search and the themes
@@ -66,12 +75,21 @@ export function ThemesPage() {
   const [query, setQuery] = useState<ThemeQuery>(DEFAULT_QUERY)
   const [shown, setShown] = useState(PAGE)
   const [sheet, setSheet] = useState(false)
+  const [view, setView] = useState<DirectoryView>('grid')
   const restore = useRef<number | null>(null)
 
   // The server renders the default view; the address may ask for another,
   // and this history entry may have been left further down.
   useBeforePaint(() => {
-    const read = () => setQuery(parseQuery(window.location.search))
+    const read = () => {
+      setQuery(parseQuery(window.location.search))
+      const asked = new URLSearchParams(window.location.search).get('view')
+      setView(
+        asked === 'list' || asked === 'grid'
+          ? asked
+          : rememberedView('themes', 'grid'),
+      )
+    }
     read()
     const key = placeKey()
     const saved = key ? sessionStorage.getItem(key) : null
@@ -115,16 +133,31 @@ export function ThemesPage() {
     }
   }, [])
 
-  const update = (change: Partial<ThemeQuery>) => {
-    const next = { ...query, ...change }
-    setQuery(next)
-    setShown(PAGE)
+  /** Keep the view in the address: the query, and the list view when
+   *  that's the one on show (the grid is the default). */
+  const writeAddress = (next: ThemeQuery, nextView: DirectoryView) => {
+    const search = queryString(next)
+    const listed = nextView === 'list' ? 'view=list' : ''
+    const both = [search.slice(1), listed].filter(Boolean).join('&')
     const { pathname, hash } = window.location
     window.history.replaceState(
       window.history.state,
       '',
-      pathname + queryString(next) + hash,
+      pathname + (both ? `?${both}` : '') + hash,
     )
+  }
+
+  const update = (change: Partial<ThemeQuery>) => {
+    const next = { ...query, ...change }
+    setQuery(next)
+    setShown(PAGE)
+    writeAddress(next, view)
+  }
+
+  const pickView = (next: DirectoryView) => {
+    setView(next)
+    rememberView('themes', next)
+    writeAddress(query, next)
   }
 
   const results = useMemo(() => selectThemes(directory, query), [query])
@@ -181,106 +214,104 @@ export function ThemesPage() {
       >
         {refine}
       </ThemesNav>
-      <div className={centerClass}>
-        <PageHeading title={t('Themes')} to="/themes/" className="pb-0 sm:pb-0">
+      {/* The directory has no right column, so its themes take that room
+          too: from the usual left edge to where the right column ends. */}
+      <div className={cn(centerClass, 'lg:max-w-none xl:col-end-4')}>
+        <PageHeading title={t('Themes')} to="/themes/">
           {/* The same as the plugin directory's line under its title. */}
           <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
             {t('The themes Omarchy ships, and the ones its community made.')}
           </p>
         </PageHeading>
 
-        {/* Search, then the count, the sort and the filters. Wide, the sort
-            sits beside the search and the filters have the left column; on
-            a phone or tablet, search takes the row, and the count, sort and Filters
-            share the next. */}
-        <div className="mt-10 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-3 [grid-template-areas:'search_search_search'_'count_sort_filters'] lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-3 lg:[grid-template-areas:'search_sort'_'count_count']">
-          <SearchField
-            value={query.q}
-            onChange={(q) => update({ q })}
-            placeholder={t('Search themes')}
-            label={t('Search themes by name, author, tag or description')}
-            className="[grid-area:search]"
-          />
-          <label className="relative [grid-area:sort]">
-            <span className="sr-only">{t('Sort by')}</span>
-            <select
-              value={query.sort}
-              onChange={(event) => update({ sort: event.target.value as Sort })}
-              className={cn(fieldClass, 'appearance-none ps-3 pe-9')}
-            >
-              {SORTS.map((sort) => (
-                <option key={sort} value={sort}>
-                  {sortLabel(sort)}
-                </option>
-              ))}
-            </select>
-            <ChevronDownIcon
-              aria-hidden="true"
-              className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-text-muted"
-            />
-          </label>
-          <Dialog.Root open={sheet} onOpenChange={setSheet}>
-            <Dialog.Trigger
-              className={cn(
-                fieldClass,
-                'inline-flex items-center gap-2 px-3.5 transition-[border-color,scale] active:scale-[0.96] [grid-area:filters] lg:hidden',
-              )}
-            >
-              {t('Filters')}
-              {refinements ? (
-                <span className="text-brand tabular-nums">
-                  {number(refinements)}
-                </span>
-              ) : null}
-            </Dialog.Trigger>
-            <Dialog.Portal>
-              <Dialog.Backdrop className="fixed inset-0 z-(--z-modal) bg-black/40 transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
-              <Dialog.Popup className="fixed inset-x-0 bottom-0 z-(--z-modal) flex max-h-[85dvh] flex-col border-t border-border-strong bg-bg pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] outline-none data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none">
-                <div className="flex items-center justify-between border-b border-border-subtle py-1 pr-1 pl-4">
-                  <Dialog.Title className="font-mono text-[13px] font-normal text-text">
-                    {t('Filters')}
-                  </Dialog.Title>
-                  <Dialog.Close
-                    aria-label={t('Close')}
-                    className="flex size-11 items-center justify-center text-text-secondary transition-colors duration-150 ease-out hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <CrossIcon className="size-5" />
-                  </Dialog.Close>
-                </div>
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-3">
-                  <Group label={t('Collection')}>
-                    <CollectionLinks
-                      active={query.collection}
-                      counts={themeCounts}
-                      onPick={(collection) => update({ collection })}
-                    />
-                  </Group>
-                  <div className="mt-5">{refine}</div>
-                </div>
-                <div className="border-t border-border-subtle p-3">
-                  <Dialog.Close className="flex min-h-11 w-full items-center justify-center gap-2 bg-brand-fill font-mono text-[13px] text-brand-ink transition-[scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]">
-                    {t('Show themes')}
-                    <span className="tabular-nums opacity-70">
-                      {number(results.length)}
+        <div>
+          <DirectoryToolbar
+            search={
+              <SearchField
+                value={query.q}
+                onChange={(q) => update({ q })}
+                placeholder={t('Search themes')}
+                label={t('Search themes by name, author, tag or description')}
+              />
+            }
+            sort={
+              <DirectorySort
+                value={query.sort}
+                options={SORTS.map((sort) => ({
+                  value: sort,
+                  label: sortLabel(sort),
+                }))}
+                onChange={(sort) => update({ sort })}
+              />
+            }
+            view={<DirectoryViewToggle value={view} onChange={pickView} />}
+            count={
+              <DirectoryCount
+                text={`${number(results.length)} ${results.length === 1 ? t('theme') : t('themes')}`}
+                group={
+                  [
+                    query.collection !== 'all'
+                      ? collectionTitle(query.collection)
+                      : null,
+                    query.author ? `${t('by')} ${query.author}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ') || null
+                }
+              />
+            }
+            filters={
+              <Dialog.Root open={sheet} onOpenChange={setSheet}>
+                <Dialog.Trigger
+                  className={cn(
+                    directoryControlClass,
+                    'items-center gap-2 px-3.5 transition-[border-color,scale] active:scale-[0.96]',
+                  )}
+                >
+                  {t('Filters')}
+                  {refinements ? (
+                    <span className="text-brand tabular-nums">
+                      {number(refinements)}
                     </span>
-                  </Dialog.Close>
-                </div>
-              </Dialog.Popup>
-            </Dialog.Portal>
-          </Dialog.Root>
-          <p
-            className="min-w-0 truncate font-mono text-[13px] text-text-muted [grid-area:count]"
-            aria-live="polite"
-          >
-            <span className="text-text tabular-nums">
-              {number(results.length)}
-            </span>{' '}
-            {results.length === 1 ? t('theme') : t('themes')}
-            {query.collection !== 'all'
-              ? ` · ${collectionTitle(query.collection)}`
-              : null}
-            {query.author ? ` · ${t('by')} ${query.author}` : null}
-          </p>
+                  ) : null}
+                </Dialog.Trigger>
+                <Dialog.Portal>
+                  <Dialog.Backdrop className="fixed inset-0 z-(--z-modal) bg-black/40 transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
+                  <Dialog.Popup className="fixed inset-x-0 bottom-0 z-(--z-modal) flex max-h-[85dvh] flex-col border-t border-border-strong bg-bg pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] outline-none data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none">
+                    <div className="flex items-center justify-between border-b border-border-subtle py-1 pr-1 pl-4">
+                      <Dialog.Title className="font-mono text-[13px] font-normal text-text">
+                        {t('Filters')}
+                      </Dialog.Title>
+                      <Dialog.Close
+                        aria-label={t('Close')}
+                        className="flex size-11 items-center justify-center text-text-secondary transition-colors duration-150 ease-out hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                      >
+                        <CrossIcon className="size-5" />
+                      </Dialog.Close>
+                    </div>
+                    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-3">
+                      <Group label={t('Collection')}>
+                        <CollectionLinks
+                          active={query.collection}
+                          counts={themeCounts}
+                          onPick={(collection) => update({ collection })}
+                        />
+                      </Group>
+                      <div className="mt-5">{refine}</div>
+                    </div>
+                    <div className="border-t border-border-subtle p-3">
+                      <Dialog.Close className="flex min-h-11 w-full items-center justify-center gap-2 bg-brand-fill font-mono text-[13px] text-brand-ink transition-[scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]">
+                        {t('Show themes')}
+                        <span className="tabular-nums opacity-70">
+                          {number(results.length)}
+                        </span>
+                      </Dialog.Close>
+                    </div>
+                  </Dialog.Popup>
+                </Dialog.Portal>
+              </Dialog.Root>
+            }
+          />
         </div>
 
         {results.length === 0 ? (
@@ -294,8 +325,25 @@ export function ThemesPage() {
               {t('Show all themes')}
             </button>
           </div>
+        ) : view === 'list' ? (
+          <ol
+            aria-label={t('Themes')}
+            className="divide-y divide-border-subtle"
+          >
+            {list.map((theme) => (
+              <li key={theme.slug}>
+                <ThemeRow
+                  theme={theme}
+                  onAuthor={(author) => update({ author })}
+                />
+              </li>
+            ))}
+          </ol>
         ) : (
-          <ul className="mt-6 grid gap-x-5 gap-y-10 sm:grid-cols-2">
+          <ol
+            aria-label={t('Themes')}
+            className={cn(directoryGridClass, 'mt-6')}
+          >
             {list.map((theme) => (
               <li key={theme.slug}>
                 <ThemeTile
@@ -304,28 +352,29 @@ export function ThemesPage() {
                 />
               </li>
             ))}
-          </ul>
+          </ol>
         )}
 
         {left > 0 ? (
-          <div className="mt-12 flex justify-center">
+          <div
+            className={cn(
+              'mt-2 flex flex-col items-center gap-3 border-t border-border-subtle pt-8',
+              view === 'grid' && 'mt-10',
+            )}
+          >
             <button
               type="button"
               onClick={() => setShown((n) => n + PAGE)}
-              className={button}
+              className="flex h-10 items-center border border-border-strong px-5 font-mono text-[13px] text-text transition-[background-color,scale] duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.96]"
             >
               {t('Show more')}
-              <span className="text-text-muted tabular-nums">
-                {number(left)}
-              </span>
             </button>
+            <p className="font-mono text-[12px] text-text-muted tabular-nums">
+              {number(list.length)} {t('of')} {number(results.length)}
+            </p>
           </div>
         ) : null}
       </div>
-
-      {/* The right column stays, empty, so the center keeps its place
-          and the footer its frame, as on a theme's page. */}
-      <div aria-hidden="true" data-manual-sections className={sectionsClass} />
     </>
   )
 }
