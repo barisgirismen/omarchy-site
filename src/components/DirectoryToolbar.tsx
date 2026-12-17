@@ -165,6 +165,17 @@ export function DirectoryViewToggle({
   )
 }
 
+/**
+ * Where a directory's results sit: right of the filtering column, out to the
+ * right edge of the page, which on a wide window is the navbar's Install. In
+ * the three-column grid (xl) that's the middle and right columns. From 100rem
+ * the filtering column is fixed to the window's left edge, out of the grid,
+ * so the results take the whole row, kept clear of that column by the same
+ * 3.5rem it has from them below 100rem.
+ */
+export const directoryColumnClass =
+  'min-w-0 lg:col-start-2 xl:col-[2/4] min-[100rem]:col-[1/-1] min-[100rem]:ps-[calc(var(--nav-split-left,2rem)-0.5rem+var(--manual-sections-w,16rem)+3.5rem-var(--nav-split-right,1.5rem))]'
+
 /** The grid view's columns: as many as fit at 17rem or wider, the same in
  *  both directories. */
 export const directoryGridClass =
@@ -190,16 +201,15 @@ export function rememberView(directory: string, view: DirectoryView) {
   } catch {}
 }
 
-// Drawn like the site's icon set (24 grid, 1.5 stroke, square caps); the
-// generated set has no list or grid glyph.
+// The owner's list and grid glyphs, filled, on the icon set's 24 grid.
 function ListIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
       <path
-        d="M4 6h16M4 12h16M4 18h16"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="square"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M2 5H22V6.5H2V5ZM2 11.25H22V12.75H2V11.25ZM2 17.5H22V19H2V17.5Z"
+        fill="currentColor"
       />
     </svg>
   )
@@ -209,10 +219,8 @@ function GridIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
       <path
-        d="M4.75 4.75h5.5v5.5h-5.5zM13.75 4.75h5.5v5.5h-5.5zM4.75 13.75h5.5v5.5h-5.5zM13.75 13.75h5.5v5.5h-5.5z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="square"
+        d="M3 3V11H11V3H3ZM13 3V11H21V3H13ZM3 13V21H11V13H3ZM13 13V21H21V13H13Z"
+        fill="currentColor"
       />
     </svg>
   )
