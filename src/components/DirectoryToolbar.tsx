@@ -91,7 +91,7 @@ export function DirectoryCount({
 }
 
 /**
- * The sort: the search field's box, as wide as the order it shows, and a
+ * The sort: the search field's box, as wide as its longest order, and a
  * list that opens under it in the same box: the same border, ground and
  * type, a row the control's height for each order, the one pointed at lit
  * and the one in use checked. Base UI's select, for the keys and the
@@ -121,7 +121,21 @@ export function DirectorySort<T extends string>({
           'relative cursor-pointer items-center ps-3 pe-10 text-start select-none hover:bg-surface-2 data-popup-open:bg-surface-2',
         )}
       >
-        <Select.Value className="truncate" />
+        {/* Every order's name in the same cell, all but the one in use
+            unseen: the control is as wide as the longest, so picking
+            another never resizes it, or the search beside it. */}
+        <span className="grid min-w-0">
+          <Select.Value className="col-start-1 row-start-1 truncate" />
+          {options.map((option) => (
+            <span
+              key={option.value}
+              aria-hidden="true"
+              className="invisible col-start-1 row-start-1 whitespace-nowrap"
+            >
+              {option.label}
+            </span>
+          ))}
+        </span>
         <ChevronDownIcon className="pointer-events-none absolute end-2.5 top-1/2 size-5 -translate-y-1/2 text-text-muted" />
       </Select.Trigger>
       <Select.Portal>
@@ -132,7 +146,7 @@ export function DirectorySort<T extends string>({
           sideOffset={4}
           className="z-(--z-dropdown) outline-none"
         >
-          <Select.Popup className="min-w-(--anchor-width) origin-(--transform-origin) border border-border-strong bg-bg-deep py-1 font-mono text-base text-text outline-none transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none">
+          <Select.Popup className="min-w-(--anchor-width) origin-(--transform-origin) border border-border-strong bg-bg-deep font-mono text-base text-text outline-none transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 motion-reduce:transition-none">
             <Select.List className="max-h-(--available-height) overflow-y-auto">
               {options.map((option) => (
                 <Select.Item
