@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { serializeSnapshot, snapshotPlugin } from './plugin-snapshot.mjs'
+import { createRedirects } from '../site-passthrough.mjs'
+
+const commit = 'a'.repeat(40)
+const later = 'b'.repeat(40)
+
+test('a listed plugin keeps what its page needs, decided once', () => {
+  const p = snapshotPlugin({
+    id: 'io.github.ann.bar',
+    name: 'Bar — fancy',
+    description: 'Shows things',
+    author: 'Ann',
+    category: 'Widgets',
+    tags: ['bar'],
+    stars: 3,
+    sourceType: 'community',
+    verificationStatus: 'verified',
+    verificationSnapshotStatus: 'verified',
+    verificationCommit: commit,
+    verificationCoverage: 'update-unverified',
+    repositoryLayout: 'root-plugin',
+    installAvailable: true,
+    installCommand:
+      'omarchy plugin add https://github.com/ann/bar.git --enable',
+    installNote: 'Omarchy clones the current upstream repository…',
+    status: 'Available',
+    repo: 'https://github.com/ann/bar',
+    listingValidatedCommit: commit,
+    listingValidatedAt: '2026-08-01T10:00:00Z',
+    upstreamObservedCommit: later,
+    upstreamCheckedAt: '2026-12-17T10:00:00Z',
+    upstreamCheckStatus: 'passed',
+    previewThumbnail: 'assets/img/plugins/1-ann-bar-card.webp',
+    previewImage: 'assets/img/plugins/1-ann-bar-detail.webp',
+    license: 'See repository',
+  })
+  assert.deepEqual(p, {
+    id: 'io.github.ann.bar',
+    name: 'Bar - fancy',
+    description: 'Shows things',
+    author: 'Ann',
+    category: 'Widgets',
+    tags: ['bar'],
+    stars: 3,
+    verified: true,
+    snapshotVerified: true,
+    updateUnverified: true,
+    status: 'Available',
+    command: 'omarchy plugin add https://github.com/ann/bar.git --enable',
+    repo: 'https://github.com/ann/bar',
+    listingCommit: commit,
+    listingAt: '2026-08-01',
+    upstreamCommit: later,
+    preview: '1-ann-bar',
+  })
+})
+
+test('a failed check offers no command, and a built-in its own', () => {
+  const failed = snapshotPlugin({
+    id: 'x.y',
+    name: 'Y',
+    installAvailable: true,
+    installCommand: 'omarchy plugin add …',
+    upstreamCheckStatus: 'failed',
+    repositoryLayout: 'root-plugin',
+  })
+  assert.equal(failed.command, undefined)
+  assert.equal(failed.status, 'Compatibility failed')
+  const builtIn = snapshotPlugin({
+    id: 'omarchy.clock',
+    name: 'Clock',
+    sourceType: 'builtin',
+    builtIn: true,
+    officialCommand: 'omarchy plugin enable omarchy.clock',
+    officialCommandLabel: 'Enable plugin',
+    repo: 'javascript:alert(1)',
+  })
+  assert.equal(builtIn.command, 'omarchy plugin enable omarchy.clock')
+  assert.equal(builtIn.commandLabel, 'Enable plugin')
+  assert.equal(builtIn.repo, undefined)
+})
+
+test('the snapshot has one plugin to a line', () => {
+  const text = serializeSnapshot('now', [{ id: 'a' }, { id: 'b' }])
+  assert.equal(text.split('\n').length, 5)
+  assert.deepEqual(JSON.parse(text), {
+    generatedAt: 'now',
+    plugins: [{ id: 'a' }, { id: 'b' }],
+  })
+})
+
+test('old plugin addresses land on the pages that replaced them', () => {
+  const redirects = createRedirects([
+    { id: 'omarchy.clock', builtIn: true },
+    { id: 'io.github.ann.bar' },
+  ])
+  assert.equal(
+    redirects['/plugins/io.github.ann.bar/'],
+    '/plugins/view/?id=io.github.ann.bar',
+  )
+  assert.equal(redirects['/plugins/omarchy.clock/'], undefined)
+  assert.equal(redirects['/plugins/'], undefined)
+  assert.equal(redirects['/plugins/publish/'], undefined)
+  assert.equal(redirects['/plugins/develop/'], '/plugins/')
+})
