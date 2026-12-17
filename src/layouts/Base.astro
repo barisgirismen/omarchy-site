@@ -129,7 +129,7 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
       import { watchOutbound } from '@/lib/outbound'
       import { watchBrandDownloads } from '@/lib/brand-downloads'
       import { watchManualTocScroll } from '@/lib/manual-toc-scroll'
-      import { fitCell, fitHeroToGrid } from '@/lib/pixel-grid'
+      import { fitCell, fitHeroToGrid, fitPitch, gridRule } from '@/lib/pixel-grid'
 
       watchBrandDownloads()
       watchManualTocScroll()
@@ -151,7 +151,7 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
         for (const column of document.querySelectorAll<HTMLElement>(
           '[data-pixel-column]',
         )) {
-          if (column.parentElement) fitHeroToGrid(column.parentElement, fitCell)
+          if (column.parentElement) fitHeroToGrid(column.parentElement, fitCell, fitPitch, gridRule)
         }
       })
     </script>

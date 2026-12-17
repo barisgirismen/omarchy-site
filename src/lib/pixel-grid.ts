@@ -62,10 +62,10 @@ export const PIXEL_DPR_STYLE = 'pixel-dpr'
  * the wordmark slot (88% of the padded width, capped at 896 CSS px) over
  * its 81 columns, rounded to a whole device px. It only grows as the
  * window widens, and holds steady once the slot is capped, so the word
- * never jumps between sizes while a window is resized. Whole, square cells
- * rarely divide the window evenly; what's left over becomes an even margin
- * either side (see fitHeroToGrid), under half a cell each. Self-contained,
- * since the inline scripts carry its source.
+ * never jumps between sizes while a window is resized. It's the rows'
+ * height; across, the window is shared out over whole columns of about
+ * this size (see fitPitch). Self-contained, since the inline scripts carry
+ * its source.
  */
 export function fitCell(width: number, dpr: number) {
   return Math.max(
@@ -75,12 +75,37 @@ export function fitCell(width: number, dpr: number) {
 }
 
 /**
- * Publishes devicePixelRatio as --dpr, and the field's cell size as
- * --pxc-fit (see fitCell), before first paint, for the CSS that sizes the
- * hero's cells (--pxc in styles.css). Keeps both current through window
+ * The columns' pitch, in device px, for a field `across` device px wide
+ * with `cell` px rows: the width shared out over as many whole columns as
+ * fit, so the field runs edge to edge with a whole column at either end.
+ * Whole cells rarely divide a window, so the pitch is usually a fraction
+ * over the cell, and each column is drawn from one whole device px to the
+ * next: at 11.03 px most columns are 11 px and about one in thirty is 12.
+ * Self-contained, since the inline scripts carry its source.
+ */
+export function fitPitch(across: number, cell: number) {
+  return across / Math.max(1, Math.floor(across / cell))
+}
+
+/** The root rule the head style carries: --dpr, the columns' pitch as
+ *  --pxc-fit and the rows' height as --pxr-fit, in CSS px. */
+export function gridRule(
+  across: number,
+  dpr: number,
+  fit: typeof fitCell,
+  pitch: typeof fitPitch,
+) {
+  const cell = fit(across, dpr)
+  return `:root{--dpr:${dpr};--pxc-fit:${pitch(across, cell) / dpr}px;--pxr-fit:${cell / dpr}px}`
+}
+
+/**
+ * Publishes devicePixelRatio as --dpr and the field's lattice (see
+ * gridRule) before first paint, for the CSS that sizes the hero's cells
+ * (--pxc and --pxr in styles.css). Keeps them current through window
  * resizes, browser zoom and moves between screens.
  */
-export const pixelDprScript = `(function(){var s=document.querySelector('style[data-astro-transition-persist="${PIXEL_DPR_STYLE}"]');if(!s)return;var f=${fitCell},d,w,q;function u(){var n=window.devicePixelRatio||1,x=Math.round(document.documentElement.clientWidth*n);if(n!==d){if(q)q.removeEventListener('change',u);q=matchMedia('(resolution: '+n+'dppx)');q.addEventListener('change',u)}if(n===d&&x===w)return;d=n;w=x;s.textContent=':root{--dpr:'+n+';--pxc-fit:'+f(x,n)/n+'px}'}u();addEventListener('resize',u)})()`
+export const pixelDprScript = `(function(){var s=document.querySelector('style[data-astro-transition-persist="${PIXEL_DPR_STYLE}"]');if(!s)return;var f=${fitCell},p=${fitPitch},g=${gridRule},d,w,q;function u(){var n=window.devicePixelRatio||1,x=Math.round(document.documentElement.clientWidth*n);if(n!==d){if(q)q.removeEventListener('change',u);q=matchMedia('(resolution: '+n+'dppx)');q.addEventListener('change',u)}if(n===d&&x===w)return;d=n;w=x;s.textContent=g(x,n,f,p)}u();addEventListener('resize',u)})()`
 
 /**
  * A bitmap's lit cells as a CSS mask image, one SVG unit per cell, that
@@ -105,12 +130,12 @@ export function bitmapMask(rows: readonly string[]) {
  * Lays a hero out on its pixel grid, so every cell of the field is a whole,
  * square cell:
  *
- * - The cell size comes from fitCell, for the hero's own width, and is
- *   written to the head style, so the header's cells agree. Whatever the
- *   cells don't fill across becomes an even margin either side.
- * - Across, the content column moves onto the lattice that margin
- *   starts: at most half a cell at 1x and 2x, a little more where a CSS px
- *   is several device px (see snap).
+ * - The lattice comes from fitCell and fitPitch, for the hero's own
+ *   width, and is written to the head style, so the header's cells agree.
+ *   Its columns run from the left edge to the right one.
+ * - Across, the content column moves onto that lattice: at most half a
+ *   cell at 1x and 2x, a little more where a CSS px is several device px
+ *   (see snap).
  * - Down, it moves the same way so the top row is whole, and the hero
  *   grows below the fold, by under a cell, until its bottom row is whole
  *   too.
@@ -122,9 +147,14 @@ export function bitmapMask(rows: readonly string[]) {
  *
  * Runs before first paint from pixelFitScript, and again whenever the
  * field measures. Self-contained, since pixelFitScript inlines its source;
- * the cell picker comes in as `fit` for the same reason.
+ * the lattice's pieces come in as arguments for the same reason.
  */
-export function fitHeroToGrid(section: HTMLElement, fit: typeof fitCell) {
+export function fitHeroToGrid(
+  section: HTMLElement,
+  fit: typeof fitCell,
+  pitch: typeof fitPitch,
+  rule: typeof gridRule,
+) {
   const column = section.querySelector<HTMLElement>('[data-pixel-column]')
   const slot = section.querySelector<HTMLElement>('[data-hero-cells]')
   if (!column || !slot) return
@@ -139,21 +169,22 @@ export function fitHeroToGrid(section: HTMLElement, fit: typeof fitCell) {
   const style = document.querySelector(
     'style[data-astro-transition-persist="pixel-dpr"]',
   )
+  const across = Math.round(section.getBoundingClientRect().width * dpr)
   if (style) {
-    const across = Math.round(section.getBoundingClientRect().width * dpr)
-    const rule = `:root{--dpr:${dpr};--pxc-fit:${fit(across, dpr) / dpr}px}`
-    if (style.textContent !== rule) style.textContent = rule
+    const next = rule(across, dpr, fit, pitch)
+    if (style.textContent !== next) style.textContent = next
   }
   const box = section.getBoundingClientRect()
   const word = slot.getBoundingClientRect()
   if (!cols || !rows || word.width < 1) return
-  const cw = Math.round((word.width * dpr) / cols)
-  const ch = Math.round((word.height * dpr) / rows)
+  const ch = fit(across, dpr)
+  const cw = pitch(across, ch)
   // The lattice line nearest `at`, counting whole cells from `start`, that
   // is also a whole CSS px, since that's where the word can be painted. At
   // 3x a CSS px is 3 device px, so only every third line qualifies; the
-  // nearest of those is at most a few cells away. A zoom where none is
-  // exact gets the closest.
+  // nearest of those is at most a few cells away. Where none is exact (a
+  // zoom, or columns a fraction over a whole px) it's the closest, and the
+  // canvas, drawing on the lattice itself, takes the word from there.
   const snap = (at: number, start: number, cell: number) => {
     const near = Math.round((at - start) / cell)
     let best = start + near * cell
@@ -169,8 +200,7 @@ export function fitHeroToGrid(section: HTMLElement, fit: typeof fitCell) {
     }
     return best
   }
-  const margin = Math.floor((Math.round(box.width * dpr) % cw) / 2)
-  const left = snap((word.left - box.left) * dpr, margin, cw)
+  const left = snap((word.left - box.left) * dpr, 0, cw)
   const dx = Math.round(left / dpr) - (word.left - box.left)
   const top = snap((word.top - box.top) * dpr, 0, ch)
   const dy = Math.round(top / dpr) - (word.top - box.top)
@@ -189,4 +219,4 @@ export function fitHeroToGrid(section: HTMLElement, fit: typeof fitCell) {
  *  drawn word is placed before the browser first paints it. A client
  *  navigation runs it too late for that, so Base.astro also runs
  *  fitHeroToGrid on astro:after-swap. */
-export const pixelFitScript = `try{(${fitHeroToGrid})(document.currentScript.parentElement,${fitCell})}catch(e){}`
+export const pixelFitScript = `try{(${fitHeroToGrid})(document.currentScript.parentElement,${fitCell},${fitPitch},${gridRule})}catch(e){}`
