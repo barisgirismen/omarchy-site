@@ -21,7 +21,9 @@ export type Hue =
   | 'blue'
   | 'purple'
   | 'pink'
+  | 'white'
   | 'gray'
+  | 'black'
 
 /** A theme as the directory lists it (src/data/themes.json). */
 export type ThemeCard = {
@@ -80,7 +82,8 @@ export const PALETTE_ROWS = [
 ] as const
 export type PaletteKey = (typeof PALETTE_ROWS)[number][number]
 
-/** The registry's hue buckets, in spectral order. */
+/** The registry's hue buckets, in spectral order, with its gray split in
+ *  three by the theme's background (see shadeOf). */
 export const HUES: Hue[] = [
   'red',
   'orange',
@@ -90,7 +93,9 @@ export const HUES: Hue[] = [
   'blue',
   'purple',
   'pink',
+  'white',
   'gray',
+  'black',
 ]
 
 /** A swatch for each bucket, the colors themes.omarchy.org uses for them. */
@@ -103,7 +108,34 @@ export const HUE_SWATCHES: Record<Hue, string> = {
   blue: 'oklch(0.719 0.132 264.202)',
   purple: 'oklch(0.751 0.134 299.499)',
   pink: 'oklch(0.861 0.083 336.18)',
+  white: 'oklch(0.98 0 0)',
   gray: 'oklch(0.684 0.038 269.721)',
+  black: 'oklch(0.16 0 0)',
+}
+
+/**
+ * The registry puts a theme whose accent has next to no color in its gray
+ * bucket, which mixes the white themes with the black ones. Split by the
+ * theme's background instead: a light theme on all but white is white, a
+ * dark one on all but black is black, and the rest (a dark gray ground, a
+ * navy one, a tan one) stay gray. Grounds with a tint (more than 5% between
+ * their channels) are never white or black.
+ */
+export function shadeOf(hue: Hue, background: string | undefined): Hue {
+  if (hue !== 'gray' || !background || !/^#[0-9a-f]{6}$/i.test(background))
+    return hue
+  const n = Number.parseInt(background.slice(1), 16)
+  const channels = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(
+    (c) => c / 255,
+  )
+  if (Math.max(...channels) - Math.min(...channels) > 0.05) return hue
+  const [r, g, b] = channels.map((c) =>
+    c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
+  )
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  if (luminance > 0.85) return 'white'
+  if (luminance < 0.01) return 'black'
+  return hue
 }
 
 export type Collection = 'all' | 'featured' | 'stock' | 'new'

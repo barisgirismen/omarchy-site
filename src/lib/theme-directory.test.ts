@@ -167,3 +167,17 @@ test('themes are closer for the same hue and shared tags', () => {
       unlikeness(a, theme('c', { hue: 'red' })),
   )
 })
+
+test('shadeOf splits the gray bucket by the background', async () => {
+  const { shadeOf } = await import('./theme-directory.ts')
+  assert.equal(shadeOf('gray', '#ffffff'), 'white')
+  assert.equal(shadeOf('gray', '#f4f5f7'), 'white')
+  assert.equal(shadeOf('gray', '#000000'), 'black')
+  assert.equal(shadeOf('gray', '#161616'), 'black')
+  // A dark gray ground, a navy one and a tan one stay gray.
+  assert.equal(shadeOf('gray', '#222222'), 'gray')
+  assert.equal(shadeOf('gray', '#0a101f'), 'gray')
+  assert.equal(shadeOf('gray', '#ecd3a1'), 'gray')
+  // Only the gray bucket is split.
+  assert.equal(shadeOf('blue', '#000000'), 'blue')
+})
