@@ -650,13 +650,15 @@ export function HeroPixelField({
         )
       }
 
-      // Only whole cells. Down, they fill the block exactly; across, what
-      // they don't fill is the even margin either side. At a fractional
-      // ratio the grown block can come out a device px short of its last
-      // row, which keeps the row rather than leaving a strip.
-      cMin = Math.ceil(-wmX / wmCW)
+      // Down, whole cells fill the block exactly. Across, the columns the
+      // window's edges cut through are drawn too, cut, as the window's
+      // bottom edge cuts a row: left out, they'd leave a strip at the edge
+      // that doesn't read as part of the field. At a fractional ratio the
+      // grown block can come out a device px short of its last row, which
+      // keeps the row rather than leaving a strip.
+      cMin = Math.floor(-wmX / wmCW)
       rMin = Math.ceil(-wmY / wmCH)
-      cols = Math.max(0, Math.floor((width - wmX) / wmCW) - cMin)
+      cols = Math.max(0, Math.ceil((width - wmX) / wmCW) - cMin)
       rows = Math.max(0, Math.floor((height - wmY + 1) / wmCH) - rMin)
 
       const quietBoxes = isHero
