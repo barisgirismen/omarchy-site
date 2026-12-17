@@ -313,7 +313,10 @@ export function OnThisPage({
               {sections}
             </nav>
           ) : null}
-          {children}
+          {/* Spaced from the sections here, not by the facts themselves: an
+              Astro page's children arrive wrapped (astro-slot), where the
+              first group can't tell it follows the sections. */}
+          <div className={listed ? 'mt-8' : undefined}>{children}</div>
         </ScrollArea>
       </aside>
     )
