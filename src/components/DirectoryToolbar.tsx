@@ -8,7 +8,8 @@ import { cn } from '@/lib/utils'
  * The bar above a directory's results, shared by the plugin and theme
  * directories so the two read as one: the search, then the sort and the
  * view on the same row, then the count. On a phone the search takes the
- * row and the controls move down beside the count, with Filters.
+ * row, the controls move to the row below with Filters, and the count to
+ * a line of its own under them.
  *
  * Every control is the search field's box (fieldClass): the same height,
  * border, ground and type, 8 px apart.
@@ -40,16 +41,23 @@ export function DirectoryToolbar({
           {view}
         </div>
       </div>
+      {/* On a phone the search takes the row above, so the sort, the view
+          and Filters share this row and the count drops to a line of its
+          own below them, where it has the width to say what's showing. */}
       <div
         ref={countRef}
-        className="mt-3 flex min-h-10 items-center gap-2 border-b border-border-subtle pb-3"
+        className="mt-3 flex flex-wrap items-center gap-2 border-b border-border-subtle pb-3 sm:min-h-10"
       >
-        <div className="me-auto min-w-0">{count}</div>
+        <div className="order-last min-w-0 basis-full sm:order-none sm:me-auto sm:basis-auto">
+          {count}
+        </div>
         <div className="flex gap-2 sm:hidden">
           {sort}
           {view}
         </div>
-        {filters ? <div className="flex lg:hidden">{filters}</div> : null}
+        {filters ? (
+          <div className="ms-auto flex lg:hidden">{filters}</div>
+        ) : null}
       </div>
     </>
   )
