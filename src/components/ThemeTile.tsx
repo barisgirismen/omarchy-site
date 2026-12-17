@@ -32,7 +32,7 @@ const authorLink =
 
 function Stars({ stars }: { stars: number }) {
   return (
-    <span className="flex shrink-0 items-center gap-1 text-xs text-text-muted tabular-nums">
+    <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-text-muted tabular-nums">
       <StarIcon className="size-3" aria-hidden="true" />
       <span className="sr-only">{t('GitHub stars')}</span>
       {number(stars)}
@@ -101,10 +101,10 @@ export function ThemeTile({
         />
       </div>
       <div className="mt-3 flex items-baseline justify-between gap-3">
-        <h3 className="min-w-0 truncate text-[13px] leading-snug font-medium text-text">
+        <h3 className="min-w-0 truncate text-[15px] leading-snug font-medium text-text">
           <a
             href={themePath(theme.slug)}
-            className="underline-offset-4 decoration-border-strong group-hover:underline focus-visible:outline-none"
+            className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
           >
             <span className="absolute inset-0" aria-hidden="true" />
             {theme.name}
@@ -112,7 +112,7 @@ export function ThemeTile({
         </h3>
         {theme.stars > 0 ? <Stars stars={theme.stars} /> : null}
       </div>
-      <p className="mt-0.5 truncate text-xs leading-snug">
+      <p className="mt-1 truncate font-mono text-[11px] leading-snug">
         <Author theme={theme} onAuthor={onAuthor} />
       </p>
       <Swatches colors={theme.strip} className="mt-2.5" />
@@ -154,16 +154,16 @@ export function ThemeRow({
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 className="min-w-0 truncate text-[13px] leading-snug font-medium text-text">
+        <h3 className="min-w-0 truncate text-[15px] leading-snug font-medium text-text">
           <a
             href={themePath(theme.slug)}
-            className="decoration-border-strong underline-offset-4 group-hover:underline focus-visible:outline-none"
+            className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
           >
             <span className="absolute inset-0" aria-hidden="true" />
             {theme.name}
           </a>
         </h3>
-        <p className="truncate text-xs leading-snug">
+        <p className="truncate font-mono text-[11px] leading-snug">
           <Author theme={theme} onAuthor={onAuthor} />
         </p>
         <Swatches colors={theme.strip} className="mt-1" />
