@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro'
+import ThemesFrame from '@/components/ThemesFrame.astro'
+import { OnThisPage, centerClass } from '@/components/ManualLayout'
+import { ThemesNav, ThemesNavPhone } from '@/components/ThemesLayout'
+import { PublishTheme, publishHeadings } from '@/astro/pages/PublishThemePage'
+import { themeCounts } from '../../astro/themes-data'
+import { headProps } from '../../astro/head'
+import { publishThemeSeo } from '../../astro/page-seo'
+
+const head = headProps(publishThemeSeo(), '/themes/publish/')
+---
+<Base {...head}>
+  <ThemesFrame>
+    <ThemesNav active="publish" counts={themeCounts} />
+    <div class={centerClass}>
+      <ThemesNavPhone active="publish" counts={themeCounts} />
+      <PublishTheme />
+    </div>
+    <OnThisPage client:load headings={publishHeadings()} />
+  </ThemesFrame>
+</Base>

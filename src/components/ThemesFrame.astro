@@ -1,0 +1,18 @@
+---
+/*
+ * The theme directory's columns, the manual's (ManualFrame.astro): the
+ * collections at the window's left edge, the themes or a theme's page in
+ * the middle, and on wide screens the filters or the page's sections at
+ * the right edge. Its islands' wrappers are display: contents, so their
+ * columns sit in this grid.
+ */
+---
+<main
+  class="px-4 py-8 sm:px-6 lg:px-[var(--nav-split-right,1.5rem)]"
+>
+  <div
+    class="grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,var(--measure))_minmax(16rem,1fr)]"
+  >
+    <slot />
+  </div>
+</main>
