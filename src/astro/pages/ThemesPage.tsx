@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { ReactNode, SVGProps } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import { t } from '@/i18n/site'
 import { number } from '@/i18n/format'
@@ -437,6 +437,11 @@ function Refine({
                     : 'text-text-secondary hover:bg-surface-2 hover:text-text',
                 )}
               >
+                {mode === 'dark' ? (
+                  <MoonIcon className="size-4 shrink-0" />
+                ) : (
+                  <SunIcon className="size-4 shrink-0" />
+                )}
                 {modeLabel(mode)}
                 <span
                   className={cn(
@@ -591,5 +596,28 @@ function Option({
         </span>
       </button>
     </li>
+  )
+}
+
+/** The Mode buttons' marks: a crescent for dark, a sun for light. */
+function MoonIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M22.0333 11.7226C20.8934 12.5273 19.5024 13 18.001 13C14.135 13 11.001 9.86598 11.001 5.99999C11.001 4.49859 11.4737 3.1076 12.2783 1.9677C12.1868 1.96523 12.095 1.96399 12.0029 1.96399C6.46119 1.96399 1.96875 6.45643 1.96875 11.9981C1.96875 17.5398 6.46119 22.0323 12.0029 22.0323C17.5446 22.0323 22.037 17.5398 22.037 11.9981C22.037 11.906 22.0358 11.8141 22.0333 11.7226Z"
+        fill="currentColor"
+      />
+    </svg>
+  )
+}
+
+function SunIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M12.7482 1.01758H11.2482V4.04083H12.7482V1.01758Z M3.70209 19.2357L4.76275 20.2964L6.90051 18.1586L5.83985 17.098L3.70209 19.2357Z M12.7482 19.9594V22.9827H11.2482V19.9594H12.7482Z M17.0956 5.84179L18.1562 6.90245L20.294 4.76468L19.2334 3.70402L17.0956 5.84179Z M19.957 11.2501H22.9803V12.7501H19.957V11.2501Z M18.1562 17.0979L17.0956 18.1586L19.2334 20.2963L20.294 19.2357L18.1562 17.0979Z M1.01562 11.2501H4.03888V12.7501H1.01562V11.2501Z M4.76267 3.70396L3.70201 4.76462L5.83977 6.90239L6.90043 5.84173L4.76267 3.70396Z M7.7554 7.75736C10.0985 5.41421 13.8975 5.41421 16.2407 7.75736C18.5838 10.1005 18.5838 13.8995 16.2407 16.2426C13.8975 18.5858 10.0985 18.5858 7.7554 16.2426C5.41226 13.8995 5.41226 10.1005 7.7554 7.75736Z"
+        fill="currentColor"
+      />
+    </svg>
   )
 }

@@ -104,8 +104,8 @@ export function CollectionLinks({ active, counts, onPick }: NavProps) {
 /**
  * The left column, set the way the manual lists its chapters, and in its
  * place in the grid (data-manual-toc fixes it beside the footer on wide
- * windows, see styles.css): the collections, then on the directory what
- * refines them (children), and how to publish a theme at the bottom.
+ * windows, see styles.css): the collections, how to publish a theme, then
+ * on the directory what refines them (children).
  */
 export function ThemesNav({
   children,
@@ -129,7 +129,6 @@ export function ThemesNav({
           <nav aria-label={t('Theme collections')}>
             <CollectionLinks {...props} />
           </nav>
-          {children ? <div className="mt-6">{children}</div> : null}
           <a
             href={PUBLISH_PATH}
             aria-current={publishing ? 'page' : undefined}
@@ -142,6 +141,7 @@ export function ThemesNav({
           >
             {t('Publish a theme')}
           </a>
+          {children ? <div className="mt-6">{children}</div> : null}
         </div>
       </ScrollArea>
     </aside>
