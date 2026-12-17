@@ -14,6 +14,7 @@ import {
   directoryColumnClass,
   directoryControlClass,
   directoryGridClass,
+  pendingView,
   rememberView,
   rememberedView,
 } from '@/components/DirectoryToolbar'
@@ -76,6 +77,9 @@ export function ThemesPage() {
   const [shown, setShown] = useState(PAGE)
   const [sheet, setSheet] = useState(false)
   const [view, setView] = useState<DirectoryView>('grid')
+  // False until the address and the view kept here have been read: until
+  // then the page is the server's, with both views (see pendingView).
+  const [settled, setSettled] = useState(false)
   const restore = useRef<number | null>(null)
 
   // The server renders the default view; the address may ask for another,
@@ -89,6 +93,7 @@ export function ThemesPage() {
           ? asked
           : rememberedView('themes', 'grid'),
       )
+      setSettled(true)
     }
     read()
     const key = placeKey()
@@ -244,7 +249,13 @@ export function ThemesPage() {
                 onChange={(sort) => update({ sort })}
               />
             }
-            view={<DirectoryViewToggle value={view} onChange={pickView} />}
+            view={
+              <DirectoryViewToggle
+                value={view}
+                onChange={pickView}
+                pending={settled ? undefined : pendingView.themes.press}
+              />
+            }
             count={
               <DirectoryCount
                 text={`${number(results.length)} ${results.length === 1 ? t('theme') : t('themes')}`}
@@ -325,10 +336,14 @@ export function ThemesPage() {
               {t('Show all themes')}
             </button>
           </div>
-        ) : view === 'list' ? (
+        ) : view === 'list' || !settled ? (
           <ol
             aria-label={t('Themes')}
-            className="divide-y divide-border-subtle"
+            aria-hidden={settled ? undefined : true}
+            className={cn(
+              'divide-y divide-border-subtle',
+              !settled && pendingView.themes.list,
+            )}
           >
             {list.map((theme) => (
               <li key={theme.slug}>
@@ -339,10 +354,15 @@ export function ThemesPage() {
               </li>
             ))}
           </ol>
-        ) : (
+        ) : null}
+        {list.length > 0 && (view === 'grid' || !settled) ? (
           <ol
             aria-label={t('Themes')}
-            className={cn(directoryGridClass, 'mt-6')}
+            className={cn(
+              directoryGridClass,
+              'mt-6',
+              !settled && pendingView.themes.grid,
+            )}
           >
             {list.map((theme) => (
               <li key={theme.slug}>
@@ -353,13 +373,13 @@ export function ThemesPage() {
               </li>
             ))}
           </ol>
-        )}
+        ) : null}
 
         {left > 0 ? (
           <div
             className={cn(
               'mt-2 flex flex-col items-center gap-3 border-t border-border-subtle pt-8',
-              view === 'grid' && 'mt-10',
+              !settled ? pendingView.themes.more : view === 'grid' && 'mt-10',
             )}
           >
             <button

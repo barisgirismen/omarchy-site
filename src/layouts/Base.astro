@@ -11,6 +11,7 @@ import { SearchPalette } from '@/components/SearchPalette'
 import { PixelSnap } from '@/components/PixelSnap'
 import { MusicControl } from '@/components/MusicControl'
 import { themeInitScript } from '@/lib/theme'
+import { directoryViewScript } from '@/lib/directory-view'
 import { etchInitScript } from '@/lib/etch'
 import { socialImage, SITE_DESCRIPTION, SITE_URL } from '@/lib/seo'
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
@@ -103,6 +104,7 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
     ))}
     <script is:inline data-astro-rerun set:html={themeInitScript} />
     <script is:inline data-astro-rerun set:html={etchInitScript} />
+    <script is:inline data-astro-rerun set:html={directoryViewScript} />
   </head>
   <body>
     <a
@@ -126,6 +128,7 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
       import { watchOutbound } from '@/lib/outbound'
       import { watchBrandDownloads } from '@/lib/brand-downloads'
       import { watchManualTocScroll } from '@/lib/manual-toc-scroll'
+      import { markDirectoryViews } from '@/lib/directory-view'
 
       watchBrandDownloads()
       watchManualTocScroll()
@@ -138,6 +141,7 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
       // Restore the selected palette before the incoming page is painted.
       document.addEventListener('astro:after-swap', () => {
         document.documentElement.dataset.theme = readTheme()
+        markDirectoryViews()
       })
     </script>
   </body>
