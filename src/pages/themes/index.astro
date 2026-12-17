@@ -8,7 +8,7 @@ import { themesSeo } from '../../astro/page-seo'
 const head = headProps(themesSeo(), '/themes/')
 ---
 <Base {...head}>
-  <ThemesFrame>
+  <ThemesFrame directory>
     <ThemesPage client:load />
   </ThemesFrame>
 </Base>
