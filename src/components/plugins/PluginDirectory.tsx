@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Dialog as Sheet } from '@base-ui/react/dialog'
-import { CheckIcon, CrossIcon } from '@/components/icons'
+import { CheckIcon, ChevronDownIcon, CrossIcon } from '@/components/icons'
 import { PageHeading } from '@/components/PageHeading'
 import { SearchField } from '@/components/SearchField'
 import { CENTER_COLUMN, SECTIONS_COLUMN } from '@/components/ManualLayout'
 import { PluginRow } from '@/components/plugins/PluginRow'
 import { LOCATION_EVENT } from '@/components/plugins/PluginsNav'
-import { PluginsPhoneBar } from '@/components/plugins/PluginsPhoneBar'
+import { PluginsPhoneNav } from '@/components/plugins/PluginsPhoneNav'
 import { loadPluginList } from '@/components/plugins/plugin-data'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -168,7 +168,6 @@ export function PluginDirectory({
   const refined =
     Number(query.verified) +
     Number(query.installable) +
-    Number(Boolean(query.kind)) +
     Number(Boolean(query.tag))
   const facets = listing?.facets ?? initial.facets
   const items = listing?.items.slice(0, shown) ?? []
@@ -179,7 +178,7 @@ export function PluginDirectory({
   return (
     <>
       <div className={CENTER_COLUMN}>
-        <PluginsPhoneBar nav={nav} active={{ key: 'all', current: true }} />
+        <PluginsPhoneNav nav={nav} active={{ key: 'all', current: true }} />
         <PageHeading title={t('Plugins')}>
           <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
             {t(
@@ -211,33 +210,33 @@ export function PluginDirectory({
           <SortSelect
             value={query.sort}
             onChange={(sort) => change({ sort })}
-            className="hidden h-10 text-[13px] sm:block"
+            className="hidden sm:flex"
           />
         </div>
 
+        {/* The count, and on a phone, where the search takes the row
+            above, the sort; below xl, Filters opens Refine. */}
         <div
           ref={results}
-          className="mt-4 flex min-h-9 items-center gap-2 border-b border-border-subtle pb-3"
+          className="mt-3 flex min-h-10 items-center gap-2 border-b border-border-subtle pb-3"
         >
           <p
             aria-live="polite"
-            className="me-auto font-mono text-[12px] text-text-muted tabular-nums"
+            className="me-auto min-w-0 truncate font-mono text-[12px] text-text-muted tabular-nums"
           >
             {listing ? counted(total) : t('Loading plugins…')}
           </p>
-          {/* A phone has no room for the sort beside the search. */}
           <SortSelect
             value={query.sort}
             onChange={(sort) => change({ sort })}
-            className="h-9 text-[12px] sm:hidden"
+            className="sm:hidden"
           />
           <Sheet.Root open={sheetOpen} onOpenChange={setSheetOpen}>
             <Sheet.Trigger
               className={cn(
-                'flex h-9 items-center gap-2 border px-3 font-mono text-[12px] transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring xl:hidden',
-                refined
-                  ? 'border-text text-text'
-                  : 'border-border-strong text-text-secondary hover:text-text',
+                FIELD,
+                'items-center gap-2 px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring xl:hidden',
+                refined && 'border-text',
               )}
             >
               {t('Filters')}
@@ -334,6 +333,16 @@ export function PluginDirectory({
   )
 }
 
+/** The search field's own box, for the controls beside it. */
+const FIELD =
+  'flex h-10 shrink-0 border border-border-strong bg-bg-deep font-mono text-base text-text'
+
+/**
+ * The sort, a native select (its list is the system's, on every device)
+ * dressed as the search field: the same box and type, the site's chevron,
+ * and as wide as the order it shows. The select itself is laid over the
+ * box, unseen, at the 16px a phone needs to not zoom in on it.
+ */
 function SortSelect({
   value,
   onChange,
@@ -344,12 +353,22 @@ function SortSelect({
   className?: string
 }) {
   return (
-    <label className={cn('shrink-0', className)}>
+    <label
+      className={cn(
+        FIELD,
+        'relative items-center ps-3 pe-10 has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-ring',
+        className,
+      )}
+    >
       <span className="sr-only">{t('Sort by')}</span>
+      <span aria-hidden="true" className="truncate">
+        {SORT_LABELS[value]}
+      </span>
+      <ChevronDownIcon className="pointer-events-none absolute end-2.5 top-1/2 size-5 -translate-y-1/2 text-text-muted" />
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as PluginSort)}
-        className="h-full border border-border-strong bg-bg-deep px-2.5 font-mono text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="absolute inset-0 cursor-pointer appearance-none text-base opacity-0"
       >
         {SORTS.map((sort) => (
           <option key={sort} value={sort}>
@@ -374,8 +393,7 @@ function Refine({
   change: (patch: Partial<PluginQuery>) => void
   reset: () => void
 }) {
-  const refined =
-    query.verified || query.installable || query.kind || query.tag || query.q
+  const refined = query.verified || query.installable || query.tag || query.q
   return (
     <div className="flex flex-col gap-5">
       <Group>
@@ -392,26 +410,6 @@ function Refine({
           onClick={() => change({ installable: !query.installable })}
         >
           {t('One-command install')}
-        </Option>
-      </Group>
-      <Group label={t('Kind')}>
-        <Option
-          on={query.kind === 'plugin'}
-          count={facets.kinds.plugin}
-          onClick={() =>
-            change({ kind: query.kind === 'plugin' ? null : 'plugin' })
-          }
-        >
-          {t('Plugins')}
-        </Option>
-        <Option
-          on={query.kind === 'suite'}
-          count={facets.kinds.suite}
-          onClick={() =>
-            change({ kind: query.kind === 'suite' ? null : 'suite' })
-          }
-        >
-          {t('Suites')}
         </Option>
       </Group>
       {facets.tags.length ? (

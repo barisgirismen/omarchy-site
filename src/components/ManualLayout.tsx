@@ -80,6 +80,64 @@ export function ManualToc({
   )
 }
 
+/** A row in the phone's section picker, and the row of the page you're on. */
+export const PHONE_PICKER_LINK =
+  'block px-2 py-1.5 text-[13px] text-text-secondary'
+export const PHONE_PICKER_CURRENT = 'text-text font-medium'
+
+/**
+ * The manual's chapter list on a phone, where the left column has no room:
+ * a box above the chapter that opens on the list. The plugin pages list
+ * their collections in it too, so the two change together.
+ */
+export function PhoneSectionPicker({
+  label,
+  children,
+}: {
+  label: string
+  /** The list's rows: <li>s, each with a PHONE_PICKER_LINK. */
+  children: ReactNode
+}) {
+  return (
+    <details className="mb-8 border border-border-subtle lg:hidden">
+      <summary className="cursor-pointer px-4 py-2.5 font-mono text-[13px] text-text-secondary select-none">
+        {label}
+      </summary>
+      <ol className="scroll-accent max-h-80 overflow-y-auto border-t border-border-subtle p-2">
+        {children}
+      </ol>
+    </details>
+  )
+}
+
+/**
+ * A section's heading as a manual chapter renders it (data.ts folds the
+ * chapter's own "#" links into it): the title is a link to the section,
+ * with a "#" that shows on hover. It takes the manual's styles inside a
+ * .prose block.
+ */
+export function ManualHeading({
+  id,
+  level = 2,
+  children,
+}: {
+  id: string
+  level?: 2 | 3
+  children: ReactNode
+}) {
+  const Heading = level === 3 ? 'h3' : 'h2'
+  return (
+    <Heading id={id}>
+      <a className="manual__heading-link" href={`#${id}`}>
+        {children}
+        <span className="manual__hash" aria-hidden="true">
+          #
+        </span>
+      </a>
+    </Heading>
+  )
+}
+
 /**
  * The chapter column (the phone's chapter picker, then the chapter) and,
  * beside it on wide screens, the chapter's own sections.
@@ -98,26 +156,20 @@ export function ManualContent({
       {/* The side columns can be fixed, out of the grid, so the chapter
           keeps its own column by name. */}
       <div className={CENTER_COLUMN}>
-        {/* Mobile chapter picker */}
-        <details className="mb-8 border border-border-subtle lg:hidden">
-          <summary className="cursor-pointer px-4 py-2.5 font-mono text-[13px] text-text-secondary select-none">
-            Chapters
-          </summary>
-          <ol className="scroll-accent max-h-80 overflow-y-auto border-t border-border-subtle p-2">
-            {toc.map((entry) => (
-              <li key={entry.slug}>
-                <Link
-                  {...chapterLink(entry.slug)}
-                  className="block px-2 py-1.5 text-[13px] text-text-secondary"
-                  activeProps={{ className: 'text-text font-medium' }}
-                  activeOptions={{ exact: true }}
-                >
-                  {entry.title}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </details>
+        <PhoneSectionPicker label="Chapters">
+          {toc.map((entry) => (
+            <li key={entry.slug}>
+              <Link
+                {...chapterLink(entry.slug)}
+                className={PHONE_PICKER_LINK}
+                activeProps={{ className: PHONE_PICKER_CURRENT }}
+                activeOptions={{ exact: true }}
+              >
+                {entry.title}
+              </Link>
+            </li>
+          ))}
+        </PhoneSectionPicker>
 
         {children}
       </div>
