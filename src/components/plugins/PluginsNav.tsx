@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { MouseEvent } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { useLocation } from '@tanstack/react-router'
 import {
   sideLinkActiveClass,
@@ -40,6 +40,8 @@ export type NavItem = {
   count?: number
   /** Set apart from the items above it by a rule. */
   divided?: boolean
+  /** A collection's category, as the address carries it (null for all). */
+  category?: string | null
 }
 
 export const listingHref = (category: string | null) =>
@@ -58,12 +60,14 @@ export function navItems(nav: PluginNav): Array<NavItem> {
       label: t('All plugins'),
       href: listingHref(null),
       count: nav.community,
+      category: null,
     },
     ...nav.categories.map((c) => ({
       key: `category:${c.slug}`,
       label: categoryLabel(c.category),
       href: listingHref(c.slug),
       count: c.count,
+      category: c.slug,
     })),
     {
       key: BUILT_IN,
@@ -71,6 +75,7 @@ export function navItems(nav: PluginNav): Array<NavItem> {
       href: listingHref(BUILT_IN),
       count: nav.builtin,
       divided: true,
+      category: BUILT_IN,
     },
     {
       key: 'publish',
@@ -125,15 +130,19 @@ export const LOCATION_EVENT = 'omarchy:location'
  * address: the address is swapped in place, and the directory, listening,
  * shows it without a page load. Everywhere else the link is followed.
  */
+/** A click that follows a link in place, not in a new tab or window. */
+export const isPlainClick = (event: MouseEvent<HTMLAnchorElement>) =>
+  !event.defaultPrevented &&
+  event.button === 0 &&
+  !event.metaKey &&
+  !event.ctrlKey &&
+  !event.shiftKey &&
+  !event.altKey
+
 export function followListing(event: MouseEvent<HTMLAnchorElement>) {
   const to = new URL(event.currentTarget.href, location.href)
   if (
-    event.defaultPrevented ||
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey ||
+    !isPlainClick(event) ||
     to.origin !== location.origin ||
     to.pathname !== '/plugins/' ||
     location.pathname.replace(/\/+$/, '') !== '/plugins'
@@ -145,63 +154,95 @@ export function followListing(event: MouseEvent<HTMLAnchorElement>) {
 }
 
 /**
- * The plugin pages' collections, the left column on desktop: the manual's
- * chapter list, with its place, width, divider and rows, and each
- * collection's count. The one you're in is marked as the manual marks its
- * chapter; a plugin's page marks its category the same way, without
- * calling it the current page.
+ * The plugin pages' left column on desktop: the manual's chapter list,
+ * with its place, width, divider and rows, holding the collections with
+ * their counts and, on the directory, its Refine filters below them, then
+ * Publish at the foot. The collection you're in is marked as the manual
+ * marks its chapter; a plugin's page marks its category the same way,
+ * without calling it the current page.
  *
- * Kept across plugin pages (transition:persist in PluginsFrame.astro), so
- * its scroll position and scrollbar stay put.
+ * On a plugin's page and Publish it's kept across pages (transition:persist
+ * in PluginsFrame.astro), so its scroll position and scrollbar stay put.
  */
 export function PluginsNav({
   nav,
   active,
+  onCategory,
+  children,
 }: {
   nav: PluginNav
   active: Active
+  /** On the directory, picking a collection keeps the other filters: it's
+   *  handed here instead of followed. */
+  onCategory?: (category: string | null) => void
+  /** The directory's Refine groups, between the collections and Publish. */
+  children?: ReactNode
 }) {
-  const marked = useActiveItem(active)
+  const followed = useActiveItem(active)
+  // The directory marks its collection from its own query.
+  const marked = onCategory ? active : followed
+  const items = navItems(nav)
+  const row = (item: NavItem) => {
+    const on = marked?.key === item.key
+    return (
+      <li
+        key={item.key}
+        className={
+          item.divided ? 'mt-3 border-t border-border-subtle pt-3' : undefined
+        }
+      >
+        <a
+          href={item.href}
+          onClick={(event) => {
+            if (
+              onCategory &&
+              item.category !== undefined &&
+              isPlainClick(event)
+            ) {
+              event.preventDefault()
+              onCategory(item.category)
+              return
+            }
+            followListing(event)
+          }}
+          aria-current={on && marked?.current ? 'page' : undefined}
+          // The manual's chapter link, with room for a count. The marked
+          // one's colours replace the link's own (cn), not sit beside them.
+          className={cn(
+            sideLinkClass,
+            'flex items-baseline gap-3',
+            on && sideLinkActiveClass,
+          )}
+        >
+          <span className="min-w-0 truncate">{item.label}</span>
+          {item.count !== undefined ? (
+            <span className="ml-auto shrink-0 font-mono text-[11px] font-normal text-text-muted tabular-nums">
+              {number(item.count)}
+            </span>
+          ) : null}
+        </a>
+      </li>
+    )
+  }
   return (
-    <nav aria-label={t('Plugins')} data-manual-toc className={sideListClass}>
+    <nav
+      aria-label={t('Plugins')}
+      data-manual-toc
+      className={sideListClass}
+      // lib/manual-toc-scroll.ts marks the column data-settling as a page
+      // arrives, which can be before this island hydrates.
+      suppressHydrationWarning
+    >
+      {/* As tall as the column, up to the window; past that it scrolls. */}
       <ScrollArea
         className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
         scrollFade
       >
-        <ul className="flex flex-col pr-6">
-          {navItems(nav).map((item) => {
-            const on = marked?.key === item.key
-            return (
-              <li
-                key={item.key}
-                className={
-                  item.divided
-                    ? 'mt-3 border-t border-border-subtle pt-3'
-                    : undefined
-                }
-              >
-                <a
-                  href={item.href}
-                  onClick={followListing}
-                  aria-current={on && marked?.current ? 'page' : undefined}
-                  // The manual's chapter link, with room for a count.
-                  className={cn(
-                    sideLinkClass,
-                    'flex items-baseline gap-3',
-                    on && sideLinkActiveClass,
-                  )}
-                >
-                  <span className="min-w-0 truncate">{item.label}</span>
-                  {item.count !== undefined ? (
-                    <span className="ml-auto shrink-0 font-mono text-[11px] font-normal text-text-muted tabular-nums">
-                      {number(item.count)}
-                    </span>
-                  ) : null}
-                </a>
-              </li>
-            )
-          })}
-        </ul>
+        <div className="flex flex-col pr-6">
+          <ul>{items.filter((item) => item.key !== 'publish').map(row)}</ul>
+          {children}
+          <ul>{items.filter((item) => item.key === 'publish').map(row)}</ul>
+        </div>
       </ScrollArea>
     </nav>
   )
