@@ -8,7 +8,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
 } from '@/components/icons'
-import { RailBar, useRail } from '@/components/Rail'
+import { RAIL_LEAD, RailBar, useRail } from '@/components/Rail'
 import { Button } from '@/components/ui/button'
 import { directoryControlClass } from '@/components/DirectoryToolbar'
 import contestsData from '@/data/contests.json'
@@ -322,19 +322,21 @@ function ContestRail({
         {...rail.scrollerProps}
         aria-label={t(contest.title)}
         // A card's width and the gap, for the cards and for the loop's
-        // first paint (see useRail's `slides`): gaps subtracted before
-        // dividing the column into whole cards.
-        className="rail-bare rail-column mt-6 flex cursor-grab snap-x snap-mandatory gap-(--rail-gap) overflow-x-auto select-none [--rail-card:85%] [--rail-gap:1.5rem] active:cursor-grabbing motion-reduce:scroll-auto sm:[--rail-card:calc((100%_-_1.5rem)/2)] lg:[--rail-card:calc((100%_-_4rem)/3)] lg:[--rail-gap:2rem]"
+        // first paint (RAIL_LEAD): gaps subtracted before dividing the
+        // column into whole cards.
+        className={cn(
+          'rail-bare rail-column mt-6 flex cursor-grab snap-x snap-mandatory gap-(--rail-gap) overflow-x-auto select-none [--rail-card:85%] [--rail-gap:1.5rem] active:cursor-grabbing motion-reduce:scroll-auto sm:[--rail-card:calc((100%_-_1.5rem)/2)] lg:[--rail-card:calc((100%_-_4rem)/3)] lg:[--rail-gap:2rem]',
+          RAIL_LEAD,
+        )}
       >
         {rail
           .slides(contest.winners)
-          .map(({ item: winner, pos, at, clone, style }) => (
+          .map(({ item: winner, pos, at, clone }) => (
             <li
               key={clone ? `${winner.slug}:${pos}` : winner.slug}
               data-slide={pos}
               // The copies a looping rail draws either side are for the eye.
               aria-hidden={clone || undefined}
-              style={style}
               className={cn(
                 'w-(--rail-card) shrink-0 snap-start',
                 rail.measured &&
