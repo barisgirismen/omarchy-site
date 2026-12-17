@@ -412,8 +412,10 @@ function useNavSurface(
 export function SiteHeader({ path = '/' }: { path?: string }) {
   const { pathname } = useLocation({ serverPath: path })
   // The section you're in, by address: a news post is in News, any chapter
-  // in Manual. Its link keeps the hover fill, with the label in the brand
-  // color, so it reads as "you are here" rather than as a hover.
+  // in Manual. Its label is in the brand color. The text links have no fill,
+  // on hover or here: placed by their letters, their boxes can't have the
+  // same space either side and still sit on the grid's lines, and a fill
+  // would show that.
   const here = pathname.endsWith('/') ? pathname : `${pathname}/`
   const inSection = (to: string) => here.startsWith(to)
   const heroInView = useHeroInView(pathname === '/')
@@ -525,7 +527,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 <a
                   key={link.label}
                   href={link.href}
-                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary transition-colors duration-150 ease-out hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {link.label}
                 </a>
@@ -535,9 +537,9 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                   to={link.to}
                   aria-current={inSection(link.to) ? 'page' : undefined}
                   className={
-                    'px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 transition-[background-color] duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
+                    'px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
                     (inSection(link.to)
-                      ? 'bg-surface-2 text-brand'
+                      ? 'text-brand'
                       : 'text-text-secondary hover:text-text')
                   }
                 >
@@ -659,14 +661,11 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 to={link.to}
                 onClick={() => setMenuOpen(false)}
                 aria-current={inSection(link.to) ? 'page' : undefined}
-                // Marked as on the bar, the fill and the brand color, the
-                // fill reaching into the menu's margins; not a bolder
+                // Marked as on the bar, by the brand color; not a bolder
                 // weight, which would reflow the label.
                 className={
                   'py-3 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
-                  (inSection(link.to)
-                    ? '-mx-3 bg-surface-2 px-3 text-brand'
-                    : 'text-text-secondary')
+                  (inSection(link.to) ? 'text-brand' : 'text-text-secondary')
                 }
               >
                 {link.label}
