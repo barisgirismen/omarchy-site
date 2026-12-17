@@ -416,8 +416,13 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
   // on hover or here: placed by their letters, their boxes can't have the
   // same space either side and still sit on the grid's lines, and a fill
   // would show that.
+  // A clicked link is marked at once, not when the next page arrives: in
+  // between, the browser drops the link's hover, and it showed its resting
+  // color for a moment on the way to the brand color.
+  const [going, setGoing] = useState<string | null>(null)
+  useEffect(() => setGoing(null), [pathname])
   const here = pathname.endsWith('/') ? pathname : `${pathname}/`
-  const inSection = (to: string) => here.startsWith(to)
+  const inSection = (to: string) => (going ? going === to : here.startsWith(to))
   const heroInView = useHeroInView(pathname === '/')
   const [menuOpen, setMenuOpen] = useState(false)
   const installLink = useHashLink('install')
@@ -527,7 +532,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 <a
                   key={link.label}
                   href={link.href}
-                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary transition-colors duration-150 ease-out hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {link.label}
                 </a>
@@ -536,8 +541,12 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                   key={link.label}
                   to={link.to}
                   aria-current={inSection(link.to) ? 'page' : undefined}
+                  onClick={(event) => {
+                    if (!event.metaKey && !event.ctrlKey && !event.shiftKey)
+                      setGoing(link.to)
+                  }}
                   className={
-                    'px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
+                    'px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
                     (inSection(link.to)
                       ? 'text-brand'
                       : 'text-text-secondary hover:text-text')
