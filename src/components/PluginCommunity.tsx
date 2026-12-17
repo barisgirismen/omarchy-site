@@ -160,20 +160,38 @@ function Rank({ rank }: { rank: number }) {
 
 /** One winner: its screenshot, place, prize and maker, linking to the
  *  plugin's page here, or its result on the contest site when the plugin
- *  has since left the catalogue. */
+ *  has since left the catalogue. A card dimmed at the rail's edge isn't
+ *  followed: a click brings it into view, as a click on a video does. */
 function WinnerCard({
   contest,
   winner,
   plugin,
+  clone,
+  eager,
+  onDimmedClick,
 }: {
   contest: Contest
   winner: Winner
   plugin: PluginEntry | undefined
+  clone: boolean
+  /** Load the screenshot now: the rail is close and loops. */
+  eager: boolean
+  onDimmedClick: () => void
 }) {
   return (
     <a
       href={plugin ? pluginHref(plugin) : `${contest.url}/${winner.slug}`}
       draggable={false}
+      tabIndex={clone ? -1 : undefined}
+      onClick={(event) => {
+        const slide = event.currentTarget.closest('li')
+        const lit = parseFloat(
+          slide?.style.getPropertyValue('--rail-lit') || '1',
+        )
+        if (lit >= 1) return
+        event.preventDefault()
+        onDimmedClick()
+      }}
       className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
     >
       {plugin?.thumb ? (
@@ -182,7 +200,7 @@ function WinnerCard({
           alt=""
           width={720}
           height={405}
-          loading="lazy"
+          loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           draggable={false}
           className="img-outlined aspect-video w-full object-cover"
@@ -212,8 +230,13 @@ function WinnerCard({
   )
 }
 
-/** A contest's winners on a rail, with its arrows and bar. Remounted for
- *  each contest, so a switch starts it at first place. */
+/** Three cards to a view on a wide window, as the gaming rail's. */
+const PER_VIEW = 3
+
+/** A contest's winners on a rail, with its arrows and bar, three to a view
+ *  and round and round, as the gaming rail's games. A contest whose winners
+ *  all fit doesn't loop, and its arrows and bar step aside while they do.
+ *  Remounted for each contest, so a switch starts it at first place. */
 function ContestRail({
   contest,
   plugins,
@@ -224,9 +247,17 @@ function ContestRail({
   tabs: ReactNode
 }) {
   const count = contest.winners.length
-  const rail = useRail<HTMLOListElement>({ count, align: 'start' })
-  const turn = (dir: 1 | -1) =>
-    rail.glideTo(Math.max(0, Math.min(count - 1, rail.nearest() + dir)))
+  const rail = useRail<HTMLOListElement>({
+    count,
+    align: 'start',
+    loop: count > PER_VIEW,
+  })
+  const turn = (dir: 1 | -1) => {
+    const to = rail.nearest() + dir
+    rail.glideTo(rail.looping ? to : Math.max(0, Math.min(count - 1, to)))
+  }
+  // Kept in place, not removed, so nothing below moves when they go.
+  const fits = !rail.looping && rail.atStart && rail.atEnd
 
   return (
     <>
@@ -243,7 +274,12 @@ function ContestRail({
           )}{' '}
           · {money(contest.pool)} {t('to the top')} {number(count)}
         </p>
-        <div className="ml-auto flex items-center gap-2 max-sm:hidden">
+        <div
+          className={cn(
+            'ml-auto flex items-center gap-2 max-sm:hidden',
+            fits && 'invisible',
+          )}
+        >
           <Button
             variant="outline"
             size="icon"
@@ -269,31 +305,46 @@ function ContestRail({
         ref={rail.scroller}
         {...rail.scrollerProps}
         aria-label={t(contest.title)}
-        className="rail-bare rail-column mt-6 flex cursor-grab snap-x snap-mandatory gap-6 overflow-x-auto select-none active:cursor-grabbing motion-reduce:scroll-auto"
+        className="rail-bare rail-column mt-6 flex cursor-grab snap-x snap-mandatory gap-6 overflow-x-auto select-none active:cursor-grabbing motion-reduce:scroll-auto lg:gap-8"
       >
-        {contest.winners.map((winner, i) => (
-          <li
-            key={winner.slug}
-            data-slide={i}
-            // Four to a view on a wide window, or three for a podium alone,
-            // gaps subtracted first. A card peeking in from the bleed is
-            // dimmed by how much of it is in the column, as the rail lights
-            // its slides.
-            className={cn(
-              'w-[80%] shrink-0 snap-start opacity-[calc(0.4+0.6*var(--rail-lit,1))] brightness-[calc(0.75+0.25*var(--rail-lit,1))] sm:w-[calc((100%_-_1.5rem)/2)] md:w-[calc((100%_-_3rem)/3)]',
-              count > 3 && 'lg:w-[calc((100%_-_4.5rem)/4)]',
-            )}
-          >
-            <WinnerCard
-              contest={contest}
-              winner={winner}
-              plugin={plugins.get(winner.id)}
-            />
-          </li>
-        ))}
+        {rail
+          .slides(contest.winners)
+          .map(({ item: winner, pos, at, clone }) => (
+            <li
+              key={clone ? `${winner.slug}:${pos}` : winner.slug}
+              data-slide={pos}
+              // The copies a looping rail draws either side are for the eye.
+              aria-hidden={clone || undefined}
+              // Gaps subtracted before dividing the column into whole cards.
+              className={cn(
+                'w-[85%] shrink-0 snap-start sm:w-[calc((100%_-_1.5rem)/2)] lg:w-[calc((100%_-_4rem)/3)]',
+                rail.measured &&
+                  'opacity-[calc(0.4+0.6*var(--rail-lit,1))] brightness-[calc(0.75+0.25*var(--rail-lit,1))]',
+                // Before the rail is measured, dim what the first view will:
+                // one card in the column on phones, two on tablets, three wide.
+                !rail.measured && [
+                  pos >= 1 && 'max-sm:opacity-40 max-sm:brightness-75',
+                  pos >= 2 && 'sm:max-lg:opacity-40 sm:max-lg:brightness-75',
+                  pos >= 3 && 'lg:opacity-40 lg:brightness-75',
+                ],
+              )}
+            >
+              <WinnerCard
+                contest={contest}
+                winner={winner}
+                plugin={plugins.get(winner.id)}
+                clone={clone}
+                eager={rail.near}
+                onDimmedClick={() => rail.reveal(at)}
+              />
+            </li>
+          ))}
       </ol>
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div
+        aria-hidden="true"
+        className={cn('mx-auto max-w-6xl px-4 sm:px-6', fits && 'invisible')}
+      >
         <RailBar rail={rail} />
       </div>
     </>
