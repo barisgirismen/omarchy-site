@@ -1084,14 +1084,16 @@ body,
 }
 
 /* Shared height for the sticky bar, hero offset, and mobile menu. On a
-   desktop the bar is 5 rows of the pixel grid (.nav-row below); --pxc-fit
-   is the grid's cell, set before first paint. */
+   desktop the bar is 5 rows of the pixel grid (.nav-row below); --pxr-fit
+   is the grid's row, set before first paint. */
 :root {
   --nav-h: calc(3.5rem + env(safe-area-inset-top, 0px));
 }
 @media (width >= 64rem) {
   :root {
-    --nav-h: calc(var(--pxc-fit, 0.7rem) * 5 + env(safe-area-inset-top, 0px));
+    --nav-h: calc(
+      var(--pxr-fit, var(--pxc-fit, 0.7rem)) * 5 + env(safe-area-inset-top, 0px)
+    );
   }
 }
 
@@ -1125,8 +1127,10 @@ body {
    container capped at 896px, split into 81 columns, as a whole, square
    number of device pixels. --pxc-fit, set on the root before first paint
    (fitCell in lib/pixel-grid.ts), carries it for browsers without CSS
-   round(); the CSS below works it out the same way. Elements sized with
-   --pxc multiples fit the grid. The header and the hero section are both
+   round(); the CSS below works it out the same way. With the script,
+   columns are the window's width shared out over whole cells (--pxc,
+   fitPitch) and rows are the whole cell (--pxr). Elements sized with
+   --pxc and --pxr multiples fit the grid. The header and the hero section are both
    containers of the same width, so the value agrees across them. */
 .pixel-container {
   container-type: inline-size;
@@ -1135,7 +1139,7 @@ body {
   --pxc: var(--pxc-fit, calc(min((100cqw - 48px) * 0.88, 896px) / 81));
   /* Without the script, rows are 50/51 of a column, the wordmark's 51x50
      units; with it, every cell is square. */
-  --pxr: var(--pxc-fit, calc(var(--pxc) * 50 / 51));
+  --pxr: var(--pxr-fit, calc(var(--pxc) * 50 / 51));
 }
 /* Each cell a whole number of device pixels, so every pixel of the field
    is the same size. A fractional cell can't be drawn: the canvas would
@@ -1150,9 +1154,10 @@ body {
           var(--dpr, 1)
       )
     );
-    /* Square: the word is drawn through a bitmap mask that stretches to
-       its cells, so it no longer needs the 51x50 units. */
-    --pxr: var(--pxc);
+    /* Square, or as near as the window's width allows: the word is drawn
+       through a bitmap mask that stretches to its cells, so it no longer
+       needs the 51x50 units. */
+    --pxr: var(--pxr-fit, var(--pxc));
   }
 }
 
@@ -1183,7 +1188,7 @@ body {
     padding-inline: max(24px, (100% - 1104px) / 2);
     align-items: flex-start;
     height: calc(var(--pxr) * 5);
-    padding-top: var(--pxc);
+    padding-top: var(--pxr);
     column-gap: var(--pxc);
   }
   .nav-row [data-nav-cells] > * {
@@ -1215,7 +1220,7 @@ body {
   }
   .nav-row .nav-mark > :first-child {
     width: calc(var(--pxc) * 2);
-    height: calc(var(--pxc) * 2);
+    height: calc(var(--pxr) * 2);
   }
   /* Bigger targets. The logo and the links also answer in the empty cells
      around them, so they're easier to hit, while their hover fill stays
@@ -1266,8 +1271,8 @@ body {
      it lands 6 px from one side and 5 from the other. Taking a pixel off
      when the cell is odd leaves an even split: 21 in 33, 6 px every side. */
   .nav-row .nav-icons svg {
-    width: calc(var(--pxc) * 2 - mod(var(--pxc), 2px));
-    height: calc(var(--pxc) * 2 - mod(var(--pxc), 2px));
+    width: calc(var(--pxr) * 2 - mod(var(--pxr), 2px));
+    height: calc(var(--pxr) * 2 - mod(var(--pxr), 2px));
   }
   /* Buttons carry a 1px transparent border and clip their background
      inside it, so a hover square or Install's fill stopped a pixel short
