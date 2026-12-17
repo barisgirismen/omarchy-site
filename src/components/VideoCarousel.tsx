@@ -138,7 +138,7 @@ export function VideoCarousel({
                   alt=""
                   width={1280}
                   height={720}
-                  loading="lazy"
+                  loading={rail.near ? 'eager' : 'lazy'}
                   fetchPriority="low"
                   decoding="async"
                   draggable={false}
