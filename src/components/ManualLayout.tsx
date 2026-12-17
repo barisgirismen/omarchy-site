@@ -17,6 +17,20 @@ export function chapterLink(slug: string) {
 const chapterPath = (slug: string) =>
   slug === 'index' ? '/manual/' : `/manual/${slug}/`
 
+/** The left column's place in the grid, and its links; the theme
+ *  directory lists its collections the same way (ThemesLayout.tsx). */
+export const sideListClass =
+  'hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block min-[100rem]:fixed min-[100rem]:left-[calc(var(--nav-split-left,2rem)-0.5rem)] min-[100rem]:ml-0'
+export const sideLinkClass =
+  'block truncate px-2 py-1.5 text-[13px] leading-snug text-text-secondary transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+export const sideLinkActiveClass = 'bg-surface-2 text-text font-medium'
+/** The right column's place in the grid. */
+export const sectionsClass =
+  'sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block min-[100rem]:fixed min-[100rem]:right-[var(--nav-split-right,1.5rem)]'
+/** The chapter column, between the two. */
+export const centerClass =
+  'min-w-0 lg:col-start-2 lg:mx-auto lg:w-full lg:max-w-(--measure)'
+
 /**
  * The manual's sticky chapter list, the left column on desktop. On windows
  * wide enough for the footer to sit between the side columns (100rem), it's
@@ -38,11 +52,7 @@ export function ManualToc({
   activePath: string
 }) {
   return (
-    <nav
-      aria-label="Manual chapters"
-      data-manual-toc
-      className="hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block min-[100rem]:fixed min-[100rem]:left-[calc(var(--nav-split-left,2rem)-0.5rem)] min-[100rem]:ml-0"
-    >
+    <nav aria-label="Manual chapters" data-manual-toc className={sideListClass}>
       {/* The scroll viewport needs a definite height to constrain its contents. */}
       <ScrollArea className="h-[calc(100dvh-var(--nav-h)-5rem)]" scrollFade>
         <ol className="flex flex-col pr-6">
@@ -50,10 +60,8 @@ export function ManualToc({
             <li key={entry.slug}>
               <Link
                 {...chapterLink(entry.slug)}
-                className="block truncate px-2 py-1.5 text-[13px] leading-snug text-text-secondary transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                activeProps={{
-                  className: 'bg-surface-2 text-text font-medium',
-                }}
+                className={sideLinkClass}
+                activeProps={{ className: sideLinkActiveClass }}
                 activeOptions={{ exact: true }}
                 aria-current={
                   chapterPath(entry.slug) === activePath ? 'page' : undefined
@@ -87,7 +95,7 @@ export function ManualContent({
     <>
       {/* The side columns can be fixed, out of the grid, so the chapter
           keeps its own column by name. */}
-      <div className="min-w-0 lg:col-start-2 lg:mx-auto lg:w-full lg:max-w-(--measure)">
+      <div className={centerClass}>
         {/* Mobile chapter picker */}
         <details className="mb-8 border border-border-subtle lg:hidden">
           <summary className="cursor-pointer px-4 py-2.5 font-mono text-[13px] text-text-secondary select-none">
@@ -125,7 +133,7 @@ export function ManualContent({
  * two sections leave the column empty, so the chapter stays centred. Fixed
  * to the window from 100rem, like the chapter list.
  */
-function OnThisPage({ headings }: { headings: Headings }) {
+export function OnThisPage({ headings }: { headings: Headings }) {
   const [active, setActive] = useState<string | null>(null)
   const list = useRef<HTMLOListElement>(null)
   // A clicked section stays marked after the jump, even when the page can't
@@ -210,7 +218,7 @@ function OnThisPage({ headings }: { headings: Headings }) {
     <nav
       aria-labelledby="on-this-page"
       data-manual-sections
-      className="sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block min-[100rem]:fixed min-[100rem]:right-[var(--nav-split-right,1.5rem)]"
+      className={sectionsClass}
     >
       <p
         id="on-this-page"

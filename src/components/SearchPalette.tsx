@@ -223,7 +223,7 @@ export function SearchPalette() {
       })
       return
     }
-    void navigate({ to: '/themes/' })
+    void navigate({ to: '/themes/$slug/', params: { slug: hit.slug } })
   }
 
   const goItem = (item: MenuItem) => {

@@ -1,0 +1,102 @@
+---
+import Base from '../../layouts/Base.astro'
+import ThemesFrame from '@/components/ThemesFrame.astro'
+import { InstallCommand } from '@/components/InstallCommand'
+import { OnThisPage, centerClass } from '@/components/ManualLayout'
+import { ThemesNav, ThemesNavPhone } from '@/components/ThemesLayout'
+import {
+  PaletteSwatches,
+  TryOnSite,
+  Wallpapers,
+} from '@/components/ThemeIslands'
+import {
+  InstallNote,
+  PaletteNote,
+  SectionTitle,
+  ThemeFacts,
+  ThemeGrid,
+  ThemeIntro,
+  ThemePreview,
+  ThemeTags,
+  themeHeadings,
+} from '@/astro/pages/ThemePage'
+import { getThemePage, themes, themeCounts, themesRelease } from '../../astro/themes-data'
+import { headProps } from '../../astro/head'
+import { themeSeo } from '../../astro/page-seo'
+import { t } from '@/i18n/site'
+import { SITE_THEMES } from '@/lib/theme'
+import { installCommand, themePath, wallpaperUrls } from '@/lib/theme-directory'
+
+// /themes/publish/ is a page of its own (publish.astro), which a theme of
+// that name would otherwise shadow.
+export function getStaticPaths() {
+  return themes
+    .filter((theme) => theme.slug !== 'publish')
+    .map((theme) => ({ params: { slug: theme.slug } }))
+}
+
+const { slug } = Astro.params
+const data = getThemePage(slug ?? '')
+if (!data) throw new Error(`Theme not found: ${slug}`)
+const { theme, details, similar } = data
+const head = headProps(themeSeo(theme), themePath(theme.slug))
+// Only a theme this site can wear itself: one of Omarchy's own, which the
+// site's picker has.
+const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.slug)
+---
+<Base {...head}>
+  <ThemesFrame>
+    <ThemesNav active={null} counts={themeCounts} />
+    <div class={centerClass}>
+      <ThemesNavPhone active={null} counts={themeCounts} />
+      <article class="manual-chapter">
+        <ThemeIntro theme={theme} release={themesRelease} />
+
+        <SectionTitle id="install">{t('Install')}</SectionTitle>
+        <InstallCommand client:visible command={installCommand(theme, details)} />
+        <InstallNote theme={theme} />
+        {wearable ? (
+          <div class="mt-4">
+            <TryOnSite client:visible id={theme.slug} />
+          </div>
+        ) : null}
+
+        <SectionTitle id="preview">{t('Preview')}</SectionTitle>
+        <ThemePreview theme={theme} />
+
+        <SectionTitle id="palette">{t('Palette')}</SectionTitle>
+        <PaletteNote />
+        <PaletteSwatches client:visible colors={details.colors} />
+
+        {details.wallpapers ? (
+          <Fragment>
+            <SectionTitle id="wallpapers">{t('Wallpapers')}</SectionTitle>
+            <Wallpapers
+              client:visible
+              items={wallpaperUrls(details)}
+              bytes={details.wallpapers.bytes}
+            />
+          </Fragment>
+        ) : null}
+
+        <SectionTitle id="details">{t('Details')}</SectionTitle>
+        <ThemeFacts theme={theme} details={details} />
+
+        {theme.tags.length ? (
+          <Fragment>
+            <SectionTitle id="tags">{t('Tags')}</SectionTitle>
+            <ThemeTags tags={theme.tags} />
+          </Fragment>
+        ) : null}
+
+        {similar.length ? (
+          <Fragment>
+            <SectionTitle id="similar">{t('Similar themes')}</SectionTitle>
+            <ThemeGrid themes={similar} />
+          </Fragment>
+        ) : null}
+      </article>
+    </div>
+    <OnThisPage client:load headings={themeHeadings(data)} />
+  </ThemesFrame>
+</Base>
