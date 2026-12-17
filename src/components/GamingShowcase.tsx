@@ -1,6 +1,6 @@
 import { t, localizedHref } from '@/i18n/site'
 import { SectionActions, SectionHeading } from '@/components/SectionHeading'
-import { RailBar, useRail } from '@/components/Rail'
+import { RAIL_LEAD, RailBar, useRail } from '@/components/Rail'
 import { Button } from '@/components/ui/button'
 import {
   ArrowRightIcon,
@@ -138,11 +138,14 @@ export function GamingShowcase() {
         {...rail.scrollerProps}
         aria-label={t('Games on Omarchy')}
         // A card's width and the gap, for the cards and for the loop's
-        // first paint (see useRail's `slides`): gaps subtracted before
+        // first paint (RAIL_LEAD): gaps subtracted before
         // dividing the content width into whole cards.
-        className="rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-(--rail-gap) overflow-x-auto select-none [--rail-card:85%] [--rail-gap:1.5rem] active:cursor-grabbing motion-reduce:scroll-auto sm:[--rail-card:calc((100%_-_1.5rem)/2)] lg:[--rail-card:calc((100%_-_4rem)/3)] lg:[--rail-gap:2rem]"
+        className={cn(
+          'rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-(--rail-gap) overflow-x-auto select-none [--rail-card:85%] [--rail-gap:1.5rem] active:cursor-grabbing motion-reduce:scroll-auto sm:[--rail-card:calc((100%_-_1.5rem)/2)] lg:[--rail-card:calc((100%_-_4rem)/3)] lg:[--rail-gap:2rem]',
+          RAIL_LEAD,
+        )}
       >
-        {rail.slides(games).map(({ item: game, pos: i, at, clone, style }) => (
+        {rail.slides(games).map(({ item: game, pos: i, at, clone }) => (
           // A card isn't a link: a click on one peeking in brings it into
           // view, as a click on a video does. The manual's gaming page is
           // one link away, in Explore gaming.
@@ -151,7 +154,6 @@ export function GamingShowcase() {
             data-slide={i}
             // The copies a looping rail draws either side are for the eye.
             aria-hidden={clone || undefined}
-            style={style}
             className={cn(
               'w-(--rail-card) shrink-0 snap-start',
               rail.measured &&
