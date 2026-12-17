@@ -4,7 +4,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { t } from '@/i18n/site'
 import { number } from '@/i18n/format'
 import { PageHeading } from '@/components/PageHeading'
-import { SearchField } from '@/components/SearchField'
+import { SearchField, fieldClass } from '@/components/SearchField'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { ChevronDownIcon, CrossIcon } from '@/components/icons'
 import { centerClass, sectionsClass } from '@/components/ManualLayout'
@@ -189,20 +189,24 @@ export function ThemesPage() {
           </p>
         </PageHeading>
 
-        <div className="mt-10 flex items-center gap-3">
+        {/* Search, then the count, the sort and the filters. Wide, the sort
+            sits beside the search and the filters have their own column; on
+            a phone, search takes the row, and the count, sort and Filters
+            share the next. */}
+        <div className="mt-10 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-3 [grid-template-areas:'search_search_search'_'count_sort_filters'] xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-x-3 xl:[grid-template-areas:'search_sort'_'count_count']">
           <SearchField
             value={query.q}
             onChange={(q) => update({ q })}
             placeholder={t('Search themes')}
             label={t('Search themes by name, author, tag or description')}
-            className="flex-1"
+            className="[grid-area:search]"
           />
-          <label className="relative shrink-0">
+          <label className="relative [grid-area:sort]">
             <span className="sr-only">{t('Sort by')}</span>
             <select
               value={query.sort}
               onChange={(event) => update({ sort: event.target.value as Sort })}
-              className="h-10 appearance-none border border-border-strong bg-bg-deep ps-3 pe-9 font-mono text-[13px] text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className={cn(fieldClass, 'appearance-none ps-3 pe-9')}
             >
               {SORTS.map((sort) => (
                 <option key={sort} value={sort}>
@@ -215,24 +219,13 @@ export function ThemesPage() {
               className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-text-muted"
             />
           </label>
-        </div>
-
-        <div className="mt-3 flex min-h-10 items-center justify-between gap-4">
-          <p
-            className="font-mono text-[13px] text-text-muted"
-            aria-live="polite"
-          >
-            <span className="text-text tabular-nums">
-              {number(results.length)}
-            </span>{' '}
-            {results.length === 1 ? t('theme') : t('themes')}
-            {query.collection !== 'all'
-              ? ` · ${collectionTitle(query.collection)}`
-              : null}
-            {query.author ? ` · ${t('by')} ${query.author}` : null}
-          </p>
           <Dialog.Root open={sheet} onOpenChange={setSheet}>
-            <Dialog.Trigger className={cn(button, 'px-3.5 xl:hidden')}>
+            <Dialog.Trigger
+              className={cn(
+                fieldClass,
+                'inline-flex items-center gap-2 px-3.5 transition-[border-color,scale] active:scale-[0.96] [grid-area:filters] xl:hidden',
+              )}
+            >
               {t('Filters')}
               {refinements ? (
                 <span className="text-brand tabular-nums">
@@ -268,6 +261,19 @@ export function ThemesPage() {
               </Dialog.Popup>
             </Dialog.Portal>
           </Dialog.Root>
+          <p
+            className="min-w-0 truncate font-mono text-[13px] text-text-muted [grid-area:count]"
+            aria-live="polite"
+          >
+            <span className="text-text tabular-nums">
+              {number(results.length)}
+            </span>{' '}
+            {results.length === 1 ? t('theme') : t('themes')}
+            {query.collection !== 'all'
+              ? ` · ${collectionTitle(query.collection)}`
+              : null}
+            {query.author ? ` · ${t('by')} ${query.author}` : null}
+          </p>
         </div>
 
         {results.length === 0 ? (

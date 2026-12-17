@@ -1,6 +1,9 @@
 import type { MouseEvent } from 'react'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
+  PhoneSectionNav,
+  phoneLinkActiveClass,
+  phoneLinkClass,
   sideLinkActiveClass,
   sideLinkClass,
   sideListClass,
@@ -54,6 +57,18 @@ type NavProps = {
   onPick?: (collection: Collection) => void
 }
 
+/** A collection's link, answered in place on the directory. On a phone
+ *  it also folds the list back up. */
+const pickInPlace = (onPick: NavProps['onPick'], collection: Collection) =>
+  onPick
+    ? (event: MouseEvent<HTMLAnchorElement>) => {
+        if (!plainClick(event)) return
+        event.preventDefault()
+        event.currentTarget.closest('details')?.removeAttribute('open')
+        onPick(collection)
+      }
+    : undefined
+
 function NavLinks({ active, counts, onPick }: NavProps) {
   return (
     <>
@@ -63,18 +78,7 @@ function NavLinks({ active, counts, onPick }: NavProps) {
             <a
               href={directoryHref({ collection })}
               aria-current={collection === active ? 'page' : undefined}
-              onClick={
-                onPick
-                  ? (event) => {
-                      if (!plainClick(event)) return
-                      event.preventDefault()
-                      event.currentTarget
-                        .closest('details')
-                        ?.removeAttribute('open')
-                      onPick(collection)
-                    }
-                  : undefined
-              }
+              onClick={pickInPlace(onPick, collection)}
               className={cn(
                 sideLinkClass,
                 'flex items-baseline justify-between gap-3',
@@ -129,22 +133,50 @@ export function ThemesNav(props: NavProps) {
   )
 }
 
-/** The collections on a phone or tablet, folded the way the manual's
- *  chapters are, under the one on show. */
-export function ThemesNavPhone(props: NavProps) {
-  const { active } = props
+/** The collections on a phone or tablet: the manual's own folded
+ *  chapter list (PhoneSectionNav), under the one on show. */
+export function ThemesNavPhone({ active, counts, onPick }: NavProps) {
   return (
-    <details className="mb-8 border border-border-subtle lg:hidden">
-      <summary className="cursor-pointer px-4 py-2.5 font-mono text-[13px] text-text-secondary select-none">
-        {active === 'publish'
+    <PhoneSectionNav
+      label={
+        active === 'publish'
           ? t('Publish a theme')
           : active
             ? collectionTitle(active)
-            : t('Themes')}
-      </summary>
-      <div className="border-t border-border-subtle p-2">
-        <NavLinks {...props} />
-      </div>
-    </details>
+            : t('Themes')
+      }
+    >
+      {COLLECTIONS.map((collection) => (
+        <li key={collection}>
+          <a
+            href={directoryHref({ collection })}
+            aria-current={collection === active ? 'page' : undefined}
+            onClick={pickInPlace(onPick, collection)}
+            className={cn(
+              phoneLinkClass,
+              'flex items-baseline justify-between gap-3',
+              collection === active && phoneLinkActiveClass,
+            )}
+          >
+            {collectionTitle(collection)}
+            <span className="text-xs font-normal text-text-muted tabular-nums">
+              {number(counts[collection])}
+            </span>
+          </a>
+        </li>
+      ))}
+      <li className="mt-2 border-t border-border-subtle pt-2">
+        <a
+          href={PUBLISH_PATH}
+          aria-current={active === 'publish' ? 'page' : undefined}
+          className={cn(
+            phoneLinkClass,
+            active === 'publish' && phoneLinkActiveClass,
+          )}
+        >
+          {t('Publish a theme')}
+        </a>
+      </li>
+    </PhoneSectionNav>
   )
 }

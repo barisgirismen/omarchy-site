@@ -78,6 +78,35 @@ export function ManualToc({
   )
 }
 
+export const phoneLinkClass =
+  'block px-2 py-1.5 text-[13px] text-text-secondary'
+export const phoneLinkActiveClass = 'text-text font-medium'
+
+/**
+ * The left column on a phone or tablet: folded up above the page, under a
+ * label, and open to a short scrolling list. The manual's chapters, and
+ * the theme directory's collections (ThemesLayout.tsx), so both change
+ * together. Its children are the list's items.
+ */
+export function PhoneSectionNav({
+  label,
+  children,
+}: {
+  label: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <details className="mb-8 border border-border-subtle lg:hidden">
+      <summary className="cursor-pointer px-4 py-2.5 font-mono text-[13px] text-text-secondary select-none">
+        {label}
+      </summary>
+      <ol className="scroll-accent max-h-80 overflow-y-auto border-t border-border-subtle p-2">
+        {children}
+      </ol>
+    </details>
+  )
+}
+
 /**
  * The chapter column (the phone's chapter picker, then the chapter) and,
  * beside it on wide screens, the chapter's own sections.
@@ -96,26 +125,20 @@ export function ManualContent({
       {/* The side columns can be fixed, out of the grid, so the chapter
           keeps its own column by name. */}
       <div className={centerClass}>
-        {/* Mobile chapter picker */}
-        <details className="mb-8 border border-border-subtle lg:hidden">
-          <summary className="cursor-pointer px-4 py-2.5 font-mono text-[13px] text-text-secondary select-none">
-            Chapters
-          </summary>
-          <ol className="scroll-accent max-h-80 overflow-y-auto border-t border-border-subtle p-2">
-            {toc.map((entry) => (
-              <li key={entry.slug}>
-                <Link
-                  {...chapterLink(entry.slug)}
-                  className="block px-2 py-1.5 text-[13px] text-text-secondary"
-                  activeProps={{ className: 'text-text font-medium' }}
-                  activeOptions={{ exact: true }}
-                >
-                  {entry.title}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </details>
+        <PhoneSectionNav label="Chapters">
+          {toc.map((entry) => (
+            <li key={entry.slug}>
+              <Link
+                {...chapterLink(entry.slug)}
+                className={phoneLinkClass}
+                activeProps={{ className: phoneLinkActiveClass }}
+                activeOptions={{ exact: true }}
+              >
+                {entry.title}
+              </Link>
+            </li>
+          ))}
+        </PhoneSectionNav>
 
         {children}
       </div>
