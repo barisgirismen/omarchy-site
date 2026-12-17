@@ -593,11 +593,11 @@ export function DisplayIcon(props: IconProps) {
 export function ChipIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
-      <path d="M14.5 14.5H9.5V9.5H14.5V14.5Z" fill="currentColor" />
+      <path d="M14 14H10V10H14V14Z" fill="currentColor" />
       <path
         fillRule="evenodd"
         clipRule="evenodd"
-        d="M10.5 3H13.5V1H15V3H21V9H23V10.5H21V13.5H23V15H21V21H15V23H13.5V21H10.5V23H9V21H3V15H1V13.5H3V10.5H1V9H3V3H9V1H10.5V3ZM8 16H16V8H8V16Z"
+        d="M11 3H13V1H15V3H21V9H23V11H21V13H23V15H21V21H15V23H13V21H11V23H9V21H3V15H1V13H3V11H1V9H3V3H9V1H11V3ZM8 16H16V8H8V16Z"
         fill="currentColor"
       />
     </svg>
