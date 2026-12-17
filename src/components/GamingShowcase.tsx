@@ -14,7 +14,6 @@ const games = [
     name: 'Steam',
     image: 'gaming-steam.webp',
     alt: t('Steam showing its game store on Omarchy'),
-    section: 'steam',
     description: t(
       'Your PC gaming library, right at home on Linux. Steam and Proton bring a huge world of modern games to Omarchy.',
     ),
@@ -23,7 +22,6 @@ const games = [
     name: 'Fortnite',
     image: 'gaming-fortnite.webp',
     alt: t('Fortnite’s Battle Royale lobby on Omarchy'),
-    section: 'fortnite',
     description: t(
       'Fortnite is here. Install Epic’s Linux launcher from the Omarchy gaming menu, set up Secure Boot, and jump into Battle Royale.',
     ),
@@ -32,7 +30,6 @@ const games = [
     name: 'Minecraft',
     image: 'gaming-minecraft.webp',
     alt: t('Minecraft running on Omarchy'),
-    section: 'minecraft',
     description: t(
       'Build, explore, and make a world of your own. Install Minecraft straight from the Omarchy gaming menu and let your imagination run.',
     ),
@@ -41,7 +38,6 @@ const games = [
     name: 'Battle.net',
     image: 'gaming-starcraft.webp',
     alt: t('StarCraft running through Battle.net on Omarchy'),
-    section: 'battlenet',
     description: t(
       'Diablo, StarCraft, and World of Warcraft, running under GE-Proton. Install them directly through Battle.net. No Steam needed.',
     ),
@@ -50,7 +46,6 @@ const games = [
     name: 'RetroArch',
     image: 'gaming-retroarch.webp',
     alt: t('A classic arcade game running with RetroArch’s CRT shader'),
-    section: 'retroarch',
     description: t(
       'Revisit the classics with a collection of emulator cores and the beautiful CRT Royale shader, already configured for that retro look.',
     ),
@@ -59,7 +54,6 @@ const games = [
     name: 'GeForce NOW',
     image: 'gaming-geforce-now.webp',
     alt: t('The NVIDIA GeForce NOW game library on Omarchy'),
-    section: 'nvidia-geforce-now',
     description: t(
       'Play games that don’t run locally on Linux, streamed straight from NVIDIA’s cloud.',
     ),
@@ -68,7 +62,6 @@ const games = [
     name: 'Xbox Cloud Gaming',
     image: 'gaming-xbox-cloud.webp',
     alt: t('The Xbox Cloud Gaming library on Omarchy'),
-    section: 'xbox-cloud-gaming',
     description: t(
       'Stream Game Pass from a web app that launches in a blink and plays beautifully at 1080p.',
     ),
@@ -146,7 +139,10 @@ export function GamingShowcase() {
         aria-label={t('Games on Omarchy')}
         className="rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-6 overflow-x-auto select-none active:cursor-grabbing motion-reduce:scroll-auto lg:gap-8"
       >
-        {rail.slides(games).map(({ item: game, pos: i, clone }) => (
+        {rail.slides(games).map(({ item: game, pos: i, at, clone }) => (
+          // A card isn't a link: a click on one peeking in brings it into
+          // view, as a click on a video does. The manual's gaming page is
+          // one link away, in Explore gaming.
           <li
             key={clone ? `${game.name}:${i}` : game.name}
             data-slide={i}
@@ -165,30 +161,24 @@ export function GamingShowcase() {
                 i >= 3 && 'lg:opacity-40 lg:brightness-75',
               ],
             )}
+            onClick={() => rail.reveal(at)}
           >
-            <a
-              href={localizedHref(`/manual/gaming/#${game.section}`)}
+            <img
+              src={`/manual/images/${game.image}`}
+              alt={game.alt}
+              width={1600}
+              height={1000}
+              loading={rail.near ? 'eager' : 'lazy'}
+              decoding="async"
               draggable={false}
-              tabIndex={clone ? -1 : undefined}
-              className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-            >
-              <img
-                src={`/manual/images/${game.image}`}
-                alt={game.alt}
-                width={1600}
-                height={1000}
-                loading={rail.near ? 'eager' : 'lazy'}
-                decoding="async"
-                draggable={false}
-                className="aspect-16/10 w-full object-cover"
-              />
-              <h3 className="mt-4 text-lg font-medium tracking-tight text-text group-hover:text-brand">
-                {game.name}
-              </h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-text-secondary [text-wrap:pretty]">
-                {game.description}
-              </p>
-            </a>
+              className="aspect-16/10 w-full object-cover"
+            />
+            <h3 className="mt-4 text-lg font-medium tracking-tight text-text">
+              {game.name}
+            </h3>
+            <p className="mt-2 text-[15px] leading-relaxed text-text-secondary [text-wrap:pretty]">
+              {game.description}
+            </p>
           </li>
         ))}
       </ul>
