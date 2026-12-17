@@ -238,7 +238,7 @@ export function PluginsNav({
         className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
         scrollFade
       >
-        <div className="flex flex-col pr-6">
+        <div className="flex flex-col pr-[calc(var(--nav-split-left,2rem)-0.5rem)]">
           <ul>{items.filter((item) => item.key !== 'publish').map(row)}</ul>
           {children}
           <ul>{items.filter((item) => item.key === 'publish').map(row)}</ul>
