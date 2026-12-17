@@ -156,8 +156,8 @@ export function followListing(event: MouseEvent<HTMLAnchorElement>) {
 /**
  * The plugin pages' left column on desktop: the manual's chapter list,
  * with its place, width, divider and rows, holding the collections with
- * their counts and, on the directory, its Refine filters below them, then
- * Publish at the foot. The collection you're in is marked as the manual
+ * their counts, then Publish, and on the directory its Refine filters
+ * below them. The collection you're in is marked as the manual
  * marks its chapter; a plugin's page marks its category the same way,
  * without calling it the current page.
  *
@@ -175,7 +175,7 @@ export function PluginsNav({
   /** On the directory, picking a collection keeps the other filters: it's
    *  handed here instead of followed. */
   onCategory?: (category: string | null) => void
-  /** The directory's Refine groups, between the collections and Publish. */
+  /** The directory's Refine groups, under the collections and Publish. */
   children?: ReactNode
 }) {
   const followed = useActiveItem(active)
@@ -239,9 +239,8 @@ export function PluginsNav({
         scrollFade
       >
         <div className="flex flex-col pr-[calc(var(--nav-split-left,2rem)-0.5rem)]">
-          <ul>{items.filter((item) => item.key !== 'publish').map(row)}</ul>
+          <ul>{items.map(row)}</ul>
           {children}
-          <ul>{items.filter((item) => item.key === 'publish').map(row)}</ul>
         </div>
       </ScrollArea>
     </nav>
