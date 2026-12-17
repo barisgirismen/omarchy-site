@@ -5,13 +5,12 @@ import { t } from '@/i18n/site'
 import { number } from '@/i18n/format'
 import { PageHeading } from '@/components/PageHeading'
 import { SearchField, fieldClass } from '@/components/SearchField'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { ChevronDownIcon, CrossIcon } from '@/components/icons'
 import { centerClass, sectionsClass } from '@/components/ManualLayout'
 import { ThemeTile } from '@/components/ThemeTile'
 import {
+  CollectionLinks,
   ThemesNav,
-  ThemesNavPhone,
   collectionTitle,
   hueLabel,
   modeLabel,
@@ -172,17 +171,17 @@ export function ThemesPage() {
 
   return (
     <>
+      {/* Everything that narrows the directory is in the left column:
+          the collections, then what refines them. On a phone or tablet it
+          all moves into the Filters sheet. */}
       <ThemesNav
         active={query.collection}
         counts={themeCounts}
         onPick={(collection) => update({ collection })}
-      />
+      >
+        {refine}
+      </ThemesNav>
       <div className={centerClass}>
-        <ThemesNavPhone
-          active={query.collection}
-          counts={themeCounts}
-          onPick={(collection) => update({ collection })}
-        />
         <PageHeading title={t('Themes')} to="/themes/" className="pb-0 sm:pb-0">
           {/* The same as the plugin directory's line under its title. */}
           <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
@@ -191,10 +190,10 @@ export function ThemesPage() {
         </PageHeading>
 
         {/* Search, then the count, the sort and the filters. Wide, the sort
-            sits beside the search and the filters have their own column; on
-            a phone, search takes the row, and the count, sort and Filters
+            sits beside the search and the filters have the left column; on
+            a phone or tablet, search takes the row, and the count, sort and Filters
             share the next. */}
-        <div className="mt-10 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-3 [grid-template-areas:'search_search_search'_'count_sort_filters'] xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-x-3 xl:[grid-template-areas:'search_sort'_'count_count']">
+        <div className="mt-10 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-3 [grid-template-areas:'search_search_search'_'count_sort_filters'] lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-3 lg:[grid-template-areas:'search_sort'_'count_count']">
           <SearchField
             value={query.q}
             onChange={(q) => update({ q })}
@@ -224,7 +223,7 @@ export function ThemesPage() {
             <Dialog.Trigger
               className={cn(
                 fieldClass,
-                'inline-flex items-center gap-2 px-3.5 transition-[border-color,scale] active:scale-[0.96] [grid-area:filters] xl:hidden',
+                'inline-flex items-center gap-2 px-3.5 transition-[border-color,scale] active:scale-[0.96] [grid-area:filters] lg:hidden',
               )}
             >
               {t('Filters')}
@@ -248,8 +247,15 @@ export function ThemesPage() {
                     <CrossIcon className="size-5" />
                   </Dialog.Close>
                 </div>
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 py-3">
-                  {refine}
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-3">
+                  <Group label={t('Collection')}>
+                    <CollectionLinks
+                      active={query.collection}
+                      counts={themeCounts}
+                      onPick={(collection) => update({ collection })}
+                    />
+                  </Group>
+                  <div className="mt-5">{refine}</div>
                 </div>
                 <div className="border-t border-border-subtle p-3">
                   <Dialog.Close className="flex min-h-11 w-full items-center justify-center gap-2 bg-brand-fill font-mono text-[13px] text-brand-ink transition-[scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]">
@@ -317,24 +323,9 @@ export function ThemesPage() {
         ) : null}
       </div>
 
-      <aside
-        aria-labelledby="refine"
-        data-manual-sections
-        className={sectionsClass}
-      >
-        <h2
-          id="refine"
-          className="mb-2 py-1.5 pl-3 font-mono text-[13px] leading-snug font-normal text-text-muted"
-        >
-          {t('Refine')}
-        </h2>
-        <ScrollArea
-          className="h-auto max-h-[calc(100dvh-var(--nav-h)-7.5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-7.5rem)]"
-          scrollFade
-        >
-          {refine}
-        </ScrollArea>
-      </aside>
+      {/* The right column stays, empty, so the center keeps its place
+          and the footer its frame, as on a theme's page. */}
+      <div aria-hidden="true" data-manual-sections className={sectionsClass} />
     </>
   )
 }
@@ -342,7 +333,7 @@ export function ThemesPage() {
 type Counts = ReturnType<typeof refineCounts>
 
 const rowClass =
-  'flex w-full items-center gap-2.5 py-1.5 pr-2 pl-3 text-left text-[13px] leading-snug pointer-coarse:min-h-11 transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-default'
+  'flex w-full items-center gap-2.5 px-2 py-1.5 text-left text-[13px] leading-snug pointer-coarse:min-h-11 transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-default'
 
 /** What refines the directory: an author, the mode, hues, video
  *  wallpapers and tags, each with how many themes picking it would leave. */
@@ -380,7 +371,7 @@ function Refine({
       ) : null}
 
       <Group label={t('Mode')}>
-        <div className="grid grid-cols-2 border border-border-strong ml-3 mr-2 mt-1">
+        <div className="mx-2 mt-1 grid grid-cols-2 border border-border-strong">
           {(['dark', 'light'] as Mode[]).map((mode, i) => {
             const on = query.mode === mode
             return (
@@ -461,7 +452,7 @@ function Refine({
         <button
           type="button"
           onClick={reset}
-          className={cn(quietLink, 'ml-3 self-start')}
+          className={cn(quietLink, 'ml-2 self-start')}
         >
           {t('Reset')}
         </button>
@@ -475,7 +466,7 @@ function Group({ label, children }: { label: string; children: ReactNode }) {
     <div role="group" aria-label={label}>
       <p
         aria-hidden="true"
-        className="py-1.5 pl-3 font-mono text-[13px] leading-snug text-text-muted"
+        className="px-2 py-1.5 font-mono text-[13px] leading-snug text-text-muted"
       >
         {label}
       </p>
