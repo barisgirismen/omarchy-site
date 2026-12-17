@@ -246,8 +246,8 @@ export function PluginDirectory({
         </div>
       </PluginsNav>
 
-      {/* The results: right of the filtering column, as far from its rule
-          as from the window's right edge (DirectoryToolbar.tsx). */}
+      {/* The results, in the middle column, under a title where the
+          manual's is (DirectoryToolbar.tsx). */}
       <div className={directoryColumnClass}>
         <PageHeading title={t('Plugins')} to="/plugins/">
           <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
