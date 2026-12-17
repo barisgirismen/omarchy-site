@@ -155,6 +155,29 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     return a && b ? b.offsetLeft - a.offsetLeft : 0
   }
 
+  /**
+   * Rounds each round of a looping rail's slides to whole pixels, with a
+   * fraction of a pixel more after its last slide. Slides sized as a share
+   * of the column are a fraction of a pixel wide, so a round of them is
+   * too, and a rail only scrolls by whole pixels: it started a fraction of
+   * a pixel off the real first slide, beside the column a rail that doesn't
+   * loop starts on exactly.
+   */
+  const evenRounds = useCallback(() => {
+    const el = scroller.current
+    if (!el || !looping) return
+    const ends = [count - 1, count * 2 - 1, count * 3 - 1].map(
+      (i) => el.children[i] as HTMLElement | undefined,
+    )
+    for (const end of ends) end?.style.removeProperty('margin-inline-end')
+    const a = el.children[0]?.getBoundingClientRect().left ?? 0
+    const b = el.children[count]?.getBoundingClientRect().left ?? 0
+    const extra = Math.ceil(b - a - 0.01) - (b - a)
+    if (extra > 0.01)
+      for (const end of ends)
+        end?.style.setProperty('margin-inline-end', `${extra}px`)
+  }, [looping, count])
+
   /** How many slides fit in view at once, never fewer than one. */
   const perView = useCallback(() => {
     const el = scroller.current
@@ -522,6 +545,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
   useBrowserLayoutEffect(() => {
     const el = scroller.current
     if (!looping || !el) return
+    evenRounds()
     const slide = el.children[offset + startAt.current] as
       HTMLElement | undefined
     if (slide) el.scrollLeft = targetFor(el, slide)
@@ -536,7 +560,10 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     // Browsers restore a scroller's position across a reload, so the rail
     // can come back on a different slide than the one this starts on.
     setIndex(nearest())
-    const sizes = new ResizeObserver(syncThumb)
+    const sizes = new ResizeObserver(() => {
+      evenRounds()
+      syncThumb()
+    })
     sizes.observe(el)
     // The thumb tracks the scroll itself, on a native listener: scroll does
     // not bubble, React re-dispatches it from the root, and a rail that a
@@ -611,7 +638,17 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       clearTimeout(rest)
       stopGlide()
     }
-  }, [syncThumb, settle, nearest, nearestPos, align, count, looping, offset])
+  }, [
+    syncThumb,
+    settle,
+    evenRounds,
+    nearest,
+    nearestPos,
+    align,
+    count,
+    looping,
+    offset,
+  ])
 
   /** The slides to draw: on a looping rail in the browser, a copy of them
    *  all on either side of the real ones. */
