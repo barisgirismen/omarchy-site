@@ -149,8 +149,9 @@ export function GamingShowcase() {
             data-slide={i}
             // Subtract gaps before dividing the content width into whole cards.
             className={cn(
-              'w-[85%] shrink-0 snap-start transition-[opacity,filter] duration-300 ease-out sm:w-[calc((100%_-_1.5rem)/2)] lg:w-[calc((100%_-_4rem)/3)]',
-              !rail.inColumn(i) && 'opacity-40 brightness-75',
+              'w-[85%] shrink-0 snap-start sm:w-[calc((100%_-_1.5rem)/2)] lg:w-[calc((100%_-_4rem)/3)]',
+              rail.measured &&
+                'opacity-[calc(0.4+0.6*var(--rail-lit,1))] brightness-[calc(0.75+0.25*var(--rail-lit,1))]',
               // Before the rail is measured, dim what the first view will:
               // one card in the column on phones, two on tablets, three wide.
               !rail.measured && [
