@@ -47,7 +47,7 @@ const code = (text: string) => (
 export function PublishTheme() {
   return (
     <article className="manual-chapter">
-      <PageHeading title={t('Themes')} as="p" />
+      <PageHeading title={t('Themes')} as="p" to="/themes/" />
       <h1 className="text-3xl font-semibold tracking-tight text-text">
         {t('Publish a theme')}
       </h1>

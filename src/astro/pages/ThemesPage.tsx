@@ -183,7 +183,7 @@ export function ThemesPage() {
           counts={themeCounts}
           onPick={(collection) => update({ collection })}
         />
-        <PageHeading title={t('Themes')} className="pb-0 sm:pb-0">
+        <PageHeading title={t('Themes')} to="/themes/" className="pb-0 sm:pb-0">
           {/* The same as the plugin directory's line under its title. */}
           <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
             {t('The themes Omarchy ships, and the ones its community made.')}
