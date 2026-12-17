@@ -5,7 +5,8 @@ import {
   GRID_EVENT,
   fitCell,
   fitHeroToGrid,
-  gridStart,
+  fitPitch,
+  gridRule,
   viewportHeight,
 } from '@/lib/pixel-grid'
 import {
@@ -588,7 +589,8 @@ export function HeroPixelField({
     const measure = () => {
       // Place the hero's content on the grid first: it can change the
       // hero's height, and it decides where the lattice falls.
-      if (isHero && sectionEl) fitHeroToGrid(sectionEl, fitCell, gridStart)
+      if (isHero && sectionEl)
+        fitHeroToGrid(sectionEl, fitCell, fitPitch, gridRule)
       // A field with no word grows its block instead, by under a cell, so
       // its rows end on the bottom edge.
       if (ground) {
@@ -629,23 +631,22 @@ export function HeroPixelField({
         ? document.querySelector<HTMLElement>('[data-hero-wordmark]')
         : null
       const slotBox = slot?.getBoundingClientRect()
-      // Cells are whole device pixels and the lattice starts on one, so
-      // every cell of the field is drawn the same size. The slot is sized
-      // in whole cells already (--pxc in styles.css); rounding here only
-      // drops float noise, or covers a browser without CSS round().
+      // Rows are whole device pixels. Columns share the width out from the
+      // left edge to the right one (fitPitch), each drawn from one whole
+      // device px to the next. The slot is sized in cells already (--pxc,
+      // --pxr in styles.css); the word sits on the lattice line nearest it,
+      // which fitHeroToGrid put it on to within a px.
       if (slotBox) {
-        wmCW = Math.max(1, Math.round((slotBox.width * dpr) / glyph.width))
+        wmCW = (slotBox.width * dpr) / glyph.width
         wmCH = Math.max(1, Math.round((slotBox.height * dpr) / glyph.height))
-        wmX = Math.round((slotBox.left - box.left) * dpr)
+        wmX = Math.round(((slotBox.left - box.left) * dpr) / wmCW) * wmCW
         wmY = Math.round((slotBox.top - box.top) * dpr)
       } else {
-        // No word to place: the hero's cell size, rows from the top edge
-        // (the block was grown to fit them, above), and the leftover across
-        // a margin at the left, the grid ending on the right edge (see
-        // gridStart).
-        wmCW = fitCell(width, dpr, viewportHeight(dpr))
-        wmCH = wmCW
-        wmX = gridStart(width, wmCW)
+        // No word to place: the hero's lattice, rows from the top edge (the
+        // block was grown to fit them, above), columns edge to edge.
+        wmCH = fitCell(width, dpr, viewportHeight(dpr))
+        wmCW = fitPitch(width, wmCH)
+        wmX = 0
         wmY = 0
       }
 
@@ -667,15 +668,16 @@ export function HeroPixelField({
         )
       }
 
-      // Down, whole cells fill the block exactly. Across, the columns the
-      // window's edges cut through are drawn too, cut, as the window's
-      // bottom edge cuts a row: left out, they'd leave a strip at the edge
+      // Down, whole cells fill the block exactly; across, the columns run
+      // edge to edge. Should a column still fall across an edge (the word's
+      // own cells set the lattice, and a browser without CSS round() can
+      // size those freely), it's drawn cut rather than left out as a strip
       // that doesn't read as part of the field. At a fractional ratio the
       // grown block can come out a device px short of its last row, which
       // keeps the row rather than leaving a strip.
-      cMin = Math.floor(-wmX / wmCW)
+      cMin = Math.floor(-wmX / wmCW + 1e-6)
       rMin = Math.ceil(-wmY / wmCH)
-      cols = Math.max(0, Math.ceil((width - wmX) / wmCW) - cMin)
+      cols = Math.max(0, Math.ceil((width - wmX) / wmCW - 1e-6) - cMin)
       rows = Math.max(0, Math.floor((height - wmY + 1) / wmCH) - rMin)
 
       const quietBoxes = isHero

@@ -62,17 +62,16 @@ export const PIXEL_DPR_STYLE = 'pixel-dpr'
  * the wordmark slot (88% of the padded width, capped at 896 CSS px) over
  * its 81 columns, rounded to a whole device px. It only grows as the
  * window widens, and holds steady once the slot is capped, so the word
- * never jumps between sizes while a window is resized. Whole, square cells
- * rarely divide the window evenly; what's left over, under a cell, is a
- * column the window's left edge cuts, so the last line is the window's right edge
- * (see gridStart), and the bottom edge cuts through a row.
+ * never jumps between sizes while a window is resized. It's the rows'
+ * height; across, the window is shared out over whole columns of about
+ * this size (see fitPitch), and the bottom edge cuts through a row.
  *
  * Given the window's `height` too, a size up to a tenth either way takes
  * over when it divides both exactly, so a window the size of a common
- * screen (1920x1080, 2560x1440, 1440x900) is whole cells edge to edge,
- * with no margin and no cut row. Of two that fit, the nearer wins, then
- * the smaller, which keeps the word inside its 896 px. Any other window
- * keeps the usual size, so a resize only changes it on those exact sizes.
+ * screen (1920x1080, 2560x1440, 1440x900) is whole, square cells edge to
+ * edge, with no cut row. Of two that fit, the nearer wins, then the
+ * smaller, which keeps the word inside its 896 px. Any other window keeps
+ * the usual size, so a resize only changes it on those exact sizes.
  * Self-contained, since the inline scripts carry its source.
  */
 export function fitCell(width: number, dpr: number, height?: number) {
@@ -96,26 +95,39 @@ export function viewportHeight(dpr: number) {
 }
 
 /**
- * Where the field's lattice starts, in device px, across a field `across`
- * device px wide with `cell` px cells: all the leftover goes to the left,
- * so the last line is the window's right edge. The navbar's top row is
- * one cell below the window's top; on a wide window Install is the same
- * one cell from the right edge, and that is only a grid line when the
- * grid ends there. Splitting the leftover evenly would put the wordmark
- * no closer to the middle: on average, and at worst, it lands as far off
- * either way. Self-contained, since the inline scripts carry its source.
+ * The columns' pitch, in device px, for a field `across` device px wide
+ * with `cell` px rows: the width shared out over as many whole columns as
+ * fit, so the field runs edge to edge with a whole column at either end.
+ * Whole cells rarely divide a window, so the pitch is usually a fraction
+ * over the cell, and each column is drawn from one whole device px to the
+ * next: at 11.03 px most columns are 11 px and about one in thirty is 12.
+ * Self-contained, since the inline scripts carry its source.
  */
-export function gridStart(across: number, cell: number) {
-  return across % cell
+export function fitPitch(across: number, cell: number) {
+  return across / Math.max(1, Math.floor(across / cell))
+}
+
+/** The root rule the head style carries, for a window `across` by `high`
+ *  device px: --dpr, the columns' pitch as --pxc-fit and the rows' height
+ *  as --pxr-fit, in CSS px. */
+export function gridRule(
+  across: number,
+  high: number,
+  dpr: number,
+  fit: typeof fitCell,
+  pitch: typeof fitPitch,
+) {
+  const cell = fit(across, dpr, high)
+  return `:root{--dpr:${dpr};--pxc-fit:${pitch(across, cell) / dpr}px;--pxr-fit:${cell / dpr}px}`
 }
 
 /**
- * Publishes devicePixelRatio as --dpr, and the field's cell size as
- * --pxc-fit (see fitCell), before first paint, for the CSS that sizes the
- * hero's cells (--pxc in styles.css). Keeps both current through window
+ * Publishes devicePixelRatio as --dpr and the field's lattice (see
+ * gridRule) before first paint, for the CSS that sizes the hero's cells
+ * (--pxc and --pxr in styles.css). Keeps them current through window
  * resizes, browser zoom and moves between screens.
  */
-export const pixelDprScript = `(function(){var s=document.querySelector('style[data-astro-transition-persist="${PIXEL_DPR_STYLE}"]');if(!s)return;var f=${fitCell},d,w,h,q;function u(){var n=window.devicePixelRatio||1,e=document.documentElement,x=Math.round(e.clientWidth*n),y=Math.round(e.clientHeight*n);if(n!==d){if(q)q.removeEventListener('change',u);q=matchMedia('(resolution: '+n+'dppx)');q.addEventListener('change',u)}if(n===d&&x===w&&y===h)return;d=n;w=x;h=y;s.textContent=':root{--dpr:'+n+';--pxc-fit:'+f(x,n,y)/n+'px}'}u();addEventListener('resize',u)})()`
+export const pixelDprScript = `(function(){var s=document.querySelector('style[data-astro-transition-persist="${PIXEL_DPR_STYLE}"]');if(!s)return;var f=${fitCell},p=${fitPitch},g=${gridRule},d,w,h,q;function u(){var n=window.devicePixelRatio||1,e=document.documentElement,x=Math.round(e.clientWidth*n),y=Math.round(e.clientHeight*n);if(n!==d){if(q)q.removeEventListener('change',u);q=matchMedia('(resolution: '+n+'dppx)');q.addEventListener('change',u)}if(n===d&&x===w&&y===h)return;d=n;w=x;h=y;s.textContent=g(x,y,n,f,p)}u();addEventListener('resize',u)})()`
 
 /**
  * A bitmap's lit cells as a CSS mask image, one SVG unit per cell, that
@@ -140,12 +152,12 @@ export function bitmapMask(rows: readonly string[]) {
  * Lays a hero out on its pixel grid, so every cell of the field is a whole,
  * square cell:
  *
- * - The cell size comes from fitCell, for the hero's own width, and is
- *   written to the head style, so the header's cells agree. Whatever the
- *   cells don't fill across is a cut column at the left (see gridStart).
- * - Across, the content column moves onto the lattice that margin
- *   starts: at most half a cell at 1x and 2x, a little more where a CSS px
- *   is several device px (see snap).
+ * - The lattice comes from fitCell and fitPitch, for the hero's own
+ *   width, and is written to the head style, so the header's cells agree.
+ *   Its columns run from the left edge to the right one.
+ * - Across, the content column moves onto that lattice: at most half a
+ *   cell at 1x and 2x, a little more where a CSS px is several device px
+ *   (see snap).
  * - Down, it moves the same way so the top row is whole, and the hero
  *   grows below the fold, by under a cell, until its bottom row is whole
  *   too.
@@ -157,13 +169,13 @@ export function bitmapMask(rows: readonly string[]) {
  *
  * Runs before first paint from pixelFitScript, and again whenever the
  * field measures. Self-contained, since pixelFitScript inlines its source;
- * the cell picker and the lattice's start come in as `fit` and `start` for
- * the same reason.
+ * the lattice's pieces come in as arguments for the same reason.
  */
 export function fitHeroToGrid(
   section: HTMLElement,
   fit: typeof fitCell,
-  start: typeof gridStart,
+  pitch: typeof fitPitch,
+  rule: typeof gridRule,
 ) {
   const column = section.querySelector<HTMLElement>('[data-pixel-column]')
   const slot = section.querySelector<HTMLElement>('[data-hero-cells]')
@@ -179,22 +191,23 @@ export function fitHeroToGrid(
   const style = document.querySelector(
     'style[data-astro-transition-persist="pixel-dpr"]',
   )
+  const across = Math.round(section.getBoundingClientRect().width * dpr)
   if (style) {
-    const across = Math.round(section.getBoundingClientRect().width * dpr)
     const high = Math.round(document.documentElement.clientHeight * dpr)
-    const rule = `:root{--dpr:${dpr};--pxc-fit:${fit(across, dpr, high) / dpr}px}`
-    if (style.textContent !== rule) style.textContent = rule
+    const next = rule(across, high, dpr, fit, pitch)
+    if (style.textContent !== next) style.textContent = next
   }
   const box = section.getBoundingClientRect()
   const word = slot.getBoundingClientRect()
   if (!cols || !rows || word.width < 1) return
-  const cw = Math.round((word.width * dpr) / cols)
-  const ch = Math.round((word.height * dpr) / rows)
+  const ch = fit(across, dpr)
+  const cw = pitch(across, ch)
   // The lattice line nearest `at`, counting whole cells from `start`, that
   // is also a whole CSS px, since that's where the word can be painted. At
   // 3x a CSS px is 3 device px, so only every third line qualifies; the
-  // nearest of those is at most a few cells away. A zoom where none is
-  // exact gets the closest.
+  // nearest of those is at most a few cells away. Where none is exact (a
+  // zoom, or columns a fraction over a whole px) it's the closest, and the
+  // canvas, drawing on the lattice itself, takes the word from there.
   const snap = (at: number, start: number, cell: number) => {
     const near = Math.round((at - start) / cell)
     let best = start + near * cell
@@ -210,8 +223,7 @@ export function fitHeroToGrid(
     }
     return best
   }
-  const margin = start(Math.round(box.width * dpr), cw)
-  const left = snap((word.left - box.left) * dpr, margin, cw)
+  const left = snap((word.left - box.left) * dpr, 0, cw)
   const dx = Math.round(left / dpr) - (word.left - box.left)
   const top = snap((word.top - box.top) * dpr, 0, ch)
   const dy = Math.round(top / dpr) - (word.top - box.top)
@@ -230,7 +242,7 @@ export function fitHeroToGrid(
  *  drawn word is placed before the browser first paints it. A client
  *  navigation runs it too late for that, so Base.astro also runs
  *  fitHeroToGrid on astro:after-swap. */
-export const pixelFitScript = `try{(${fitHeroToGrid})(document.currentScript.parentElement,${fitCell},${gridStart})}catch(e){}`
+export const pixelFitScript = `try{(${fitHeroToGrid})(document.currentScript.parentElement,${fitCell},${fitPitch},${gridRule})}catch(e){}`
 
 /** The head <style> fitNavToGrid writes the navbar's grid rules into,
  *  persisted across client navigation like PIXEL_DPR_STYLE. */
@@ -243,8 +255,9 @@ export const NAV_GRID_STYLE = 'nav-grid'
  * can't do is written here, into the persisted <style>:
  *
  * - The row starts and ends on grid lines: the lattice the hero's cells
- *   are drawn on starts at the margin fitHeroToGrid leaves at the left
- *   (gridStart), and runs whole cells from there to the right edge. The ends are the nearest lines to where the
+ *   are drawn on runs from the window's left edge to its right one, its
+ *   columns the width shared out (fitPitch), each line on a whole device
+ *   px. The ends are the nearest lines to where the
  *   centred, 1152 px container would put them.
  * - Each text link is its label plus at least half a cell either side,
  *   rounded up to whole cells; Install is its label plus its 12 px padding
@@ -276,13 +289,12 @@ export function fitNavToGrid() {
   const row = header?.querySelector<HTMLElement>('.nav-row')
   if (!style || !header || !row) return
   const dpr = window.devicePixelRatio || 1
-  const cell = Math.round(
-    parseFloat(getComputedStyle(row).getPropertyValue('--pxc')) * dpr,
-  )
+  // A column's width across, a fraction over a whole px as often as not;
+  // each line is on the whole device px the field draws it on.
+  const cell = parseFloat(getComputedStyle(row).getPropertyValue('--pxc')) * dpr
   if (!(cell > 0)) return
   const across = Math.round(header.getBoundingClientRect().width * dpr)
-  const margin = across % cell
-  const line = (at: number) => margin + Math.round((at - margin) / cell) * cell
+  const line = (at: number) => Math.round(Math.round(at / cell) * cell)
   const inset = Math.max(24, (across / dpr - 1104) / 2) * dpr
   const left = line(inset)
   const right = across - line(across - inset)
@@ -395,16 +407,15 @@ export function fitNavToGrid() {
     rules += `.mx-auto.max-w-6xl:not(.nav-row){max-width:none;padding-left:${(left + inside) / dpr}px;padding-right:${right / dpr}px}`
   // On a wide window the two groups move out to the window's edges, on grid
   // lines. Install sits one cell from the right edge, the space it has
-  // above it: the grid ends at that edge (gridStart), so that's a line. The
-  // logo sits on the line nearest the space it has to News, at least a
-  // cell in, so the end of the row looks no tighter than the row: the grid
-  // starts up to a cell in from the left edge, so that space varies a
-  // little with the window. But only when the left group, with the cell of
+  // above it: the grid ends at that edge, so that's a line. The logo sits
+  // on the line nearest the space it has to News, at least a cell in, so
+  // the end of the row looks no tighter than the row. But only when the
+  // left group, with the cell of
   // its background past it (below), fits in the space left of the content,
   // and the right group in the space right of it. Both move or neither
   // does, and the content column stays put.
-  const edge = margin + Math.max(1, Math.round((gap - margin) / cell)) * cell
-  const edgeRight = cell
+  const edge = Math.round(Math.max(1, Math.round(gap / cell)) * cell)
+  const edgeRight = across - Math.round(across - cell)
   // Tested against the unrounded inset, with the most the snapping can add
   // (the logo's line is at most a cell past the gap to News, the content's
   // edge at most half a cell inside the inset), so the test only flips once
@@ -474,19 +485,18 @@ export const navFitScript = `try{(${fitNavToGrid})()}catch(e){}`
 
 /**
  * Puts the music card (MusicControl) on the hero's grid: five rows tall,
- * its cover five cells square, as many whole cells wide as its text needs,
+ * its cover five rows square, as many whole columns wide as its text needs,
  * and two cells in from the window's left and bottom edges, so with the
  * page at the top every edge is a grid line. The lattice is the one the
- * field draws (gridStart, --pxc-fit), in device px.
+ * field draws: columns of --pxc-fit from the left edge, rows of --pxr-fit.
  *
- * The window's edges cut a column at the left and a row at the bottom. A
- * cut one at least half a cell wide reads as a cell, so it counts as one
- * of the two; a thinner sliver doesn't, so two whole cells follow it. That
+ * The columns run edge to edge, but the window's bottom edge cuts a row. A
+ * cut row at least half a cell high reads as a cell, so it counts as one
+ * of the two; a thinner sliver doesn't, so two whole rows follow it. That
  * way the card looks two cells from both edges whatever the window's size.
- * Self-contained, since musicFitScript inlines its source; gridStart comes
- * in as `start` for the same reason.
+ * Self-contained, since musicFitScript inlines its source.
  */
-export function fitMusicCard(el: HTMLElement, start: typeof gridStart) {
+export function fitMusicCard(el: HTMLElement) {
   const cover = el.firstElementChild as HTMLElement | null
   if (!cover) return
   for (const prop of ['width', 'height', 'left', 'bottom'] as const)
@@ -495,25 +505,28 @@ export function fitMusicCard(el: HTMLElement, start: typeof gridStart) {
   cover.style.height = ''
   if (!matchMedia('(width >= 40rem)').matches) return
   const dpr = window.devicePixelRatio || 1
-  const root = document.documentElement
-  const cellCss = parseFloat(
-    getComputedStyle(root).getPropertyValue('--pxc-fit'),
-  )
-  if (!(cellCss > 0)) return
-  const cell = Math.round(cellCss * dpr)
-  const across = Math.round(root.clientWidth * dpr)
-  const high = Math.round(root.clientHeight * dpr)
-  // The cover fills the card's height and ends on the fifth line; the
-  // card's own 1px border is inside that.
+  const root = getComputedStyle(document.documentElement)
+  const pitch = parseFloat(root.getPropertyValue('--pxc-fit')) * dpr
+  const cell = Math.round(parseFloat(root.getPropertyValue('--pxr-fit')) * dpr)
+  if (!(pitch > 0) || !(cell > 0)) return
+  const high = Math.round(document.documentElement.clientHeight * dpr)
+  // Columns k and k + n, on the whole device px the field draws them on.
+  const at = (k: number) => Math.round(k * pitch)
+  // The cover fills the card's height and is as wide as its five rows are
+  // tall, up to the column line nearest that; the card's own 1px border is
+  // inside that.
   el.style.height = `${(5 * cell) / dpr}px`
   cover.style.height = '100%'
-  cover.style.width = `${(5 * cell) / dpr - 1}px`
+  const coverCols = Math.max(1, Math.round((5 * cell) / pitch))
+  cover.style.width = `${(at(2 + coverCols) - at(2)) / dpr - 1}px`
   const natural = el.getBoundingClientRect().width * dpr
-  el.style.width = `${(Math.ceil(natural / cell - 0.01) * cell) / dpr}px`
-  // Two cells from each edge, a cut cell of half or more counting as one.
-  const inset = (cut: number) => cut + (cut * 2 >= cell ? 1 : 2) * cell
-  el.style.left = `${inset(start(across, cell)) / dpr}px`
-  el.style.bottom = `${inset(high % cell) / dpr}px`
+  const cols = Math.ceil(natural / pitch - 0.01)
+  el.style.width = `${(at(2 + cols) - at(2)) / dpr}px`
+  el.style.left = `${at(2) / dpr}px`
+  // Two rows up from the bottom edge, a cut row of half or more counting
+  // as one.
+  const cut = high % cell
+  el.style.bottom = `${(cut + (cut * 2 >= cell ? 1 : 2) * cell) / dpr}px`
 }
 
 /**
@@ -522,4 +535,4 @@ export function fitMusicCard(el: HTMLElement, start: typeof gridStart) {
  * the island hydrates. Its width follows its text, so if the web fonts
  * aren't in yet the card waits for them hidden, and appears at its size.
  */
-export const musicFitScript = `try{(function(c){var f=${fitMusicCard},s=${gridStart},d=document.fonts;f(c,s);if(d&&d.status!=='loaded'){c.style.visibility='hidden';d.ready.then(function(){f(c,s);c.style.visibility=''})}})(document.currentScript.previousElementSibling)}catch(e){}`
+export const musicFitScript = `try{(function(c){var f=${fitMusicCard},d=document.fonts;f(c);if(d&&d.status!=='loaded'){c.style.visibility='hidden';d.ready.then(function(){f(c);c.style.visibility=''})}})(document.currentScript.previousElementSibling)}catch(e){}`

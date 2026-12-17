@@ -4,7 +4,7 @@ import { useLocation } from '@tanstack/react-router'
 import { VolumeIcon, VolumeOffIcon } from '@/components/icons'
 import { MUSIC_EVENT, TRACK, loadMusic, music } from '@/lib/music'
 import type { MusicState } from '@/lib/music'
-import { fitMusicCard, gridStart, musicFitScript } from '@/lib/pixel-grid'
+import { fitMusicCard, musicFitScript } from '@/lib/pixel-grid'
 
 /** Bars in the little meter, and the pixel steps each can climb. */
 const METER_BARS = 4
@@ -165,7 +165,7 @@ export function MusicControl({ path = '/' }: { path?: string }) {
   useLayoutEffect(() => {
     const el = card.current
     if (!el) return
-    const fit = () => fitMusicCard(el, gridStart)
+    const fit = () => fitMusicCard(el)
     fit()
     void document.fonts?.ready.then(fit)
     addEventListener('resize', fit)
