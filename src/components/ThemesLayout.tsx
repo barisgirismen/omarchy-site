@@ -124,7 +124,10 @@ export function ThemesNav(props: NavProps) {
       suppressHydrationWarning
       className={sideListClass}
     >
-      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-5rem)]" scrollFade>
+      <ScrollArea
+        className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
+        scrollFade
+      >
         <div className="pr-6">
           <NavLinks {...props} />
         </div>
