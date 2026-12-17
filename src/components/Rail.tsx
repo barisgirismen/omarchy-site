@@ -345,6 +345,26 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     [glidePos, offset],
   )
 
+  /** Brings slide `i` (counted as for `glideTo`) into view when it's dimmed,
+   *  the short way: centred, or lined up at the start of the column when it
+   *  peeks in from the left and at its end when it peeks in from the right.
+   *  A slide already wholly in view stays put. */
+  const reveal = useCallback(
+    (i: number) => {
+      const el = scroller.current
+      const pos = i + offset
+      const slide = el?.children[pos] as HTMLElement | undefined
+      if (!el || !slide) return
+      const lit = parseFloat(slide.style.getPropertyValue('--rail-lit') || '1')
+      if (lit >= 1) return
+      if (align === 'center') return glidePos(pos)
+      const pad = parseFloat(getComputedStyle(el).paddingLeft) || 0
+      const fromLeft = slide.offsetLeft < el.scrollLeft + pad
+      glidePos(fromLeft ? pos : pos - perView() + 1)
+    },
+    [align, glidePos, offset, perView],
+  )
+
   const onPointerDown = (e: ReactPointerEvent) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return
     const el = scroller.current
@@ -638,6 +658,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     nearest,
     perView,
     glideTo,
+    reveal,
     /** Spread onto the scrolling element. */
     scrollerProps: {
       onPointerDown,
