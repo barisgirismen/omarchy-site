@@ -411,6 +411,11 @@ function useNavSurface(
 
 export function SiteHeader({ path = '/' }: { path?: string }) {
   const { pathname } = useLocation({ serverPath: path })
+  // The section you're in, by address: a news post is in News, any chapter
+  // in Manual. The links mark it with a line under the label, its own mark
+  // rather than the hover fill, so it reads as "you are here".
+  const here = pathname.endsWith('/') ? pathname : `${pathname}/`
+  const inSection = (to: string) => here.startsWith(to)
   const heroInView = useHeroInView(pathname === '/')
   const [menuOpen, setMenuOpen] = useState(false)
   const installLink = useHashLink('install')
@@ -528,8 +533,13 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 <Link
                   key={link.label}
                   to={link.to}
-                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  activeProps={{ className: 'text-text bg-surface-2' }}
+                  aria-current={inSection(link.to) ? 'page' : undefined}
+                  className={
+                    'px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
+                    (inSection(link.to)
+                      ? 'text-text shadow-[inset_0_-2px_0_var(--color-brand)]'
+                      : 'text-text-secondary')
+                  }
                 >
                   {link.label}
                 </Link>
@@ -648,8 +658,15 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 key={link.label}
                 to={link.to}
                 onClick={() => setMenuOpen(false)}
-                className="py-3 text-[15px] text-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                activeProps={{ className: 'text-text font-medium' }}
+                aria-current={inSection(link.to) ? 'page' : undefined}
+                // Marked by a bar in the menu's left margin, not a bolder
+                // weight, which would reflow the label.
+                className={
+                  'relative py-3 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
+                  (inSection(link.to)
+                    ? 'text-text before:absolute before:inset-y-3 before:-left-4 before:w-[2px] before:bg-brand'
+                    : 'text-text-secondary')
+                }
               >
                 {link.label}
               </Link>
