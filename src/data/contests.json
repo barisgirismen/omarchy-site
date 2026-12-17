@@ -6,6 +6,7 @@
       "short": "Contest #2",
       "season": "Autumn 2026",
       "url": "https://contest.omarchy.org/plugins-2026-autumn",
+      "announcement": "/news/2026/12/the-second-plugin-competition-winners/",
       "pool": 10000,
       "contestants": 100,
       "votes": 575,
@@ -97,6 +98,7 @@
       "short": "Contest #1",
       "season": "Summer 2026",
       "url": "https://contest.omarchy.org/plugins-2026-summer",
+      "announcement": "/news/2026/08/the-first-plugin-competition-winners/",
       "pool": 4000,
       "winners": [
         {
