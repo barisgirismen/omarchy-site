@@ -63,8 +63,8 @@ export const PIXEL_DPR_STYLE = 'pixel-dpr'
  * its 81 columns, rounded to a whole device px. It only grows as the
  * window widens, and holds steady once the slot is capped, so the word
  * never jumps between sizes while a window is resized. Whole, square cells
- * rarely divide the window evenly; what's left over, under a cell, becomes
- * a margin at the left edge, so the last line is the window's right edge
+ * rarely divide the window evenly; what's left over, under a cell, is a
+ * column the window's left edge cuts, so the last line is the window's right edge
  * (see gridStart), and the bottom edge cuts through a row.
  *
  * Given the window's `height` too, a size up to a tenth either way takes
@@ -142,7 +142,7 @@ export function bitmapMask(rows: readonly string[]) {
  *
  * - The cell size comes from fitCell, for the hero's own width, and is
  *   written to the head style, so the header's cells agree. Whatever the
- *   cells don't fill across becomes a margin at the left (see gridStart).
+ *   cells don't fill across is a cut column at the left (see gridStart).
  * - Across, the content column moves onto the lattice that margin
  *   starts: at most half a cell at 1x and 2x, a little more where a CSS px
  *   is several device px (see snap).
@@ -475,9 +475,14 @@ export const navFitScript = `try{(${fitNavToGrid})()}catch(e){}`
 /**
  * Puts the music card (MusicControl) on the hero's grid: five rows tall,
  * its cover five cells square, as many whole cells wide as its text needs,
- * and two cells in from the grid's first line and up from the window's last
- * whole row, so with the page at the top every edge is a grid line. The
- * lattice is the one the field draws (gridStart, --pxc-fit), in device px.
+ * and two cells in from the window's left and bottom edges, so with the
+ * page at the top every edge is a grid line. The lattice is the one the
+ * field draws (gridStart, --pxc-fit), in device px.
+ *
+ * The window's edges cut a column at the left and a row at the bottom. A
+ * cut one at least half a cell wide reads as a cell, so it counts as one
+ * of the two; a thinner sliver doesn't, so two whole cells follow it. That
+ * way the card looks two cells from both edges whatever the window's size.
  * Self-contained, since musicFitScript inlines its source; gridStart comes
  * in as `start` for the same reason.
  */
@@ -505,8 +510,10 @@ export function fitMusicCard(el: HTMLElement, start: typeof gridStart) {
   cover.style.width = `${(5 * cell) / dpr - 1}px`
   const natural = el.getBoundingClientRect().width * dpr
   el.style.width = `${(Math.ceil(natural / cell - 0.01) * cell) / dpr}px`
-  el.style.left = `${(start(across, cell) + 2 * cell) / dpr}px`
-  el.style.bottom = `${((high % cell) + 2 * cell) / dpr}px`
+  // Two cells from each edge, a cut cell of half or more counting as one.
+  const inset = (cut: number) => cut + (cut * 2 >= cell ? 1 : 2) * cell
+  el.style.left = `${inset(start(across, cell)) / dpr}px`
+  el.style.bottom = `${inset(high % cell) / dpr}px`
 }
 
 /**
