@@ -94,7 +94,7 @@ export function MusicMenuControl({
       type="button"
       onClick={() => music.toggle()}
       data-no-stamp
-      className="flex h-[47px] w-full items-center gap-2.5 text-left text-[15px] text-text-secondary touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="flex h-[47px] w-full items-center gap-2.5 text-left text-[15px] text-text-secondary touch-manipulation select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       {on ? (
         <VolumeIcon className="size-5 shrink-0" />
@@ -226,13 +226,15 @@ export function MusicControl({ path = '/' }: { path?: string }) {
       // The whole card turns the sound on and off, not only the cover:
       // a click on the title, the name or the meter is the same press.
       // The cover stays the one button (and the one tab stop); the seek
-      // range along the foot keeps its own clicks.
+      // range along the foot keeps its own clicks. Since it's a control,
+      // its text doesn't select: clicking it on and off quickly would
+      // otherwise pick out the words under the pointer.
       onClick={(event) => {
         const target = event.target as HTMLElement
         if (target.closest('button, input')) return
         music.toggle()
       }}
-      className="group/card pointer-events-auto fixed bottom-5 left-5 z-(--z-dropdown) hidden h-[46px] cursor-pointer items-stretch border border-border-subtle bg-bg/85 transition-colors duration-150 ease-out supports-backdrop-filter:backdrop-blur-sm hover:border-border-strong sm:flex"
+      className="group/card pointer-events-auto fixed bottom-5 left-5 z-(--z-dropdown) hidden h-[46px] cursor-pointer items-stretch select-none border border-border-subtle bg-bg/85 transition-colors duration-150 ease-out supports-backdrop-filter:backdrop-blur-sm hover:border-border-strong sm:flex"
     >
       <button
         type="button"
