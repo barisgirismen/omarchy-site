@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro'
+import PluginsFrame from '@/components/PluginsFrame.astro'
+import { PluginDirectory } from '@/components/plugins/PluginDirectory'
+import { firstPlugins, pluginNav } from '../../astro/plugins-data'
+import { headProps } from '../../astro/head'
+import { pluginsSeo } from '../../astro/page-seo'
+
+// One page for the whole directory: the collection, search, sort and
+// filters are in its address (?category=…&q=…), read in the browser.
+---
+<Base {...headProps(pluginsSeo(), '/plugins/')}>
+  <PluginsFrame active={{ key: 'all', current: true }}>
+    <PluginDirectory client:load nav={pluginNav()} initial={firstPlugins()} />
+  </PluginsFrame>
+</Base>

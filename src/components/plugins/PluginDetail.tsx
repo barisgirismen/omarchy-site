@@ -1,0 +1,469 @@
+import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
+import { ArrowUpRightIcon } from '@/components/icons'
+import { InstallCommand } from '@/components/InstallCommand'
+import {
+  CENTER_COLUMN,
+  OnThisPage,
+  SECTIONS_COLUMN,
+} from '@/components/ManualLayout'
+import { PageHeading } from '@/components/PageHeading'
+import {
+  InstallMark,
+  MetaLine,
+  PluginRow,
+  VerifiedMark,
+} from '@/components/plugins/PluginRow'
+import {
+  announceCollection,
+  categoryLabel,
+  listingHref,
+  listingKey,
+} from '@/components/plugins/PluginsNav'
+import { PluginsPhoneBar } from '@/components/plugins/PluginsPhoneBar'
+import {
+  loadPluginList,
+  loadPluginRecord,
+} from '@/components/plugins/plugin-data'
+import { Skeleton } from '@/components/ui/skeleton'
+import { date, number } from '@/i18n/format'
+import { t } from '@/i18n/site'
+import {
+  BUILT_IN,
+  MARKETPLACE_REPO,
+  categorySlug,
+  imageUrl,
+  similarPlugins,
+  toEntry,
+} from '@/lib/plugin-catalogue'
+import type { PluginEntry, PluginRecord } from '@/lib/plugin-catalogue'
+import type { PluginNav } from '@/astro/plugins-data'
+
+const SECURITY_URL = `${MARKETPLACE_REPO}/blob/main/SECURITY.md`
+
+const STATUS_LABELS: Record<string, string> = {
+  'Manual setup': t('Manual setup'),
+  'Compatibility failed': t('Compatibility failed'),
+  'Status unknown': t('Status unknown'),
+  'Installation unavailable': t('Installation unavailable'),
+}
+
+/** A section's heading, as the manual's prose sets its h2. */
+const H2 =
+  'mt-12 mb-4 text-[1.25rem] font-semibold tracking-[-0.01em] text-text'
+const TEXT = 'text-[15px] leading-relaxed text-pretty text-text-secondary'
+const LINK =
+  'text-text underline decoration-border-strong underline-offset-3 transition-colors duration-150 ease-out hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+
+const day = (value: string) => date('shortDate', new Date(`${value}T00:00:00Z`))
+
+/** The collection a plugin is listed in, as the left column keys it. */
+export const collectionOf = (p: PluginRecord) =>
+  p.builtIn ? BUILT_IN : categorySlug(p.category)
+
+function External({
+  href,
+  className = LINK,
+  children,
+}: {
+  href: string
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className={className}>
+      {children}
+      <span className="sr-only"> {t('(opens in a new tab)')}</span>
+      {/* Joined to the text, so the arrow never wraps onto a line alone. */}
+      <span className="whitespace-nowrap">
+        &#8288;
+        <ArrowUpRightIcon className="ms-1 inline size-3.5 -translate-y-px align-middle text-text-muted rtl:-scale-x-100" />
+      </span>
+    </a>
+  )
+}
+
+/**
+ * A plugin's page: the middle column, and its sections in the right one,
+ * as a manual chapter has them. In order: what it is, how to install it,
+ * what it looks like, the facts, whether it's verified, its tags, plugins
+ * like it, and the security notice. What it says about verifying and
+ * trusting a plugin follows the marketplace, which stays the authority:
+ * this page only reads its catalogue.
+ */
+export function PluginDetail({
+  nav,
+  plugin,
+  similar,
+}: {
+  nav: PluginNav
+  plugin: PluginRecord
+  similar: Array<PluginEntry> | null
+}) {
+  const community = !plugin.builtIn
+  const entry = toEntry(plugin)
+  const image = imageUrl(plugin)
+  const repo = (plugin.source ?? plugin.repo)?.replace(/\/+$/, '')
+  const collection = listingHref(collectionOf(plugin))
+  const installHeading = plugin.builtIn ? t('Turn it on') : t('Install')
+  const headings = [
+    { id: 'install', text: installHeading, level: 2 },
+    { id: 'details', text: t('Details'), level: 2 },
+    { id: 'verification', text: t('Verification'), level: 2 },
+    ...(plugin.tags?.length ? [{ id: 'tags', text: t('Tags'), level: 2 }] : []),
+    ...(similar?.length
+      ? [{ id: 'similar', text: t('Similar plugins'), level: 2 }]
+      : []),
+    ...(community
+      ? [{ id: 'security', text: t('Security notice'), level: 2 }]
+      : []),
+  ]
+
+  return (
+    <>
+      <div className={`${CENTER_COLUMN} plugin-page`}>
+        <PluginsPhoneBar
+          nav={nav}
+          active={{ key: listingKey(collectionOf(plugin)), current: false }}
+        />
+        <PageHeading title={t('Plugins')} as="p" />
+        <article>
+          <h1 className="text-3xl font-semibold tracking-tight text-balance text-text">
+            {plugin.name}
+          </h1>
+          <MetaLine className="mt-3 text-[12px]">
+            <span>
+              {t('by')} {entry.author ?? t('an unknown author')}
+            </span>
+            {entry.verified ? <VerifiedMark /> : null}
+            {entry.installable ? <InstallMark /> : null}
+          </MetaLine>
+          {plugin.description ? (
+            <p className={`mt-4 ${TEXT}`}>{plugin.description}</p>
+          ) : null}
+
+          <h2 id="install" className={H2}>
+            {installHeading}
+          </h2>
+          <Install plugin={plugin} />
+
+          {image ? (
+            <img
+              src={image}
+              alt={`${plugin.name}: ${t('preview')}`}
+              width={plugin.imageW ?? 1600}
+              height={plugin.imageH ?? 900}
+              decoding="async"
+              className="img-outlined mt-8 h-auto max-h-[30rem] w-full bg-bg-deep object-contain"
+            />
+          ) : null}
+
+          <h2 id="details" className={H2}>
+            {t('Details')}
+          </h2>
+          <dl className="grid grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] border-t border-border-subtle text-[14px]">
+            <Fact term={t('Category')}>
+              <a href={collection} className={LINK}>
+                {plugin.builtIn
+                  ? t('Built into Omarchy')
+                  : categoryLabel(plugin.category)}
+              </a>
+            </Fact>
+            {plugin.kind ? <Fact term={t('Kind')}>{plugin.kind}</Fact> : null}
+            {plugin.version ? (
+              <Fact term={t('Version')} mono>
+                {plugin.version}
+              </Fact>
+            ) : null}
+            <Fact term={t('License')}>
+              {plugin.license ?? t('See the repository')}
+            </Fact>
+            {plugin.stars ? (
+              <Fact term={t('Stars')} mono>
+                {number(plugin.stars)}
+              </Fact>
+            ) : null}
+            {plugin.updatedAt ? (
+              <Fact term={t('Last updated')}>{day(plugin.updatedAt)}</Fact>
+            ) : null}
+            {repo ? (
+              <Fact term={t('Repository')}>
+                <External href={repo}>
+                  {repo.replace(/^https:\/\/github\.com\//, '')}
+                </External>
+              </Fact>
+            ) : null}
+          </dl>
+
+          <h2 id="verification" className={H2}>
+            {t('Verification')}
+          </h2>
+          <p className={TEXT}>
+            <Verification plugin={plugin} repo={repo ?? ''} />
+          </p>
+
+          {plugin.tags?.length ? (
+            <>
+              <h2 id="tags" className={H2}>
+                {t('Tags')}
+              </h2>
+              <ul className="flex flex-wrap gap-2">
+                {plugin.tags.map((tag) => (
+                  <li key={tag}>
+                    <a
+                      href={`${collection}&tag=${encodeURIComponent(tag)}`}
+                      className="flex min-h-8 items-center border border-border-subtle px-2.5 font-mono text-[12px] text-text-secondary transition-colors duration-150 ease-out hover:border-border-strong hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11"
+                    >
+                      {tag}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+
+          {similar?.length ? (
+            <section aria-labelledby="similar">
+              <h2 id="similar" className={H2}>
+                {t('Similar plugins')}
+              </h2>
+              <ul className="divide-y divide-border-subtle border-y border-border-subtle">
+                {similar.map((p) => (
+                  <li key={p.id}>
+                    <PluginRow plugin={p} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {community ? (
+            <section
+              aria-labelledby="security"
+              className="mt-12 border border-l-2 border-border-strong border-l-tn-orange bg-surface px-5 py-4"
+            >
+              <h2
+                id="security"
+                className="font-mono text-[12px] font-medium tracking-[0.12em] text-text uppercase"
+              >
+                {t('Security notice')}
+              </h2>
+              <p className="mt-2 text-[14px] leading-relaxed text-pretty text-text-secondary">
+                {t(
+                  'Plugins run as you, unsandboxed, and the marketplace’s checks are not a security audit. The install command fetches the repository as it is now, not the verified commit, so read the source before you install.',
+                )}{' '}
+                <External href={SECURITY_URL}>
+                  {t('The marketplace’s security policy')}
+                </External>
+              </p>
+            </section>
+          ) : null}
+        </article>
+      </div>
+      <OnThisPage headings={headings} />
+    </>
+  )
+}
+
+function Fact({
+  term,
+  mono,
+  children,
+}: {
+  term: string
+  mono?: boolean
+  children: ReactNode
+}) {
+  return (
+    <div className="col-span-2 grid grid-cols-subgrid border-b border-border-subtle py-2.5">
+      <dt className="pe-6 font-mono text-[12px] leading-6 text-text-muted">
+        {term}
+      </dt>
+      <dd
+        className={`min-w-0 leading-6 break-words text-text ${mono ? 'font-mono text-[13px] tabular-nums' : ''}`}
+      >
+        {children}
+      </dd>
+    </div>
+  )
+}
+
+/** The command that installs it, with a copy button, or why there's none. */
+function Install({ plugin }: { plugin: PluginRecord }) {
+  if (plugin.command)
+    return (
+      <>
+        <InstallCommand command={plugin.command} />
+        <p className="mt-3 text-[14px] leading-relaxed text-pretty text-text-secondary">
+          {plugin.builtIn
+            ? t(
+                'It comes with Omarchy, so there’s nothing to download: the command turns it on.',
+              )
+            : (plugin.note ??
+              t(
+                'Omarchy clones the repository, checks the plugin on your machine, and only then installs and turns it on.',
+              ))}
+        </p>
+      </>
+    )
+  return (
+    <div className="border border-border-subtle bg-surface px-5 py-4">
+      <p className="font-mono text-[12px] text-text">
+        {(plugin.status && STATUS_LABELS[plugin.status]) ??
+          t('No one-command install')}
+      </p>
+      <p className="mt-2 text-[14px] leading-relaxed text-pretty text-text-secondary">
+        {plugin.note || t('See the repository for how to install it by hand.')}
+      </p>
+    </div>
+  )
+}
+
+/** What the marketplace has verified, in one sentence, and at which commit. */
+function Verification({
+  plugin,
+  repo,
+}: {
+  plugin: PluginRecord
+  repo: string
+}) {
+  if (plugin.builtIn)
+    return (
+      <>
+        {t(
+          'It’s part of Omarchy and ships with it, so the marketplace doesn’t verify it on its own.',
+        )}
+      </>
+    )
+  if (plugin.suite)
+    return (
+      <>
+        {t(
+          'Not verified: suites, which bring their own installer, are outside the marketplace’s verification.',
+        )}
+      </>
+    )
+  if (!plugin.listingCommit) return <>{t('Not verified.')}</>
+  const commit = (
+    <External href={`${repo}/commit/${plugin.listingCommit}`}>
+      <code className="font-mono text-[13px]">
+        {plugin.listingCommit.slice(0, 7)}
+      </code>
+    </External>
+  )
+  if (plugin.snapshotVerified)
+    return plugin.updateUnverified ? (
+      <>
+        {t('Verified at commit')} {commit}
+        {t(
+          '; what’s been pushed since then hasn’t been, and that’s what the install command fetches.',
+        )}
+      </>
+    ) : (
+      <>
+        {t('Verified at commit')} {commit}
+        {t(', the commit it’s listed at.')}
+      </>
+    )
+  return (
+    <>
+      {t('Not verified. The marketplace listed it at commit')} {commit}
+      {t(
+        ' after checking it works with Omarchy, but hasn’t verified that commit.',
+      )}
+    </>
+  )
+}
+
+/**
+ * The page for a plugin without one of its own in the build: one address,
+ * /plugins/view/?id=…, that reads the plugin's shard of the catalogue and
+ * renders its page here. The build renders this frame, with the plugin's
+ * place held, so the page around it is up before the plugin arrives.
+ */
+export function PluginDetailView({ nav }: { nav: PluginNav }) {
+  const [state, setState] = useState<
+    | { kind: 'loading' }
+    | { kind: 'missing' }
+    | { kind: 'failed' }
+    | {
+        kind: 'ready'
+        plugin: PluginRecord
+        similar: Array<PluginEntry> | null
+      }
+  >({ kind: 'loading' })
+
+  useEffect(() => {
+    let live = true
+    const id = new URLSearchParams(location.search).get('id') ?? ''
+    loadPluginRecord(id).then(
+      (plugin) => {
+        if (!live) return
+        if (!plugin) return setState({ kind: 'missing' })
+        document.title = `${plugin.name} - ${t('Omarchy plugins')}`
+        announceCollection(listingKey(collectionOf(plugin)))
+        setState({ kind: 'ready', plugin, similar: null })
+        // Plugins like it come from the directory's list, loaded after.
+        loadPluginList().then(
+          (all) =>
+            live &&
+            setState({
+              kind: 'ready',
+              plugin,
+              similar: similarPlugins(toEntry(plugin), all),
+            }),
+          () => {},
+        )
+      },
+      () => live && setState({ kind: 'failed' }),
+    )
+    return () => {
+      live = false
+    }
+  }, [])
+
+  if (state.kind === 'ready')
+    return (
+      <PluginDetail nav={nav} plugin={state.plugin} similar={state.similar} />
+    )
+
+  return (
+    <>
+      <div className={CENTER_COLUMN}>
+        <PluginsPhoneBar nav={nav} active={null} />
+        <PageHeading title={t('Plugins')} as="p" />
+        {state.kind === 'loading' ? (
+          <div aria-busy="true" aria-label={t('Loading the plugin…')}>
+            <Skeleton className="h-9 w-1/2" />
+            <Skeleton className="mt-4 h-4 w-1/3" />
+            <Skeleton className="mt-5 h-4 w-full" />
+            <Skeleton className="mt-12 h-6 w-24" />
+            <Skeleton className="mt-4 h-12 w-full" />
+          </div>
+        ) : (
+          <div className="py-8 text-center">
+            <h1 className="text-2xl font-semibold tracking-tight text-text">
+              {state.kind === 'missing'
+                ? t('This plugin isn’t in the directory')
+                : t('The plugin didn’t load')}
+            </h1>
+            <p className={`mx-auto mt-3 max-w-md ${TEXT}`}>
+              {state.kind === 'missing'
+                ? t(
+                    'Its address may be mistyped, or the marketplace may have taken it down. Search the directory for it instead.',
+                  )
+                : t('Check your connection, then reload the page.')}
+            </p>
+            <a
+              href="/plugins/"
+              className={`mt-6 inline-flex font-mono text-[13px] ${LINK}`}
+            >
+              {t('All plugins')}
+            </a>
+          </div>
+        )}
+      </div>
+      <div aria-hidden="true" className={SECTIONS_COLUMN} />
+    </>
+  )
+}

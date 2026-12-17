@@ -1,4 +1,5 @@
 import { assetId } from './lib/asset-id.mjs'
+import { FEATURED_PLUGIN_IDS } from '../src/lib/featured-plugins.ts'
 
 /**
  * The files omarchy.org serves that the app does not render: the parts of
@@ -29,9 +30,6 @@ export const WHOLE = [
 export const ASSETS_ONLY = ['news', 'manual', 'omakub', 'brand']
 
 /** Static redirect pages for supported alternate URLs. */
-/** The standalone plugin directory. */
-export const PLUGINS_SITE = 'https://plugins.omarchy.org'
-
 export const REDIRECTS = {
   '/mac/setup/':
     'https://raw.githubusercontent.com/omarchy-mac/omarchy-mac/quattro/bin/omarchy-mac-setup',
@@ -50,19 +48,28 @@ export function isPassthrough(pathname) {
   )
 }
 
-/** The same redirects in development and in the assembled static site. */
+/**
+ * The same redirects in development and in the assembled static site.
+ *
+ * Every plugin used to have /plugins/<id>/. The built-in plugins and the
+ * homepage's still do, built as pages; the rest are shown at
+ * /plugins/view/?id=<id>, rendered in the browser, and their old addresses
+ * redirect there (src/lib/plugin-catalogue.ts, hasStaticPage). The old
+ * explore map and development tutorial aren't part of the site; their
+ * addresses go to the directory.
+ */
 export function createRedirects(plugins) {
   return {
     ...REDIRECTS,
-    '/plugins/': `${PLUGINS_SITE}/`,
-    '/plugins/explore/': `${PLUGINS_SITE}/explore.html`,
-    '/plugins/develop/': `${PLUGINS_SITE}/develop.html`,
-    '/plugins/publish/': `${PLUGINS_SITE}/publish.html`,
+    '/plugins/explore/': '/plugins/',
+    '/plugins/develop/': '/plugins/',
     ...Object.fromEntries(
-      plugins.map((p) => [
-        `/plugins/${assetId(p.id)}/`,
-        `${PLUGINS_SITE}/plugin.html?id=${encodeURIComponent(p.id)}`,
-      ]),
+      plugins
+        .filter((p) => !p.builtIn && !FEATURED_PLUGIN_IDS.includes(p.id))
+        .map((p) => [
+          `/plugins/${assetId(p.id)}/`,
+          `/plugins/view/?id=${encodeURIComponent(p.id)}`,
+        ]),
     ),
   }
 }

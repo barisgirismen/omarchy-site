@@ -1162,11 +1162,26 @@ h6 {
 /* A section you jump to lands with its title's cap height level with the
    first lines of the manual's side columns, which stick 2rem under the bar.
    An h3's line box is shorter than an h2's, so it lands 2px lower. */
-.manual-chapter [id] {
+.manual-chapter [id],
+.plugin-page [id] {
   scroll-margin-top: calc(var(--nav-h) + 2rem);
 }
 .manual-chapter h3[id] {
   scroll-margin-top: calc(var(--nav-h) + 2rem + 0.125rem);
+}
+
+/* Below lg a plugin page's listings bar is the first thing in its main and
+   sits flush under the navbar, as the manual's chapter bar does (#63): main
+   gives up its top padding to it, and the bar's own bottom margin is the
+   gap News and Themes leave above their wordmark. A section you jump to
+   lands clear of the bar too. */
+@media (width < 64rem) {
+  main:has([data-plugins-bar]) {
+    padding-top: 0;
+  }
+  .plugin-page [id] {
+    scroll-margin-top: calc(var(--nav-h) + 3.5rem + 1.5rem);
+  }
 }
 
 /* Theme switches must not animate: every color would tween independently */
