@@ -7,7 +7,6 @@
  * the manual keeps its chapters, and marks the page it's on.
  */
 import { PluginsNav } from '@/components/plugins/PluginsNav'
-import { COLUMNS_GRID } from '@/components/ManualLayout'
 import { pluginNav } from '@/astro/plugins-data'
 
 interface Props {
@@ -17,7 +16,9 @@ interface Props {
 const { active } = Astro.props
 ---
 <main class="px-4 py-8 sm:px-6 lg:px-[var(--nav-split-right,1.5rem)]">
-  <div class={COLUMNS_GRID}>
+  <div
+    class="grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,var(--measure))_minmax(16rem,1fr)]"
+  >
     <PluginsNav
       client:load
       transition:persist="plugins-nav"

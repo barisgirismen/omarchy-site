@@ -14,22 +14,22 @@ export function chapterLink(slug: string) {
     : ({ to: '/manual/$slug/', params: { slug } } as const)
 }
 
-/**
- * The manual's columns, which the plugin pages share (PluginsFrame.astro):
- * the grid, the list at the left edge, the middle column and the sections
- * column at the right edge. ManualFrame.astro explains how they line up.
- */
-export const COLUMNS_GRID =
-  'grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,var(--measure))_minmax(16rem,1fr)]'
-export const SIDE_COLUMN =
-  'hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block min-[100rem]:fixed min-[100rem]:left-[calc(var(--nav-split-left,2rem)-0.5rem)] min-[100rem]:ml-0'
-export const CENTER_COLUMN =
-  'min-w-0 lg:col-start-2 lg:mx-auto lg:w-full lg:max-w-(--measure)'
-export const SECTIONS_COLUMN =
-  'sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block min-[100rem]:fixed min-[100rem]:right-[var(--nav-split-right,1.5rem)]'
-
 const chapterPath = (slug: string) =>
   slug === 'index' ? '/manual/' : `/manual/${slug}/`
+
+/** The left column's place in the grid, and its links; the theme
+ *  directory lists its collections the same way (ThemesLayout.tsx). */
+export const sideListClass =
+  'hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block min-[100rem]:fixed min-[100rem]:left-[calc(var(--nav-split-left,2rem)-0.5rem)] min-[100rem]:ml-0'
+export const sideLinkClass =
+  'block truncate px-2 py-1.5 text-[13px] leading-snug text-text-secondary transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+export const sideLinkActiveClass = 'bg-surface-2 text-text font-medium'
+/** The right column's place in the grid. */
+export const sectionsClass =
+  'sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block min-[100rem]:fixed min-[100rem]:right-[var(--nav-split-right,1.5rem)]'
+/** The chapter column, between the two. */
+export const centerClass =
+  'min-w-0 lg:col-start-2 lg:mx-auto lg:w-full lg:max-w-(--measure)'
 
 /**
  * The manual's sticky chapter list, the left column on desktop. On windows
@@ -52,7 +52,7 @@ export function ManualToc({
   activePath: string
 }) {
   return (
-    <nav aria-label="Manual chapters" data-manual-toc className={SIDE_COLUMN}>
+    <nav aria-label="Manual chapters" data-manual-toc className={sideListClass}>
       {/* The scroll viewport needs a definite height to constrain its contents. */}
       <ScrollArea className="h-[calc(100dvh-var(--nav-h)-5rem)]" scrollFade>
         <ol className="flex flex-col pr-6">
@@ -60,10 +60,8 @@ export function ManualToc({
             <li key={entry.slug}>
               <Link
                 {...chapterLink(entry.slug)}
-                className="block truncate px-2 py-1.5 text-[13px] leading-snug text-text-secondary transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                activeProps={{
-                  className: 'bg-surface-2 text-text font-medium',
-                }}
+                className={sideLinkClass}
+                activeProps={{ className: sideLinkActiveClass }}
                 activeOptions={{ exact: true }}
                 aria-current={
                   chapterPath(entry.slug) === activePath ? 'page' : undefined
@@ -80,22 +78,21 @@ export function ManualToc({
   )
 }
 
-/** A row in the phone's section picker, and the row of the page you're on. */
-export const PHONE_PICKER_LINK =
+export const phoneLinkClass =
   'block px-2 py-1.5 text-[13px] text-text-secondary'
-export const PHONE_PICKER_CURRENT = 'text-text font-medium'
+export const phoneLinkActiveClass = 'text-text font-medium'
 
 /**
- * The manual's chapter list on a phone, where the left column has no room:
- * a box above the chapter that opens on the list. The plugin pages list
- * their collections in it too, so the two change together.
+ * The left column on a phone or tablet: folded up above the page, under a
+ * label, and open to a short scrolling list. The manual's chapters, and
+ * the theme directory's collections (ThemesLayout.tsx), so both change
+ * together. Its children are the list's items.
  */
-export function PhoneSectionPicker({
+export function PhoneSectionNav({
   label,
   children,
 }: {
-  label: string
-  /** The list's rows: <li>s, each with a PHONE_PICKER_LINK. */
+  label: ReactNode
   children: ReactNode
 }) {
   return (
@@ -107,34 +104,6 @@ export function PhoneSectionPicker({
         {children}
       </ol>
     </details>
-  )
-}
-
-/**
- * A section's heading as a manual chapter renders it (data.ts folds the
- * chapter's own "#" links into it): the title is a link to the section,
- * with a "#" that shows on hover. It takes the manual's styles inside a
- * .prose block.
- */
-export function ManualHeading({
-  id,
-  level = 2,
-  children,
-}: {
-  id: string
-  level?: 2 | 3
-  children: ReactNode
-}) {
-  const Heading = level === 3 ? 'h3' : 'h2'
-  return (
-    <Heading id={id}>
-      <a className="manual__heading-link" href={`#${id}`}>
-        {children}
-        <span className="manual__hash" aria-hidden="true">
-          #
-        </span>
-      </a>
-    </Heading>
   )
 }
 
@@ -155,21 +124,21 @@ export function ManualContent({
     <>
       {/* The side columns can be fixed, out of the grid, so the chapter
           keeps its own column by name. */}
-      <div className={CENTER_COLUMN}>
-        <PhoneSectionPicker label="Chapters">
+      <div className={centerClass}>
+        <PhoneSectionNav label="Chapters">
           {toc.map((entry) => (
             <li key={entry.slug}>
               <Link
                 {...chapterLink(entry.slug)}
-                className={PHONE_PICKER_LINK}
-                activeProps={{ className: PHONE_PICKER_CURRENT }}
+                className={phoneLinkClass}
+                activeProps={{ className: phoneLinkActiveClass }}
                 activeOptions={{ exact: true }}
               >
                 {entry.title}
               </Link>
             </li>
           ))}
-        </PhoneSectionPicker>
+        </PhoneSectionNav>
 
         {children}
       </div>
@@ -187,11 +156,7 @@ export function ManualContent({
  * two sections leave the column empty, so the chapter stays centred. Fixed
  * to the window from 100rem, like the chapter list.
  */
-export function OnThisPage({
-  headings,
-}: {
-  headings: Array<{ id: string; text: string; level: number }>
-}) {
+export function OnThisPage({ headings }: { headings: Headings }) {
   const [active, setActive] = useState<string | null>(null)
   const list = useRef<HTMLOListElement>(null)
   // A clicked section stays marked after the jump, even when the page can't
@@ -276,7 +241,7 @@ export function OnThisPage({
     <nav
       aria-labelledby="on-this-page"
       data-manual-sections
-      className={SECTIONS_COLUMN}
+      className={sectionsClass}
     >
       <p
         id="on-this-page"
@@ -337,4 +302,34 @@ function jumpToNextAnchor() {
   const root = document.documentElement
   root.style.scrollBehavior = 'auto'
   requestAnimationFrame(() => root.style.removeProperty('scroll-behavior'))
+}
+
+// ------------------------------------------------- the plugin pages' headings
+
+/**
+ * A section's heading as a manual chapter renders it (data.ts folds the
+ * chapter's own "#" links into it): the title is a link to the section,
+ * with a "#" that shows on hover. It takes the manual's styles inside a
+ * .prose block. The plugin pages set their sections with it.
+ */
+export function ManualHeading({
+  id,
+  level = 2,
+  children,
+}: {
+  id: string
+  level?: 2 | 3
+  children: ReactNode
+}) {
+  const Heading = level === 3 ? 'h3' : 'h2'
+  return (
+    <Heading id={id}>
+      <a className="manual__heading-link" href={`#${id}`}>
+        {children}
+        <span className="manual__hash" aria-hidden="true">
+          #
+        </span>
+      </a>
+    </Heading>
+  )
 }

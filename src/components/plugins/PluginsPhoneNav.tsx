@@ -1,7 +1,7 @@
 import {
-  PHONE_PICKER_CURRENT,
-  PHONE_PICKER_LINK,
-  PhoneSectionPicker,
+  phoneLinkActiveClass,
+  phoneLinkClass,
+  PhoneSectionNav,
 } from '@/components/ManualLayout'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
@@ -30,7 +30,7 @@ export function PluginsPhoneNav({
   const items = navItems(nav)
   const current = items.find((item) => item.key === marked?.key)
   return (
-    <PhoneSectionPicker label={current?.label ?? t('Plugins')}>
+    <PhoneSectionNav label={current?.label ?? t('Plugins')}>
       {items.map((item) => {
         const on = marked?.key === item.key
         return (
@@ -53,9 +53,9 @@ export function PluginsPhoneNav({
                     ?.removeAttribute('open')
               }}
               className={cn(
-                PHONE_PICKER_LINK,
+                phoneLinkClass,
                 'flex items-baseline gap-3',
-                on && PHONE_PICKER_CURRENT,
+                on && phoneLinkActiveClass,
               )}
             >
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
@@ -68,6 +68,6 @@ export function PluginsPhoneNav({
           </li>
         )
       })}
-    </PhoneSectionPicker>
+    </PhoneSectionNav>
   )
 }
