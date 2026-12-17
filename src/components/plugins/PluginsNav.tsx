@@ -164,7 +164,10 @@ export function PluginsNav({
   const marked = useActiveItem(active)
   return (
     <nav aria-label={t('Plugins')} data-manual-toc className={sideListClass}>
-      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-5rem)]" scrollFade>
+      <ScrollArea
+        className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
+        scrollFade
+      >
         <ul className="flex flex-col pr-6">
           {navItems(nav).map((item) => {
             const on = marked?.key === item.key
