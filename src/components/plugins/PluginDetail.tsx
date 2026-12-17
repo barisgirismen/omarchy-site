@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowUpRightIcon } from '@/components/icons'
+import { ArrowUpRightIcon, VerifiedIcon } from '@/components/icons'
 import { InstallCommand } from '@/components/InstallCommand'
 import {
   centerClass,
   ManualHeading,
   OnThisPage,
+  SideFact,
+  SideFacts,
   sectionsClass,
 } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
@@ -13,6 +15,7 @@ import {
   InstallMark,
   MetaLine,
   PluginRow,
+  STATS,
   VerifiedMark,
 } from '@/components/plugins/PluginRow'
 import {
@@ -117,12 +120,10 @@ export function PluginDetail({
   const installHeading = plugin.builtIn ? t('Turn it on') : t('Install')
   const owner = ownerOf(plugin)
   const hasStats = Boolean(plugin.views || plugin.copies || plugin.hearts)
+  // The right column lists the page's sections, then the metadata and the
+  // counts themselves, so those two aren't among the sections it lists.
   const headings = [
     { id: 'install', text: installHeading, level: 2 as const },
-    { id: 'metadata', text: t('Metadata'), level: 2 as const },
-    ...(hasStats
-      ? [{ id: 'statistics', text: t('Statistics'), level: 2 as const }]
-      : []),
     ...(plugin.tags?.length
       ? [{ id: 'tags', text: t('Tags'), level: 2 as const }]
       : []),
@@ -171,81 +172,84 @@ export function PluginDetail({
             />
           ) : null}
 
-          <Heading id="metadata">{t('Metadata')}</Heading>
-          <dl className="grid grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] border-t border-border-subtle text-[14px]">
-            <Fact term={t('Availability')}>{availability(plugin)}</Fact>
-            <Fact term={t('Verification')}>
-              <Verification plugin={plugin} repo={repo ?? ''} />
-            </Fact>
-            <Fact term={t('Version')} mono>
-              {plugin.version ?? t('Not given')}
-            </Fact>
-            <Fact term={t('License')}>
-              {plugin.license ?? t('See the repository')}
-            </Fact>
-            <Fact term={t('Owner')}>
-              {owner ? (
-                <External href={owner.href}>{owner.name}</External>
-              ) : (
-                (entry.author ?? t('Unknown'))
-              )}
-            </Fact>
-            <Fact term={t('Category')}>
-              <a href={collection} className={LINK}>
-                {plugin.builtIn
-                  ? t('Built into Omarchy')
-                  : categoryLabel(plugin.category)}
-              </a>
-            </Fact>
-            {plugin.kind ? <Fact term={t('Kind')}>{plugin.kind}</Fact> : null}
-            {plugin.stars ? (
-              <Fact term={t('Stars')} mono>
-                {number(plugin.stars)}
+          {/* On a wide screen these are in the right column instead. */}
+          <div className="xl:hidden">
+            <Heading id="metadata">{t('Metadata')}</Heading>
+            <dl className="grid grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] border-t border-border-subtle text-[14px]">
+              <Fact term={t('Availability')}>{availability(plugin)}</Fact>
+              <Fact term={t('Verification')}>
+                <Verification plugin={plugin} repo={repo ?? ''} />
               </Fact>
-            ) : null}
-            {plugin.updatedAt ? (
-              <Fact term={t('Last updated')}>{day(plugin.updatedAt)}</Fact>
-            ) : null}
-            {repo && source ? (
-              <Fact term={t('Repository')}>
-                <External href={source}>
-                  {repo.replace(/^https:\/\/github\.com\//, '')}
-                </External>
+              <Fact term={t('Version')} mono>
+                {plugin.version ?? t('Not given')}
               </Fact>
-            ) : null}
-          </dl>
-
-          {hasStats ? (
-            <>
-              <Heading id="statistics">{t('Statistics')}</Heading>
-              <dl className="grid grid-cols-3 border-y border-border-subtle">
-                {(
-                  [
-                    [t('Views'), plugin.views],
-                    [t('Copies'), plugin.copies],
-                    [t('Hearts'), plugin.hearts],
-                  ] as const
-                ).map(([term, value]) => (
-                  <div
-                    key={term}
-                    className="flex flex-col gap-1 border-border-subtle py-3 not-first:border-s not-first:ps-4"
-                  >
-                    <dt className="font-mono text-[12px] text-text-muted">
-                      {term}
-                    </dt>
-                    <dd className="font-mono text-[15px] text-text tabular-nums">
-                      {number(value ?? 0)}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-3 text-[13px] leading-relaxed text-pretty text-text-muted">
-                {t(
-                  'The marketplace’s anonymous counts of views of the plugin’s page, copies of its command and hearts, on its own site: not downloads, installs or votes.',
+              <Fact term={t('License')}>
+                {plugin.license ?? t('See the repository')}
+              </Fact>
+              <Fact term={t('Owner')}>
+                {owner ? (
+                  <External href={owner.href}>{owner.name}</External>
+                ) : (
+                  (entry.author ?? t('Unknown'))
                 )}
-              </p>
-            </>
-          ) : null}
+              </Fact>
+              <Fact term={t('Category')}>
+                <a href={collection} className={LINK}>
+                  {plugin.builtIn
+                    ? t('Built into Omarchy')
+                    : categoryLabel(plugin.category)}
+                </a>
+              </Fact>
+              {plugin.kind ? <Fact term={t('Kind')}>{plugin.kind}</Fact> : null}
+              {plugin.stars ? (
+                <Fact term={t('Stars')} mono>
+                  {number(plugin.stars)}
+                </Fact>
+              ) : null}
+              {plugin.updatedAt ? (
+                <Fact term={t('Last updated')}>{day(plugin.updatedAt)}</Fact>
+              ) : null}
+              {repo && source ? (
+                <Fact term={t('Repository')}>
+                  <External href={source}>
+                    {repo.replace(/^https:\/\/github\.com\//, '')}
+                  </External>
+                </Fact>
+              ) : null}
+            </dl>
+
+            {hasStats ? (
+              <>
+                <Heading id="statistics">{t('Statistics')}</Heading>
+                <dl className="grid grid-cols-3 border-y border-border-subtle">
+                  {(
+                    [
+                      [t('Views'), plugin.views],
+                      [t('Copies'), plugin.copies],
+                      [t('Hearts'), plugin.hearts],
+                    ] as const
+                  ).map(([term, value]) => (
+                    <div
+                      key={term}
+                      className="flex flex-col gap-1 border-border-subtle py-3 not-first:border-s not-first:ps-4"
+                    >
+                      <dt className="font-mono text-[12px] text-text-muted">
+                        {term}
+                      </dt>
+                      <dd className="font-mono text-[15px] text-text tabular-nums">
+                        {number(value ?? 0)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-3 text-[13px] leading-relaxed text-pretty text-text-muted">
+                  {t(
+                    'The marketplace’s anonymous counts of views of the plugin’s page, copies of its command and hearts, on its own site: not downloads, installs or votes.',
+                  )}
+                </p>
+              </>
+            ) : null}
+          </div>
 
           {plugin.tags?.length ? (
             <>
@@ -293,8 +297,114 @@ export function PluginDetail({
           ) : null}
         </article>
       </div>
-      <OnThisPage headings={headings} />
+      <OnThisPage headings={headings}>
+        <SideFacts label={t('Metadata')}>
+          <SideFact term={t('Version')} mono>
+            {plugin.version ?? '–'}
+          </SideFact>
+          <SideFact term={t('Verification')}>
+            <ShortVerification plugin={plugin} repo={repo ?? ''} />
+          </SideFact>
+          <SideFact term={t('Availability')}>
+            {shortAvailability(plugin)}
+          </SideFact>
+          <SideFact term={t('License')}>{plugin.license ?? '–'}</SideFact>
+          <SideFact term={t('Owner')}>
+            {owner ? (
+              <External href={owner.href}>{owner.name}</External>
+            ) : (
+              (entry.author ?? '–')
+            )}
+          </SideFact>
+          <SideFact term={t('Category')}>
+            <a href={collection} className={LINK}>
+              {plugin.builtIn
+                ? t('Built into Omarchy')
+                : categoryLabel(plugin.category)}
+            </a>
+          </SideFact>
+          {plugin.stars ? (
+            <SideFact term={t('Stars')} mono>
+              {number(plugin.stars)}
+            </SideFact>
+          ) : null}
+          {plugin.updatedAt ? (
+            <SideFact term={t('Last updated')}>
+              {day(plugin.updatedAt)}
+            </SideFact>
+          ) : null}
+          {repo && source ? (
+            <SideFact term={t('Source')}>
+              <External href={source}>{t('GitHub')}</External>
+            </SideFact>
+          ) : null}
+        </SideFacts>
+        {hasStats ? (
+          <SideFacts label={t('Statistics')}>
+            {STATS.map(([key, label, Icon]) => (
+              <SideFact
+                key={key}
+                mono
+                term={
+                  <>
+                    <Icon className="size-3.5 shrink-0" />
+                    {label}
+                  </>
+                }
+              >
+                {number(plugin[key] ?? 0)}
+              </SideFact>
+            ))}
+            <p className="mt-2 pr-2 pl-3 text-[12px] leading-relaxed text-pretty text-text-muted">
+              {t(
+                'Anonymous counts from the marketplace’s own site: not downloads, installs or votes.',
+              )}
+            </p>
+          </SideFacts>
+        ) : null}
+      </OnThisPage>
     </>
+  )
+}
+
+/** Whether it installs with one command, in a word or two, for the right
+ *  column. */
+function shortAvailability(plugin: PluginRecord) {
+  if (plugin.builtIn) return t('Built in')
+  if (plugin.command) return t('One command')
+  return (plugin.status && STATUS_LABELS[plugin.status]) ?? t('Manual setup')
+}
+
+/** Verification, short, for the right column: whether it's verified, and
+ *  at which commit. The page below xl says it in full (Verification). */
+function ShortVerification({
+  plugin,
+  repo,
+}: {
+  plugin: PluginRecord
+  repo: string
+}) {
+  if (plugin.builtIn) return <>{t('Ships with Omarchy')}</>
+  if (plugin.suite || !plugin.listingCommit) return <>{t('Not verified')}</>
+  const commit = (
+    <External href={`${repo}/commit/${plugin.listingCommit}`}>
+      <code className="font-mono text-[12px]">
+        {plugin.listingCommit.slice(0, 7)}
+      </code>
+    </External>
+  )
+  if (!plugin.snapshotVerified) return <>{t('Not verified')}</>
+  return (
+    <span className="inline-flex flex-wrap items-baseline justify-end gap-x-1.5">
+      <span className="inline-flex items-center gap-1 text-brand">
+        <VerifiedIcon className="size-3.5 shrink-0 self-center" />
+        {t('Verified')}
+      </span>
+      {commit}
+      {plugin.updateUnverified ? (
+        <span className="text-text-muted">{t('not since')}</span>
+      ) : null}
+    </span>
   )
 }
 

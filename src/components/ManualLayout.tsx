@@ -159,9 +159,17 @@ export function ManualContent({
  * page can't scroll further. Clicking a section jumps straight to it, its
  * title level with the side columns' first lines. Chapters with fewer than
  * two sections leave the column empty, so the chapter stays centred. Fixed
- * to the window from 100rem, like the chapter list.
+ * to the window from 100rem, like the chapter list. A plugin's or theme's
+ * page puts its facts under the sections (children), and the column then
+ * scrolls as a whole, as the left one does.
  */
-export function OnThisPage({ headings }: { headings: Headings }) {
+export function OnThisPage({
+  headings,
+  children,
+}: {
+  headings: Headings
+  children?: ReactNode
+}) {
   const [active, setActive] = useState<string | null>(null)
   const list = useRef<HTMLOListElement>(null)
   // A clicked section stays marked after the jump, even when the page can't
@@ -240,7 +248,75 @@ export function OnThisPage({ headings }: { headings: Headings }) {
     )
   }, [active])
 
-  if (headings.length < 2) return null
+  const listed = headings.length >= 2
+  if (!listed && !children) return null
+
+  const label = (
+    <p
+      id="on-this-page"
+      className="mb-2 py-1.5 pl-3 font-mono text-[13px] leading-snug text-text-muted"
+    >
+      {t('On this page')}
+    </p>
+  )
+  const sections = listed ? (
+    <ol ref={list}>
+      {headings.map((heading) => (
+        <li key={heading.id}>
+          <a
+            href={`#${heading.id}`}
+            aria-current={heading.id === active ? 'location' : undefined}
+            onClick={() => {
+              pinned.current = true
+              setActive(heading.id)
+              jumpToNextAnchor()
+            }}
+            className={`block py-1.5 pr-2 text-[13px] leading-snug transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
+              heading.level === 3 ? 'pl-6' : 'pl-3'
+            } ${
+              heading.id === active
+                ? 'text-text'
+                : 'text-text-secondary hover:text-text'
+            }`}
+          >
+            {/* A bold copy, hidden, holds the row's width and wrapping,
+                so the title doesn't reflow as it gets heavier. */}
+            <span className="grid">
+              <span
+                aria-hidden="true"
+                className="invisible col-start-1 row-start-1 font-medium"
+              >
+                {heading.text}
+              </span>
+              <span
+                className={`col-start-1 row-start-1 ${heading.id === active ? 'font-medium' : ''}`}
+              >
+                {heading.text}
+              </span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  ) : null
+
+  if (children)
+    return (
+      <aside data-manual-sections className={sectionsClass}>
+        <ScrollArea
+          className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
+          scrollFade
+        >
+          {listed ? (
+            <nav aria-labelledby="on-this-page">
+              {label}
+              {sections}
+            </nav>
+          ) : null}
+          {children}
+        </ScrollArea>
+      </aside>
+    )
 
   return (
     <nav
@@ -248,54 +324,12 @@ export function OnThisPage({ headings }: { headings: Headings }) {
       data-manual-sections
       className={sectionsClass}
     >
-      <p
-        id="on-this-page"
-        className="mb-2 py-1.5 pl-3 font-mono text-[13px] leading-snug text-text-muted"
-      >
-        {t('On this page')}
-      </p>
+      {label}
       <ScrollArea
         className="h-auto max-h-[calc(100dvh-var(--nav-h)-7.5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-7.5rem)]"
         scrollFade
       >
-        <ol ref={list}>
-          {headings.map((heading) => (
-            <li key={heading.id}>
-              <a
-                href={`#${heading.id}`}
-                aria-current={heading.id === active ? 'location' : undefined}
-                onClick={() => {
-                  pinned.current = true
-                  setActive(heading.id)
-                  jumpToNextAnchor()
-                }}
-                className={`block py-1.5 pr-2 text-[13px] leading-snug transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
-                  heading.level === 3 ? 'pl-6' : 'pl-3'
-                } ${
-                  heading.id === active
-                    ? 'text-text'
-                    : 'text-text-secondary hover:text-text'
-                }`}
-              >
-                {/* A bold copy, hidden, holds the row's width and wrapping,
-                    so the title doesn't reflow as it gets heavier. */}
-                <span className="grid">
-                  <span
-                    aria-hidden="true"
-                    className="invisible col-start-1 row-start-1 font-medium"
-                  >
-                    {heading.text}
-                  </span>
-                  <span
-                    className={`col-start-1 row-start-1 ${heading.id === active ? 'font-medium' : ''}`}
-                  >
-                    {heading.text}
-                  </span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
+        {sections}
       </ScrollArea>
     </nav>
   )
@@ -310,6 +344,51 @@ function jumpToNextAnchor() {
   const root = document.documentElement
   root.style.scrollBehavior = 'auto'
   requestAnimationFrame(() => root.style.removeProperty('scroll-behavior'))
+}
+
+/**
+ * A group of facts in the right column, under OnThisPage's sections: a
+ * label set like "On this page", then a term and its value on each line.
+ * A plugin's page and a theme's page list their details with it.
+ */
+export function SideFacts({
+  label,
+  children,
+}: {
+  label: string
+  children: ReactNode
+}) {
+  return (
+    <section aria-label={label} className="mt-8 first:mt-0">
+      <p className="mb-2 py-1.5 pl-3 font-mono text-[13px] leading-snug text-text-muted">
+        {label}
+      </p>
+      <dl>{children}</dl>
+    </section>
+  )
+}
+
+export function SideFact({
+  term,
+  mono,
+  children,
+}: {
+  term: ReactNode
+  mono?: boolean
+  children: ReactNode
+}) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 py-1.5 pr-2 pl-3 text-[13px] leading-snug">
+      <dt className="flex shrink-0 items-center gap-1.5 font-mono text-[12px] text-text-muted">
+        {term}
+      </dt>
+      <dd
+        className={`min-w-0 text-right break-words text-text ${mono ? 'font-mono text-[12px] tabular-nums' : ''}`}
+      >
+        {children}
+      </dd>
+    </div>
+  )
 }
 
 // ------------------------------------------------- the plugin pages' headings
