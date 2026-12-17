@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro'
+import PluginsFrame from '@/components/PluginsFrame.astro'
+import { PluginDetailView } from '@/components/plugins/PluginDetail'
+import { pluginNav } from '../../astro/plugins-data'
+import { headProps } from '../../astro/head'
+import { pluginViewSeo } from '../../astro/page-seo'
+---
+<Base {...headProps(pluginViewSeo(), '/plugins/view/')}>
+  <PluginsFrame active={null}>
+    <PluginDetailView client:load nav={pluginNav()} />
+  </PluginsFrame>
+</Base>

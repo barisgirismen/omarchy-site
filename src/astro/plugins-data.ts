@@ -1,0 +1,79 @@
+import pluginsJson from '../data/plugins.json'
+import {
+  CATEGORIES,
+  EMPTY_QUERY,
+  PAGE_SIZE,
+  categorySlug,
+  encodeList,
+  hasStaticPage,
+  queryPlugins,
+  shardOf,
+  similarPlugins,
+  toEntry,
+} from '../lib/plugin-catalogue'
+import type { PluginEntry, PluginRecord } from '../lib/plugin-catalogue'
+
+/** The marketplace snapshot, written by scripts/refresh-data.mjs. */
+const snapshot = pluginsJson as unknown as {
+  generatedAt: string | null
+  plugins: Array<PluginRecord>
+}
+
+const records = snapshot.plugins
+const byId = new Map(records.map((p) => [p.id, p]))
+let entries: Array<PluginEntry> | null = null
+
+export const pluginEntries = () => (entries ??= records.map(toEntry))
+
+export const pluginRecord = (id: string) => byId.get(id) ?? null
+
+/** What the plugin pages' left column lists: every community plugin, each
+ *  category, and the built-in plugins, with how many each holds. */
+export type PluginNav = {
+  community: number
+  builtin: number
+  categories: Array<{ category: string; slug: string; count: number }>
+}
+
+export function pluginNav(): PluginNav {
+  const all = pluginEntries()
+  const community = all.filter((p) => !p.builtIn)
+  return {
+    community: community.length,
+    builtin: all.length - community.length,
+    categories: CATEGORIES.map((category) => ({
+      category,
+      slug: categorySlug(category),
+      count: community.filter((p) => p.category === category).length,
+    })).filter((c) => c.count > 0),
+  }
+}
+
+/** The directory as the build renders it, before the whole list loads:
+ *  the first plugins of every community plugin, by popularity, and the
+ *  counts the Refine column shows. */
+export function firstPlugins() {
+  const { items, facets } = queryPlugins(pluginEntries(), EMPTY_QUERY)
+  return { items: items.slice(0, PAGE_SIZE), total: items.length, facets }
+}
+
+/** The plugins that get a page of their own in the build. */
+export const staticPlugins = () => records.filter(hasStaticPage)
+
+/** The plugins most like one, for its page. */
+export const similarEntries = (p: PluginRecord): Array<PluginEntry> =>
+  similarPlugins(toEntry(p), pluginEntries())
+
+/** /data/plugins.json: the list the directory searches. */
+export const pluginList = () => encodeList(records, snapshot.generatedAt)
+
+/** /data/plugins/<shard>.json: every field, for pages built in the browser. */
+export function pluginShards(): Map<string, Array<PluginRecord>> {
+  const shards = new Map<string, Array<PluginRecord>>()
+  for (const p of records) {
+    const key = shardOf(p.id)
+    if (!shards.has(key)) shards.set(key, [])
+    shards.get(key)!.push(p)
+  }
+  return shards
+}

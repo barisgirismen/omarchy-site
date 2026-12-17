@@ -1,0 +1,29 @@
+---
+/*
+ * The plugin pages' columns: the manual's (ManualFrame.astro explains how
+ * they line up with the navbar), with the plugin listings where the
+ * chapters are. The page's own island fills the middle column and the
+ * right one. The list is kept across plugin pages (transition:persist), as
+ * the manual keeps its chapters, and marks the page it's on.
+ */
+import { PluginsNav } from '@/components/plugins/PluginsNav'
+import { COLUMNS_GRID } from '@/components/ManualLayout'
+import { pluginNav } from '@/astro/plugins-data'
+
+interface Props {
+  active: { key: string; current: boolean } | null
+}
+
+const { active } = Astro.props
+---
+<main class="px-4 py-8 sm:px-6 lg:px-[var(--nav-split-right,1.5rem)]">
+  <div class={COLUMNS_GRID}>
+    <PluginsNav
+      client:load
+      transition:persist="plugins-nav"
+      nav={pluginNav()}
+      active={active}
+    />
+    <slot />
+  </div>
+</main>

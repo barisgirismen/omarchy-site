@@ -14,6 +14,20 @@ export function chapterLink(slug: string) {
     : ({ to: '/manual/$slug/', params: { slug } } as const)
 }
 
+/**
+ * The manual's columns, which the plugin pages share (PluginsFrame.astro):
+ * the grid, the list at the left edge, the middle column and the sections
+ * column at the right edge. ManualFrame.astro explains how they line up.
+ */
+export const COLUMNS_GRID =
+  'grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,var(--measure))_minmax(16rem,1fr)]'
+export const SIDE_COLUMN =
+  'hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block min-[100rem]:fixed min-[100rem]:left-[calc(var(--nav-split-left,2rem)-0.5rem)] min-[100rem]:ml-0'
+export const CENTER_COLUMN =
+  'min-w-0 lg:col-start-2 lg:mx-auto lg:w-full lg:max-w-(--measure)'
+export const SECTIONS_COLUMN =
+  'sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block min-[100rem]:fixed min-[100rem]:right-[var(--nav-split-right,1.5rem)]'
+
 const chapterPath = (slug: string) =>
   slug === 'index' ? '/manual/' : `/manual/${slug}/`
 
@@ -38,11 +52,7 @@ export function ManualToc({
   activePath: string
 }) {
   return (
-    <nav
-      aria-label="Manual chapters"
-      data-manual-toc
-      className="hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block min-[100rem]:fixed min-[100rem]:left-[calc(var(--nav-split-left,2rem)-0.5rem)] min-[100rem]:ml-0"
-    >
+    <nav aria-label="Manual chapters" data-manual-toc className={SIDE_COLUMN}>
       {/* The scroll viewport needs a definite height to constrain its contents. */}
       <ScrollArea className="h-[calc(100dvh-var(--nav-h)-5rem)]" scrollFade>
         <ol className="flex flex-col pr-6">
@@ -87,7 +97,7 @@ export function ManualContent({
     <>
       {/* The side columns can be fixed, out of the grid, so the chapter
           keeps its own column by name. */}
-      <div className="min-w-0 lg:col-start-2 lg:mx-auto lg:w-full lg:max-w-(--measure)">
+      <div className={CENTER_COLUMN}>
         {/* Mobile chapter picker */}
         <details className="mb-8 border border-border-subtle lg:hidden">
           <summary className="cursor-pointer px-4 py-2.5 font-mono text-[13px] text-text-secondary select-none">
@@ -125,7 +135,11 @@ export function ManualContent({
  * two sections leave the column empty, so the chapter stays centred. Fixed
  * to the window from 100rem, like the chapter list.
  */
-function OnThisPage({ headings }: { headings: Headings }) {
+export function OnThisPage({
+  headings,
+}: {
+  headings: Array<{ id: string; text: string; level: number }>
+}) {
   const [active, setActive] = useState<string | null>(null)
   const list = useRef<HTMLOListElement>(null)
   // A clicked section stays marked after the jump, even when the page can't
@@ -210,7 +224,7 @@ function OnThisPage({ headings }: { headings: Headings }) {
     <nav
       aria-labelledby="on-this-page"
       data-manual-sections
-      className="sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block min-[100rem]:fixed min-[100rem]:right-[var(--nav-split-right,1.5rem)]"
+      className={SECTIONS_COLUMN}
     >
       <p
         id="on-this-page"

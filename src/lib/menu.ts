@@ -69,12 +69,7 @@ const ITEMS: Array<MenuItem> = [
   { id: 'home', label: t('Home'), icon: 'home', to: '/' },
   { id: 'manual', label: t('Manual'), icon: 'manual', provider: 'manual' },
   { id: 'news', label: t('News'), icon: 'news', to: '/news/' },
-  {
-    id: 'plugins',
-    label: t('Plugins'),
-    icon: 'plugins',
-    href: 'https://plugins.omarchy.org',
-  },
+  { id: 'plugins', label: t('Plugins'), icon: 'plugins', to: '/plugins/' },
   { id: 'themes', label: t('Themes'), icon: 'themes', to: '/themes/' },
   { id: 'language', label: t('Language'), icon: 'language' },
   {
