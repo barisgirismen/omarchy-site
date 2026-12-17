@@ -17,6 +17,7 @@ import {
   ThemeGrid,
   ThemeIntro,
   ThemePreview,
+  ThemeSideFacts,
   ThemeTags,
   themeHeadings,
 } from '@/astro/pages/ThemePage'
@@ -79,8 +80,11 @@ const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.s
           </Fragment>
         ) : null}
 
-        <SectionTitle id="details">{t('Details')}</SectionTitle>
-        <ThemeFacts theme={theme} details={details} />
+        {/* On a wide screen the details are in the right column instead. */}
+        <div class="xl:hidden">
+          <SectionTitle id="details">{t('Details')}</SectionTitle>
+          <ThemeFacts theme={theme} details={details} />
+        </div>
 
         {theme.tags.length ? (
           <Fragment>
@@ -97,6 +101,8 @@ const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.s
         ) : null}
       </article>
     </div>
-    <OnThisPage client:load headings={themeHeadings(data)} />
+    <OnThisPage client:load headings={themeHeadings(data)}>
+      <ThemeSideFacts theme={theme} details={details} />
+    </OnThisPage>
   </ThemesFrame>
 </Base>
