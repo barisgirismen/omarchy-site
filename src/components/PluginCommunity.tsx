@@ -1,5 +1,6 @@
 import { t } from '@/i18n/site'
 import { date, number } from '@/i18n/format'
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import {
@@ -23,6 +24,8 @@ const link =
   'inline-flex min-h-10 shrink-0 items-center gap-2 py-2 text-sm font-medium whitespace-nowrap text-text underline decoration-current underline-offset-4 transition-colors duration-150 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring [&_svg]:size-5 [&_svg]:shrink-0'
 const meta = 'font-mono text-xs text-text-muted tabular-nums'
 const money = (dollars: number) => `$${number(dollars)}`
+/** A news post's path, as the router takes it. */
+const NEWS_PATH = /^\/news\/(\d{4})\/(\d{2})\/([^/]+)\/$/
 
 /** How tall the growth chart is, in cells. */
 const ROWS = 8
@@ -235,13 +238,14 @@ function WinnerCard({
 const PER_VIEW = 3
 
 /**
- * The contests, one at a time: the heading with See the results and the
- * arrows beside it, as the gaming section has them, the switch on its own
- * row, then the winners on a rail, three to a view and round and round as
- * the gaming rail's games, with the contest's facts in one quiet line
- * under the bar. A contest whose winners all fit doesn't loop, and its
- * arrows and bar step aside while they do, keeping their room so nothing
- * moves. Remounted for each contest, so a switch starts it at first place.
+ * The contests, one at a time: the heading, the switch with the arrows
+ * across from it, then the winners on a rail, three to a view and round
+ * and round as the gaming rail's games. Under the bar, the contest's facts
+ * in one quiet line, and across from them its announcement here and its
+ * results on the contest site. A contest whose winners all fit doesn't
+ * loop, and its arrows and bar step aside while they do, keeping their
+ * room so nothing moves. Remounted for each contest, so a switch starts it
+ * at first place.
  */
 function ContestRail({
   contest,
@@ -265,12 +269,7 @@ function ContestRail({
     rail.glideTo(rail.looping ? to : Math.max(0, Math.min(count - 1, to)))
   }
   const fits = !rail.looping && rail.atStart && rail.atEnd
-  const results = (
-    <a href={contest.url} className={link}>
-      {t('See the results')}
-      <ArrowRightIcon className="rtl:-scale-x-100" aria-hidden="true" />
-    </a>
-  )
+  const post = NEWS_PATH.exec(contest.announcement)
 
   return (
     <div className="mt-16 lg:mt-20">
@@ -287,32 +286,36 @@ function ContestRail({
             </span>
           </p>
         </div>
-        <div className="flex flex-col items-end gap-3 max-sm:hidden">
-          {results}
-          <div className={cn('flex items-center gap-2', fits && 'invisible')}>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={t('Previous winners')}
-              disabled={rail.atStart}
-              onClick={() => turn(-1)}
-            >
-              <ChevronLeftIcon className="size-5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={t('Next winners')}
-              disabled={rail.atEnd}
-              onClick={() => turn(1)}
-            >
-              <ChevronRightIcon className="size-5" />
-            </Button>
-          </div>
-        </div>
       </div>
 
-      <div className="mx-auto mt-6 max-w-6xl px-4 sm:px-6">{tabs}</div>
+      <div className="mx-auto mt-6 flex max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        {tabs}
+        <div
+          className={cn(
+            'flex items-center gap-2 max-sm:hidden',
+            fits && 'invisible',
+          )}
+        >
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={t('Previous winners')}
+            disabled={rail.atStart}
+            onClick={() => turn(-1)}
+          >
+            <ChevronLeftIcon className="size-5" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={t('Next winners')}
+            disabled={rail.atEnd}
+            onClick={() => turn(1)}
+          >
+            <ChevronRightIcon className="size-5" />
+          </Button>
+        </div>
+      </div>
 
       <ol
         ref={rail.scroller}
@@ -358,19 +361,39 @@ function ContestRail({
         <div aria-hidden="true" className={cn(fits && 'invisible')}>
           <RailBar rail={rail} />
         </div>
-        <p className={cn(meta, 'mt-4')}>
-          {t(contest.season)} ·{' '}
-          {contest.votes ? (
-            <>
-              {number(contest.contestants ?? 0)} {t('plugins')} ·{' '}
-              {number(contest.votes)} {t('votes')}
-            </>
-          ) : (
-            t('picked by Omarchy Core')
-          )}{' '}
-          · {money(contest.pool)} {t('to the top')} {number(count)}
-        </p>
-        <div className="mt-4 sm:hidden">{results}</div>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-8">
+          <p className={meta}>
+            {t(contest.season)} ·{' '}
+            {contest.votes ? (
+              <>
+                {number(contest.contestants ?? 0)} {t('plugins')} ·{' '}
+                {number(contest.votes)} {t('votes')}
+              </>
+            ) : (
+              t('picked by Omarchy Core')
+            )}{' '}
+            · {money(contest.pool)} {t('to the top')} {number(count)}
+          </p>
+          <div className="flex flex-wrap gap-x-6">
+            {post ? (
+              <Link
+                to="/news/$year/$month/$slug/"
+                params={{ year: post[1], month: post[2], slug: post[3] }}
+                className={link}
+              >
+                {t('Read the announcement')}
+                <ArrowRightIcon
+                  className="rtl:-scale-x-100"
+                  aria-hidden="true"
+                />
+              </Link>
+            ) : null}
+            <a href={contest.url} className={link}>
+              {t('See the results')}
+              <ArrowRightIcon className="rtl:-scale-x-100" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   )
