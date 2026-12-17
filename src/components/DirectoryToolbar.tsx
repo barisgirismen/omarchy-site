@@ -265,12 +265,8 @@ export function rememberView(directory: string, view: DirectoryView) {
 function ListIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M2 5H22V6.5H2V5ZM2 11.25H22V12.75H2V11.25ZM2 17.5H22V19H2V17.5Z"
-        fill="currentColor"
-      />
+      {/* The grid's two rows, each one block: the same squares, merged. */}
+      <path d="M3 3V11H21V3H3ZM3 13V21H21V13H3Z" fill="currentColor" />
     </svg>
   )
 }
