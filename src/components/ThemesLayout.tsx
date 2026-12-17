@@ -125,7 +125,7 @@ export function ThemesNav({
         className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
         scrollFade
       >
-        <div className="pr-6">
+        <div className="pr-[calc(var(--nav-split-left,2rem)-0.5rem)]">
           <nav aria-label={t('Theme collections')}>
             <CollectionLinks {...props} />
           </nav>
