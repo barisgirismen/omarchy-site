@@ -9,6 +9,7 @@ import {
   DirectorySort,
   DirectoryToolbar,
   DirectoryViewToggle,
+  directoryColumnClass,
   directoryControlClass,
   directoryGridClass,
   rememberView,
@@ -248,7 +249,7 @@ export function PluginDirectory({
       {/* The directory has no sections column, so its middle runs on over
           that column too: the left edge where the manual's chapter starts,
           the right where its sections end. */}
-      <div className="min-w-0 lg:col-start-2 xl:col-[2/4]">
+      <div className={directoryColumnClass}>
         <PageHeading title={t('Plugins')} to="/plugins/">
           <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
             {t(
