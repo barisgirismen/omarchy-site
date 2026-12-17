@@ -1,6 +1,6 @@
 import { t, localizedHref } from '@/i18n/site'
 import { SectionActions, SectionHeading } from '@/components/SectionHeading'
-import { RailBar, useRail } from '@/components/Rail'
+import { RAIL_LEAD, RailBar, useRail } from '@/components/Rail'
 import { Button } from '@/components/ui/button'
 import {
   ArrowRightIcon,
@@ -14,7 +14,6 @@ const games = [
     name: 'Steam',
     image: 'gaming-steam.webp',
     alt: t('Steam showing its game store on Omarchy'),
-    section: 'steam',
     description: t(
       'Your PC gaming library, right at home on Linux. Steam and Proton bring a huge world of modern games to Omarchy.',
     ),
@@ -23,7 +22,6 @@ const games = [
     name: 'Fortnite',
     image: 'gaming-fortnite.webp',
     alt: t('Fortnite’s Battle Royale lobby on Omarchy'),
-    section: 'fortnite',
     description: t(
       'Fortnite is here. Install Epic’s Linux launcher from the Omarchy gaming menu, set up Secure Boot, and jump into Battle Royale.',
     ),
@@ -32,7 +30,6 @@ const games = [
     name: 'Minecraft',
     image: 'gaming-minecraft.webp',
     alt: t('Minecraft running on Omarchy'),
-    section: 'minecraft',
     description: t(
       'Build, explore, and make a world of your own. Install Minecraft straight from the Omarchy gaming menu and let your imagination run.',
     ),
@@ -41,7 +38,6 @@ const games = [
     name: 'Battle.net',
     image: 'gaming-starcraft.webp',
     alt: t('StarCraft running through Battle.net on Omarchy'),
-    section: 'battlenet',
     description: t(
       'Diablo, StarCraft, and World of Warcraft, running under GE-Proton. Install them directly through Battle.net. No Steam needed.',
     ),
@@ -50,7 +46,6 @@ const games = [
     name: 'RetroArch',
     image: 'gaming-retroarch.webp',
     alt: t('A classic arcade game running with RetroArch’s CRT shader'),
-    section: 'retroarch',
     description: t(
       'Revisit the classics with a collection of emulator cores and the beautiful CRT Royale shader, already configured for that retro look.',
     ),
@@ -59,7 +54,6 @@ const games = [
     name: 'GeForce NOW',
     image: 'gaming-geforce-now.webp',
     alt: t('The NVIDIA GeForce NOW game library on Omarchy'),
-    section: 'nvidia-geforce-now',
     description: t(
       'Play games that don’t run locally on Linux, streamed straight from NVIDIA’s cloud.',
     ),
@@ -68,7 +62,6 @@ const games = [
     name: 'Xbox Cloud Gaming',
     image: 'gaming-xbox-cloud.webp',
     alt: t('The Xbox Cloud Gaming library on Omarchy'),
-    section: 'xbox-cloud-gaming',
     description: t(
       'Stream Game Pass from a web app that launches in a blink and plays beautifully at 1080p.',
     ),
@@ -79,11 +72,14 @@ export function GamingShowcase() {
   const rail = useRail<HTMLUListElement>({
     count: games.length,
     align: 'start',
+    loop: true,
   })
-  // One card per press, so each game gets its moment.
+  // One card per press, so each game gets its moment, round and round.
   const turn = (dir: 1 | -1) => {
     const to = rail.nearest() + dir
-    rail.glideTo(Math.max(0, Math.min(games.length - 1, to)))
+    rail.glideTo(
+      rail.looping ? to : Math.max(0, Math.min(games.length - 1, to)),
+    )
   }
 
   const action = (
@@ -141,48 +137,56 @@ export function GamingShowcase() {
         ref={rail.scroller}
         {...rail.scrollerProps}
         aria-label={t('Games on Omarchy')}
-        className="rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-6 overflow-x-auto select-none active:cursor-grabbing motion-reduce:scroll-auto lg:gap-8"
+        // A card's width and the gap, for the cards and for the loop's
+        // first paint (RAIL_LEAD): gaps subtracted before
+        // dividing the content width into whole cards.
+        className={cn(
+          'rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-(--rail-gap) overflow-x-auto select-none [--rail-card:85%] [--rail-gap:1.5rem] active:cursor-grabbing motion-reduce:scroll-auto sm:[--rail-card:calc((100%_-_1.5rem)/2)] lg:[--rail-card:calc((100%_-_4rem)/3)] lg:[--rail-gap:2rem]',
+          RAIL_LEAD,
+        )}
       >
-        {games.map((game, i) => (
+        {rail.slides(games).map(({ item: game, pos: i, at, clone }) => (
+          // A card isn't a link: a click on one peeking in brings it into
+          // view, as a click on a video does. The manual's gaming page is
+          // one link away, in Explore gaming.
           <li
-            key={game.name}
+            key={clone ? `${game.name}:${i}` : game.name}
             data-slide={i}
-            // Subtract gaps before dividing the content width into whole cards.
+            // The copies a looping rail draws either side are for the eye.
+            aria-hidden={clone || undefined}
             className={cn(
-              'w-[85%] shrink-0 snap-start sm:w-[calc((100%_-_1.5rem)/2)] lg:w-[calc((100%_-_4rem)/3)]',
+              'w-(--rail-card) shrink-0 snap-start',
               rail.measured &&
                 'opacity-[calc(0.4+0.6*var(--rail-lit,1))] brightness-[calc(0.75+0.25*var(--rail-lit,1))]',
               // Before the rail is measured, dim what the first view will:
               // one card in the column on phones, two on tablets, three wide.
+              // Counted from the real first card: the copies before it, in
+              // the bleed, are dimmed too.
               !rail.measured && [
-                i >= 1 && 'max-sm:opacity-40 max-sm:brightness-75',
-                i >= 2 && 'sm:max-lg:opacity-40 sm:max-lg:brightness-75',
-                i >= 3 && 'lg:opacity-40 lg:brightness-75',
+                (at < 0 || at >= 1) && 'max-sm:opacity-40 max-sm:brightness-75',
+                (at < 0 || at >= 2) &&
+                  'sm:max-lg:opacity-40 sm:max-lg:brightness-75',
+                (at < 0 || at >= 3) && 'lg:opacity-40 lg:brightness-75',
               ],
             )}
+            onClick={() => rail.reveal(at)}
           >
-            <a
-              href={localizedHref(`/manual/gaming/#${game.section}`)}
+            <img
+              src={`/manual/images/${game.image}`}
+              alt={game.alt}
+              width={1600}
+              height={1000}
+              loading={rail.near ? 'eager' : 'lazy'}
+              decoding="async"
               draggable={false}
-              className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-            >
-              <img
-                src={`/manual/images/${game.image}`}
-                alt={game.alt}
-                width={1600}
-                height={1000}
-                loading="lazy"
-                decoding="async"
-                draggable={false}
-                className="aspect-16/10 w-full object-cover"
-              />
-              <h3 className="mt-4 text-lg font-medium tracking-tight text-text group-hover:text-brand">
-                {game.name}
-              </h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-text-secondary [text-wrap:pretty]">
-                {game.description}
-              </p>
-            </a>
+              className="aspect-16/10 w-full object-cover"
+            />
+            <h3 className="mt-4 text-lg font-medium tracking-tight text-text">
+              {game.name}
+            </h3>
+            <p className="mt-2 text-[15px] leading-relaxed text-text-secondary [text-wrap:pretty]">
+              {game.description}
+            </p>
           </li>
         ))}
       </ul>
