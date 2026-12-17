@@ -619,7 +619,8 @@ function Option({
   )
 }
 
-/** The Mode buttons' marks: a crescent for dark, a sun for light. */
+/** The Mode buttons' marks: a crescent for dark, a sun for light, Central
+ *  Icons' IconMoon and IconSun (square, filled, radius 0). */
 function MoonIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
@@ -634,8 +635,28 @@ function MoonIcon(props: SVGProps<SVGSVGElement>) {
 function SunIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <path d="M13 1H11V4H13V1Z" fill="currentColor" />
+      <path d="M13 20H11V23H13V20Z" fill="currentColor" />
       <path
-        d="M12.7482 1.01758H11.2482V4.04083H12.7482V1.01758Z M3.70209 19.2357L4.76275 20.2964L6.90051 18.1586L5.83985 17.098L3.70209 19.2357Z M12.7482 19.9594V22.9827H11.2482V19.9594H12.7482Z M17.0956 5.84179L18.1562 6.90245L20.294 4.76468L19.2334 3.70402L17.0956 5.84179Z M19.957 11.2501H22.9803V12.7501H19.957V11.2501Z M18.1562 17.0979L17.0956 18.1586L19.2334 20.2963L20.294 19.2357L18.1562 17.0979Z M1.01562 11.2501H4.03888V12.7501H1.01562V11.2501Z M4.76267 3.70396L3.70201 4.76462L5.83977 6.90239L6.90043 5.84173L4.76267 3.70396Z M7.7554 7.75736C10.0985 5.41421 13.8975 5.41421 16.2407 7.75736C18.5838 10.1005 18.5838 13.8995 16.2407 16.2426C13.8975 18.5858 10.0985 18.5858 7.7554 16.2426C5.41226 13.8995 5.41226 10.1005 7.7554 7.75736Z"
+        d="M20.4841 4.93005L18.3598 7.05427L16.9456 5.64005L19.0698 3.51584L20.4841 4.93005Z"
+        fill="currentColor"
+      />
+      <path
+        d="M7.05437 18.36L5.64016 16.9458L3.51594 19.07L4.93016 20.4842L7.05437 18.36Z"
+        fill="currentColor"
+      />
+      <path d="M20 11H23V13H20V11Z" fill="currentColor" />
+      <path d="M1 11V13H4V11H1Z" fill="currentColor" />
+      <path
+        d="M18.3598 16.9458L20.4841 19.07L19.0698 20.4842L16.9456 18.36L18.3598 16.9458Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4.93016 3.51584L3.51594 4.93005L5.64016 7.05427L7.05437 5.64005L4.93016 3.51584Z"
+        fill="currentColor"
+      />
+      <path
+        d="M7.75736 7.75736C10.1005 5.41421 13.8995 5.41421 16.2426 7.75736C18.5858 10.1005 18.5858 13.8995 16.2426 16.2426C13.8995 18.5858 10.1005 18.5858 7.75736 16.2426C5.41421 13.8995 5.41421 10.1005 7.75736 7.75736Z"
         fill="currentColor"
       />
     </svg>
