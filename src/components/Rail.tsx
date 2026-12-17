@@ -37,16 +37,25 @@ export type RailAlign = 'center' | 'start'
 
 /** One slide as a looping rail draws it: the item, its place among the real
  *  slides (`i`), where gliding to it goes (`at`, below 0 or past the last
- *  for a copy), its place among all the slides drawn (`pos`), whether it's
- *  a copy, and a style to spread on it (see `slides`). */
+ *  for a copy), its place among all the slides drawn (`pos`), and whether
+ *  it's a copy. */
 export type RailSlide<T> = {
   item: T
   i: number
   at: number
   pos: number
   clone: boolean
-  style?: CSSProperties
 }
+
+/**
+ * For a looping rail's scroller. Until the rail is in the browser (marked
+ * `data-rail-lead`, see `scrollerProps`), its first slide's margin pulls the
+ * copies before the real slides back by a round: `--rail-count` slides,
+ * each `--rail-card` wide with `--rail-gap` after it. A looping rail sets
+ * the last two and sizes its slides and gaps by them.
+ */
+export const RAIL_LEAD =
+  'data-rail-lead:[&>:first-child]:ms-[calc(var(--rail-count)*-1*(var(--rail-card)+var(--rail-gap)))]'
 
 const mod = (n: number, m: number) => ((n % m) + m) % m
 
@@ -80,7 +89,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
   // wait left of the first when it paints. The server has no scroll
   // position to start on the real first slide with, though, so until the
   // rail is in the browser the first copy's margin pulls the copies before
-  // the real slides back by a round (see `slides`). In the browser, before
+  // the real slides back by a round (RAIL_LEAD). In the browser, before
   // anything is painted, the margin goes and the rail scrolls by the same.
   const [placed, setPlaced] = useState(false)
   /** Where the real slides start among those drawn. */
@@ -655,14 +664,8 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     offset,
   ])
 
-  /**
-   * The slides to draw: on a looping rail, a copy of them all on either side
-   * of the real ones. Until the rail is in the browser, the first copy's
-   * style pulls the copies before the real slides back by a round, which
-   * the rail measures from the scroller's `--rail-card` (a slide's width)
-   * and `--rail-gap` (the gap between slides): a looping rail sets both,
-   * and sizes its slides and gaps by them.
-   */
+  /** The slides to draw: on a looping rail, a copy of them all on either
+   *  side of the real ones, the server's page included (see RAIL_LEAD). */
   const slides = <S,>(items: readonly S[]): RailSlide<S>[] => {
     const real = items.map((item, i) => ({
       item,
@@ -673,11 +676,6 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     }))
     if (!looping) return real
     const n = items.length
-    const lead: CSSProperties | undefined = placed
-      ? undefined
-      : {
-          marginInlineStart: `calc(${-n} * (var(--rail-card) + var(--rail-gap)))`,
-        }
     return [
       ...items.map((item, i) => ({
         item,
@@ -685,7 +683,6 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
         at: i - n,
         pos: i,
         clone: true,
-        style: i === 0 ? lead : undefined,
       })),
       ...items.map((item, i) => ({ item, i, at: i, pos: n + i, clone: false })),
       ...items.map((item, i) => ({
@@ -721,6 +718,8 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     reveal,
     /** Spread onto the scrolling element. */
     scrollerProps: {
+      ...(looping && !placed ? { 'data-rail-lead': '' } : {}),
+      style: looping ? ({ '--rail-count': count } as CSSProperties) : undefined,
       onPointerDown,
       onPointerMove,
       onPointerUp: endDrag,
