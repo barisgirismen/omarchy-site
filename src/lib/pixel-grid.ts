@@ -192,15 +192,16 @@ export function fitHeroToGrid(
     'style[data-astro-transition-persist="pixel-dpr"]',
   )
   const across = Math.round(section.getBoundingClientRect().width * dpr)
+  const high = Math.round(document.documentElement.clientHeight * dpr)
   if (style) {
-    const high = Math.round(document.documentElement.clientHeight * dpr)
     const next = rule(across, high, dpr, fit, pitch)
     if (style.textContent !== next) style.textContent = next
   }
   const box = section.getBoundingClientRect()
   const word = slot.getBoundingClientRect()
   if (!cols || !rows || word.width < 1) return
-  const ch = fit(across, dpr)
+  // The same lattice the head style carries, the window's height and all.
+  const ch = fit(across, dpr, high)
   const cw = pitch(across, ch)
   // The lattice line nearest `at`, counting whole cells from `start`, that
   // is also a whole CSS px, since that's where the word can be painted. At
