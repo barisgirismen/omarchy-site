@@ -44,7 +44,10 @@ export function ManualToc({
       className="hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block min-[100rem]:fixed min-[100rem]:left-[calc(var(--nav-split-left,2rem)-0.5rem)] min-[100rem]:ml-0"
     >
       {/* The scroll viewport needs a definite height to constrain its contents. */}
-      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-5rem)]" scrollFade>
+      <ScrollArea
+        className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
+        scrollFade
+      >
         <ol className="flex flex-col pr-6">
           {toc.map((entry) => (
             <li key={entry.slug}>
@@ -218,7 +221,10 @@ function OnThisPage({ headings }: { headings: Headings }) {
       >
         {t('On this page')}
       </p>
-      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-7.5rem)]" scrollFade>
+      <ScrollArea
+        className="h-auto max-h-[calc(100dvh-var(--nav-h)-7.5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-7.5rem)]"
+        scrollFade
+      >
         <ol ref={list}>
           {headings.map((heading) => (
             <li key={heading.id}>
