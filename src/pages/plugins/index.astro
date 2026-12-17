@@ -10,7 +10,7 @@ import { pluginsSeo } from '../../astro/page-seo'
 // filters are in its address (?category=…&q=…), read in the browser.
 ---
 <Base {...headProps(pluginsSeo(), '/plugins/')}>
-  <PluginsFrame active={{ key: 'all', current: true }} nav={false}>
+  <PluginsFrame active={{ key: 'all', current: true }} nav={false} directory>
     <PluginDirectory client:load nav={pluginNav()} initial={firstPlugins()} />
   </PluginsFrame>
 </Base>
