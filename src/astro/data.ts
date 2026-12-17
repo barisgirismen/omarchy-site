@@ -2,12 +2,15 @@ import { translateHtml } from '../i18n/content'
 import { t } from '../i18n/site'
 import { manualChapters } from './manual-chapters'
 import pagesJson from '../data/pages.json'
+import pluginsJson from '../data/plugins.json'
 import { FEATURED_PLUGIN_IDS } from '../lib/featured-plugins'
+import { pluginCommunity } from '../lib/plugin-community'
+import type { PluginCommunity } from '../lib/plugin-community'
 import { loadNews, summarize } from '../lib/news'
 import type { NewsPost, NewsSummary } from '../lib/news'
 import { toEntry } from '../lib/plugin-catalogue'
 import type { PluginEntry } from '../lib/plugin-catalogue'
-import { pluginNav, pluginRecord } from './plugins-data'
+import { pluginEntries, pluginNav, pluginRecord } from './plugins-data'
 
 export type { ManualChapter } from './manual-chapters'
 export type { NewsPost, NewsSummary }
@@ -130,6 +133,7 @@ export function getPortedSlugs(): Array<string> {
 export function getPluginHighlights(): {
   top: Array<PluginEntry>
   total: number
+  community: PluginCommunity
 } {
   // The catalogue is refreshed from the marketplace on a schedule, and the
   // marketplace delists a plugin whose repository disappears. Skip it here so
@@ -141,5 +145,10 @@ export function getPluginHighlights(): {
     return plugin ? [toEntry(plugin)] : []
   })
   const nav = pluginNav()
-  return { top, total: nav.community + nav.builtin }
+  const { generatedAt } = pluginsJson as { generatedAt: string }
+  return {
+    top,
+    total: nav.community + nav.builtin,
+    community: pluginCommunity(pluginEntries(), generatedAt),
+  }
 }
