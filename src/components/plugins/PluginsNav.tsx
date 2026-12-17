@@ -238,7 +238,7 @@ export function PluginsNav({
         className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
         scrollFade
       >
-        <div className="flex flex-col pr-[calc(var(--nav-split-left,2rem)-0.5rem)]">
+        <div className="flex flex-col pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
           <ul>{items.map(row)}</ul>
           {children}
         </div>

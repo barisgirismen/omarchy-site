@@ -12,6 +12,7 @@ import {
   directoryColumnClass,
   directoryControlClass,
   directoryGridClass,
+  pendingView,
   rememberView,
   rememberedView,
 } from '@/components/DirectoryToolbar'
@@ -286,7 +287,13 @@ export function PluginDirectory({
               onChange={(sort) => change({ sort })}
             />
           }
-          view={<DirectoryViewToggle value={view} onChange={pickView} />}
+          view={
+            <DirectoryViewToggle
+              value={view}
+              onChange={pickView}
+              pending={mounted ? undefined : pendingView.plugins.press}
+            />
+          }
           count={
             <DirectoryCount
               text={listing ? counted(total) : t('Loading plugins…')}
@@ -361,32 +368,61 @@ export function PluginDirectory({
         ) : items.length === 0 ? (
           <Empty query={query} onReset={reset} />
         ) : (
-          <ol
-            ref={list}
-            aria-label={t('Plugins')}
-            className={
-              view === 'grid'
-                ? cn(directoryGridClass, 'pt-6')
-                : 'divide-y divide-border-subtle'
-            }
-          >
-            {items.map((plugin) => (
-              <li key={plugin.id}>
-                {view === 'grid' ? (
-                  <PluginTile plugin={plugin} />
-                ) : (
-                  <PluginRow plugin={plugin} />
+          <>
+            {/* Until the page is up, both views, as the build renders them:
+                the head script's mark shows the one picked (pendingView). */}
+            {mounted ? null : (
+              <ol
+                aria-hidden="true"
+                className={cn(
+                  directoryGridClass,
+                  'pt-6',
+                  pendingView.plugins.grid,
                 )}
-              </li>
-            ))}
-          </ol>
+              >
+                {items.map((plugin) => (
+                  <li key={plugin.id}>
+                    <PluginTile plugin={plugin} />
+                  </li>
+                ))}
+              </ol>
+            )}
+            <ol
+              ref={list}
+              aria-label={t('Plugins')}
+              className={
+                !mounted
+                  ? cn(
+                      'divide-y divide-border-subtle',
+                      pendingView.plugins.list,
+                    )
+                  : view === 'grid'
+                    ? cn(directoryGridClass, 'pt-6')
+                    : 'divide-y divide-border-subtle'
+              }
+            >
+              {items.map((plugin) => (
+                <li key={plugin.id}>
+                  {view === 'grid' ? (
+                    <PluginTile plugin={plugin} />
+                  ) : (
+                    <PluginRow plugin={plugin} />
+                  )}
+                </li>
+              ))}
+            </ol>
+          </>
         )}
 
         {listing && total > items.length ? (
           <div
             className={cn(
               'flex flex-col items-center gap-3 border-t border-border-subtle pt-8',
-              view === 'grid' ? 'mt-10' : 'mt-2',
+              !mounted
+                ? pendingView.plugins.more
+                : view === 'grid'
+                  ? 'mt-10'
+                  : 'mt-2',
             )}
           >
             <button
