@@ -54,7 +54,10 @@ export function ManualToc({
   return (
     <nav aria-label="Manual chapters" data-manual-toc className={sideListClass}>
       {/* The scroll viewport needs a definite height to constrain its contents. */}
-      <ScrollArea className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]" scrollFade>
+      <ScrollArea
+        className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
+        scrollFade
+      >
         <ol className="flex flex-col pr-6">
           {toc.map((entry) => (
             <li key={entry.slug}>
@@ -249,7 +252,10 @@ export function OnThisPage({ headings }: { headings: Headings }) {
       >
         {t('On this page')}
       </p>
-      <ScrollArea className="h-auto max-h-[calc(100dvh-var(--nav-h)-7.5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-7.5rem)]" scrollFade>
+      <ScrollArea
+        className="h-auto max-h-[calc(100dvh-var(--nav-h)-7.5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-7.5rem)]"
+        scrollFade
+      >
         <ol ref={list}>
           {headings.map((heading) => (
             <li key={heading.id}>
