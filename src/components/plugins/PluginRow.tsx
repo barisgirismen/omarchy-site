@@ -103,32 +103,27 @@ export function InstallMark() {
   )
 }
 
+// The counts' marks, from Central Icons' square set (filled, radius 0):
+// IconEyeOpen and IconHeart; copies use the shared CopyIcon.
 function EyeIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
       <path
-        d="M2.75 12C4.75 7.75 8 5.75 12 5.75C16 5.75 19.25 7.75 21.25 12C19.25 16.25 16 18.25 12 18.25C8 18.25 4.75 16.25 2.75 12Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <circle
-        cx="12"
-        cy="12"
-        r="2.75"
-        stroke="currentColor"
-        strokeWidth="1.5"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M11.9999 4C16.239 3.99997 20.3385 6.61119 22.8881 11.5405L23.1257 11.9999L22.8881 12.4594C20.3385 17.3887 16.239 20 11.9999 20C7.76072 20 3.66123 17.3888 1.11164 12.4595L0.874023 12.0001L1.11164 11.5406C3.66123 6.6113 7.76071 4.00003 11.9999 4ZM8.49988 12C8.49988 10.067 10.0669 8.5 11.9999 8.5C13.9329 8.5 15.4999 10.067 15.4999 12C15.4999 13.933 13.9329 15.5 11.9999 15.5C10.0669 15.5 8.49988 13.933 8.49988 12Z"
+        fill="currentColor"
       />
     </svg>
   )
 }
 
-function HeartOutlineIcon(props: SVGProps<SVGSVGElement>) {
+function HeartIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
       <path
-        d="M12 5.57193C18.3331 -0.86765 29.1898 11.0916 12 20.75C-5.18982 11.0916 5.66687 -0.867651 12 5.57193Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
+        d="M8 3C6.48169 3 4.96498 3.60857 3.83296 4.81606C2.69616 6.02865 2 7.78592 2 10C2 13.3448 4.37277 16.1023 6.58187 17.9272C7.71336 18.8619 8.86688 19.6065 9.7917 20.1203C10.2539 20.377 10.6687 20.5816 11.004 20.7253C11.1707 20.7967 11.3289 20.858 11.4705 20.9033C11.5784 20.9378 11.7841 21 12 21C12.2159 21 12.4216 20.9378 12.5295 20.9033C12.6711 20.858 12.8293 20.7967 12.996 20.7253C13.3313 20.5816 13.7461 20.377 14.2083 20.1203C15.1331 19.6065 16.2866 18.8619 17.4181 17.9272C19.6272 16.1023 22 13.3448 22 10C22 7.78592 21.3038 6.02865 20.167 4.81606C19.035 3.60857 17.5183 3 16 3C14.5455 3 13.3815 3.4369 12.5836 3.8721C12.3615 3.99329 12.1665 4.11496 12 4.22818C11.8335 4.11496 11.6385 3.99329 11.4164 3.8721C10.6185 3.4369 9.45449 3 8 3Z"
+        fill="currentColor"
       />
     </svg>
   )
@@ -140,7 +135,7 @@ function HeartOutlineIcon(props: SVGProps<SVGSVGElement>) {
 export const STATS = [
   ['views', t('Views'), EyeIcon],
   ['copies', t('Copies'), CopyIcon],
-  ['hearts', t('Hearts'), HeartOutlineIcon],
+  ['hearts', t('Hearts'), HeartIcon],
 ] as const
 
 export function PluginStats({
