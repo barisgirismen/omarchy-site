@@ -166,25 +166,21 @@ export function DirectoryViewToggle({
 }
 
 /**
- * A directory page's columns from lg, for its frame's grid: the filtering
- * column, then the results out to the window's right edge. The first column
- * ends exactly where the filtering column's rule is (that column is nudged
- * right to line up with the navbar's logo, and from 100rem it's fixed to
- * the window at the same place), so the results are as far from that rule
- * as from the window's right edge: 2rem, and 3.5rem from xl.
+ * A directory page's columns: the manual's three (ManualFrame.astro), so
+ * its wordmark and title sit where the manual's and the news's do, in the
+ * middle of the window. The middle column is wider than a chapter's
+ * measure, up to 72rem, for the results; the right one stays empty.
  */
 export const directoryFrameClass =
-  'grid gap-12 lg:grid-cols-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem)+var(--manual-sections-w,16rem))_minmax(0,1fr)] lg:gap-x-8 xl:gap-x-14'
+  'grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,72rem)_minmax(16rem,1fr)]'
 
-/** Where a directory's results sit in that frame: the second column, kept
- *  off the window's right edge by the same gap they have on their left. */
-export const directoryColumnClass =
-  'min-w-0 lg:col-start-2 lg:pe-[calc(2rem-var(--nav-split-right,1.5rem))] xl:pe-[calc(3.5rem-var(--nav-split-right,1.5rem))]'
+/** Where a directory's results sit in that frame: the middle column. */
+export const directoryColumnClass = 'min-w-0 lg:col-start-2'
 
-/** The grid view's columns: as many as fit at 17rem or wider, the same in
+/** The grid view's columns: as many as fit at 15rem or wider, the same in
  *  both directories. */
 export const directoryGridClass =
-  'grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-x-6 gap-y-10'
+  'grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-6 gap-y-10'
 
 /** Keeps a directory's view across visits, by directory. */
 export function rememberedView(

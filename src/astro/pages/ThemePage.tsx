@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { t } from '@/i18n/site'
 import { date, number } from '@/i18n/format'
+import { SideFact, SideFacts } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import { ThemeTile } from '@/components/ThemeTile'
 import { hueLabel, modeLabel } from '@/components/ThemesLayout'
@@ -15,7 +16,8 @@ export function themeHeadings({ theme, details, similar }: ThemePageData) {
     ['preview', t('Preview'), true],
     ['palette', t('Palette'), true],
     ['wallpapers', t('Wallpapers'), Boolean(details.wallpapers)],
-    ['details', t('Details'), true],
+    // Details are in the right column itself (ThemeSideFacts), so the
+    // column doesn't list them as a section.
     ['tags', t('Tags'), theme.tags.length > 0],
     ['similar', t('Similar themes'), similar.length > 0],
   ]
@@ -202,6 +204,85 @@ export function ThemeFacts({
         </div>
       ))}
     </dl>
+  )
+}
+
+/**
+ * The theme's details in the right column, under its sections, on a wide
+ * screen: who made it, its mode and color, and where it comes from. The
+ * page's own Details section (ThemeFacts) is there below xl instead.
+ */
+export function ThemeSideFacts({
+  theme,
+  details,
+}: {
+  theme: ThemeCard
+  details: ThemeDetails
+}) {
+  const updated = day(details.updated)
+  const wallpapers = details.wallpapers
+    ? details.wallpapers.images.length + details.wallpapers.videos.length
+    : 0
+  return (
+    <SideFacts label={t('Details')}>
+      <SideFact term={t('Author')}>
+        {theme.stock ? (
+          'Omarchy'
+        ) : theme.author ? (
+          <a
+            href={directoryHref({ author: theme.author })}
+            className={textLink}
+          >
+            {theme.author}
+          </a>
+        ) : (
+          '–'
+        )}
+      </SideFact>
+      <SideFact term={t('Mode')}>
+        <a href={directoryHref({ mode: theme.mode })} className={textLink}>
+          {modeLabel(theme.mode)}
+        </a>
+      </SideFact>
+      <SideFact term={t('Color')}>
+        <a
+          href={directoryHref({ hue: [theme.hue] })}
+          className={`${textLink} inline-flex items-center gap-1.5`}
+        >
+          <span
+            aria-hidden="true"
+            className="img-outlined size-2.5"
+            style={{ background: HUE_SWATCHES[theme.hue] }}
+          />
+          {hueLabel(theme.hue)}
+        </a>
+      </SideFact>
+      {theme.stock ? null : (
+        <SideFact term={t('Stars')} mono>
+          {number(theme.stars)}
+        </SideFact>
+      )}
+      {wallpapers ? (
+        <SideFact term={t('Wallpapers')} mono>
+          {number(wallpapers)}
+        </SideFact>
+      ) : null}
+      <SideFact term={t('License')}>
+        {details.license ?? t('Not specified')}
+      </SideFact>
+      {updated ? <SideFact term={t('Last updated')}>{updated}</SideFact> : null}
+      <SideFact term={t('Source')}>
+        <a
+          href={details.repo}
+          target="_blank"
+          rel="noreferrer"
+          className={textLink}
+        >
+          {t('GitHub')}
+          <span className="sr-only"> {t('(opens in a new tab)')}</span>
+        </a>
+      </SideFact>
+    </SideFacts>
   )
 }
 
