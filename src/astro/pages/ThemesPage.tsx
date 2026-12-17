@@ -214,8 +214,8 @@ export function ThemesPage() {
       >
         {refine}
       </ThemesNav>
-      {/* The directory has no right column, so its themes take that room
-          too: from the usual left edge to where the right column ends. */}
+      {/* The themes: right of the filtering column, as far from its rule
+          as from the window's right edge (DirectoryToolbar.tsx). */}
       <div className={directoryColumnClass}>
         <PageHeading title={t('Themes')} to="/themes/">
           {/* The same as the plugin directory's line under its title. */}
