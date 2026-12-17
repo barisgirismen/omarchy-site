@@ -3,6 +3,7 @@
   "contests": [
     {
       "title": "Plugin Contest #2",
+      "short": "Contest #2",
       "season": "Autumn 2026",
       "url": "https://contest.omarchy.org/plugins-2026-autumn",
       "pool": 10000,
@@ -93,6 +94,7 @@
     },
     {
       "title": "Plugin Contest #1",
+      "short": "Contest #1",
       "season": "Summer 2026",
       "url": "https://contest.omarchy.org/plugins-2026-summer",
       "pool": 4000,

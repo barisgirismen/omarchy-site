@@ -9,6 +9,7 @@ import {
 } from '@/components/icons'
 import { RailBar, useRail } from '@/components/Rail'
 import { Button } from '@/components/ui/button'
+import { directoryControlClass } from '@/components/DirectoryToolbar'
 import contestsData from '@/data/contests.json'
 import { pluginHref } from '@/lib/plugin-catalogue'
 import type { PluginEntry } from '@/lib/plugin-catalogue'
@@ -233,17 +234,24 @@ function WinnerCard({
 /** Three cards to a view on a wide window, as the gaming rail's. */
 const PER_VIEW = 3
 
-/** A contest's winners on a rail, with its arrows and bar, three to a view
- *  and round and round, as the gaming rail's games. A contest whose winners
- *  all fit doesn't loop, and its arrows and bar step aside while they do.
- *  Remounted for each contest, so a switch starts it at first place. */
+/**
+ * The contests, one at a time: the heading with See the results and the
+ * arrows beside it, as the gaming section has them, the switch on its own
+ * row, then the winners on a rail, three to a view and round and round as
+ * the gaming rail's games, with the contest's facts in one quiet line
+ * under the bar. A contest whose winners all fit doesn't loop, and its
+ * arrows and bar step aside while they do, keeping their room so nothing
+ * moves. Remounted for each contest, so a switch starts it at first place.
+ */
 function ContestRail({
   contest,
   plugins,
+  paid,
   tabs,
 }: {
   contest: Contest
   plugins: Map<string, PluginEntry>
+  paid: number
   tabs: ReactNode
 }) {
   const count = contest.winners.length
@@ -256,50 +264,55 @@ function ContestRail({
     const to = rail.nearest() + dir
     rail.glideTo(rail.looping ? to : Math.max(0, Math.min(count - 1, to)))
   }
-  // Kept in place, not removed, so nothing below moves when they go.
   const fits = !rail.looping && rail.atStart && rail.atEnd
+  const results = (
+    <a href={contest.url} className={link}>
+      {t('See the results')}
+      <ArrowRightIcon className="rtl:-scale-x-100" aria-hidden="true" />
+    </a>
+  )
 
   return (
-    <>
-      <div className="mx-auto mt-6 flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 sm:px-6">
-        {tabs}
-        <p className={meta}>
-          {contest.votes ? (
-            <>
-              {number(contest.contestants ?? 0)} {t('plugins')} ·{' '}
-              {number(contest.votes)} {t('votes')}
-            </>
-          ) : (
-            t('Picked by Omarchy Core')
-          )}{' '}
-          · {money(contest.pool)} {t('to the top')} {number(count)}
-        </p>
-        <div
-          className={cn(
-            'ml-auto flex items-center gap-2 max-sm:hidden',
-            fits && 'invisible',
-          )}
-        >
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label={t('Previous winners')}
-            disabled={rail.atStart}
-            onClick={() => turn(-1)}
-          >
-            <ChevronLeftIcon className="size-5" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label={t('Next winners')}
-            disabled={rail.atEnd}
-            onClick={() => turn(1)}
-          >
-            <ChevronRightIcon className="size-5" />
-          </Button>
+    <div className="mt-16 lg:mt-20">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-start justify-between gap-4 px-4 sm:px-6">
+        <div className="max-w-xl">
+          <h3 className="text-xl font-semibold tracking-tight text-text">
+            {t('Plugin contests')}
+          </h3>
+          <p className="mt-2 text-[15px] leading-relaxed text-text-secondary [text-wrap:pretty]">
+            {t('Makers put their best plugins up for prize money.')}{' '}
+            <span className="md:block">
+              <span className="text-text">{money(paid)}</span>{' '}
+              {t('paid out so far.')}
+            </span>
+          </p>
+        </div>
+        <div className="flex flex-col items-end gap-3 max-sm:hidden">
+          {results}
+          <div className={cn('flex items-center gap-2', fits && 'invisible')}>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={t('Previous winners')}
+              disabled={rail.atStart}
+              onClick={() => turn(-1)}
+            >
+              <ChevronLeftIcon className="size-5" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={t('Next winners')}
+              disabled={rail.atEnd}
+              onClick={() => turn(1)}
+            >
+              <ChevronRightIcon className="size-5" />
+            </Button>
+          </div>
         </div>
       </div>
+
+      <div className="mx-auto mt-6 max-w-6xl px-4 sm:px-6">{tabs}</div>
 
       <ol
         ref={rail.scroller}
@@ -341,13 +354,25 @@ function ContestRail({
           ))}
       </ol>
 
-      <div
-        aria-hidden="true"
-        className={cn('mx-auto max-w-6xl px-4 sm:px-6', fits && 'invisible')}
-      >
-        <RailBar rail={rail} />
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div aria-hidden="true" className={cn(fits && 'invisible')}>
+          <RailBar rail={rail} />
+        </div>
+        <p className={cn(meta, 'mt-4')}>
+          {t(contest.season)} ·{' '}
+          {contest.votes ? (
+            <>
+              {number(contest.contestants ?? 0)} {t('plugins')} ·{' '}
+              {number(contest.votes)} {t('votes')}
+            </>
+          ) : (
+            t('picked by Omarchy Core')
+          )}{' '}
+          · {money(contest.pool)} {t('to the top')} {number(count)}
+        </p>
+        <div className="mt-4 sm:hidden">{results}</div>
       </div>
-    </>
+    </div>
   )
 }
 
@@ -360,11 +385,15 @@ export function PluginContests({ plugins }: { plugins: Array<PluginEntry> }) {
   if (!contest) return null
   const paid = contests.reduce((sum, c) => sum + c.pool, 0)
 
+  // The directory toolbar's switch (DirectoryToolbar's list and grid).
   const tabs = (
     <div
       role="group"
       aria-label={t('Plugin contests')}
-      className="flex flex-wrap gap-2"
+      className={cn(
+        directoryControlClass,
+        'inline-flex divide-x divide-border-strong',
+      )}
     >
       {contests.map((c, i) => (
         <button
@@ -372,52 +401,21 @@ export function PluginContests({ plugins }: { plugins: Array<PluginEntry> }) {
           type="button"
           aria-pressed={i === shown}
           onClick={() => setShown(i)}
-          className={cn(
-            'inline-flex min-h-10 items-center gap-2 border px-3 font-mono text-[13px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-            i === shown
-              ? 'border-brand text-text'
-              : 'border-border-subtle text-text-muted hover:border-border-strong hover:text-text',
-          )}
+          className="relative flex items-center px-4 text-[13px] text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-text"
         >
-          {t(c.title)}
-          <span className="text-text-muted max-sm:hidden">{t(c.season)}</span>
+          {t(c.short)}
         </button>
       ))}
     </div>
   )
 
   return (
-    <div className="mt-16 lg:mt-20">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-start justify-between gap-4 px-4 sm:px-6">
-        <div className="max-w-xl">
-          <h3 className="text-xl font-semibold tracking-tight text-text">
-            {t('Plugin contests')}
-          </h3>
-          <p className="mt-2 text-[15px] leading-relaxed text-text-secondary [text-wrap:pretty]">
-            {t('Makers put their best plugins up for prize money.')}{' '}
-            <span className="text-text">{money(paid)}</span>{' '}
-            {t('paid out so far.')}
-          </p>
-        </div>
-        <a href={contest.url} className={cn(link, 'max-sm:hidden')}>
-          {t('See the results')}
-          <ArrowRightIcon className="rtl:-scale-x-100" aria-hidden="true" />
-        </a>
-      </div>
-
-      <ContestRail
-        key={contest.url}
-        contest={contest}
-        plugins={byId}
-        tabs={tabs}
-      />
-
-      <div className="mx-auto max-w-6xl px-4 sm:hidden">
-        <a href={contest.url} className={cn(link, 'mt-4')}>
-          {t('See the results')}
-          <ArrowRightIcon className="rtl:-scale-x-100" aria-hidden="true" />
-        </a>
-      </div>
-    </div>
+    <ContestRail
+      key={contest.url}
+      contest={contest}
+      plugins={byId}
+      paid={paid}
+      tabs={tabs}
+    />
   )
 }
