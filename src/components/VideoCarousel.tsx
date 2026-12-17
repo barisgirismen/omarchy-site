@@ -30,11 +30,14 @@ export function VideoCarousel({
   anchor?: string
 }) {
   const narrow = useIsNarrow()
-  const rail = useRail({ count: videos.length, align: 'center' })
+  const rail = useRail({ count: videos.length, align: 'center', loop: true })
   const { index, glideTo } = rail
   const [playing, setPlaying] = useState<string | null>(null)
 
-  const goTo = (i: number) => glideTo((i + videos.length) % videos.length)
+  // Looping, -1 and `videos.length` are the copies either side, so the rail
+  // goes the short way round.
+  const goTo = (i: number) =>
+    glideTo(rail.looping ? i : (i + videos.length) % videos.length)
 
   // Leaving a slide silences it, however you left.
   useEffect(() => {
@@ -83,18 +86,26 @@ export function VideoCarousel({
         aria-roledescription="carousel"
         aria-label={title}
       >
-        {videos.map((video, i) => (
+        {rail.slides(videos).map(({ item: video, i, at, pos, clone }) => (
           <div
-            key={video.id}
+            key={clone ? `${video.id}:${pos}` : video.id}
+            // Lit by how much of it is in the column, as the gaming rail's
+            // cards are: a copy and the real slide it stands in for always
+            // look the same, so the loop never shows its seam.
             className={cn(
-              'w-full shrink-0 snap-center transition-[opacity,filter] duration-300 ease-out',
-              i !== index && 'opacity-40 brightness-75',
+              'w-full shrink-0 snap-center',
+              rail.measured
+                ? 'opacity-[calc(0.4+0.6*var(--rail-lit,1))] brightness-[calc(0.75+0.25*var(--rail-lit,1))]'
+                : i !== index && 'opacity-40 brightness-75',
             )}
-            data-slide={i}
-            aria-roledescription="slide"
-            aria-label={`${i + 1} of ${videos.length}: ${video.title}`}
+            data-slide={pos}
+            aria-hidden={clone || undefined}
+            aria-roledescription={clone ? undefined : 'slide'}
+            aria-label={
+              clone ? undefined : `${i + 1} of ${videos.length}: ${video.title}`
+            }
           >
-            {narrow || playing === video.id ? (
+            {!clone && (narrow || playing === video.id) ? (
               <iframe
                 src={`https://www.youtube-nocookie.com/embed/${video.id}?${new URLSearchParams(
                   {
@@ -111,7 +122,10 @@ export function VideoCarousel({
             ) : (
               <button
                 type="button"
-                onClick={() => (i === index ? setPlaying(video.id) : goTo(i))}
+                onClick={() =>
+                  i === index && !clone ? setPlaying(video.id) : goTo(at)
+                }
+                tabIndex={clone ? -1 : undefined}
                 className="group relative block w-full cursor-grab text-left active:cursor-grabbing"
                 aria-label={
                   i === index

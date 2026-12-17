@@ -79,11 +79,14 @@ export function GamingShowcase() {
   const rail = useRail<HTMLUListElement>({
     count: games.length,
     align: 'start',
+    loop: true,
   })
-  // One card per press, so each game gets its moment.
+  // One card per press, so each game gets its moment, round and round.
   const turn = (dir: 1 | -1) => {
     const to = rail.nearest() + dir
-    rail.glideTo(Math.max(0, Math.min(games.length - 1, to)))
+    rail.glideTo(
+      rail.looping ? to : Math.max(0, Math.min(games.length - 1, to)),
+    )
   }
 
   const action = (
@@ -143,10 +146,12 @@ export function GamingShowcase() {
         aria-label={t('Games on Omarchy')}
         className="rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-6 overflow-x-auto select-none active:cursor-grabbing motion-reduce:scroll-auto lg:gap-8"
       >
-        {games.map((game, i) => (
+        {rail.slides(games).map(({ item: game, pos: i, clone }) => (
           <li
-            key={game.name}
+            key={clone ? `${game.name}:${i}` : game.name}
             data-slide={i}
+            // The copies a looping rail draws either side are for the eye.
+            aria-hidden={clone || undefined}
             // Subtract gaps before dividing the content width into whole cards.
             className={cn(
               'w-[85%] shrink-0 snap-start sm:w-[calc((100%_-_1.5rem)/2)] lg:w-[calc((100%_-_4rem)/3)]',
@@ -164,6 +169,7 @@ export function GamingShowcase() {
             <a
               href={localizedHref(`/manual/gaming/#${game.section}`)}
               draggable={false}
+              tabIndex={clone ? -1 : undefined}
               className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
               <img
