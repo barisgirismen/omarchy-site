@@ -264,16 +264,28 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       const round = Math.max(1, setWidth(el))
       const first = el.children[offset] as HTMLElement | undefined
       const home = first ? targetFor(el, first) : 0
-      const ratio = 1 / count
       const progress = mod(el.scrollLeft - home, round) / round
-      for (const [part, from] of [
-        [bar, progress],
-        [wrap.current, progress - 1],
-      ] as const) {
-        if (!part) continue
-        part.style.width = `${ratio * 100}%`
-        part.style.transform = `translateX(${(from / ratio) * 100}%)`
-        part.style.opacity = '1'
+      // In whole device pixels: a thumb at a fraction of one leaves a
+      // hairline where it meets the track's edge. The second half only
+      // shows while the thumb runs past the track's end, so a thumb that
+      // just reaches the end leaves no sliver of it at the start.
+      const across = track.current?.clientWidth ?? 0
+      const dpr = window.devicePixelRatio || 1
+      const px = (v: number) => `${Math.round(v * dpr) / dpr}px`
+      const width = across / count
+      const x = progress * across
+      if (bar) {
+        bar.style.width = px(width)
+        bar.style.transform = `translateX(${px(x)})`
+        bar.style.opacity = '1'
+      }
+      const rest = wrap.current
+      if (rest) {
+        const past = x + width - across > 0.5
+        rest.style.width = px(width)
+        rest.style.transform = `translateX(${px(x - across)})`
+        rest.style.opacity = past ? '1' : '0'
+        rest.style.visibility = past ? 'visible' : 'hidden'
       }
       setEdges((was) =>
         !was.start && !was.end ? was : { start: false, end: false },
