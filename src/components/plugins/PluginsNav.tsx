@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { useLocation } from '@tanstack/react-router'
-import { SIDE_COLUMN } from '@/components/ManualLayout'
+import {
+  sideLinkActiveClass,
+  sideLinkClass,
+  sideListClass,
+} from '@/components/ManualLayout'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import { BUILT_IN, MARKETPLACE_REPO, readQuery } from '@/lib/plugin-catalogue'
 import type { PluginNav } from '@/astro/plugins-data'
+import { cn } from '@/lib/utils'
 
 /** The marketplace's categories, as the site names them. */
 const CATEGORY_LABELS: Record<string, string> = {
@@ -158,7 +163,7 @@ export function PluginsNav({
 }) {
   const marked = useActiveItem(active)
   return (
-    <nav aria-label={t('Plugins')} data-manual-toc className={SIDE_COLUMN}>
+    <nav aria-label={t('Plugins')} data-manual-toc className={sideListClass}>
       <ScrollArea className="h-[calc(100dvh-var(--nav-h)-5rem)]" scrollFade>
         <ul className="flex flex-col pr-6">
           {navItems(nav).map((item) => {
@@ -176,11 +181,12 @@ export function PluginsNav({
                   href={item.href}
                   onClick={followListing}
                   aria-current={on && marked?.current ? 'page' : undefined}
-                  className={`flex items-baseline gap-3 px-2 py-1.5 text-[13px] leading-snug transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-                    on
-                      ? 'bg-surface-2 font-medium text-text'
-                      : 'text-text-secondary'
-                  }`}
+                  // The manual's chapter link, with room for a count.
+                  className={cn(
+                    sideLinkClass,
+                    'flex items-baseline gap-3',
+                    on && sideLinkActiveClass,
+                  )}
                 >
                   <span className="min-w-0 truncate">{item.label}</span>
                   {item.count !== undefined ? (

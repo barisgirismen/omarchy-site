@@ -3,8 +3,8 @@ import type { ReactNode } from 'react'
 import { Dialog as Sheet } from '@base-ui/react/dialog'
 import { CheckIcon, ChevronDownIcon, CrossIcon } from '@/components/icons'
 import { PageHeading } from '@/components/PageHeading'
-import { SearchField } from '@/components/SearchField'
-import { CENTER_COLUMN, SECTIONS_COLUMN } from '@/components/ManualLayout'
+import { SearchField, fieldClass } from '@/components/SearchField'
+import { centerClass, sectionsClass } from '@/components/ManualLayout'
 import { PluginRow } from '@/components/plugins/PluginRow'
 import { LOCATION_EVENT } from '@/components/plugins/PluginsNav'
 import { PluginsPhoneNav } from '@/components/plugins/PluginsPhoneNav'
@@ -177,7 +177,7 @@ export function PluginDirectory({
 
   return (
     <>
-      <div className={CENTER_COLUMN}>
+      <div className={centerClass}>
         <PluginsPhoneNav nav={nav} active={{ key: 'all', current: true }} />
         <PageHeading title={t('Plugins')}>
           <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
@@ -317,7 +317,7 @@ export function PluginDirectory({
       <aside
         aria-labelledby="plugin-refine"
         data-manual-sections
-        className={SECTIONS_COLUMN}
+        className={sectionsClass}
       >
         <p
           id="plugin-refine"
@@ -333,9 +333,8 @@ export function PluginDirectory({
   )
 }
 
-/** The search field's own box, for the controls beside it. */
-const FIELD =
-  'flex h-10 shrink-0 border border-border-strong bg-bg-deep font-mono text-base text-text'
+/** The search field's box (SearchField.tsx), for the controls beside it. */
+const FIELD = cn(fieldClass, 'flex shrink-0 font-mono')
 
 /**
  * The sort, a native select (its list is the system's, on every device)

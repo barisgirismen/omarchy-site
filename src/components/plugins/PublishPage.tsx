@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { ArrowUpRightIcon } from '@/components/icons'
 import {
-  CENTER_COLUMN,
+  centerClass,
   ManualHeading,
   OnThisPage,
 } from '@/components/ManualLayout'
@@ -32,16 +32,16 @@ function External({ href, children }: { href: string; children: ReactNode }) {
  */
 export function PublishPage({ nav }: { nav: PluginNav }) {
   const headings = [
-    { id: 'build', text: t('Build'), level: 2 },
-    { id: 'requirements', text: t('Requirements'), level: 2 },
-    { id: 'check', text: t('Check compatibility'), level: 2 },
-    { id: 'submit', text: t('Submit'), level: 2 },
-    { id: 'verify', text: t('Verify or update a listing'), level: 2 },
-    { id: 'listed', text: t('How listings stay listed'), level: 2 },
+    { id: 'build', text: t('Build'), level: 2 as const },
+    { id: 'requirements', text: t('Requirements'), level: 2 as const },
+    { id: 'check', text: t('Check compatibility'), level: 2 as const },
+    { id: 'submit', text: t('Submit'), level: 2 as const },
+    { id: 'verify', text: t('Verify or update a listing'), level: 2 as const },
+    { id: 'listed', text: t('How listings stay listed'), level: 2 as const },
   ]
   return (
     <>
-      <div className={`${CENTER_COLUMN} plugin-page`}>
+      <div className={`${centerClass} plugin-page`}>
         <PluginsPhoneNav nav={nav} active={{ key: 'publish', current: true }} />
         <PageHeading title={t('Plugins')} as="p" />
         <h1 className="text-3xl font-semibold tracking-tight text-text">

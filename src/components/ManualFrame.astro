@@ -26,7 +26,6 @@
  * display: contents, so all three still sit in the grid.
  */
 import { ManualIsland, ManualTocIsland } from '@/astro/ManualIsland'
-import { COLUMNS_GRID } from '@/components/ManualLayout'
 import type { chapterHeadings, getManualToc } from '@/astro/data'
 
 interface Props {
@@ -41,7 +40,7 @@ const { toc, headings, activePath } = Astro.props
   class="px-4 py-8 sm:px-6 lg:px-[var(--nav-split-right,1.5rem)]"
 >
   <div
-    class={COLUMNS_GRID}
+    class="grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,var(--measure))_minmax(16rem,1fr)]"
   >
     <ManualTocIsland
       client:load

@@ -3,10 +3,10 @@ import type { ReactNode } from 'react'
 import { ArrowUpRightIcon } from '@/components/icons'
 import { InstallCommand } from '@/components/InstallCommand'
 import {
-  CENTER_COLUMN,
+  centerClass,
   ManualHeading,
   OnThisPage,
-  SECTIONS_COLUMN,
+  sectionsClass,
 } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import {
@@ -116,21 +116,23 @@ export function PluginDetail({
   const collection = listingHref(collectionOf(plugin))
   const installHeading = plugin.builtIn ? t('Turn it on') : t('Install')
   const headings = [
-    { id: 'install', text: installHeading, level: 2 },
-    { id: 'details', text: t('Details'), level: 2 },
-    { id: 'verification', text: t('Verification'), level: 2 },
-    ...(plugin.tags?.length ? [{ id: 'tags', text: t('Tags'), level: 2 }] : []),
+    { id: 'install', text: installHeading, level: 2 as const },
+    { id: 'details', text: t('Details'), level: 2 as const },
+    { id: 'verification', text: t('Verification'), level: 2 as const },
+    ...(plugin.tags?.length
+      ? [{ id: 'tags', text: t('Tags'), level: 2 as const }]
+      : []),
     ...(similar?.length
-      ? [{ id: 'similar', text: t('Similar plugins'), level: 2 }]
+      ? [{ id: 'similar', text: t('Similar plugins'), level: 2 as const }]
       : []),
     ...(community
-      ? [{ id: 'security', text: t('Security notice'), level: 2 }]
+      ? [{ id: 'security', text: t('Security notice'), level: 2 as const }]
       : []),
   ]
 
   return (
     <>
-      <div className={`${CENTER_COLUMN} plugin-page`}>
+      <div className={`${centerClass} plugin-page`}>
         <PluginsPhoneNav
           nav={nav}
           active={{ key: listingKey(collectionOf(plugin)), current: false }}
@@ -420,7 +422,7 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
 
   return (
     <>
-      <div className={CENTER_COLUMN}>
+      <div className={centerClass}>
         <PluginsPhoneNav nav={nav} active={null} />
         <PageHeading title={t('Plugins')} as="p" />
         {state.kind === 'loading' ? (
@@ -454,7 +456,7 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
           </div>
         )}
       </div>
-      <div aria-hidden="true" className={SECTIONS_COLUMN} />
+      <div aria-hidden="true" className={sectionsClass} />
     </>
   )
 }

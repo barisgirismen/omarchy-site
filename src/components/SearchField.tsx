@@ -2,6 +2,11 @@ import type { ReactNode, RefObject } from 'react'
 import { SearchIcon } from '@/components/icons'
 import { cn } from '@/lib/utils'
 
+/** A field's box: the search field's, and a select set beside it (the
+ *  theme directory's sort). 16px type, so iOS doesn't zoom into it. */
+export const fieldClass =
+  'h-10 border border-border-strong bg-bg-deep text-base text-text transition-[border-color] duration-150 ease-out hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+
 export function SearchField({
   value,
   onChange,
@@ -40,9 +45,8 @@ export function SearchField({
         autoCorrect="off"
         enterKeyHint="search"
         className={cn(
-          'h-10 w-full border border-border-strong bg-bg-deep ps-10 text-base text-text placeholder:text-text-muted',
-          'transition-[border-color] duration-150 ease-out hover:border-border-strong',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          fieldClass,
+          'w-full ps-10 placeholder:text-text-muted',
           trailing ? 'pe-10' : 'pe-3',
         )}
       />
