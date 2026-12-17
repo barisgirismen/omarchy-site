@@ -6,12 +6,12 @@ import { number } from '@/i18n/format'
 import { PageHeading } from '@/components/PageHeading'
 import { SearchField } from '@/components/SearchField'
 import { CrossIcon } from '@/components/icons'
-import { centerClass } from '@/components/ManualLayout'
 import {
   DirectoryCount,
   DirectorySort,
   DirectoryToolbar,
   DirectoryViewToggle,
+  directoryColumnClass,
   directoryControlClass,
   directoryGridClass,
   rememberView,
@@ -216,7 +216,7 @@ export function ThemesPage() {
       </ThemesNav>
       {/* The directory has no right column, so its themes take that room
           too: from the usual left edge to where the right column ends. */}
-      <div className={cn(centerClass, 'lg:max-w-none xl:col-end-4')}>
+      <div className={directoryColumnClass}>
         <PageHeading title={t('Themes')} to="/themes/">
           {/* The same as the plugin directory's line under its title. */}
           <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
