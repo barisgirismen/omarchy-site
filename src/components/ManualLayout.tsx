@@ -48,7 +48,9 @@ export function ManualToc({
         className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
         scrollFade
       >
-        <ol className="flex flex-col pr-6">
+        {/* As far from the column's rule as the column is from the window's
+            left edge, so a marked item sits evenly between the two. */}
+        <ol className="flex flex-col pr-[calc(var(--nav-split-left,2rem)-0.5rem)]">
           {toc.map((entry) => (
             <li key={entry.slug}>
               <Link
