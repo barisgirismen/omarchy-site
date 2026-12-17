@@ -234,8 +234,8 @@ export function PluginDirectory({
 
   return (
     <>
-      {/* Everything that narrows the list, in one place: the collections,
-          then Refine, then Publish at the foot. */}
+      {/* Everything that narrows the list, in one place: the collections
+          and Publish, then Refine. */}
       <PluginsNav
         nav={nav}
         active={{ key: listingKey(query.category), current: true }}
@@ -327,15 +327,15 @@ export function PluginDirectory({
                       category={query.category}
                       pick={(category) => change({ category })}
                     />
-                    <div className="mt-3 border-t border-border-subtle pt-3">
-                      {refine}
-                    </div>
                     <a
                       href="/plugins/publish/"
                       className="mt-3 flex min-h-11 items-center border-t border-border-subtle px-2 pt-3 text-[13px] text-text-secondary"
                     >
                       {t('Publish a plugin')}
                     </a>
+                    <div className="mt-3 border-t border-border-subtle pt-3">
+                      {refine}
+                    </div>
                   </div>
                   <div className="shrink-0 border-t border-border-subtle p-4 sm:px-6">
                     <Sheet.Close className="flex h-11 w-full items-center justify-center bg-primary font-mono text-[13px] text-primary-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-[color-mix(in_oklch,var(--color-primary)_85%,black)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]">
