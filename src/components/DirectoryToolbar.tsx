@@ -166,15 +166,20 @@ export function DirectoryViewToggle({
 }
 
 /**
- * Where a directory's results sit: right of the filtering column, out to the
- * right edge of the page, which on a wide window is the navbar's Install. In
- * the three-column grid (xl) that's the middle and right columns. From 100rem
- * the filtering column is fixed to the window's left edge, out of the grid,
- * so the results take the whole row, kept clear of that column by the same
- * 3.5rem it has from them below 100rem.
+ * A directory page's columns from lg, for its frame's grid: the filtering
+ * column, then the results out to the window's right edge. The first column
+ * ends exactly where the filtering column's rule is (that column is nudged
+ * right to line up with the navbar's logo, and from 100rem it's fixed to
+ * the window at the same place), so the results are as far from that rule
+ * as from the window's right edge: 2rem, and 3.5rem from xl.
  */
+export const directoryFrameClass =
+  'grid gap-12 lg:grid-cols-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem)+var(--manual-sections-w,16rem))_minmax(0,1fr)] lg:gap-x-8 xl:gap-x-14'
+
+/** Where a directory's results sit in that frame: the second column, kept
+ *  off the window's right edge by the same gap they have on their left. */
 export const directoryColumnClass =
-  'min-w-0 lg:col-start-2 xl:col-[2/4] min-[100rem]:col-[1/-1] min-[100rem]:ps-[calc(var(--nav-split-left,2rem)-0.5rem+var(--manual-sections-w,16rem)+3.5rem-var(--nav-split-right,1.5rem))]'
+  'min-w-0 lg:col-start-2 lg:pe-[calc(2rem-var(--nav-split-right,1.5rem))] xl:pe-[calc(3.5rem-var(--nav-split-right,1.5rem))]'
 
 /** The grid view's columns: as many as fit at 17rem or wider, the same in
  *  both directories. */
