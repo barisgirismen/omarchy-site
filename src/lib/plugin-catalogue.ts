@@ -50,6 +50,10 @@ export type PluginRecord = {
   imageH?: number
   accent?: string
   initials?: string
+  /** The marketplace's anonymous counts, from src/data/plugin-stats.json. */
+  views?: number
+  copies?: number
+  hearts?: number
 }
 
 /** What a row in the directory shows and a filter reads. */
@@ -71,6 +75,9 @@ export type PluginEntry = {
   thumb: string | null
   accent: string | null
   initials: string | null
+  views: number
+  copies: number
+  hearts: number
 }
 
 /** Where the marketplace serves its images. */
@@ -156,6 +163,9 @@ export function toEntry(p: PluginRecord): PluginEntry {
     thumb: thumbUrl(p),
     accent: p.accent ?? null,
     initials: p.initials ?? null,
+    views: p.views ?? 0,
+    copies: p.copies ?? 0,
+    hearts: p.hearts ?? 0,
   }
 }
 
@@ -182,6 +192,9 @@ export type EncodedList = {
       thumb: string,
       accent: number,
       initials: string,
+      views: number,
+      copies: number,
+      hearts: number,
     ]
   >
 }
@@ -230,6 +243,9 @@ export function encodeList(
       thumb,
       word(p.accent),
       p.initials ?? '',
+      p.views,
+      p.copies,
+      p.hearts,
     ] satisfies EncodedList['rows'][number]
   })
   return { generatedAt, words, rows }
@@ -253,6 +269,9 @@ export function decodeList(list: EncodedList): Array<PluginEntry> {
       thumb,
       accent,
       initials,
+      views,
+      copies,
+      hearts,
     ]) => ({
       id,
       name,
@@ -274,6 +293,9 @@ export function decodeList(list: EncodedList): Array<PluginEntry> {
           : `${THUMB_PREFIX}${thumb}${THUMB_SUFFIX}`,
       accent: w(accent),
       initials: initials || null,
+      views,
+      copies,
+      hearts,
     }),
   )
 }

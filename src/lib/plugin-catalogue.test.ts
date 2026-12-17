@@ -82,6 +82,9 @@ test('the list survives its trip through the encoding', () => {
       'https://plugins.omarchy.org/assets/img/plugins/1-ann-spotify-card.webp',
     accent: null,
     initials: null,
+    views: 0,
+    copies: 0,
+    hearts: 0,
   })
   assert.equal(list[2].thumb, '/images/plugins/c.clock.webp')
   assert.equal(list[3].author, 'Omarchy')

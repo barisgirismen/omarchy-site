@@ -43,7 +43,7 @@ export function PublishPage({ nav }: { nav: PluginNav }) {
     <>
       <div className={`${centerClass} plugin-page`}>
         <PluginsPhoneNav nav={nav} active={{ key: 'publish', current: true }} />
-        <PageHeading title={t('Plugins')} as="p" />
+        <PageHeading title={t('Plugins')} as="p" to="/plugins/" />
         <h1 className="text-3xl font-semibold tracking-tight text-text">
           {t('Publish a plugin')}
         </h1>

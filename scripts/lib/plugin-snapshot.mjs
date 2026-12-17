@@ -144,3 +144,23 @@ export function serializeSnapshot(generatedAt, plugins) {
     .map((p) => JSON.stringify(p))
     .join(',\n')}\n]}\n`
 }
+
+/** A count from the marketplace's engagement API, or 0. */
+const count = (value) => (Number.isSafeInteger(value) && value > 0 ? value : 0)
+
+/**
+ * src/data/plugin-stats.json: the engagement API's counts (GET /v1/stats)
+ * for the listed plugins, as [views, copies, hearts] by id, one to a line.
+ * Ids the API counts but the catalogue no longer lists are left out.
+ */
+export function serializeStats(plugins, counted) {
+  const lines = plugins.flatMap((p) => {
+    const c = counted[p.id]
+    if (!c) return []
+    const row = [count(c.views), count(c.copies), count(c.hearts)]
+    return row.some(Boolean)
+      ? [`${JSON.stringify(p.id)}:${JSON.stringify(row)}`]
+      : []
+  })
+  return `{\n${lines.join(',\n')}\n}\n`
+}

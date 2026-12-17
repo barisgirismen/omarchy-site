@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { serializeSnapshot, snapshotPlugin } from './plugin-snapshot.mjs'
+import {
+  serializeSnapshot,
+  serializeStats,
+  snapshotPlugin,
+} from './plugin-snapshot.mjs'
 import { createRedirects } from '../site-passthrough.mjs'
 
 const commit = 'a'.repeat(40)
@@ -104,4 +108,14 @@ test('old plugin addresses land on the pages that replaced them', () => {
   assert.equal(redirects['/plugins/'], undefined)
   assert.equal(redirects['/plugins/publish/'], undefined)
   assert.equal(redirects['/plugins/develop/'], '/plugins/')
+})
+
+test('the counts keep listed plugins only, as [views, copies, hearts]', () => {
+  const text = serializeStats([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+    a: { views: 10, copies: 2, hearts: 1 },
+    b: { views: 0, copies: 0, hearts: 0 },
+    gone: { views: 5, copies: 1, hearts: 0 },
+    c: { views: -1, copies: 'x', hearts: 3 },
+  })
+  assert.deepEqual(JSON.parse(text), { a: [10, 2, 1], c: [0, 0, 3] })
 })
