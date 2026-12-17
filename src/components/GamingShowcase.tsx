@@ -137,9 +137,12 @@ export function GamingShowcase() {
         ref={rail.scroller}
         {...rail.scrollerProps}
         aria-label={t('Games on Omarchy')}
-        className="rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-6 overflow-x-auto select-none active:cursor-grabbing motion-reduce:scroll-auto lg:gap-8"
+        // A card's width and the gap, for the cards and for the loop's
+        // first paint (see useRail's `slides`): gaps subtracted before
+        // dividing the content width into whole cards.
+        className="rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-(--rail-gap) overflow-x-auto select-none [--rail-card:85%] [--rail-gap:1.5rem] active:cursor-grabbing motion-reduce:scroll-auto sm:[--rail-card:calc((100%_-_1.5rem)/2)] lg:[--rail-card:calc((100%_-_4rem)/3)] lg:[--rail-gap:2rem]"
       >
-        {rail.slides(games).map(({ item: game, pos: i, at, clone }) => (
+        {rail.slides(games).map(({ item: game, pos: i, at, clone, style }) => (
           // A card isn't a link: a click on one peeking in brings it into
           // view, as a click on a video does. The manual's gaming page is
           // one link away, in Explore gaming.
@@ -148,17 +151,20 @@ export function GamingShowcase() {
             data-slide={i}
             // The copies a looping rail draws either side are for the eye.
             aria-hidden={clone || undefined}
-            // Subtract gaps before dividing the content width into whole cards.
+            style={style}
             className={cn(
-              'w-[85%] shrink-0 snap-start sm:w-[calc((100%_-_1.5rem)/2)] lg:w-[calc((100%_-_4rem)/3)]',
+              'w-(--rail-card) shrink-0 snap-start',
               rail.measured &&
                 'opacity-[calc(0.4+0.6*var(--rail-lit,1))] brightness-[calc(0.75+0.25*var(--rail-lit,1))]',
               // Before the rail is measured, dim what the first view will:
               // one card in the column on phones, two on tablets, three wide.
+              // Counted from the real first card: the copies before it, in
+              // the bleed, are dimmed too.
               !rail.measured && [
-                i >= 1 && 'max-sm:opacity-40 max-sm:brightness-75',
-                i >= 2 && 'sm:max-lg:opacity-40 sm:max-lg:brightness-75',
-                i >= 3 && 'lg:opacity-40 lg:brightness-75',
+                (at < 0 || at >= 1) && 'max-sm:opacity-40 max-sm:brightness-75',
+                (at < 0 || at >= 2) &&
+                  'sm:max-lg:opacity-40 sm:max-lg:brightness-75',
+                (at < 0 || at >= 3) && 'lg:opacity-40 lg:brightness-75',
               ],
             )}
             onClick={() => rail.reveal(at)}
