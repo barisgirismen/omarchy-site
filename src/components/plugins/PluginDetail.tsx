@@ -123,7 +123,6 @@ export function PluginDetail({
     ...(hasStats
       ? [{ id: 'statistics', text: t('Statistics'), level: 2 as const }]
       : []),
-    { id: 'verification', text: t('Verification'), level: 2 as const },
     ...(plugin.tags?.length
       ? [{ id: 'tags', text: t('Tags'), level: 2 as const }]
       : []),
@@ -175,7 +174,9 @@ export function PluginDetail({
           <Heading id="metadata">{t('Metadata')}</Heading>
           <dl className="grid grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] border-t border-border-subtle text-[14px]">
             <Fact term={t('Availability')}>{availability(plugin)}</Fact>
-            <Fact term={t('Verification')}>{verificationState(plugin)}</Fact>
+            <Fact term={t('Verification')}>
+              <Verification plugin={plugin} repo={repo ?? ''} />
+            </Fact>
             <Fact term={t('Version')} mono>
               {plugin.version ?? t('Not given')}
             </Fact>
@@ -245,11 +246,6 @@ export function PluginDetail({
               </p>
             </>
           ) : null}
-
-          <Heading id="verification">{t('Verification')}</Heading>
-          <p className={TEXT}>
-            <Verification plugin={plugin} repo={repo ?? ''} />
-          </p>
 
           {plugin.tags?.length ? (
             <>
@@ -345,17 +341,6 @@ function availability(plugin: PluginRecord) {
     (plugin.status && STATUS_LABELS[plugin.status]) ??
     t('No one-command install')
   )
-}
-
-/** The verification state, as the marketplace names it. */
-function verificationState(plugin: PluginRecord) {
-  if (plugin.builtIn) return t('Part of Omarchy')
-  if (plugin.suite) return t('Not verified: a suite')
-  if (plugin.snapshotVerified)
-    return plugin.updateUnverified
-      ? t('Snapshot verified, update unverified')
-      : t('Snapshot verified')
-  return t('Snapshot unverified')
 }
 
 /** The command that installs it, with a copy button, or why there's none. */

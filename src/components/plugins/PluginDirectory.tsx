@@ -6,10 +6,13 @@ import { PageHeading } from '@/components/PageHeading'
 import { SearchField, fieldClass } from '@/components/SearchField'
 import { centerClass, sectionsClass } from '@/components/ManualLayout'
 import { PluginRow } from '@/components/plugins/PluginRow'
-import { LOCATION_EVENT } from '@/components/plugins/PluginsNav'
-import { PluginsPhoneNav } from '@/components/plugins/PluginsPhoneNav'
+import {
+  LOCATION_EVENT,
+  PluginsNav,
+  listingKey,
+  navItems,
+} from '@/components/plugins/PluginsNav'
 import { loadPluginList } from '@/components/plugins/plugin-data'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
@@ -155,6 +158,17 @@ export function PluginDirectory({
   }
   const reset = () => change({ ...EMPTY_QUERY, category: query.category })
 
+  // A collection picked in the left column or the sheet keeps the search
+  // and the other filters, and brings the results' top into view.
+  const pickCategory = (category: string | null) => {
+    change({ category })
+    const top = results.current?.getBoundingClientRect().top ?? 0
+    if (top < 0) jump(window.scrollY + top - 96)
+  }
+  const collection = navItems(nav).find(
+    (item) => item.category !== undefined && item.category === query.category,
+  )
+
   const showMore = () => {
     const next = shown + PAGE_SIZE
     setShown(next)
@@ -166,6 +180,7 @@ export function PluginDirectory({
   }
 
   const refined =
+    Number(Boolean(query.category)) +
     Number(query.verified) +
     Number(query.installable) +
     Number(Boolean(query.tag))
@@ -177,8 +192,19 @@ export function PluginDirectory({
 
   return (
     <>
+      {/* Everything that narrows the list, in one place: the collections,
+          then Refine, then Publish at the foot. */}
+      <PluginsNav
+        nav={nav}
+        active={{ key: listingKey(query.category), current: true }}
+        onCategory={pickCategory}
+      >
+        <div className="mt-3 border-t border-border-subtle pt-3 pb-3">
+          {refine}
+        </div>
+      </PluginsNav>
+
       <div className={centerClass}>
-        <PluginsPhoneNav nav={nav} active={{ key: 'all', current: true }} />
         <PageHeading title={t('Plugins')} to="/plugins/">
           <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
             {t(
@@ -222,9 +248,17 @@ export function PluginDirectory({
         >
           <p
             aria-live="polite"
-            className="me-auto min-w-0 truncate font-mono text-[12px] text-text-muted tabular-nums"
+            className="me-auto min-w-0 font-mono text-[12px] leading-snug text-text-muted tabular-nums"
           >
             {listing ? counted(total) : t('Loading plugins…')}
+            {listing && collection?.category ? (
+              // On a phone the collection takes a line of its own under the
+              // count, so it isn't cut off beside the sort and Filters.
+              <span className="block sm:inline">
+                <span className="hidden sm:inline"> </span>
+                {t('in')} {collection.label}
+              </span>
+            ) : null}
           </p>
           <SortSelect
             value={query.sort}
@@ -235,7 +269,7 @@ export function PluginDirectory({
             <Sheet.Trigger
               className={cn(
                 FIELD,
-                'items-center gap-2 px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring xl:hidden',
+                'items-center gap-2 px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:hidden',
                 refined && 'border-text',
               )}
             >
@@ -249,7 +283,7 @@ export function PluginDirectory({
               <Sheet.Popup className="fixed inset-x-0 bottom-0 z-(--z-modal) flex max-h-[85dvh] flex-col border-t border-border-strong bg-bg pb-[env(safe-area-inset-bottom)] text-text transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] outline-none data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none">
                 <div className="flex h-14 shrink-0 items-center justify-between border-b border-border-subtle px-4 sm:px-6">
                   <Sheet.Title className="font-mono text-[13px] text-text">
-                    {t('Refine')}
+                    {t('Filters')}
                   </Sheet.Title>
                   <Sheet.Close
                     aria-label={t('Close')}
@@ -259,7 +293,20 @@ export function PluginDirectory({
                   </Sheet.Close>
                 </div>
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 py-3 sm:px-3">
-                  {refine}
+                  <Collections
+                    nav={nav}
+                    category={query.category}
+                    pick={(category) => change({ category })}
+                  />
+                  <div className="mt-3 border-t border-border-subtle pt-3">
+                    {refine}
+                  </div>
+                  <a
+                    href="/plugins/publish/"
+                    className="mt-3 flex min-h-11 items-center border-t border-border-subtle px-2 pt-3 text-[13px] text-text-secondary"
+                  >
+                    {t('Publish a plugin')}
+                  </a>
                 </div>
                 <div className="shrink-0 border-t border-border-subtle p-4 sm:px-6">
                   <Sheet.Close className="flex h-11 w-full items-center justify-center bg-primary font-mono text-[13px] text-primary-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-[color-mix(in_oklch,var(--color-primary)_85%,black)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]">
@@ -314,24 +361,9 @@ export function PluginDirectory({
         ) : null}
       </div>
 
-      <aside
-        aria-labelledby="plugin-refine"
-        data-manual-sections
-        className={sectionsClass}
-      >
-        <p
-          id="plugin-refine"
-          className="mb-2 py-1.5 pl-3 font-mono text-[13px] leading-snug text-text-muted"
-        >
-          {t('Refine')}
-        </p>
-        <ScrollArea
-          className="h-auto max-h-[calc(100dvh-var(--nav-h)-7.5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-7.5rem)]"
-          scrollFade
-        >
-          {refine}
-        </ScrollArea>
-      </aside>
+      {/* The right column stays, empty, so the list sits where the
+          manual's chapter does. */}
+      <div aria-hidden="true" data-manual-sections className={sectionsClass} />
     </>
   )
 }
@@ -382,6 +414,55 @@ function SortSelect({
   )
 }
 
+/** The collections, in the phone's Filters sheet: the left column's list,
+ *  picked like the checkboxes below it. */
+function Collections({
+  nav,
+  category,
+  pick,
+}: {
+  nav: PluginNav
+  category: string | null
+  pick: (category: string | null) => void
+}) {
+  return (
+    <div role="group" aria-label={t('Plugins')}>
+      <ul>
+        {navItems(nav)
+          .filter((item) => item.category !== undefined)
+          .map((item) => {
+            const on = item.category === category
+            return (
+              <li
+                key={item.key}
+                className={
+                  item.divided
+                    ? 'mt-3 border-t border-border-subtle pt-3'
+                    : undefined
+                }
+              >
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => pick(item.category ?? null)}
+                  className={cn(
+                    'flex min-h-11 w-full items-center gap-3 px-2 text-start text-[13px] text-text-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                    on && 'bg-surface-2 font-medium text-text',
+                  )}
+                >
+                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                  <span className="shrink-0 font-mono text-[11px] font-normal text-text-muted tabular-nums">
+                    {number(item.count ?? 0)}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+      </ul>
+    </div>
+  )
+}
+
 /** Refine: what narrows a collection down. A checkbox each, with how many
  *  plugins it would leave. The same in the right column and the sheet. */
 function Refine({
@@ -397,8 +478,8 @@ function Refine({
 }) {
   const refined = query.verified || query.installable || query.tag || query.q
   return (
-    <div className="flex flex-col gap-5">
-      <Group>
+    <div className="flex flex-col gap-4">
+      <Group label={t('Refine')}>
         <Option
           on={query.verified}
           count={facets.verified}
@@ -429,7 +510,7 @@ function Refine({
           ))}
         </Group>
       ) : null}
-      <div className="pl-3">
+      <div className="px-2">
         <button
           type="button"
           onClick={reset}
@@ -449,7 +530,7 @@ function Group({ label, children }: { label?: string; children: ReactNode }) {
       {label ? (
         <p
           aria-hidden="true"
-          className="py-1.5 pl-3 font-mono text-[12px] leading-snug text-text-muted"
+          className="px-2 py-1.5 font-mono text-[12px] leading-snug text-text-muted"
         >
           {label}
         </p>
@@ -483,7 +564,7 @@ function Option({
         aria-checked={on}
         onClick={onClick}
         className={cn(
-          'flex w-full items-center gap-2.5 py-1.5 pr-2 pl-3 text-start text-[13px] leading-snug transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11',
+          'flex w-full items-center gap-2 px-2 py-1.5 text-start text-[13px] leading-snug transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11',
           on ? 'text-text' : 'text-text-secondary hover:text-text',
           mono && 'font-mono text-[12px]',
         )}
