@@ -285,9 +285,14 @@ export function PluginDetail({
           {community ? (
             <section aria-labelledby="security">
               <Heading id="security">{t('Security notice')}</Heading>
-              <p className="border-l-2 border-tn-orange bg-surface px-5 py-4 text-[14px] leading-relaxed text-pretty text-text-secondary">
+              {/* Read like the rest of the page: the heading is the warning,
+                  and the point that matters most leads, in the text color. */}
+              <p className={TEXT}>
+                <span className="text-text">
+                  {t('Plugins run as you, unsandboxed.')}
+                </span>{' '}
                 {t(
-                  'Plugins run as you, unsandboxed, and the marketplace’s checks are not a security audit. The install command fetches the repository as it is now, not the verified commit, so read the source before you install.',
+                  'The marketplace’s checks are not a security audit, and the install command fetches the repository as it is now, not the verified commit, so read the source before you install.',
                 )}{' '}
                 <External href={SECURITY_URL}>
                   {t('The marketplace’s security policy')}
