@@ -1,0 +1,211 @@
+import type { ReactNode, SVGProps } from 'react'
+import { t } from '@/i18n/site'
+import { ChevronDownIcon } from '@/components/icons'
+import { fieldClass } from '@/components/SearchField'
+import { cn } from '@/lib/utils'
+
+/**
+ * The bar above a directory's results, shared by the plugin and theme
+ * directories so the two read as one: the search, then the sort and the
+ * view on the same row, then the count. On a phone the search takes the
+ * row and the controls move down beside the count, with Filters.
+ *
+ * Every control is the search field's box (fieldClass): the same height,
+ * border, ground and type, 8 px apart.
+ */
+export function DirectoryToolbar({
+  search,
+  sort,
+  view,
+  count,
+  filters,
+  countRef,
+}: {
+  /** The SearchField, which takes the rest of the row. */
+  search: ReactNode
+  sort: ReactNode
+  view: ReactNode
+  /** A DirectoryCount. */
+  count: ReactNode
+  /** The phone's Filters button, shown below lg, where the left column hides. */
+  filters?: ReactNode
+  countRef?: React.Ref<HTMLDivElement>
+}) {
+  return (
+    <>
+      <div className="flex gap-2">
+        <div className="min-w-0 flex-1">{search}</div>
+        <div className="hidden gap-2 sm:flex">
+          {sort}
+          {view}
+        </div>
+      </div>
+      <div
+        ref={countRef}
+        className="mt-3 flex min-h-10 items-center gap-2 border-b border-border-subtle pb-3"
+      >
+        <div className="me-auto min-w-0">{count}</div>
+        <div className="flex gap-2 sm:hidden">
+          {sort}
+          {view}
+        </div>
+        {filters ? <div className="flex lg:hidden">{filters}</div> : null}
+      </div>
+    </>
+  )
+}
+
+/** A control in the search field's box. */
+export const directoryControlClass = cn(fieldClass, 'flex shrink-0 font-mono')
+
+/**
+ * How many results there are, and in which group when one is picked:
+ * "980 plugins · Widgets". Announced as it changes.
+ */
+export function DirectoryCount({
+  text,
+  group,
+}: {
+  /** The count in words, already pluralized ("980 plugins"). */
+  text: string
+  group?: string | null
+}) {
+  return (
+    <p
+      aria-live="polite"
+      className="truncate font-mono text-[12px] leading-snug text-text-muted tabular-nums"
+    >
+      {text}
+      {group ? <span className="text-text-secondary"> · {group}</span> : null}
+    </p>
+  )
+}
+
+/**
+ * The sort: a native select (its list is the system's, on every device)
+ * dressed as the search field, as wide as the order it shows. The select is
+ * laid over the box, unseen, at the 16px a phone needs to not zoom in.
+ */
+export function DirectorySort<T extends string>({
+  value,
+  options,
+  onChange,
+}: {
+  value: T
+  options: ReadonlyArray<{ value: T; label: string }>
+  onChange: (value: T) => void
+}) {
+  const shown = options.find((option) => option.value === value)
+  return (
+    <label
+      className={cn(
+        directoryControlClass,
+        'relative items-center ps-3 pe-10 has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-ring',
+      )}
+    >
+      <span className="sr-only">{t('Sort by')}</span>
+      <span aria-hidden="true" className="truncate">
+        {shown?.label}
+      </span>
+      <ChevronDownIcon className="pointer-events-none absolute end-2.5 top-1/2 size-5 -translate-y-1/2 text-text-muted" />
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value as T)}
+        className="absolute inset-0 cursor-pointer appearance-none text-base opacity-0"
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+export type DirectoryView = 'list' | 'grid'
+
+/** The view: list or grid, two squares in the search field's box. */
+export function DirectoryViewToggle({
+  value,
+  onChange,
+}: {
+  value: DirectoryView
+  onChange: (value: DirectoryView) => void
+}) {
+  const option = (view: DirectoryView, label: string, icon: ReactNode) => (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-pressed={value === view}
+      onClick={() => onChange(view)}
+      className="relative flex w-10 items-center justify-center text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-text"
+    >
+      {icon}
+    </button>
+  )
+  return (
+    <div
+      role="group"
+      aria-label={t('View')}
+      className={cn(directoryControlClass, 'divide-x divide-border-strong')}
+    >
+      {option('list', t('List'), <ListIcon className="size-5" />)}
+      {option('grid', t('Grid'), <GridIcon className="size-5" />)}
+    </div>
+  )
+}
+
+/** The grid view's columns: as many as fit at 17rem or wider, the same in
+ *  both directories. */
+export const directoryGridClass =
+  'grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-x-6 gap-y-10'
+
+/** Keeps a directory's view across visits, by directory. */
+export function rememberedView(
+  directory: string,
+  fallback: DirectoryView,
+): DirectoryView {
+  if (typeof window === 'undefined') return fallback
+  try {
+    const kept = localStorage.getItem(`omarchy-directory-view:${directory}`)
+    return kept === 'list' || kept === 'grid' ? kept : fallback
+  } catch {
+    return fallback
+  }
+}
+
+export function rememberView(directory: string, view: DirectoryView) {
+  try {
+    localStorage.setItem(`omarchy-directory-view:${directory}`, view)
+  } catch {}
+}
+
+// Drawn like the site's icon set (24 grid, 1.5 stroke, square caps); the
+// generated set has no list or grid glyph.
+function ListIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M4 6h16M4 12h16M4 18h16"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="square"
+      />
+    </svg>
+  )
+}
+
+function GridIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M4.75 4.75h5.5v5.5h-5.5zM13.75 4.75h5.5v5.5h-5.5zM4.75 13.75h5.5v5.5h-5.5zM13.75 13.75h5.5v5.5h-5.5z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="square"
+      />
+    </svg>
+  )
+}
