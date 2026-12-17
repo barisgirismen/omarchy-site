@@ -58,9 +58,10 @@ export function ManualToc({
         className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
         scrollFade
       >
-        {/* As far from the column's rule as the column is from the window's
-            left edge, so a marked item sits evenly between the two. */}
-        <ol className="flex flex-col pr-[calc(var(--nav-split-left,2rem)-0.5rem)]">
+        {/* With the bar split, as far from the column's rule as the column
+            is from the window's left edge, so a marked item sits evenly
+            between the two; narrower, the page's usual 1.5rem. */}
+        <ol className="flex flex-col pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
           {toc.map((entry) => (
             <li key={entry.slug}>
               <Link
