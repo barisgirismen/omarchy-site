@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import type { PointerEvent as ReactPointerEvent, MouseEvent } from 'react'
+import { cn } from '@/lib/utils'
 
 const GLIDE_MS = 420
 const EASE_OUT = (t: number) => 1 - Math.pow(1 - t, 3)
@@ -24,18 +31,53 @@ const capture = (el: Element, pointerId: number) => {
 
 export type RailAlign = 'center' | 'start'
 
+/** One slide as a looping rail draws it: the item, its place among the real
+ *  slides (`i`), where gliding to it goes (`at`, below 0 or past the last
+ *  for a copy), its place among all the slides drawn (`pos`), and whether
+ *  it's a copy. */
+export type RailSlide<T> = {
+  item: T
+  i: number
+  at: number
+  pos: number
+  clone: boolean
+}
+
+const mod = (n: number, m: number) => ((n % m) + m) % m
+
+/** Runs before paint in the browser, and quietly not at all on the server. */
+const useBrowserLayoutEffect =
+  typeof window === 'undefined' ? useEffect : useLayoutEffect
+
 export function useRail<T extends HTMLElement = HTMLDivElement>({
   count,
   align = 'center',
+  loop = false,
 }: {
   /** How many slides the rail holds; slides are re-observed when it changes. */
   count: number
   align?: RailAlign
+  /**
+   * Endless: the last slide waits to the left of the first. The slides are
+   * drawn three times over (see `slides`), the real ones in the middle, and
+   * whenever the rail comes to rest on a copy it moves, unseen, to the real
+   * slide that looks exactly the same.
+   */
+  loop?: boolean
 }) {
   const scroller = useRef<T>(null)
   const track = useRef<HTMLDivElement>(null)
   const thumb = useRef<HTMLDivElement>(null)
+  /** The thumb's other half, at the track's start, while it wraps past the end. */
+  const wrap = useRef<HTMLDivElement>(null)
+  // The copies are drawn once the rail is in the browser: the server's page
+  // has no scroll position to start on the real first slide with.
+  const [looped, setLooped] = useState(false)
+  const looping = loop && looped && count > 1
+  /** Where the real slides start among those drawn. */
+  const offset = looping ? count : 0
   const [index, setIndex] = useState(0)
+  const touching = useRef(false)
   const [edges, setEdges] = useState({ start: true, end: false })
   // Whether the slides have been lit by measuring the rail yet. Until then
   // each rail predicts its first view in CSS.
@@ -74,7 +116,8 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     [align],
   )
 
-  const nearest = useCallback(() => {
+  /** The slide nearest where the rail aligns, among all those drawn. */
+  const nearestPos = useCallback(() => {
     const el = scroller.current
     if (!el) return 0
     const first = el.children[0] as HTMLElement | undefined
@@ -96,6 +139,17 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     }
     return best
   }, [align])
+
+  /** The slide nearest where the rail aligns, counted from the real first
+   *  one: below 0 or past the last on a looping rail's copies. */
+  const nearest = useCallback(() => nearestPos() - offset, [nearestPos, offset])
+
+  /** How far apart a slide and its copy sit, on a looping rail. */
+  const setWidth = (el: HTMLElement) => {
+    const a = el.children[0] as HTMLElement | undefined
+    const b = el.children[count] as HTMLElement | undefined
+    return a && b ? b.offsetLeft - a.offsetLeft : 0
+  }
 
   /** How many slides fit in view at once, never fewer than one. */
   const perView = useCallback(() => {
@@ -157,7 +211,36 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
   const syncThumb = useCallback(() => {
     const el = scroller.current
     const bar = thumb.current
-    if (!el || !bar) return
+    if (!el) return
+    if (looping) {
+      // The track stands for one round of the real slides; the thumb, for
+      // the ones in view, running off the end onto the start when the
+      // last and the first are in view together.
+      const style = getComputedStyle(el)
+      const pad =
+        parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) || 0
+      const round = Math.max(1, setWidth(el))
+      const first = el.children[offset] as HTMLElement | undefined
+      const home = first ? targetFor(el, first) : 0
+      const ratio = Math.min(1, (el.clientWidth - pad) / round)
+      const progress = mod(el.scrollLeft - home, round) / round
+      for (const [part, from] of [
+        [bar, progress],
+        [wrap.current, progress - 1],
+      ] as const) {
+        if (!part) continue
+        part.style.width = `${ratio * 100}%`
+        part.style.transform = `translateX(${(from / ratio) * 100}%)`
+        part.style.opacity = '1'
+      }
+      setEdges((was) =>
+        !was.start && !was.end ? was : { start: false, end: false },
+      )
+      light(el)
+      return
+    }
+    if (wrap.current) wrap.current.style.opacity = '0'
+    if (!bar) return
     const reach = el.scrollWidth - el.clientWidth
     // Measure the cards, not the bleed: the rail's side padding is in both
     // widths, and counting it made the thumb claim far more of the rail was
@@ -183,7 +266,24 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       was.start === start && was.end === end ? was : { start, end },
     )
     light(el)
-  }, [])
+    // `light` and `setWidth` read the rail as it is, so aren't listed.
+  }, [looping, offset, targetFor])
+
+  /**
+   * On a looping rail at rest on a copy, moves to the real slide that looks
+   * the same. Both sit the same way in view, so nothing on screen changes.
+   * Not while a finger, a drag or a glide still has the rail.
+   */
+  const settle = useCallback(() => {
+    const el = scroller.current
+    if (!el || !looping || glide.current) return
+    if (drag.current.active || thumbDrag.current.active || touching.current)
+      return
+    const at = nearestPos()
+    if (at >= count && at < count * 2) return
+    el.scrollLeft += (at < count ? 1 : -1) * setWidth(el)
+    setIndex(mod(nearestPos() - offset, count))
+  }, [looping, nearestPos, count, offset])
 
   /**
    * Animates the strip to a slide and owns the motion for its whole
@@ -192,13 +292,15 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
    * scroll is still running makes one gesture land twice, which is what
    * made dragging feel like the rail was throwing itself around.
    */
-  const glideTo = useCallback(
-    (i: number) => {
+  const glidePos = useCallback(
+    (pos: number) => {
       const el = scroller.current
-      const slide = el?.children[i] as HTMLElement | undefined
-      if (!el || !slide) return
+      if (!el) return
+      const at = Math.max(0, Math.min(el.children.length - 1, pos))
+      const slide = el.children[at] as HTMLElement | undefined
+      if (!slide) return
       stopGlide()
-      setIndex(i)
+      setIndex(looping ? mod(at - offset, count) : at)
       const from = el.scrollLeft
       const to = targetFor(el, slide)
       const still = window.matchMedia(
@@ -207,6 +309,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       if (still || Math.abs(to - from) < 1) {
         el.scrollLeft = to
         el.style.scrollSnapType = ''
+        settle()
         return
       }
       el.style.scrollSnapType = 'none'
@@ -222,10 +325,19 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
         }
         glide.current = 0
         el.style.scrollSnapType = ''
+        settle()
       }
       glide.current = requestAnimationFrame(frame)
     },
-    [targetFor],
+    [targetFor, looping, offset, count, settle],
+  )
+
+  /** Glides to slide `i`, counted from the real first one. On a looping
+   *  rail, -1 is the last slide's copy before the first, and `count` the
+   *  first's copy after the last: either way, the rail goes the short way. */
+  const glideTo = useCallback(
+    (i: number) => glidePos(i + offset),
+    [glidePos, offset],
   )
 
   const onPointerDown = (e: ReactPointerEvent) => {
@@ -239,7 +351,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       startX: e.clientX,
       startLeft: el.scrollLeft,
       moved: 0,
-      startIndex: nearest(),
+      startIndex: nearestPos(),
       lastX: e.clientX,
       lastT: performance.now(),
       speed: 0,
@@ -289,7 +401,8 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       Math.abs(pages) < TURN_AT
         ? 0
         : Math.sign(pages) * Math.max(1, Math.round(Math.abs(pages)))
-    glideTo(Math.max(0, Math.min(count - 1, d.startIndex + turned)))
+    const to = d.startIndex + turned
+    glidePos(looping ? to : Math.max(0, Math.min(count - 1, to)))
   }
 
   const onClickCapture = (e: MouseEvent) => {
@@ -310,8 +423,10 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     e.preventDefault()
     stopGlide()
     el.style.scrollSnapType = 'none'
-    const room = rail.clientWidth - bar.clientWidth
-    const reach = el.scrollWidth - el.clientWidth
+    // Looping, the thumb can go round and round: the whole track is one
+    // round of the slides.
+    const room = looping ? rail.clientWidth : rail.clientWidth - bar.clientWidth
+    const reach = looping ? setWidth(el) : el.scrollWidth - el.clientWidth
     thumbDrag.current = {
       active: true,
       id: e.pointerId,
@@ -327,14 +442,43 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     const d = thumbDrag.current
     const el = scroller.current
     if (!d.active || e.pointerId !== d.id || !el || d.room <= 0) return
-    el.scrollLeft = d.startLeft + ((e.clientX - d.startX) * d.reach) / d.room
+    const to = d.startLeft + ((e.clientX - d.startX) * d.reach) / d.room
+    if (!looping) {
+      el.scrollLeft = to
+      return
+    }
+    // Kept within one round of the real slides: past either end, the copies
+    // show exactly what the real slides would.
+    const first = el.children[offset] as HTMLElement | undefined
+    const home = first ? targetFor(el, first) : 0
+    el.scrollLeft = home + mod(to - home, d.reach)
   }
 
   const onThumbUp = () => {
     if (!thumbDrag.current.active) return
     thumbDrag.current.active = false
-    glideTo(nearest())
+    glidePos(nearestPos())
   }
+
+  // Draw the copies once in the browser, then, before they're ever painted,
+  // move to the real slide the rail was on (the first, unless the browser
+  // brought back where a reload left it).
+  const startAt = useRef(0)
+  useBrowserLayoutEffect(() => {
+    if (!loop || count < 2) return
+    startAt.current = mod(nearestPos(), count)
+    setLooped(true)
+    // Only once: the copies stay for as long as the rail does.
+  }, [])
+  useBrowserLayoutEffect(() => {
+    const el = scroller.current
+    if (!looping || !el) return
+    const slide = el.children[offset + startAt.current] as
+      HTMLElement | undefined
+    if (slide) el.scrollLeft = targetFor(el, slide)
+    setIndex(startAt.current)
+    syncThumb()
+  }, [looping])
 
   useEffect(() => {
     const el = scroller.current
@@ -351,6 +495,27 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     // slide is current is settled separately, by the observer below.
     el.addEventListener('scroll', syncThumb, { passive: true })
 
+    // A looping rail settles onto its real slides once scrolling stops, by
+    // a swipe, a trackpad or the keyboard alike: on `scrollend`, or a pause
+    // in the scroll events where there's none, or a finger lifted from a
+    // rail that never moved.
+    let rest = 0
+    const onScroll = () => {
+      clearTimeout(rest)
+      rest = window.setTimeout(settle, 150)
+    }
+    const onTouch = (e: TouchEvent) => {
+      touching.current = e.type === 'touchstart'
+      if (!touching.current) onScroll()
+    }
+    if (looping) {
+      el.addEventListener('scroll', onScroll, { passive: true })
+      el.addEventListener('scrollend', settle)
+      el.addEventListener('touchstart', onTouch, { passive: true })
+      el.addEventListener('touchend', onTouch, { passive: true })
+      el.addEventListener('touchcancel', onTouch, { passive: true })
+    }
+
     // Which slide is current is read from how much of it the rail can see,
     // not from the scroll position. A touch swipe hands its scrolling to the
     // browser - momentum, then snap - and the events that come back from
@@ -366,6 +531,9 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
           if (at !== undefined) seen.set(Number(at), entry.intersectionRatio)
         }
         if (glide.current) return
+        // A looping rail's copies fill the bleed on both sides, where whole
+        // slides are in view too: read it from where it's scrolled instead.
+        if (looping) return setIndex(mod(nearestPos() - offset, count))
         let best = 0
         let most = -1
         let firstWhole = Infinity
@@ -386,14 +554,48 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       sizes.disconnect()
       slides.disconnect()
       el.removeEventListener('scroll', syncThumb)
+      el.removeEventListener('scroll', onScroll)
+      el.removeEventListener('scrollend', settle)
+      el.removeEventListener('touchstart', onTouch)
+      el.removeEventListener('touchend', onTouch)
+      el.removeEventListener('touchcancel', onTouch)
+      clearTimeout(rest)
       stopGlide()
     }
-  }, [syncThumb, nearest, align, count])
+  }, [syncThumb, settle, nearest, nearestPos, align, count, looping, offset])
+
+  /** The slides to draw: on a looping rail in the browser, a copy of them
+   *  all on either side of the real ones. */
+  const slides = <S,>(items: readonly S[]): RailSlide<S>[] => {
+    const real = items.map((item, i) => ({
+      item,
+      i,
+      at: i,
+      pos: i,
+      clone: false,
+    }))
+    if (!looping) return real
+    const n = items.length
+    return [
+      ...items.map((item, i) => ({ item, i, at: i - n, pos: i, clone: true })),
+      ...items.map((item, i) => ({ item, i, at: i, pos: n + i, clone: false })),
+      ...items.map((item, i) => ({
+        item,
+        i,
+        at: n + i,
+        pos: 2 * n + i,
+        clone: true,
+      })),
+    ]
+  }
 
   return {
     scroller,
     track,
     thumb,
+    wrap,
+    slides,
+    looping,
     index,
     atStart: edges.start,
     atEnd: edges.end,
@@ -426,20 +628,31 @@ export function RailBar({
   rail,
   className,
 }: {
-  rail: Pick<ReturnType<typeof useRail>, 'track' | 'thumb' | 'thumbProps'>
+  rail: Pick<
+    ReturnType<typeof useRail>,
+    'track' | 'thumb' | 'wrap' | 'looping' | 'thumbProps'
+  >
   className?: string
 }) {
+  const part =
+    'h-full cursor-grab bg-brand opacity-0 transition-[background-color,opacity] duration-150 ease-out hover:bg-(--t-field-hover) active:cursor-grabbing active:bg-(--t-field-crest)'
   return (
     <div
       ref={rail.track}
       aria-hidden="true"
-      className={className ?? 'mt-5 h-2 bg-border-subtle/50'}
+      className={cn(
+        'relative overflow-hidden',
+        className ?? 'mt-5 h-2 bg-border-subtle/50',
+      )}
     >
-      <div
-        ref={rail.thumb}
-        {...rail.thumbProps}
-        className="h-full cursor-grab bg-brand opacity-0 transition-[background-color,opacity] duration-150 ease-out hover:bg-(--t-field-hover) active:cursor-grabbing active:bg-(--t-field-crest)"
-      />
+      <div ref={rail.thumb} {...rail.thumbProps} className={part} />
+      {rail.looping && (
+        <div
+          ref={rail.wrap}
+          {...rail.thumbProps}
+          className={cn(part, 'absolute inset-y-0 left-0')}
+        />
+      )}
     </div>
   )
 }
