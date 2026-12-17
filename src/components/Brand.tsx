@@ -69,15 +69,36 @@ function useMarkRedraw() {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)')
     let timer = 0
 
+    // The attribute comes off once every stroke is whole again. A run cut
+    // short is waited out too: the header is carried from page to page,
+    // and following the logo home mid-draw moves it, which cancels the
+    // strokes and starts them over. Waiting only on the first run, the
+    // attribute stayed on for good, and the mark never redrew again.
+    const settle = () => {
+      Promise.all(
+        svg.getAnimations({ subtree: true }).map((a) => a.finished),
+      ).then(
+        () => svg.removeAttribute('data-drawing'),
+        () => {
+          if (svg.hasAttribute('data-drawing')) settle()
+        },
+      )
+    }
     const play = () => {
       svg.setAttribute('data-drawing', '')
-      Promise.all(svg.getAnimations({ subtree: true }).map((a) => a.finished))
-        .then(() => svg.removeAttribute('data-drawing'))
-        .catch(() => {})
+      settle()
     }
     const enter = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return
-      if (still.matches || svg.hasAttribute('data-drawing')) return
+      if (event.pointerType !== 'mouse' || still.matches) return
+      if (svg.hasAttribute('data-drawing')) {
+        // Still drawing: let it finish. Nothing running means the mark is
+        // whole and the attribute was left behind; take it off and go on.
+        const running = svg
+          .getAnimations({ subtree: true })
+          .some((a) => a.playState === 'running')
+        if (running) return
+        svg.removeAttribute('data-drawing')
+      }
       timer = window.setTimeout(play, MARK_HOVER_INTENT_MS)
     }
     const leave = () => {
