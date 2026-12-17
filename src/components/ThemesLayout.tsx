@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   PhoneSectionNav,
@@ -69,20 +69,24 @@ const pickInPlace = (onPick: NavProps['onPick'], collection: Collection) =>
       }
     : undefined
 
-function NavLinks({ active, counts, onPick }: NavProps) {
+/** The collections, each with its count. The one on show takes the
+ *  active color in place of the base one, and changes to it at once. */
+export function CollectionLinks({ active, counts, onPick }: NavProps) {
   return (
-    <>
-      <ol>
-        {COLLECTIONS.map((collection) => (
+    <ol>
+      {COLLECTIONS.map((collection) => {
+        const on = collection === active
+        return (
           <li key={collection}>
             <a
               href={directoryHref({ collection })}
-              aria-current={collection === active ? 'page' : undefined}
+              aria-current={on ? 'page' : undefined}
               onClick={pickInPlace(onPick, collection)}
               className={cn(
                 sideLinkClass,
                 'flex items-baseline justify-between gap-3',
-                collection === active && sideLinkActiveClass,
+                on && sideLinkActiveClass,
+                on && 'transition-none',
               )}
             >
               <span className="truncate">{collectionTitle(collection)}</span>
@@ -91,33 +95,26 @@ function NavLinks({ active, counts, onPick }: NavProps) {
               </span>
             </a>
           </li>
-        ))}
-      </ol>
-      <a
-        href={PUBLISH_PATH}
-        aria-current={active === 'publish' ? 'page' : undefined}
-        className={cn(
-          sideLinkClass,
-          'mt-6',
-          active === 'publish' && sideLinkActiveClass,
-        )}
-      >
-        {t('Publish a theme')}
-      </a>
-    </>
+        )
+      })}
+    </ol>
   )
 }
 
 /**
- * The directory's collections, the left column on desktop, set the way the
- * manual lists its chapters, and in its place in the grid (data-manual-toc
- * fixes it beside the footer on wide windows, see styles.css), with how to
- * publish a theme at the bottom.
+ * The left column, set the way the manual lists its chapters, and in its
+ * place in the grid (data-manual-toc fixes it beside the footer on wide
+ * windows, see styles.css): the collections, then on the directory what
+ * refines them (children), and how to publish a theme at the bottom.
  */
-export function ThemesNav(props: NavProps) {
+export function ThemesNav({
+  children,
+  ...props
+}: NavProps & { children?: ReactNode }) {
+  const publishing = props.active === 'publish'
   return (
-    <nav
-      aria-label={t('Theme collections')}
+    <aside
+      aria-label={t('Themes')}
       data-manual-toc
       // The manual's list scroller marks it data-settling for a moment
       // after a page swap (lib/manual-toc-scroll.ts), before this hydrates.
@@ -129,10 +126,25 @@ export function ThemesNav(props: NavProps) {
         scrollFade
       >
         <div className="pr-6">
-          <NavLinks {...props} />
+          <nav aria-label={t('Theme collections')}>
+            <CollectionLinks {...props} />
+          </nav>
+          {children ? <div className="mt-6">{children}</div> : null}
+          <a
+            href={PUBLISH_PATH}
+            aria-current={publishing ? 'page' : undefined}
+            className={cn(
+              sideLinkClass,
+              'mt-6',
+              publishing && sideLinkActiveClass,
+              publishing && 'transition-none',
+            )}
+          >
+            {t('Publish a theme')}
+          </a>
         </div>
       </ScrollArea>
-    </nav>
+    </aside>
   )
 }
 
