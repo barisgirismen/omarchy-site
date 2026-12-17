@@ -387,9 +387,16 @@ export function fitNavToGrid() {
     ...letters(item),
     border: parseFloat(getComputedStyle(item).borderLeftWidth) || 0,
   }))
+  // Each link's box, which only shows as its focus ring, hugs its label:
+  // `hug` px from its edges to the first and last letter's ink, the same
+  // on every link and on both sides. Its margin makes up the rest of the
+  // gap, so the letters stay where the grid puts them. The row still ends
+  // on the grid line past the last link (`end`), for the split below.
+  const hug = Math.min(8, cell / dpr - 2)
   const leftRow = (k: number) => {
     let css = `.nav-row .nav-mark.nav-mark{width:${(at(k + 2) - at(k)) / dpr}px;margin-right:${(at(k + 3) - at(k + 2)) / dpr}px}`
     let start = k + 3
+    let reached = at(start)
     let ink = at(k + 2) + gap
     measured.forEach(({ label, before, after, border }, i) => {
       const end = ink + (label - before - after) * dpr
@@ -397,8 +404,11 @@ export function fitNavToGrid() {
         Math.ceil(end / cell - 0.001),
         Math.round((end + gap / 2) / cell),
       )
-      const pad = Math.max(0, (ink - at(start)) / dpr - before - border)
-      css += `[data-nav-cells][data-nav-cells]>:nth-child(${i + 1}){width:${(at(next) - at(start)) / dpr}px;padding-left:${pad.toFixed(2)}px;padding-right:0;justify-content:flex-start}`
+      const boxLeft = ink - hug * dpr
+      const boxRight = end + hug * dpr
+      const pad = Math.max(0, hug - before - border)
+      css += `[data-nav-cells][data-nav-cells]>:nth-child(${i + 1}){margin-left:${((boxLeft - reached) / dpr).toFixed(2)}px;width:${((boxRight - boxLeft) / dpr).toFixed(2)}px;padding-left:${pad.toFixed(2)}px;padding-right:0;justify-content:flex-start}`
+      reached = boxRight
       start = next
       ink = end + gap
     })
@@ -498,13 +508,18 @@ export function fitNavToGrid() {
       // panel past each is theirs. Tripled to outrank styles.css.
       `.nav-row .nav-mark.nav-mark.nav-mark::after{left:${-edge / dpr}px}` +
       `.nav-row .nav-icons [data-nav-install][data-nav-install]::before{right:${-edgeRight / dpr - 1}px}` +
-      // Layouts that run out to the window's edges line up with the split
-      // bar through these: where the logo itself starts (inside its
-      // square), where Install ends, and where the first icon's glyph
-      // starts, the last two from the right edge. Unset while the bar
-      // isn't split.
-      `:root{--nav-split-left:${(edge + inside) / dpr}px;--nav-split-right:${edgeRight / dpr}px;--nav-split-icons:${(across - at(rightLaid.start) - iconInside) / dpr}px}`
+      // Only while the bar is split: where the first icon's glyph starts,
+      // from the right edge (for the manual's side columns' width), and
+      // the logo's start again, as the inset its side lists keep from the
+      // column's divider, matching theirs from the window's edge.
+      `:root{--nav-split-icons:${(across - at(rightLaid.start) - iconInside) / dpr}px;--nav-split-inset:${(edge + inside) / dpr}px}`
   }
+  // Layouts line up with the bar through these, split or not: where the
+  // logo itself starts (inside its square), and where Install ends, from
+  // the right edge. The manual's and the directories' side columns sit
+  // under them, so on a window too narrow to split the bar they move in
+  // with it rather than keeping to the window's edges.
+  rules += `:root{--nav-split-left:${(rowLeft + inside) / dpr}px;--nav-split-right:${rowRight / dpr}px}`
   // Doubled to outrank the CSS fallback in styles.css, wherever it loads.
   rules =
     `.nav-row.nav-row{column-gap:0;padding-left:${rowLeft / dpr}px;padding-right:${rowRight / dpr}px}` +
