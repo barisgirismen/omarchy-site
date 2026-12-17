@@ -3,6 +3,8 @@
  * Refreshes the data snapshots that come from outside this repository:
  *   src/data/plugins.json      the plugin marketplace's catalogue, cut down
  *                              to what the site's plugin pages show
+ *   src/data/plugin-stats.json each plugin's views, copies and hearts, from
+ *                              the marketplace's engagement API
  *   public/images/plugins      the featured plugins' thumbnails, for the homepage
  *   src/data/version.json      the current release, from the OS repo's
  *                              releases, and its ISOs on iso.omarchy.org;
@@ -24,6 +26,7 @@ import { assetId } from './lib/asset-id.mjs'
 import {
   MARKETPLACE_ASSETS,
   serializeSnapshot,
+  serializeStats,
   snapshotPlugins,
 } from './lib/plugin-snapshot.mjs'
 import { decodeCalendarText } from './lib/ical.mjs'
@@ -39,6 +42,7 @@ import {
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = path.join(ROOT, 'src/data')
 
+const MP_STATS = 'https://api.omarchyplugins.com/v1/stats'
 const MP_RAW =
   'https://raw.githubusercontent.com/omacom/omarchy-plugin-marketplace/main/site'
 
@@ -101,6 +105,24 @@ await writeFile(
 console.log(
   `plugins.json: ${plugins.length} plugins (${plugins.filter((p) => p.builtIn).length} built-in)`,
 )
+
+// Each plugin's views, copies and hearts, as the marketplace counts them on
+// its own site. The site only reads them: the API takes new events from the
+// marketplace's own origins alone. They're a file of their own, since they
+// move on every refresh and the catalogue mostly doesn't, so its diff stays
+// readable; the build adds them to each plugin. Unread, the last ones stay.
+try {
+  const { plugins: counted } = JSON.parse(await fetchText(MP_STATS))
+  await writeFile(
+    path.join(OUT, 'plugin-stats.json'),
+    serializeStats(plugins, counted ?? {}),
+  )
+  console.log(
+    `plugin-stats.json: counts for ${Object.keys(counted ?? {}).length} plugins`,
+  )
+} catch (error) {
+  console.warn(`plugin-stats.json: left as it was, ${error.message}`)
+}
 
 // Release version from the latest GitHub release, and its ISOs from
 // iso.omarchy.org, one per architecture that is served, for the global

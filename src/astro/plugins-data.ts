@@ -1,4 +1,5 @@
 import pluginsJson from '../data/plugins.json'
+import statsJson from '../data/plugin-stats.json'
 import {
   CATEGORIES,
   EMPTY_QUERY,
@@ -19,7 +20,14 @@ const snapshot = pluginsJson as unknown as {
   plugins: Array<PluginRecord>
 }
 
-const records = snapshot.plugins
+/** Each plugin's views, copies and hearts on the marketplace's site, kept
+ *  apart from the catalogue since they change on every refresh. */
+const stats = statsJson as unknown as Record<string, [number, number, number]>
+
+const records: Array<PluginRecord> = snapshot.plugins.map((p) => {
+  const [views, copies, hearts] = stats[p.id] ?? [0, 0, 0]
+  return { ...p, views, copies, hearts }
+})
 const byId = new Map(records.map((p) => [p.id, p]))
 let entries: Array<PluginEntry> | null = null
 

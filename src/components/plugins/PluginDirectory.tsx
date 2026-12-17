@@ -179,7 +179,7 @@ export function PluginDirectory({
     <>
       <div className={centerClass}>
         <PluginsPhoneNav nav={nav} active={{ key: 'all', current: true }} />
-        <PageHeading title={t('Plugins')}>
+        <PageHeading title={t('Plugins')} to="/plugins/">
           <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
             {t(
               'Community plugins for Omarchy’s shell, from the plugin marketplace.',

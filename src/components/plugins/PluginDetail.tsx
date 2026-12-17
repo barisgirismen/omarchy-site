@@ -115,9 +115,14 @@ export function PluginDetail({
   const source = plugin.source ?? repo
   const collection = listingHref(collectionOf(plugin))
   const installHeading = plugin.builtIn ? t('Turn it on') : t('Install')
+  const owner = ownerOf(plugin)
+  const hasStats = Boolean(plugin.views || plugin.copies || plugin.hearts)
   const headings = [
     { id: 'install', text: installHeading, level: 2 as const },
-    { id: 'details', text: t('Details'), level: 2 as const },
+    { id: 'metadata', text: t('Metadata'), level: 2 as const },
+    ...(hasStats
+      ? [{ id: 'statistics', text: t('Statistics'), level: 2 as const }]
+      : []),
     { id: 'verification', text: t('Verification'), level: 2 as const },
     ...(plugin.tags?.length
       ? [{ id: 'tags', text: t('Tags'), level: 2 as const }]
@@ -137,7 +142,7 @@ export function PluginDetail({
           nav={nav}
           active={{ key: listingKey(collectionOf(plugin)), current: false }}
         />
-        <PageHeading title={t('Plugins')} as="p" />
+        <PageHeading title={t('Plugins')} as="p" to="/plugins/" />
         <article>
           <h1 className="text-3xl font-semibold tracking-tight text-balance text-text">
             {plugin.name}
@@ -167,8 +172,23 @@ export function PluginDetail({
             />
           ) : null}
 
-          <Heading id="details">{t('Details')}</Heading>
+          <Heading id="metadata">{t('Metadata')}</Heading>
           <dl className="grid grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] border-t border-border-subtle text-[14px]">
+            <Fact term={t('Availability')}>{availability(plugin)}</Fact>
+            <Fact term={t('Verification')}>{verificationState(plugin)}</Fact>
+            <Fact term={t('Version')} mono>
+              {plugin.version ?? t('Not given')}
+            </Fact>
+            <Fact term={t('License')}>
+              {plugin.license ?? t('See the repository')}
+            </Fact>
+            <Fact term={t('Owner')}>
+              {owner ? (
+                <External href={owner.href}>{owner.name}</External>
+              ) : (
+                (entry.author ?? t('Unknown'))
+              )}
+            </Fact>
             <Fact term={t('Category')}>
               <a href={collection} className={LINK}>
                 {plugin.builtIn
@@ -177,14 +197,6 @@ export function PluginDetail({
               </a>
             </Fact>
             {plugin.kind ? <Fact term={t('Kind')}>{plugin.kind}</Fact> : null}
-            {plugin.version ? (
-              <Fact term={t('Version')} mono>
-                {plugin.version}
-              </Fact>
-            ) : null}
-            <Fact term={t('License')}>
-              {plugin.license ?? t('See the repository')}
-            </Fact>
             {plugin.stars ? (
               <Fact term={t('Stars')} mono>
                 {number(plugin.stars)}
@@ -201,6 +213,38 @@ export function PluginDetail({
               </Fact>
             ) : null}
           </dl>
+
+          {hasStats ? (
+            <>
+              <Heading id="statistics">{t('Statistics')}</Heading>
+              <dl className="grid grid-cols-3 border-y border-border-subtle">
+                {(
+                  [
+                    [t('Views'), plugin.views],
+                    [t('Copies'), plugin.copies],
+                    [t('Hearts'), plugin.hearts],
+                  ] as const
+                ).map(([term, value]) => (
+                  <div
+                    key={term}
+                    className="flex flex-col gap-1 border-border-subtle py-3 not-first:border-s not-first:ps-4"
+                  >
+                    <dt className="font-mono text-[12px] text-text-muted">
+                      {term}
+                    </dt>
+                    <dd className="font-mono text-[15px] text-text tabular-nums">
+                      {number(value ?? 0)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 text-[13px] leading-relaxed text-pretty text-text-muted">
+                {t(
+                  'The marketplace’s anonymous counts of views of the plugin’s page, copies of its command and hearts, on its own site: not downloads, installs or votes.',
+                )}
+              </p>
+            </>
+          ) : null}
 
           <Heading id="verification">{t('Verification')}</Heading>
           <p className={TEXT}>
@@ -279,6 +323,39 @@ function Fact({
       </dd>
     </div>
   )
+}
+
+/** Who owns it: the author, linked to the GitHub account that holds its
+ *  repository. */
+function ownerOf(plugin: PluginRecord) {
+  const login = /^https:\/\/github\.com\/([\w.-]+)/.exec(plugin.repo ?? '')?.[1]
+  if (!login) return null
+  return {
+    name: plugin.builtIn ? 'Omarchy' : (plugin.author ?? login),
+    href: `https://github.com/${login}`,
+  }
+}
+
+/** Whether it installs with one command, in the marketplace's words where
+ *  it has them. */
+function availability(plugin: PluginRecord) {
+  if (plugin.builtIn) return t('Built into Omarchy')
+  if (plugin.command) return t('Available, with one command')
+  return (
+    (plugin.status && STATUS_LABELS[plugin.status]) ??
+    t('No one-command install')
+  )
+}
+
+/** The verification state, as the marketplace names it. */
+function verificationState(plugin: PluginRecord) {
+  if (plugin.builtIn) return t('Part of Omarchy')
+  if (plugin.suite) return t('Not verified: a suite')
+  if (plugin.snapshotVerified)
+    return plugin.updateUnverified
+      ? t('Snapshot verified, update unverified')
+      : t('Snapshot verified')
+  return t('Snapshot unverified')
 }
 
 /** The command that installs it, with a copy button, or why there's none. */
@@ -424,7 +501,7 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
     <>
       <div className={centerClass}>
         <PluginsPhoneNav nav={nav} active={null} />
-        <PageHeading title={t('Plugins')} as="p" />
+        <PageHeading title={t('Plugins')} as="p" to="/plugins/" />
         {state.kind === 'loading' ? (
           <div aria-busy="true" aria-label={t('Loading the plugin…')}>
             <Skeleton className="h-9 w-1/2" />
