@@ -103,7 +103,9 @@ export function PluginDetail({
   const community = !plugin.builtIn
   const entry = toEntry(plugin)
   const image = imageUrl(plugin)
-  const repo = (plugin.source ?? plugin.repo)?.replace(/\/+$/, '')
+  const repo = plugin.repo?.replace(/\/+$/, '')
+  // A built-in plugin's source is a folder in Omarchy's repository.
+  const source = plugin.source ?? repo
   const collection = listingHref(collectionOf(plugin))
   const installHeading = plugin.builtIn ? t('Turn it on') : t('Install')
   const headings = [
@@ -186,9 +188,9 @@ export function PluginDetail({
             {plugin.updatedAt ? (
               <Fact term={t('Last updated')}>{day(plugin.updatedAt)}</Fact>
             ) : null}
-            {repo ? (
+            {repo && source ? (
               <Fact term={t('Repository')}>
-                <External href={repo}>
+                <External href={source}>
                   {repo.replace(/^https:\/\/github\.com\//, '')}
                 </External>
               </Fact>
@@ -240,7 +242,7 @@ export function PluginDetail({
           {community ? (
             <section
               aria-labelledby="security"
-              className="mt-12 border border-l-2 border-border-strong border-l-tn-orange bg-surface px-5 py-4"
+              className="mt-12 border-l-2 border-tn-orange bg-surface px-5 py-4"
             >
               <h2
                 id="security"
@@ -307,7 +309,7 @@ function Install({ plugin }: { plugin: PluginRecord }) {
       </>
     )
   return (
-    <div className="border border-border-subtle bg-surface px-5 py-4">
+    <div className="border border-border-subtle px-5 py-4">
       <p className="font-mono text-[12px] text-text">
         {(plugin.status && STATUS_LABELS[plugin.status]) ??
           t('No one-command install')}
