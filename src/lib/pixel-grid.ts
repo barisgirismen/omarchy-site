@@ -260,13 +260,13 @@ export const NAV_GRID_STYLE = 'nav-grid'
  *   columns the width shared out (fitPitch), each line on a whole device
  *   px. The ends are the nearest lines to where the
  *   centred, 1152 px container would put them.
- * - Each text link is its label plus at least half a cell either side,
- *   rounded up to whole cells; Install is its label plus its 12 px padding
- *   and border, rounded up the same way. A longer translation still fits.
- * - Each label is centred on its letters, not its text box: a font leaves
- *   a little more blank space before some letters than after others, so
- *   the space from the box's edge to the first letter matches the space
- *   from the last letter to the other edge.
+ * - The links are placed by their letters: from the logo to News, and
+ *   from each link to the next, it's two cells from the last letter to the
+ *   first, everywhere. Each link's box runs between the grid lines nearest
+ *   the middle of those gaps. Install is its label plus its 12 px padding
+ *   and border, rounded up to whole cells, and centred on its letters (a
+ *   font leaves a little more blank space before some letters than after
+ *   others). A longer translation still fits.
  * - The page's content column follows the bar, so the page lines up with
  *   what you see in it: its left edge is the logo's left edge and its
  *   right edge is Install's.
@@ -295,10 +295,7 @@ export function fitNavToGrid() {
   const cell = parseFloat(getComputedStyle(row).getPropertyValue('--pxc')) * dpr
   if (!(cell > 0)) return
   const across = Math.round(header.getBoundingClientRect().width * dpr)
-  const line = (at: number) => Math.round(Math.round(at / cell) * cell)
   const inset = Math.max(24, (across / dpr - 1104) / 2) * dpr
-  const left = line(inset)
-  const right = across - line(across - inset)
   const range = document.createRange()
   // Width in CSS px: the label plus `sides` device px, up to whole cells.
   // Without `sides`, the element's own padding and borders.
@@ -363,47 +360,84 @@ export function fitNavToGrid() {
     return `width:${width}px;padding-left:${pad.toFixed(2)}px;padding-right:0;justify-content:flex-start`
   }
   let rules = ''
-  // Widths in device px of the bar's two groups: the logo and the links on
-  // the left, the icons and Install on the right. Each group's items sit
-  // edge to edge, with the row's one-cell gap after the logo and the cell
-  // before Install.
   const width = (el: Element | null) =>
     el ? el.getBoundingClientRect().width * dpr : 0
+  // Grid line k, counted from the window's left edge, on the whole device
+  // px the field draws it on. Every edge below is one of these, so a box's
+  // edges land on the field's lines exactly rather than a fraction off, as
+  // sizes in CSS (a column is a fraction over a whole px as often as not)
+  // would leave them.
+  const at = (k: number) => Math.round(k * cell)
+  const columns = Math.round(across / cell)
   const link = row.querySelector('.nav-mark')
-  let leftGroup = width(link) + cell
-  // The space from the logo to News's first letter, in device px.
-  let gap = 2 * cell
-  row.querySelectorAll('[data-nav-cells] > *').forEach((item, i) => {
-    const fitted = fit(item, cell)
-    leftGroup += fitted * dpr
-    if (i === 0) {
-      const { label, before, after } = letters(item)
-      gap = cell + ((fitted - (label - before - after)) / 2) * dpr
-    }
-    rules += `[data-nav-cells][data-nav-cells]>:nth-child(${i + 1}){${centred(item, fitted)}}`
-  })
-  let rightGroup = 0
-  const icons = row.querySelectorAll('.nav-icons > :is(a, button)')
-  icons.forEach((icon) => {
-    rightGroup += width(icon)
-  })
-  // How far inside its box the first icon's glyph starts, in device px.
-  const firstIcon = icons[0]
-  const iconInside = firstIcon
-    ? (width(firstIcon) - width(firstIcon.querySelector('svg'))) / 2
-    : 0
-  // Install's width comes from its usual padding, not the one set here.
+  const links = [...row.querySelectorAll('[data-nav-cells] > *')]
+  // The links are placed by their letters, so the space from the logo to
+  // News's first letter and from each link's last letter to the next one's
+  // first is the same everywhere: two cells. Centring each label in a box
+  // of whole cells instead left every gap a different size, since a label
+  // is rarely whole cells wide (a mono letter is 0.6em, 8.4 px at 14 px,
+  // against a 10 or 11 px cell). Each link's box, its hover fill, still
+  // runs from grid line to grid line: the line nearest the middle of the
+  // gap on either side, so the label sits at most half a cell off centre
+  // in it. The logo is two cells from line `k`, then the row's one-cell
+  // gap, then the links.
+  const gap = 2 * cell
+  const measured = links.map((item) => ({
+    item,
+    ...letters(item),
+    border: parseFloat(getComputedStyle(item).borderLeftWidth) || 0,
+  }))
+  const leftRow = (k: number) => {
+    let css = `.nav-row .nav-mark.nav-mark{width:${(at(k + 2) - at(k)) / dpr}px;margin-right:${(at(k + 3) - at(k + 2)) / dpr}px}`
+    let start = k + 3
+    let ink = at(k + 2) + gap
+    measured.forEach(({ label, before, after, border }, i) => {
+      const end = ink + (label - before - after) * dpr
+      const next = Math.max(
+        Math.ceil(end / cell - 0.001),
+        Math.round((end + gap / 2) / cell),
+      )
+      const pad = Math.max(0, (ink - at(start)) / dpr - before - border)
+      css += `[data-nav-cells][data-nav-cells]>:nth-child(${i + 1}){width:${(at(next) - at(start)) / dpr}px;padding-left:${pad.toFixed(2)}px;padding-right:0;justify-content:flex-start}`
+      start = next
+      ink = end + gap
+    })
+    return { css, end: start }
+  }
+  // The icons are three cells square and Install its label plus its 12 px
+  // padding and border, rounded up to whole cells, with a cell between
+  // them, all counted back from line `k` at the row's right end.
+  const icons = [...row.querySelectorAll('.nav-icons > :is(a, button)')]
   const install = row.querySelector('[data-nav-install]')
-  if (install) {
-    const fitted = fit(install, 26 * dpr)
-    rightGroup += cell + fitted * dpr
-    rules += `[data-nav-install][data-nav-install]{${centred(install, fitted)}}`
+  const installCells = install
+    ? Math.ceil((fit(install, 26 * dpr) * dpr) / cell - 0.001)
+    : 0
+  const rightRow = (k: number) => {
+    let css = ''
+    let from = k
+    if (install) {
+      css += `[data-nav-install][data-nav-install]{${centred(install, (at(from) - at(from - installCells)) / dpr)}}`
+      from -= installCells
+      css += `.nav-row .nav-install.nav-install{margin-left:${(at(from) - at(from - 1)) / dpr}px}`
+      from -= 1
+    }
+    for (let i = icons.length - 1; i >= 0; i--) {
+      const nth =
+        [...(icons[i].parentElement?.children ?? [])].indexOf(icons[i]) + 1
+      css += `.nav-row .nav-icons.nav-icons>:nth-child(${nth}){width:${(at(from) - at(from - 3)) / dpr}px}`
+      from -= 3
+    }
+    return { css, start: from }
   }
   // The page's content column follows the bar: it starts where the logo
   // itself starts and ends where Install ends. Measured from the logo's
   // link, whose width doesn't depend on these rules.
   const mark = link?.firstElementChild
   const inside = link && mark ? (width(link) - width(mark)) / 2 : 0
+  const kLeft = Math.round(inset / cell)
+  const kRight = Math.round((across - inset) / cell)
+  const left = at(kLeft)
+  const right = across - at(kRight)
   if (link && mark)
     rules += `.mx-auto.max-w-6xl:not(.nav-row){max-width:none;padding-left:${(left + inside) / dpr}px;padding-right:${right / dpr}px}`
   // On a wide window the two groups move out to the window's edges, on grid
@@ -411,12 +445,17 @@ export function fitNavToGrid() {
   // above it: the grid ends at that edge, so that's a line. The logo sits
   // on the line nearest the space it has to News, at least a cell in, so
   // the end of the row looks no tighter than the row. But only when the
-  // left group, with the cell of
-  // its background past it (below), fits in the space left of the content,
-  // and the right group in the space right of it. Both move or neither
-  // does, and the content column stays put.
-  const edge = Math.round(Math.max(1, Math.round(gap / cell)) * cell)
-  const edgeRight = across - Math.round(across - cell)
+  // left group, with the cell of its background past it (below), fits in
+  // the space left of the content, and the right group in the space right
+  // of it. Both move or neither does, and the content column stays put.
+  const kEdge = Math.max(1, Math.round(gap / cell))
+  const kEdgeRight = columns - 1
+  const edge = at(kEdge)
+  const edgeRight = across - at(kEdgeRight)
+  const narrowLeft = leftRow(kLeft)
+  const narrowRight = rightRow(kRight)
+  const leftGroup = at(narrowLeft.end) - at(kLeft)
+  const rightGroup = at(kRight) - at(narrowRight.start)
   // Tested against the unrounded inset, with the most the snapping can add
   // (the logo's line is at most a cell past the gap to News, the content's
   // edge at most half a cell inside the inset), so the test only flips once
@@ -430,22 +469,16 @@ export function fitNavToGrid() {
     'data-nav-split',
     wide && window.matchMedia('(width >= 64rem)').matches,
   )
+  const leftLaid = wide ? leftRow(kEdge) : narrowLeft
+  const rightLaid = wide ? rightRow(kEdgeRight) : narrowRight
+  rules += leftLaid.css + rightLaid.css
   const rowLeft = wide ? edge : left
   const rowRight = wide ? edgeRight : right
-  // Split that way, the bar's one full-width surface would cover the page
-  // between the groups for nothing. Each group gets its own instead, from
-  // the window's edge to one cell past its last item, the bar's height,
-  // so the page shows through, and takes the pointer, everywhere between
-  // them. The panels are a 12px blur and no colour of their own: what's
-  // behind them, blurred, is the section's own ground already. Over the
-  // hero the bar is bare, and the field itself goes dark over each group's
-  // box; the hero's sticky strip ([data-nav-under]) blurs those same boxes,
-  // so the split bar is the same glass over the hero and past it. The strip
-  // stays put with the scroll, so it also blurs the field where a fast
-  // scroll has moved it under the bar before the canvas redraws (doubled to
-  // outrank the full strip in styles.css). The bar's
-  // inline surface is switched off, and the two panels sit behind the row
-  // inside it.
+  // How far inside its box the first icon's glyph starts, in device px.
+  const firstIcon = icons[0]
+  const iconInside = firstIcon
+    ? (width(firstIcon) - width(firstIcon.querySelector('svg'))) / 2
+    : 0
   if (wide) {
     const header = 'header.pixel-container'
     const bar = `${header}>div:first-child`
@@ -456,11 +489,11 @@ export function fitNavToGrid() {
       `${bar}{--nav-wash:0%;position:relative;isolation:isolate;pointer-events:none;background-color:transparent!important;background-image:none!important;backdrop-filter:none!important}` +
       `${bar}>.nav-row>*{pointer-events:auto}` +
       `${bar}::before,${bar}::after{content:'';position:absolute;top:0;bottom:0;z-index:-1;pointer-events:auto;${surface}}` +
-      `${bar}::before{left:0;width:${(edge + leftGroup + cell) / dpr}px}` +
-      `${bar}::after{right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}` +
+      `${bar}::before{left:0;width:${at(leftLaid.end + 1) / dpr}px}` +
+      `${bar}::after{right:0;width:${(across - at(rightLaid.start - 1)) / dpr}px}` +
       `[data-nav-under][data-nav-under]::before,[data-nav-under][data-nav-under]::after{content:'';position:absolute;top:0;bottom:0;background-color:transparent;backdrop-filter:blur(12px)}` +
-      `[data-nav-under][data-nav-under]::before{left:0;right:auto;width:${(edge + leftGroup + cell) / dpr}px}` +
-      `[data-nav-under][data-nav-under]::after{left:auto;right:0;width:${(edgeRight + rightGroup + cell) / dpr}px}` +
+      `[data-nav-under][data-nav-under]::before{left:0;right:auto;width:${at(leftLaid.end + 1) / dpr}px}` +
+      `[data-nav-under][data-nav-under]::after{left:auto;right:0;width:${(across - at(rightLaid.start - 1)) / dpr}px}` +
       // The logo and Install answer out to the window's edges, so the
       // panel past each is theirs. Tripled to outrank styles.css.
       `.nav-row .nav-mark.nav-mark.nav-mark::after{left:${-edge / dpr}px}` +
@@ -470,11 +503,11 @@ export function fitNavToGrid() {
       // square), where Install ends, and where the first icon's glyph
       // starts, the last two from the right edge. Unset while the bar
       // isn't split.
-      `:root{--nav-split-left:${(edge + inside) / dpr}px;--nav-split-right:${edgeRight / dpr}px;--nav-split-icons:${(edgeRight + rightGroup - iconInside) / dpr}px}`
+      `:root{--nav-split-left:${(edge + inside) / dpr}px;--nav-split-right:${edgeRight / dpr}px;--nav-split-icons:${(across - at(rightLaid.start) - iconInside) / dpr}px}`
   }
   // Doubled to outrank the CSS fallback in styles.css, wherever it loads.
   rules =
-    `.nav-row.nav-row{padding-left:${rowLeft / dpr}px;padding-right:${rowRight / dpr}px}` +
+    `.nav-row.nav-row{column-gap:0;padding-left:${rowLeft / dpr}px;padding-right:${rowRight / dpr}px}` +
     rules
   const text = `@media (width >= 64rem){${rules}}`
   if (style.textContent !== text) style.textContent = text
