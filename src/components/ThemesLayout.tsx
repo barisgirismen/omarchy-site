@@ -24,7 +24,9 @@ export const hueLabel = (hue: Hue) =>
     blue: t('Blue'),
     purple: t('Purple'),
     pink: t('Pink'),
+    white: t('White'),
     gray: t('Gray'),
+    black: t('Black'),
   })[hue]
 
 export const modeLabel = (mode: Mode) =>
