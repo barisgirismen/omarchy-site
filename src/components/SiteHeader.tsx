@@ -412,8 +412,8 @@ function useNavSurface(
 export function SiteHeader({ path = '/' }: { path?: string }) {
   const { pathname } = useLocation({ serverPath: path })
   // The section you're in, by address: a news post is in News, any chapter
-  // in Manual. The links mark it with a line under the label, its own mark
-  // rather than the hover fill, so it reads as "you are here".
+  // in Manual. Its link keeps the hover fill, with the label in the brand
+  // color, so it reads as "you are here" rather than as a hover.
   const here = pathname.endsWith('/') ? pathname : `${pathname}/`
   const inSection = (to: string) => here.startsWith(to)
   const heroInView = useHeroInView(pathname === '/')
@@ -535,10 +535,10 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                   to={link.to}
                   aria-current={inSection(link.to) ? 'page' : undefined}
                   className={
-                    'px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
+                    'px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 transition-[background-color] duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
                     (inSection(link.to)
-                      ? 'text-text shadow-[inset_0_-2px_0_var(--color-brand)]'
-                      : 'text-text-secondary')
+                      ? 'bg-surface-2 text-brand'
+                      : 'text-text-secondary hover:text-text')
                   }
                 >
                   {link.label}
@@ -659,12 +659,13 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 to={link.to}
                 onClick={() => setMenuOpen(false)}
                 aria-current={inSection(link.to) ? 'page' : undefined}
-                // Marked by a bar in the menu's left margin, not a bolder
+                // Marked as on the bar, the fill and the brand color, the
+                // fill reaching into the menu's margins; not a bolder
                 // weight, which would reflow the label.
                 className={
-                  'relative py-3 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
+                  'py-3 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
                   (inSection(link.to)
-                    ? 'text-text before:absolute before:inset-y-3 before:-left-4 before:w-[2px] before:bg-brand'
+                    ? '-mx-3 bg-surface-2 px-3 text-brand'
                     : 'text-text-secondary')
                 }
               >
