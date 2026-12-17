@@ -76,7 +76,6 @@ test('the list survives its trip through the encoding', () => {
     verified: true,
     builtIn: false,
     installable: true,
-    suite: false,
     addedAt: '2026-01-01',
     updatedAt: null,
     thumb:
@@ -114,7 +113,6 @@ test('collections and filters, and the counts Refine shows', () => {
     ['bar', 1],
   ])
   assert.equal(media.facets.verified, 1)
-  assert.deepEqual(media.facets.kinds, { plugin: 2, suite: 0 })
   const builtIn = queryPlugins(all, { ...EMPTY_QUERY, category: 'built-in' })
   assert.deepEqual(
     builtIn.items.map((p) => p.id),
@@ -144,7 +142,7 @@ test('the address keeps only what differs from the defaults', () => {
   )
   assert.deepEqual(readQuery(writeQuery(query)), query)
   assert.equal(writeQuery(EMPTY_QUERY), '')
-  assert.deepEqual(readQuery('?sort=nonsense&kind=other'), EMPTY_QUERY)
+  assert.deepEqual(readQuery('?sort=nonsense'), EMPTY_QUERY)
 })
 
 test('similar plugins share a category, then the rarer tags', () => {

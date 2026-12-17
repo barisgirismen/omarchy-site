@@ -66,8 +66,6 @@ export type PluginEntry = {
   builtIn: boolean
   /** Installs with one command from the marketplace. */
   installable: boolean
-  /** A whole shell with its own installer, rather than a plugin. */
-  suite: boolean
   addedAt: string | null
   updatedAt: string | null
   thumb: string | null
@@ -153,7 +151,6 @@ export function toEntry(p: PluginRecord): PluginEntry {
     verified: Boolean(p.verified),
     builtIn: Boolean(p.builtIn),
     installable: !p.builtIn && Boolean(p.command),
-    suite: Boolean(p.suite),
     addedAt: p.addedAt ?? null,
     updatedAt: p.updatedAt ?? null,
     thumb: thumbUrl(p),
@@ -192,7 +189,6 @@ export type EncodedList = {
 const IS_VERIFIED = 1
 const IS_BUILT_IN = 2
 const IS_INSTALLABLE = 4
-const IS_SUITE = 8
 const THUMB_PREFIX = `${MARKETPLACE_ASSETS}assets/img/plugins/`
 const THUMB_SUFFIX = '-card.webp'
 
@@ -228,8 +224,7 @@ export function encodeList(
       p.stars,
       (p.verified ? IS_VERIFIED : 0) |
         (p.builtIn ? IS_BUILT_IN : 0) |
-        (p.installable ? IS_INSTALLABLE : 0) |
-        (p.suite ? IS_SUITE : 0),
+        (p.installable ? IS_INSTALLABLE : 0),
       p.addedAt ?? '',
       p.updatedAt ?? '',
       thumb,
@@ -270,7 +265,6 @@ export function decodeList(list: EncodedList): Array<PluginEntry> {
       verified: Boolean(flags & IS_VERIFIED),
       builtIn: Boolean(flags & IS_BUILT_IN),
       installable: Boolean(flags & IS_INSTALLABLE),
-      suite: Boolean(flags & IS_SUITE),
       addedAt: addedAt || null,
       updatedAt: updatedAt || null,
       thumb: !thumb
@@ -294,7 +288,7 @@ export const SORTS: Array<PluginSort> = ['popular', 'newest', 'updated', 'name']
 export const BUILT_IN = 'built-in'
 
 /** Everything a listing is, as its address carries it:
- *  /plugins/?q=…&category=…&sort=…&tag=…&verified=1&install=1&kind=suite */
+ *  /plugins/?q=…&category=…&sort=…&tag=…&verified=1&install=1 */
 export type PluginQuery = {
   q: string
   /** A category's slug, BUILT_IN, or null for every community plugin. */
@@ -302,8 +296,6 @@ export type PluginQuery = {
   sort: PluginSort
   verified: boolean
   installable: boolean
-  /** Plugins proper, or suites: whole shells with their own installer. */
-  kind: 'plugin' | 'suite' | null
   tag: string | null
 }
 
@@ -313,7 +305,6 @@ export const EMPTY_QUERY: PluginQuery = {
   sort: 'popular',
   verified: false,
   installable: false,
-  kind: null,
   tag: null,
 }
 
@@ -324,14 +315,12 @@ export const PAGE_SIZE = 48
 export function readQuery(search: string): PluginQuery {
   const params = new URLSearchParams(search)
   const sort = params.get('sort') as PluginSort | null
-  const kind = params.get('kind')
   return {
     q: (params.get('q') ?? '').slice(0, 160),
     category: params.get('category') || null,
     sort: sort && SORTS.includes(sort) ? sort : 'popular',
     verified: params.get('verified') === '1',
     installable: params.get('install') === '1',
-    kind: kind === 'plugin' || kind === 'suite' ? kind : null,
     tag: params.get('tag') || null,
   }
 }
@@ -345,7 +334,6 @@ export function writeQuery(query: PluginQuery): string {
   if (query.tag) params.set('tag', query.tag)
   if (query.verified) params.set('verified', '1')
   if (query.installable) params.set('install', '1')
-  if (query.kind) params.set('kind', query.kind)
   const search = params.toString()
   return search ? `?${search}` : ''
 }
@@ -402,7 +390,6 @@ export const TOP_TAGS = 12
 export type Facets = {
   verified: number
   installable: number
-  kinds: { plugin: number; suite: number }
   tags: Array<[string, number]>
 }
 
@@ -433,8 +420,6 @@ export function queryPlugins(
   const pass = {
     verified: (p: PluginEntry) => !query.verified || p.verified,
     installable: (p: PluginEntry) => !query.installable || p.installable,
-    kind: (p: PluginEntry) =>
-      !query.kind || (query.kind === 'suite') === p.suite,
     tag: (p: PluginEntry) => !query.tag || p.tags.includes(query.tag),
   }
   const keys = Object.keys(pass) as Array<keyof typeof pass>
@@ -445,14 +430,12 @@ export function queryPlugins(
   const facets: Facets = {
     verified: 0,
     installable: 0,
-    kinds: { plugin: 0, suite: 0 },
     tags: [],
   }
   const items: Array<PluginEntry> = []
   for (const p of base) {
     if (except('verified')(p) && p.verified) facets.verified++
     if (except('installable')(p) && p.installable) facets.installable++
-    if (except('kind')(p)) facets.kinds[p.suite ? 'suite' : 'plugin']++
     if (except('tag')(p))
       for (const tag of p.tags) tags.set(tag, (tags.get(tag) ?? 0) + 1)
     if (keys.every((key) => pass[key](p))) items.push(p)

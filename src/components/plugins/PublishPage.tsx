@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react'
 import { ArrowUpRightIcon } from '@/components/icons'
-import { CENTER_COLUMN, OnThisPage } from '@/components/ManualLayout'
+import {
+  CENTER_COLUMN,
+  ManualHeading,
+  OnThisPage,
+} from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import { SUBMIT_URL, VERIFY_URL } from '@/components/plugins/PluginsNav'
-import { PluginsPhoneBar } from '@/components/plugins/PluginsPhoneBar'
+import { PluginsPhoneNav } from '@/components/plugins/PluginsPhoneNav'
 import { t } from '@/i18n/site'
 import { MARKETPLACE_REPO } from '@/lib/plugin-catalogue'
 import type { PluginNav } from '@/astro/plugins-data'
@@ -38,7 +42,7 @@ export function PublishPage({ nav }: { nav: PluginNav }) {
   return (
     <>
       <div className={`${CENTER_COLUMN} plugin-page`}>
-        <PluginsPhoneBar nav={nav} active={{ key: 'publish', current: true }} />
+        <PluginsPhoneNav nav={nav} active={{ key: 'publish', current: true }} />
         <PageHeading title={t('Plugins')} as="p" />
         <h1 className="text-3xl font-semibold tracking-tight text-text">
           {t('Publish a plugin')}
@@ -50,7 +54,7 @@ export function PublishPage({ nav }: { nav: PluginNav }) {
             )}
           </p>
 
-          <h2 id="build">{t('Build')}</h2>
+          <ManualHeading id="build">{t('Build')}</ManualHeading>
           <p>
             {t(
               'A plugin is a folder of QML that runs inside Omarchy’s shell. The manual’s chapter on',
@@ -69,7 +73,7 @@ export function PublishPage({ nav }: { nav: PluginNav }) {
             )}
           </p>
 
-          <h2 id="requirements">{t('Requirements')}</h2>
+          <ManualHeading id="requirements">{t('Requirements')}</ManualHeading>
           <p>
             {t('One plugin to a public GitHub repository, with at its root:')}
           </p>
@@ -97,7 +101,7 @@ export function PublishPage({ nav }: { nav: PluginNav }) {
             )}
           </p>
 
-          <h2 id="check">{t('Check compatibility')}</h2>
+          <ManualHeading id="check">{t('Check compatibility')}</ManualHeading>
           <p>{t('Run Omarchy’s own check on the plugin’s folder:')}</p>
           <pre>
             <code>omarchy plugin validate "$PLUGIN_DIR"</code>
@@ -112,7 +116,7 @@ export function PublishPage({ nav }: { nav: PluginNav }) {
             )}
           </p>
 
-          <h2 id="submit">{t('Submit')}</h2>
+          <ManualHeading id="submit">{t('Submit')}</ManualHeading>
           <p>
             {t(
               'Open a submission with the marketplace’s form. It checks the exact commit you submit, for compatibility and against its',
@@ -137,7 +141,9 @@ export function PublishPage({ nav }: { nav: PluginNav }) {
             </a>
           </p>
 
-          <h2 id="verify">{t('Verify or update a listing')}</h2>
+          <ManualHeading id="verify">
+            {t('Verify or update a listing')}
+          </ManualHeading>
           <p>
             {t(
               'A listing is verified at one commit, the one that was checked. Anything pushed after it shows as unverified until it goes through the',
@@ -146,7 +152,9 @@ export function PublishPage({ nav }: { nav: PluginNav }) {
             {t(', which verifies the listed commit or publishes a newer one.')}
           </p>
 
-          <h2 id="listed">{t('How listings stay listed')}</h2>
+          <ManualHeading id="listed">
+            {t('How listings stay listed')}
+          </ManualHeading>
           <p>
             {t(
               'The marketplace judges a listing by its health, never its stars, and a plugin that works stays listed.',

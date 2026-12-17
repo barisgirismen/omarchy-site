@@ -4,6 +4,7 @@ import { ArrowUpRightIcon } from '@/components/icons'
 import { InstallCommand } from '@/components/InstallCommand'
 import {
   CENTER_COLUMN,
+  ManualHeading,
   OnThisPage,
   SECTIONS_COLUMN,
 } from '@/components/ManualLayout'
@@ -20,7 +21,7 @@ import {
   listingHref,
   listingKey,
 } from '@/components/plugins/PluginsNav'
-import { PluginsPhoneBar } from '@/components/plugins/PluginsPhoneBar'
+import { PluginsPhoneNav } from '@/components/plugins/PluginsPhoneNav'
 import {
   loadPluginList,
   loadPluginRecord,
@@ -48,9 +49,15 @@ const STATUS_LABELS: Record<string, string> = {
   'Installation unavailable': t('Installation unavailable'),
 }
 
-/** A section's heading, as the manual's prose sets its h2. */
-const H2 =
-  'mt-12 mb-4 text-[1.25rem] font-semibold tracking-[-0.01em] text-text'
+/** A section's heading, as a manual chapter renders it and spaces it. */
+function Heading({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <div className="prose">
+      <ManualHeading id={id}>{children}</ManualHeading>
+    </div>
+  )
+}
+
 const TEXT = 'text-[15px] leading-relaxed text-pretty text-text-secondary'
 const LINK =
   'text-text underline decoration-border-strong underline-offset-3 transition-colors duration-150 ease-out hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
@@ -124,7 +131,7 @@ export function PluginDetail({
   return (
     <>
       <div className={`${CENTER_COLUMN} plugin-page`}>
-        <PluginsPhoneBar
+        <PluginsPhoneNav
           nav={nav}
           active={{ key: listingKey(collectionOf(plugin)), current: false }}
         />
@@ -144,9 +151,7 @@ export function PluginDetail({
             <p className={`mt-4 ${TEXT}`}>{plugin.description}</p>
           ) : null}
 
-          <h2 id="install" className={H2}>
-            {installHeading}
-          </h2>
+          <Heading id="install">{installHeading}</Heading>
           <Install plugin={plugin} />
 
           {image ? (
@@ -160,9 +165,7 @@ export function PluginDetail({
             />
           ) : null}
 
-          <h2 id="details" className={H2}>
-            {t('Details')}
-          </h2>
+          <Heading id="details">{t('Details')}</Heading>
           <dl className="grid grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] border-t border-border-subtle text-[14px]">
             <Fact term={t('Category')}>
               <a href={collection} className={LINK}>
@@ -197,18 +200,14 @@ export function PluginDetail({
             ) : null}
           </dl>
 
-          <h2 id="verification" className={H2}>
-            {t('Verification')}
-          </h2>
+          <Heading id="verification">{t('Verification')}</Heading>
           <p className={TEXT}>
             <Verification plugin={plugin} repo={repo ?? ''} />
           </p>
 
           {plugin.tags?.length ? (
             <>
-              <h2 id="tags" className={H2}>
-                {t('Tags')}
-              </h2>
+              <Heading id="tags">{t('Tags')}</Heading>
               <ul className="flex flex-wrap gap-2">
                 {plugin.tags.map((tag) => (
                   <li key={tag}>
@@ -226,9 +225,7 @@ export function PluginDetail({
 
           {similar?.length ? (
             <section aria-labelledby="similar">
-              <h2 id="similar" className={H2}>
-                {t('Similar plugins')}
-              </h2>
+              <Heading id="similar">{t('Similar plugins')}</Heading>
               <ul className="divide-y divide-border-subtle border-y border-border-subtle">
                 {similar.map((p) => (
                   <li key={p.id}>
@@ -240,17 +237,9 @@ export function PluginDetail({
           ) : null}
 
           {community ? (
-            <section
-              aria-labelledby="security"
-              className="mt-12 border-l-2 border-tn-orange bg-surface px-5 py-4"
-            >
-              <h2
-                id="security"
-                className="font-mono text-[12px] font-medium tracking-[0.12em] text-text uppercase"
-              >
-                {t('Security notice')}
-              </h2>
-              <p className="mt-2 text-[14px] leading-relaxed text-pretty text-text-secondary">
+            <section aria-labelledby="security">
+              <Heading id="security">{t('Security notice')}</Heading>
+              <p className="border-l-2 border-tn-orange bg-surface px-5 py-4 text-[14px] leading-relaxed text-pretty text-text-secondary">
                 {t(
                   'Plugins run as you, unsandboxed, and the marketplace’s checks are not a security audit. The install command fetches the repository as it is now, not the verified commit, so read the source before you install.',
                 )}{' '}
@@ -432,7 +421,7 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
   return (
     <>
       <div className={CENTER_COLUMN}>
-        <PluginsPhoneBar nav={nav} active={null} />
+        <PluginsPhoneNav nav={nav} active={null} />
         <PageHeading title={t('Plugins')} as="p" />
         {state.kind === 'loading' ? (
           <div aria-busy="true" aria-label={t('Loading the plugin…')}>
