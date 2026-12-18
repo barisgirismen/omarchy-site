@@ -1565,13 +1565,11 @@ h6 {
   background-color: var(--color-surface-2);
   color: var(--color-text);
   font-weight: 500;
-  box-shadow: inset 2px 0 0 var(--color-brand);
 }
 .side-list:has(a[data-going]) a:not([data-going]):not(:hover) {
   background-color: transparent;
   color: var(--color-text-secondary);
   font-weight: 400;
-  box-shadow: none;
 }
 
 /* The manual's chapter list is kept across chapter changes, and a change
