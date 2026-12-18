@@ -453,7 +453,9 @@ export function fitNavToGrid() {
   const left = at(kLeft)
   const right = across - at(kRight)
   if (link && mark)
-    rules += `.mx-auto.max-w-6xl:not(.nav-row){max-width:none;padding-left:${(left + inside) / dpr}px;padding-right:${right / dpr}px}`
+    // As variables too, for layouts that run to the window's edges and
+    // keep their content between the same two lines (the rails, styles.css).
+    rules += `.mx-auto.max-w-6xl:not(.nav-row){max-width:none;padding-left:${(left + inside) / dpr}px;padding-right:${right / dpr}px}:root{--page-left:${(left + inside) / dpr}px;--page-right:${right / dpr}px}`
   // On a wide window the two groups move out to the window's edges, on grid
   // lines. Install sits one cell from the right edge, the space it has
   // above it: the grid ends at that edge, so that's a line. The logo sits
