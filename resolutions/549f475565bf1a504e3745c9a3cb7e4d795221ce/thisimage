@@ -1141,14 +1141,11 @@
   box-sizing: border-box;
 }
 
-/* Smooth only once the page is in place (Base.astro sets the attribute
-   after each load and swap), so putting a reader back where they were on a
-   reload, back or forward is a jump rather than a glide down from the top. */
-html[data-smooth-scroll] {
+html {
   scroll-behavior: smooth;
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-smooth-scroll] {
+  html {
     scroll-behavior: auto;
   }
 }
@@ -1312,6 +1309,12 @@ body {
   }
   .nav-row .nav-icons {
     gap: 0;
+  }
+  /* The bar's icons and Install sit on the pixel grid, so a press doesn't
+     shrink them as it does buttons elsewhere: at 96% an icon moved most of
+     a pixel while held, and read as the bar shifting. */
+  .nav-row .nav-icons :is(a, button):active {
+    scale: none;
   }
   .nav-row .nav-install {
     margin-left: var(--pxc);
@@ -2879,7 +2882,7 @@ h6 {
 @keyframes hero-rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -2887,8 +2890,8 @@ h6 {
   }
 }
 .hero-intro [data-hero-stagger] {
-  animation: hero-rise 400ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  animation-delay: calc(var(--stagger, 0) * 60ms);
+  animation: hero-rise 550ms cubic-bezier(0.21, 0.47, 0.32, 0.98) both;
+  animation-delay: calc(var(--stagger, 0) * 90ms);
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-intro [data-hero-stagger] {
