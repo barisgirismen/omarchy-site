@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
-import { DirectoryCount, SearchClear } from '@/components/DirectoryToolbar'
+import {
+  DirectoryCount,
+  DirectorySort,
+  DirectoryToolbar,
+  SearchClear,
+} from '@/components/DirectoryToolbar'
 import { centerClass, sectionsClass } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import { SearchField } from '@/components/SearchField'
@@ -12,6 +17,42 @@ import type { MakerSummary } from '@/lib/makers'
 
 /** Makers shown at first, and added by each "Show more". */
 const PAGE = 48
+
+type MakerSort = 'made' | 'themes' | 'plugins' | 'stars' | 'name'
+const MAKER_SORTS: Array<MakerSort> = [
+  'made',
+  'themes',
+  'plugins',
+  'stars',
+  'name',
+]
+const sortLabel = (sort: MakerSort) =>
+  ({
+    made: t('Most made'),
+    themes: t('Most themes'),
+    plugins: t('Most plugins'),
+    stars: t('Most starred'),
+    name: t('Name'),
+  })[sort]
+
+/** The orders, each falling back on what they've made in all, then the
+ *  login, so equal makers keep a steady order. */
+const madeInAll = (maker: MakerSummary) => maker.themes + maker.plugins
+const byMade = (a: MakerSummary, b: MakerSummary) =>
+  madeInAll(b) - madeInAll(a) ||
+  b.stars + b.hearts - (a.stars + a.hearts) ||
+  a.login.localeCompare(b.login)
+const ORDERS: Record<MakerSort, (a: MakerSummary, b: MakerSummary) => number> =
+  {
+    made: byMade,
+    themes: (a, b) => b.themes - a.themes || byMade(a, b),
+    plugins: (a, b) => b.plugins - a.plugins || byMade(a, b),
+    stars: (a, b) => b.stars + b.hearts - (a.stars + a.hearts) || byMade(a, b),
+    name: (a, b) =>
+      (a.name ?? a.login).localeCompare(b.name ?? b.login, undefined, {
+        sensitivity: 'base',
+      }),
+  }
 
 let everyone: Promise<Array<MakerSummary>> | null = null
 
@@ -75,7 +116,23 @@ function MakersIndex({
 }) {
   const [all, setAll] = useState<Array<MakerSummary> | null>(null)
   const [q, setQ] = useState('')
+  const [sort, setSort] = useState<MakerSort>('made')
   const [shown, setShown] = useState(PAGE)
+
+  // The order is in the address, as the directories' is, so a sorted list
+  // can be shared and comes back on Back.
+  useEffect(() => {
+    const asked = new URLSearchParams(location.search).get('sort')
+    if (MAKER_SORTS.includes(asked as MakerSort)) setSort(asked as MakerSort)
+  }, [])
+  const pickSort = (next: MakerSort) => {
+    setSort(next)
+    setShown(PAGE)
+    const url = new URL(location.href)
+    if (next === 'made') url.searchParams.delete('sort')
+    else url.searchParams.set('sort', next)
+    history.replaceState(history.state, '', url)
+  }
 
   useEffect(() => {
     let live = true
@@ -89,7 +146,9 @@ function MakersIndex({
   }, [])
 
   const needle = q.trim().toLowerCase()
-  const list = all ?? top
+  // Until the whole list loads, the build's first page, in the default
+  // order, is all there is to show.
+  const list = all ? [...all].sort(ORDERS[sort]) : top
   const results = needle
     ? list.filter(
         (maker) =>
@@ -99,7 +158,7 @@ function MakersIndex({
     : list
   const count = needle ? results.length : total
   const visible = results.slice(0, shown)
-  const left = (needle ? results.length : total) - visible.length
+  const left = count - visible.length
 
   return (
     <>
@@ -109,18 +168,35 @@ function MakersIndex({
             {t('Everyone who has made a theme or a plugin for Omarchy.')}
           </p>
         </PageHeading>
-        <SearchField
-          value={q}
-          onChange={(value) => {
-            setQ(value)
-            setShown(PAGE)
-          }}
-          placeholder={t('Search makers')}
-          label={t('Search makers by name or GitHub login')}
-          trailing={q ? <SearchClear onClear={() => setQ('')} /> : null}
-        />
-        <div className="mt-4 border-b border-border-subtle pb-4">
-          <DirectoryCount text={counted(count, t('maker'), t('makers'))} />
+        <div className="border-b border-border-subtle pb-4">
+          <DirectoryToolbar
+            search={
+              <SearchField
+                value={q}
+                onChange={(value) => {
+                  setQ(value)
+                  setShown(PAGE)
+                }}
+                placeholder={t('Search makers')}
+                label={t('Search makers by name or GitHub login')}
+                trailing={q ? <SearchClear onClear={() => setQ('')} /> : null}
+              />
+            }
+            sort={
+              <DirectorySort
+                value={sort}
+                options={MAKER_SORTS.map((value) => ({
+                  value,
+                  label: sortLabel(value),
+                }))}
+                onChange={pickSort}
+              />
+            }
+            view={null}
+            count={
+              <DirectoryCount text={counted(count, t('maker'), t('makers'))} />
+            }
+          />
         </div>
         {visible.length ? (
           <ul className="mt-4 grid gap-x-6 sm:grid-cols-2">

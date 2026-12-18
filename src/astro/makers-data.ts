@@ -75,7 +75,7 @@ export function makerShards(): Map<string, Record<string, Maker>> {
   return shards
 }
 
-/** Every maker in brief, the most starred and hearted first, for /makers/. */
+/** Every maker in brief, those who've made the most first, for /makers/. */
 export function makerList(): Array<MakerSummary> {
   return [...allMakers().values()]
     .map((maker) => ({
@@ -90,8 +90,8 @@ export function makerList(): Array<MakerSummary> {
     }))
     .sort(
       (a, b) =>
-        b.stars + b.hearts - (a.stars + a.hearts) ||
         b.themes + b.plugins - (a.themes + a.plugins) ||
+        b.stars + b.hearts - (a.stars + a.hearts) ||
         a.login.localeCompare(b.login),
     )
 }
