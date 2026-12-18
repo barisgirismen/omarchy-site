@@ -187,6 +187,32 @@ test('a plugin lives at its owner and its name', () => {
   assert.equal(paths.get('io.github.letsfg.flights'), 'letsfg/flights')
   assert.equal(paths.get('io.github.letsfg.flights2'), 'letsfg/flights-2')
   assert.equal(paths.get('a.café'), 'ann/cafe-bar')
+  const more = pluginPaths([
+    {
+      id: 'b.drive',
+      name: 'Proton Drive for Omarchy',
+      repo: 'https://github.com/bo/drive',
+    },
+    {
+      id: 'b.spotify',
+      name: 'Omarchy Spotify',
+      repo: 'https://github.com/bo/spotify',
+    },
+    {
+      id: 'b.sync',
+      name: 'Syncthing Plugin',
+      repo: 'https://github.com/bo/sync',
+    },
+    {
+      id: 'b.manager',
+      name: 'Plugin Manager',
+      repo: 'https://github.com/bo/pm',
+    },
+  ])
+  assert.equal(more.get('b.drive'), 'bo/proton-drive')
+  assert.equal(more.get('b.spotify'), 'bo/spotify')
+  assert.equal(more.get('b.sync'), 'bo/syncthing')
+  assert.equal(more.get('b.manager'), 'bo/plugin-manager')
   assert.equal(
     pluginHref({ path: 'letsfg/flights' }),
     '/plugins/letsfg/flights/',
