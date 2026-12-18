@@ -1439,7 +1439,7 @@ h6 {
     body:has([data-manual-toc])
     footer:not(#main footer) {
     margin-left: calc(
-      var(--nav-split-right, 1.5rem) + var(--manual-sections-w, 16rem)
+      var(--nav-split-right, 1.5rem) + var(--manual-toc-w, 16rem)
     );
   }
   html:has(header[data-nav-split])
@@ -1487,6 +1487,17 @@ h6 {
 :root {
   --manual-sections-w: min(
     var(--nav-split-columns),
+    max(
+      16rem,
+      calc((100vw - var(--measure) - 2 * var(--nav-split-right) - 4rem) / 2)
+    )
+  );
+}
+/* The chapter list's width the same way, from the end of Themes' s
+   (--nav-split-toc). */
+:root {
+  --manual-toc-w: min(
+    var(--nav-split-toc),
     max(
       16rem,
       calc((100vw - var(--measure) - 2 * var(--nav-split-right) - 4rem) / 2)

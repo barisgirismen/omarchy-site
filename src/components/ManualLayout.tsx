@@ -19,12 +19,11 @@ const chapterPath = (slug: string) =>
 
 /** The left column's place in the grid, and its links; the theme
  *  directory lists its collections the same way (ThemesLayout.tsx). It
- *  starts half a rem before the logo (its links' own padding) and ends as
- *  far from the window's left edge as the right column starts from the
- *  right edge, so the chapter has the same room on both sides. The logo
- *  sits further in than Install does, so it's that much narrower. */
+ *  starts half a rem before the logo (its links' own padding) and ends at
+ *  --manual-toc-w past the page's padding, under the end of Themes' s
+ *  (styles.css). */
 export const sideListClass =
-  'side-list hidden w-[calc(var(--manual-sections-w,16rem)+var(--nav-split-right,1.5rem)+0.5rem-var(--nav-split-left,2rem))] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block pinned:fixed pinned:left-[calc(var(--nav-split-left,2rem)-0.5rem)] pinned:ml-0'
+  'side-list hidden w-[calc(var(--manual-toc-w,16rem)+var(--nav-split-right,1.5rem)+0.5rem-var(--nav-split-left,2rem))] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block pinned:fixed pinned:left-[calc(var(--nav-split-left,2rem)-0.5rem)] pinned:ml-0'
 export const sideLinkClass =
   'block truncate px-2 py-1.5 text-[13px] leading-snug text-text-secondary transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 export const sideLinkActiveClass = 'bg-surface-2 text-text font-medium'

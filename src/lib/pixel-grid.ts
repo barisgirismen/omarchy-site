@@ -415,7 +415,8 @@ export function fitNavToGrid() {
       start = next
       ink = end + gap
     })
-    return { css, end: start }
+    // `inked`: where the last link's last letter ends.
+    return { css, end: start, inked: ink - gap }
   }
   // The icons are three cells square and Install its label plus its 12 px
   // padding and border, rounded up to whole cells, with a cell between
@@ -487,23 +488,28 @@ export function fitNavToGrid() {
   // (the split panels' width, below).
   const leftNeed = at(leftEdgeRow.end + 1)
   const rightNeed = across - at(rightEdgeRow.start - 1)
-  // The side columns are as wide as the right group as you see it: from
+  // The right column is as wide as the right group as you see it: from
   // where the first icon's glyph starts to the window's edge, so "On this
   // page" (its labels inset 0.75rem) starts under the search icon and ends
-  // under Install, and the chapter list is as wide. If the window leaves
-  // less beside the chapter's measure, they give way, down to 16rem
-  // (--manual-sections-w, styles.css). Device px.
+  // under Install. The chapter list's divider meets the end of the last
+  // link's last letter, the s of Themes, so the two columns differ a little.
+  // If the window leaves less beside the chapter's measure, each gives way,
+  // down to 16rem (--manual-sections-w and --manual-toc-w, styles.css).
+  // Device px.
   const firstIcon = icons[0]
   const iconInside = firstIcon
     ? (width(firstIcon) - width(firstIcon.querySelector('svg'))) / 2
     : 0
   const sideNeed =
     across - at(rightEdgeRow.start) - iconInside + 0.75 * rem - edgeRight
-  const sideWidth = Math.min(
-    sideNeed,
-    Math.max(16 * rem, (across - measure - 4 * rem) / 2 - edgeRight),
+  const tocNeed = leftEdgeRow.inked + dpr - edgeRight
+  const giveWay = Math.max(
+    16 * rem,
+    (across - measure - 4 * rem) / 2 - edgeRight,
   )
-  const reach = edgeRight + sideWidth
+  const sideWidth = Math.min(sideNeed, giveWay)
+  const tocWidth = Math.min(tocNeed, giveWay)
+  const reach = edgeRight + tocWidth
   // The bar splits only if the space beside the page's content, on each
   // side, is as wide as the panel above it. Where the content is depends on
   // the page (.side-grid in styles.css): from the sides breakpoint (85.5rem)
@@ -530,8 +536,22 @@ export function fitNavToGrid() {
     const content = Math.min(most, across - 2 * (edge + inside))
     spaceLeft = spaceRight = (across - content) / 2
   } else if (across >= 85.5 * rem) {
-    const content = Math.min(most, across - 2 * reach - 4 * rem)
-    spaceLeft = spaceRight = (across - content) / 2
+    // The middle column up to its width, then the side columns share what's
+    // left, each at least its own width.
+    const content = Math.min(
+      most,
+      across - 2 * edgeRight - tocWidth - sideWidth - 4 * rem,
+    )
+    const left = across - 2 * edgeRight - 4 * rem - content
+    const share = left / 2
+    const tocTrack =
+      share >= tocWidth && share >= sideWidth
+        ? share
+        : tocWidth > share
+          ? tocWidth
+          : left - sideWidth
+    spaceLeft = edgeRight + tocTrack + 2 * rem
+    spaceRight = across - spaceLeft - content
   } else {
     const content = Math.min(most, across - reach - 4 * rem)
     spaceRight = (across - reach - content) / 2
@@ -599,7 +619,7 @@ export function fitNavToGrid() {
   // wide whether the bar is split or not (as the window allows), so
   // splitting never moves the page under it.
   if (sides)
-    rules += `:root{--nav-split-columns:${sideNeed / dpr}px;--nav-split-inset:${(edge + inside) / dpr}px}`
+    rules += `:root{--nav-split-columns:${sideNeed / dpr}px;--nav-split-toc:${tocNeed / dpr}px;--nav-split-inset:${(edge + inside) / dpr}px}`
   // Layouts line up with the bar through these, split or not: where the
   // logo itself starts (inside its square), and where Install ends, from
   // the right edge. The manual's and the directories' side columns sit
