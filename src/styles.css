@@ -1443,6 +1443,17 @@ h6 {
       );
     }
   }
+
+  /* On desktop the page's content column follows the navbar onto the pixel
+     grid (fitNavToGrid, lib/pixel-grid.ts), a few px off the centred 69rem,
+     so the rails keep to the same two lines it does, or their first slide
+     sat a few px off the section's title. */
+  @media (width >= 64rem) {
+    .rail-column {
+      padding-inline: var(--page-left, 1.5rem) var(--page-right, 1.5rem);
+      scroll-padding-inline: var(--page-left, 1.5rem) var(--page-right, 1.5rem);
+    }
+  }
 }
 
 /* Hide real labels while the blended copy is visible to avoid double painting. */
