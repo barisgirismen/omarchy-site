@@ -1158,6 +1158,8 @@ class OmarchyLab extends HTMLElement {
 
   /** Move the page to `commit`'s build exactly, changing what still differs. */
   async correct(commit) {
+    // A static copy is the one build there is: nothing to move the page to.
+    if (window.__omarchyLabStatic === 1) return
     if (commit === this.exact) return
     const path = location.pathname
     let done = false
