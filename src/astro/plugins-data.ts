@@ -93,6 +93,28 @@ export function pluginShards(): Map<string, Array<PluginRecord>> {
 }
 
 /**
+ * /data/plugins/similar/<shard>.json: the plugins like each one, by its
+ * address, worked out here for the pages built in the browser, so a plugin's
+ * page loads its shard's few dozen kilobytes rather than the whole list
+ * (/data/plugins.json) to find them.
+ */
+export function pluginSimilarShards(): Map<
+  string,
+  Record<string, Array<PluginEntry>>
+> {
+  const all = pluginEntries()
+  const shards = new Map<string, Record<string, Array<PluginEntry>>>()
+  for (const p of records) {
+    const address = p.path ?? p.id
+    const key = shardOf(address)
+    const shard = shards.get(key) ?? {}
+    shards.set(key, shard)
+    shard[address] = similarPlugins(toEntry(p), all)
+  }
+  return shards
+}
+
+/**
  * Where /plugins/<owner>/ leads, for every owner: the plugins on their
  * maker's page, or for Omarchy's own, its built-in plugins. Owners named
  * like the pages under /plugins/ keep those pages.
