@@ -47,6 +47,13 @@ function counted(n: number, one: string, many: string) {
  * all, then their themes and their plugins, as the directories show them.
  */
 export function MakerProfile({ maker }: { maker: Maker }) {
+  // Drawn after the page loads, so a #themes or #plugins in the address
+  // (from /themes/<login>/ or /plugins/<login>/) is scrolled to here.
+  useEffect(() => {
+    const target =
+      location.hash && document.getElementById(location.hash.slice(1))
+    target?.scrollIntoView()
+  }, [])
   const stars =
     maker.themes.reduce((sum, theme) => sum + theme.stars, 0) +
     maker.plugins.reduce((sum, plugin) => sum + plugin.stars, 0)
