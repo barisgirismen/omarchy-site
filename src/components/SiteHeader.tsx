@@ -586,22 +586,29 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
               </TooltipProvider>
               <span className="ml-2 flex">{install}</span>
             </div>
+            {/* One row and one gap for the three, measured by what is drawn.
+                The menu's bars reach a pixel nearer the edge of their box
+                than the palette and globe do, so the menu takes a pixel more
+                room. Its box hangs 7px past the content edge so the bars end
+                on that edge, the way the wordmark starts on the other - so it
+                wears no chip, which would hang past the edge with it; the
+                bars turning into a cross already say the menu is open. */}
             <div className="flex items-center gap-1 md:hidden">
               {theme}
               <LanguageSwitcher path={pathname} />
+              <Button
+                variant="ghost"
+                size="icon"
+                data-nav-toggle
+                className="relative -mr-[7px] ml-px size-8 text-text-secondary transition-transform hover:bg-transparent hover:text-text before:absolute before:-inset-1 aria-expanded:bg-transparent"
+                aria-expanded={menuOpen}
+                aria-controls="site-menu"
+                aria-label={menuOpen ? t('Close menu') : t('Menu')}
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                <MenuBarsIcon open={menuOpen} className="size-[22px]" />
+              </Button>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              data-nav-toggle
-              className="relative size-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 md:hidden"
-              aria-expanded={menuOpen}
-              aria-controls="site-menu"
-              aria-label={menuOpen ? t('Close menu') : t('Menu')}
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              <MenuBarsIcon open={menuOpen} className="size-[22px]" />
-            </Button>
           </div>
         </div>
       </div>
@@ -786,13 +793,6 @@ export function HeroNavGhost() {
             >
               {t('Install')}
             </span>
-          </span>
-
-          <span
-            className="flex size-8 items-center justify-center md:hidden"
-            style={{ color: 'var(--t-hdr-text-2)' }}
-          >
-            <MenuBarsIcon className="size-[22px]" />
           </span>
         </span>
       </div>

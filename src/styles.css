@@ -1258,11 +1258,20 @@ h6 {
   }
 }
 
-/* Hide real labels while the blended copy is visible to avoid double painting. */
-[data-nav-blend] [data-nav-links] a,
-[data-nav-blend] [data-nav-glyph],
-[data-nav-blend] [data-nav-toggle] {
-  color: transparent;
+/* Hide real labels while the blended copy is visible to avoid double painting.
+   Only where there is a blended copy: a phone's bar keeps its real theme,
+   language and menu buttons over the hero too, and the copy stays away. */
+@media (width >= 48rem) {
+  [data-nav-blend] [data-nav-links] a,
+  [data-nav-blend] [data-nav-glyph],
+  [data-nav-blend] [data-nav-toggle] {
+    color: transparent;
+  }
+}
+@media (width < 48rem) {
+  [data-nav-ghost] {
+    display: none;
+  }
 }
 
 /* No active or hover chip while labels are blended. The ghost's colour is compensated
