@@ -112,7 +112,6 @@ async function patch() {
     file('src/lib/editions.ts'),
     `import { navigate } from 'astro:transitions/client'
 import type { TransitionBeforePreparationEvent } from 'astro:transitions/client'
-import { prefetch } from 'astro:prefetch'
 import { applyTheme } from '@/lib/theme'
 
 // Personal, omarchy.baris.sh only (combined-tools/scripts/editions.mjs).
@@ -131,6 +130,13 @@ const edition = () =>
   new RegExp('(?:^|;\\\\s*)' + COOKIE + '=([^;]+)').exec(document.cookie)?.[1] ??
   'en'
 const isHome = (path: string) => path === '/' || path === '/index.html'
+// Fetched once ahead, into the browser's cache, which the router then reads.
+const warmed = new Set<string>()
+const warm = (href: string) => {
+  if (warmed.has(href)) return
+  warmed.add(href)
+  fetch(href, { credentials: 'same-origin' }).catch(() => warmed.delete(href))
+}
 
 export function watchEditions() {
   const win = window as { __editionsWatched?: boolean }
@@ -160,7 +166,7 @@ export function watchEditions() {
     (event) => {
       const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[hreflang]')
       if (!link || !(link.hreflang in themes()) || link.hreflang === 'en') return
-      if (isHome(location.pathname)) prefetch('/' + link.hreflang + '/')
+      if (isHome(location.pathname)) warm('/' + link.hreflang + '/')
     },
     { passive: true },
   )
