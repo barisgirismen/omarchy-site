@@ -1,0 +1,220 @@
+#!/usr/bin/env node
+// Personal, for omarchy.baris.sh only: never part of a PR.
+//
+// The language menu and the footer's languages normally send you to each
+// edition's own site. Here, picking one applies its national theme on the
+// spot (with its flag on the mark), and on the home page also moves to that
+// edition's home page, built into /<code>/ beside the English site.
+//
+//   node editions.mjs patch <site>          edit the site before its builds
+//   node editions.mjs build <site> [codes]  build the editions' home pages
+//                                           and put them in dist/client
+//
+// Every edit checks its target first; if the site has moved on and one is
+// missing, it leaves the site as it was and says so, so the deploy carries
+// on without this rather than breaking.
+
+import { spawn } from 'node:child_process'
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+
+const [mode, siteArg, ...rest] = process.argv.slice(2)
+const site = path.resolve(siteArg ?? '.')
+const file = (rel) => path.join(site, rel)
+
+async function patch() {
+  const edits = [
+    // An edition's home page is built under /<code>/.
+    [
+      'astro.config.mjs',
+      '  site: locales[language].domain,\n',
+      '  site: locales[language].domain,\n  ...(process.env.OMARCHY_EDITION_BASE\n    ? { base: process.env.OMARCHY_EDITION_BASE }\n    : {}),\n',
+    ],
+    // Every national theme's colours, so any can be applied on any page.
+    [
+      'scripts/national-theme-css.mjs',
+      "      if (!id) return ''\n",
+      "      if (process.env.OMARCHY_EDITIONS) {\n        const dir = fileURLToPath(new URL('../src/national-themes/', import.meta.url))\n        return readdirSync(dir)\n          .filter((name) => name.endsWith('.css'))\n          .map((name) => readFileSync(path.join(dir, name), 'utf8'))\n          .join('\\n')\n      }\n      if (!id) return ''\n",
+    ],
+    [
+      'scripts/national-theme-css.mjs',
+      "import { readFileSync } from 'node:fs'\n",
+      "import { readFileSync, readdirSync } from 'node:fs'\nimport path from 'node:path'\n",
+    ],
+    // A national theme is a theme the site may wear and keep.
+    [
+      'src/lib/theme.ts',
+      ')}.indexOf(s)>=0)t=s}',
+      ')}.concat(Object.values(window.__editionThemes||{}).filter(Boolean)).indexOf(s)>=0)t=s}',
+    ],
+    [
+      'src/lib/theme.ts',
+      '    if (SITE_THEMES.some((t) => t.id === stored)) return stored as string\n',
+      '    if (SITE_THEMES.some((t) => t.id === stored)) return stored as string\n    if (\n      stored &&\n      Object.values(\n        (window as { __editionThemes?: Record<string, string | null> })\n          .__editionThemes ?? {},\n      ).includes(stored)\n    )\n      return stored as string\n',
+    ],
+    // The menus link to the edition's home page here, or stay on the page.
+    [
+      'src/i18n/site.ts',
+      'export function localeHref(code: string, path: string, suffix = \'\') {\n',
+      "export function localeHref(code: string, path: string, suffix = '') {\n  const home = /^\\/([^/]+\\/)?$/.exec(path)\n  if (home && (!home[1] || Object.hasOwn(locales, home[1].slice(0, -1))))\n    return code === 'en' ? '/' : `/${code}/`\n  if (path) return `${path}${suffix}#edition-${code}`\n",
+    ],
+    // Enter in the menu goes the way a click does.
+    [
+      'src/components/LanguageSwitcher.tsx',
+      '      window.location.assign(hrefFor(activeCode))\n',
+      "      document\n        .querySelector<HTMLAnchorElement>(\n          `#${CSS.escape(optionId(activeCode))} a`,\n        )\n        ?.click()\n",
+    ],
+    // The bar and the music card are the edition's own: rebuilt, not kept.
+    [
+      'src/layouts/Base.astro',
+      'transition:persist="site-header"',
+      'transition:persist={`site-header-${language}`}',
+    ],
+    [
+      'src/layouts/Base.astro',
+      'transition:persist="music-control"',
+      'transition:persist={`music-control-${language}`}',
+    ],
+    // Each edition's national theme, for the head script and the menus.
+    [
+      'src/layouts/Base.astro',
+      '    <script is:inline data-astro-rerun set:html={themeInitScript} />\n',
+      '    <script is:inline data-astro-rerun define:vars={{ editionThemes }}>window.__editionThemes = editionThemes</script>\n    <script is:inline data-astro-rerun set:html={themeInitScript} />\n',
+    ],
+    [
+      'src/layouts/Base.astro',
+      "import { ClientRouter } from 'astro:transitions'\n",
+      "import { ClientRouter } from 'astro:transitions'\nimport { nationalThemeOf } from '@/lib/national-sites'\nconst editionThemes = Object.fromEntries(\n  Object.keys(locales).map((code) => [code, nationalThemeOf(code)?.id ?? null]),\n)\n",
+    ],
+    [
+      'src/layouts/Base.astro',
+      "      import { readTheme } from '@/lib/theme'\n",
+      "      import { readTheme } from '@/lib/theme'\n      import { watchEditions } from '@/lib/editions'\n      watchEditions()\n",
+    ],
+  ]
+
+  const texts = new Map()
+  for (const [rel, from, to] of edits) {
+    if (!texts.has(rel)) texts.set(rel, await readFile(file(rel), 'utf8'))
+    const text = texts.get(rel)
+    if (!text.includes(from)) {
+      console.log(`editions: ${rel} has moved on (no "${from.trim().slice(0, 60)}"), leaving the site as it is`)
+      process.exit(3)
+    }
+    texts.set(rel, text.replace(from, to))
+  }
+  for (const [rel, text] of texts) await writeFile(file(rel), text)
+
+  await writeFile(
+    file('src/lib/editions.ts'),
+    `import { applyTheme } from '@/lib/theme'
+
+// Personal, omarchy.baris.sh only (combined-tools/scripts/editions.mjs).
+// Picking a language in the menu or the footer wears its national theme at
+// once; on the home page the link then goes on to that edition's home page.
+const STOCK = 'omarchy-site-stock-theme'
+
+export function watchEditions() {
+  if ((window as { __editionsWatched?: boolean }).__editionsWatched) return
+  ;(window as { __editionsWatched?: boolean }).__editionsWatched = true
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[hreflang]')
+      const themes = (window as { __editionThemes?: Record<string, string | null> }).__editionThemes
+      if (!link || !themes || !(link.hreflang in themes)) return
+      const current = document.documentElement.dataset.theme ?? ''
+      const national = Object.values(themes).includes(current)
+      try {
+        if (!national) localStorage.setItem(STOCK, current)
+      } catch {}
+      let stock = 'tokyo-night'
+      try {
+        stock = localStorage.getItem(STOCK) || stock
+      } catch {}
+      applyTheme(themes[link.hreflang] ?? stock)
+      if (new URL(link.href).hash.startsWith('#edition-')) {
+        event.preventDefault()
+        // Close the menu it came from.
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+        link.blur()
+      }
+    },
+    true,
+  )
+}
+`,
+  )
+  console.log('editions: patched')
+}
+
+function run(cmd, args, options) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], ...options })
+    let out = ''
+    child.stdout.on('data', (d) => (out += d))
+    child.stderr.on('data', (d) => (out += d))
+    child.on('close', (code) => (code === 0 ? resolve(out) : reject(new Error(`${cmd} ${args.join(' ')}: ${code}\n${out.slice(-2000)}`))))
+  })
+}
+
+async function build() {
+  const locales = JSON.parse(await readFile(file('src/i18n/locales.json'), 'utf8'))
+  const codes = (rest.length ? rest : Object.keys(locales)).filter((c) => c !== 'en' && locales[c])
+  const workers = Math.max(1, Math.min(Number(process.env.EDITION_WORKERS) || os.cpus().length, 6))
+  // Each worker builds in its own copy, with only the home page in it.
+  const base = path.join(os.tmpdir(), 'omarchy-editions')
+  await rm(base, { recursive: true, force: true })
+  const copies = []
+  for (let w = 0; w < workers; w++) {
+    const copy = path.join(base, `w${w}`)
+    await mkdir(copy, { recursive: true })
+    for (const entry of await readdir(site)) {
+      if (['node_modules', 'dist', '.git', '.astro', 'public'].includes(entry)) continue
+      await cp(path.join(site, entry), path.join(copy, entry), { recursive: true })
+    }
+    // Its own node_modules (Astro resolves through a symlink to the wrong
+    // root): hard links on Linux, clones on macOS, both nearly free.
+    await run('cp', [process.platform === 'darwin' ? '-cR' : '-al', path.join(site, 'node_modules'), path.join(copy, 'node_modules')])
+    const pages = path.join(copy, 'src/pages')
+    for (const entry of await readdir(pages)) if (entry !== 'index.astro') await rm(path.join(pages, entry), { recursive: true, force: true })
+    copies.push(copy)
+  }
+  const queue = [...codes]
+  const done = []
+  const failed = []
+  await Promise.all(
+    copies.map(async (copy) => {
+      for (let code = queue.shift(); code; code = queue.shift()) {
+        const started = Date.now()
+        try {
+          await run(process.execPath, [path.join(copy, 'node_modules/astro/bin/astro.mjs'), 'build'], {
+            cwd: copy,
+            env: { ...process.env, PUBLIC_SITE_LOCALE: code, OMARCHY_EDITIONS: '1', OMARCHY_EDITION_BASE: `/${code}` },
+          })
+          const out = path.join(copy, 'dist', code)
+          const to = path.join(site, 'dist/client', code)
+          await mkdir(to, { recursive: true })
+          await cp(path.join(out, 'index.html'), path.join(to, 'index.html'))
+          if (existsSync(path.join(out, '_astro'))) await cp(path.join(out, '_astro'), path.join(to, '_astro'), { recursive: true })
+          done.push(code)
+          console.log(`editions: ${code} in ${((Date.now() - started) / 1000).toFixed(1)}s`)
+        } catch (error) {
+          failed.push(code)
+          console.log(`editions: ${code} failed: ${String(error.message).slice(0, 400)}`)
+        }
+      }
+    }),
+  )
+  console.log(`editions: built ${done.length}, failed ${failed.length}${failed.length ? ' (' + failed.join(' ') + ')' : ''}`)
+}
+
+if (mode === 'patch') await patch()
+else if (mode === 'build') await build()
+else {
+  console.log('usage: editions.mjs patch|build <site> [codes]')
+  process.exit(2)
+}
