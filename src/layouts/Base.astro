@@ -28,6 +28,8 @@ export interface Props {
   type?: 'website' | 'article'
   robots?: string
   published?: string
+  /** The page opens on a full-height hero the header sits over (home, 404). */
+  hero?: boolean
 }
 
 const {
@@ -37,6 +39,7 @@ const {
   type = 'website',
   robots,
   published,
+  hero = false,
 } = Astro.props
 const url = `${SITE_URL}${path}`
 const ogImage = socialImage(path)
@@ -112,7 +115,7 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
       {t('Skip to content')}
     </a>
     <div class="flex min-h-dvh flex-col">
-      <SiteHeader client:load path={Astro.url.pathname} transition:persist="site-header" />
+      <SiteHeader client:load path={Astro.url.pathname} hero={hero} transition:persist="site-header" />
       <div id="main" class="relative z-10 min-h-dvh flex-1 bg-bg"><slot /></div>
       <SiteFooter path={Astro.url.pathname} client:visible={{ rootMargin: "300px" }} />
     </div>
