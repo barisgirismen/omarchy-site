@@ -6,7 +6,7 @@ import { t } from '@/i18n/site'
 import { pluginHref } from '@/lib/plugin-catalogue'
 import type { PluginEntry } from '@/lib/plugin-catalogue'
 import { MakerAvatar, makerLinkClass } from '@/components/makers/MakerAvatar'
-import { makerHref } from '@/lib/makers'
+import { makerHref, pluginMaker } from '@/lib/makers'
 import { cn } from '@/lib/utils'
 
 /** The marketplace's accent names, in the theme's own colours. */
@@ -147,13 +147,9 @@ export function PluginStats({
 function PluginAuthor({ plugin }: { plugin: PluginEntry }) {
   return (
     <p className="flex min-w-0 font-mono text-[11px] leading-snug text-text-muted">
-      {plugin.owner ? (
-        <a
-          href={makerHref(plugin.owner)}
-          data-astro-reload
-          className={makerLinkClass}
-        >
-          <MakerAvatar login={plugin.owner} size={14} />
+      {pluginMaker(plugin) ? (
+        <a href={makerHref(pluginMaker(plugin)!)} className={makerLinkClass}>
+          <MakerAvatar login={pluginMaker(plugin)!} size={14} />
           <span className="truncate">{plugin.author}</span>
         </a>
       ) : (
