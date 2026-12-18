@@ -981,9 +981,9 @@ export function HeroPixelField({
         const y = Math.round(yTop)
         const cellH = Math.round(yTop + wmCH) - y
         const cy = yTop + wmCH / 2
-        // Any cell the bar covers at all, not just those whose middle it
-        // covers: the bar's edges fall mid-cell, and a cell half under a
-        // panel shows through its blur.
+        // Down, any row the bar covers at all, not just those whose middle
+        // it covers: the bar's bottom falls mid-row, and a cell half under
+        // a panel shows through its blur.
         const nearBar = bar.filter(
           (group) => yTop < group.b && yTop + wmCH > group.t,
         )
@@ -1000,9 +1000,11 @@ export function HeroPixelField({
             continue
           }
 
-          const left = wmX + col * wmCW
+          // Across, a group's sides are on grid lines, so a cell is under
+          // it by its middle; any wider and the bar looks a cell wider.
+          const mid = wmX + (col + 0.5) * wmCW
           const underBar = nearBar.some(
-            (group) => left < group.r && left + wmCW > group.l,
+            (group) => mid > group.l && mid < group.r,
           )
           if (underBar) continue
           const shade =
