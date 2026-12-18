@@ -548,7 +548,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                   className={
                     'px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
                     (inSection(link.to)
-                      ? 'text-brand'
+                      ? 'text-text underline decoration-brand decoration-2 underline-offset-[0.45em]'
                       : 'text-text-secondary hover:text-text')
                   }
                 >
@@ -670,11 +670,14 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 to={link.to}
                 onClick={() => setMenuOpen(false)}
                 aria-current={inSection(link.to) ? 'page' : undefined}
-                // Marked as on the bar, by the brand color; not a bolder
-                // weight, which would reflow the label.
+                // Marked as on the bar: the text's full colour, underlined in
+                // the brand colour; not a bolder weight, which would reflow
+                // the label.
                 className={
                   'py-3 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
-                  (inSection(link.to) ? 'text-brand' : 'text-text-secondary')
+                  (inSection(link.to)
+                    ? 'text-text underline decoration-brand decoration-2 underline-offset-[0.45em]'
+                    : 'text-text-secondary')
                 }
               >
                 {link.label}
