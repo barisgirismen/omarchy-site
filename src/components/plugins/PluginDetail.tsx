@@ -140,7 +140,11 @@ export function PluginDetail({
               ) : null}
               {t('by')}&nbsp;
               {maker ? (
-                <a href={makerHref(maker)} className={detailLinkClass}>
+                <a
+                  href={makerHref(maker)}
+                  data-astro-reload
+                  className={detailLinkClass}
+                >
                   {entry.author ?? maker}
                 </a>
               ) : (

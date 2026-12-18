@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro'
+import ThemesFrame from '@/components/ThemesFrame.astro'
+import { MakersPage } from '@/components/makers/MakersPage'
+import { makerList } from '../../astro/makers-data'
+import { headProps } from '../../astro/head'
+import { makersSeo } from '../../astro/page-seo'
+
+const makers = makerList()
+---
+<Base {...headProps(makersSeo(), '/makers/')}>
+  {/*
+    A maker's own address, /makers/<login>/, has no page: the not-found
+    page sends it here as ?login=<login>. Before anything paints, this puts
+    the maker's address back and hides the list, so MakersPage draws the
+    maker's page in its place.
+  */}
+  <script is:inline>
+    (function () {
+      var login = new URLSearchParams(location.search).get('login')
+      if (login)
+        history.replaceState(
+          history.state,
+          '',
+          '/makers/' + encodeURIComponent(login) + '/' + location.hash,
+        )
+      if (/^\/makers\/[^/]+\/?$/.test(location.pathname))
+        document.documentElement.setAttribute('data-maker-page', '')
+    })()
+  </script>
+  <ThemesFrame>
+    <MakersPage client:load top={makers.slice(0, 48)} total={makers.length} />
+  </ThemesFrame>
+</Base>

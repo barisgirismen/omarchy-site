@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { SectionTitle, ThemeGrid } from '@/astro/pages/ThemePage'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
-import { avatarUrl, githubUrl, makerKey, makerLoginAt } from '@/lib/makers'
+import { avatarUrl, githubUrl, makerKey } from '@/lib/makers'
 import type { Maker } from '@/lib/makers'
 import { shardOf } from '@/lib/plugin-catalogue'
 
@@ -64,7 +64,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
       <div className={centerClass}>
         <article className="manual-chapter">
           <header>
-            <PageHeading title={t('Makers')} as="p" />
+            <PageHeading title={t('Makers')} as="p" to="/makers/" />
             <div className="flex items-center gap-5">
               <img
                 src={avatarUrl(maker.login, 160)}
@@ -142,23 +142,16 @@ export function MakerProfile({ maker }: { maker: Maker }) {
 }
 
 /** /makers/<login>/: the maker's page, once their shard loads. */
-export function MakerView() {
+export function MakerView({ login }: { login: string }) {
   const [state, setState] = useState<
     | { kind: 'loading' }
     | { kind: 'missing' }
     | { kind: 'failed' }
     | { kind: 'ready'; maker: Maker }
-    | { kind: 'elsewhere' }
   >({ kind: 'loading' })
 
   useEffect(() => {
     let live = true
-    const login = makerLoginAt(location.pathname)
-    // Any other address the not-found page is shown at: nothing to draw.
-    if (!login) {
-      setState({ kind: 'elsewhere' })
-      return
-    }
     loadMaker(login).then(
       (maker) => {
         if (!live) return
@@ -171,15 +164,14 @@ export function MakerView() {
     return () => {
       live = false
     }
-  }, [])
+  }, [login])
 
   if (state.kind === 'ready') return <MakerProfile maker={state.maker} />
-  if (state.kind === 'elsewhere') return null
 
   return (
     <>
       <div className={centerClass}>
-        <PageHeading title={t('Makers')} as="p" />
+        <PageHeading title={t('Makers')} as="p" to="/makers/" />
         {state.kind === 'loading' ? (
           <div aria-busy="true" aria-label={t('Loading the maker…')}>
             <div className="flex items-center gap-5">
@@ -211,6 +203,9 @@ export function MakerView() {
                 : t('Check your connection, then reload the page.')}
             </p>
             <p className="mt-6 flex justify-center gap-6 font-mono text-[13px]">
+              <a href="/makers/" className={detailLinkClass}>
+                {t('All makers')}
+              </a>
               <a href="/themes/" className={detailLinkClass}>
                 {t('All themes')}
               </a>
