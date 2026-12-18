@@ -51,7 +51,7 @@ const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.s
     <div class={centerClass}>
       <ThemesNavPhone active="all" within counts={themeCounts} />
       <article class="manual-chapter">
-        <ThemeIntro theme={theme} release={themesRelease} />
+        <ThemeIntro theme={theme} release={themesRelease} repo={details.repo} />
 
         <SectionTitle id="install">{t('Install')}</SectionTitle>
         <InstallCommand client:visible command={installCommand(theme, details)} />
