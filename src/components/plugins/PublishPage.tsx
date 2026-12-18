@@ -50,7 +50,7 @@ export function PublishPage({ nav }: { nav: PluginNav }) {
         <div className="prose mt-6">
           <p>
             {t(
-              'Plugins are submitted to the Omarchy plugin marketplace, a public repository on GitHub that checks each one and publishes its catalogue. This directory reads that catalogue every six hours, so once the marketplace lists your plugin, it shows up here too.',
+              'Plugins are submitted to the Omarchy plugin marketplace, a public repository on GitHub that checks each one and publishes its catalog. This directory reads that catalog every six hours, so once the marketplace lists your plugin, it shows up here too.',
             )}
           </p>
 

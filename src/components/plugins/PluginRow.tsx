@@ -1,5 +1,5 @@
-import { Children } from 'react'
-import type { ReactNode, SVGProps } from 'react'
+import type { SVGProps } from 'react'
+import { MetaLine } from '@/components/DirectoryToolbar'
 import { ConsoleIcon, CopyIcon, VerifiedIcon } from '@/components/icons'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
@@ -53,32 +53,6 @@ export function PluginThumb({
           {plugin.initials ?? plugin.name.slice(0, 2).toUpperCase()}
         </div>
       )}
-    </div>
-  )
-}
-
-/**
- * A line of facts set apart by dots, in the mono face. Every item carries
- * the dot before it, and the line is drawn a dot's width to the left of
- * its box and clipped there, so a line that wraps never starts with a dot.
- */
-export function MetaLine({
-  className,
-  children,
-}: {
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <div
-      className={cn(
-        'min-w-0 overflow-hidden font-mono leading-snug text-text-muted',
-        className,
-      )}
-    >
-      <div className="-ms-[1.5em] flex flex-wrap items-center gap-y-0.5 [&>*]:flex [&>*]:min-w-0 [&>*]:items-center [&>*]:before:w-[1.5em] [&>*]:before:shrink-0 [&>*]:before:text-center [&>*]:before:content-['·']">
-        {Children.toArray(children)}
-      </div>
     </div>
   )
 }
@@ -167,8 +141,8 @@ export function PluginStats({
 }
 
 /**
- * One plugin in a listing: its picture, name and author, up to two lines
- * of its description, its marks and its counts. The name is the link, and
+ * One plugin in a listing: its picture, name, author under it, up to two
+ * lines of its description, its marks and its counts. The name is the link, and
  * stretches over the whole row, so the row is the hit area while its text
  * stays selectable.
  */
@@ -186,14 +160,16 @@ export function PluginRow({ plugin }: { plugin: PluginEntry }) {
             {plugin.name}
           </a>
         </h3>
+        {plugin.author ? (
+          <p className="truncate font-mono text-[11px] leading-snug text-text-muted">
+            {plugin.author}
+          </p>
+        ) : null}
         <p className="line-clamp-2 text-[13px] leading-snug text-text-secondary">
           {plugin.description}
         </p>
         <div className="flex min-w-0 items-center gap-4">
           <MetaLine className="flex-1 text-[11px]">
-            {plugin.author ? (
-              <span className="min-w-0 truncate">{plugin.author}</span>
-            ) : null}
             {plugin.verified ? <VerifiedMark /> : null}
             {plugin.installable ? <InstallMark /> : null}
           </MetaLine>
