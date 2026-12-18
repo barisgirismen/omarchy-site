@@ -127,14 +127,16 @@ export function DirectorySort<T extends string>({
         aria-label={t('Sort by')}
         className={cn(
           directoryControlClass,
-          'relative cursor-pointer items-center ps-3 pe-10 text-start select-none hover:bg-surface-2 data-popup-open:bg-surface-2',
+          'relative min-w-51 cursor-pointer items-center ps-3 pe-9 text-start select-none hover:bg-surface-2 data-popup-open:bg-surface-2',
         )}
       >
         {/* Every order's name in the same cell, all but the one in use
             unseen: the control is as wide as the longest, so picking
             another never resizes it, or the search beside it. The names
             are every order either directory offers, not just this one's,
-            so plugins and themes have the same control. */}
+            so plugins and themes have the same control. In English it's
+            204px, so with four columns of cards its left edge meets the
+            edge of the card above it. */}
         <span className="grid min-w-0">
           <Select.Value className="col-start-1 row-start-1 truncate" />
           {[...new Set([...sortNames(), ...options.map((o) => o.label)])].map(
