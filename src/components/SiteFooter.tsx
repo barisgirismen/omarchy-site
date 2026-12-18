@@ -79,7 +79,10 @@ export function SiteFooter({ path }: { path: string }) {
         // The field paints this itself; declared here so the ground is
         // already right for the frame before the canvas warms up.
         background: 'var(--t-field-bg)',
-        paddingBottom: 'env(safe-area-inset-bottom)',
+        // The field grows the footer by under a cell (--field-grow), so its
+        // bottom row of cells is whole.
+        paddingBottom:
+          'calc(env(safe-area-inset-bottom) + var(--field-grow, 0px))',
       }}
     >
       <PixelBackdrop className="footer-rise" />
