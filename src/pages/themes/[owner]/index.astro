@@ -3,8 +3,8 @@ import { themes } from '../../../astro/themes-data'
 import { directoryHref } from '../../../lib/theme-directory'
 
 // /themes/<owner>/, the address with a theme's name taken off, leads to
-// that owner's themes rather than to nothing: the directory filtered to
-// their themes, or Omarchy's own. A page each, just big enough to send the
+// that owner's themes rather than to nothing: the themes on their maker's
+// page, or Omarchy's own. A page each, just big enough to send the
 // visit on. /themes/publish/ is a page of its own.
 export function getStaticPaths() {
   const owners = new Map<string, string>()
@@ -15,7 +15,7 @@ export function getStaticPaths() {
       owner,
       owner === 'omarchy'
         ? directoryHref({ collection: 'stock' })
-        : directoryHref({ author: theme.author ?? owner }),
+        : `/makers/${encodeURIComponent(owner)}/#themes`,
     )
   }
   return [...owners].map(([owner, to]) => ({
