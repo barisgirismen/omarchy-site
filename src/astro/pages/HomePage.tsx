@@ -711,7 +711,9 @@ export function HomePage({ data }: { data: HomeData }) {
                   eye: 16px on the text side, 12px on the icon side, since
                   the glyphs leave white space inside their own box and the
                   eye adds it to the padding. The play triangle also moves a
-                  pixel toward its point. */}
+                  pixel toward its point, and the labels sit a pixel low:
+                  centred by their box, mostly lowercase mono reads high
+                  beside the icons. */}
               <Button
                 size="lg"
                 className="h-10 pr-4 has-data-[icon=inline-start]:pl-3"
@@ -720,7 +722,7 @@ export function HomePage({ data }: { data: HomeData }) {
                 render={<Link to="/" hash="install" />}
               >
                 <DownloadIcon data-icon="inline-start" />
-                {t('Get Omarchy')}
+                <span className="relative top-px">{t('Get Omarchy')}</span>
               </Button>
               <Button
                 size="lg"
@@ -731,7 +733,7 @@ export function HomePage({ data }: { data: HomeData }) {
                 render={<Link to="/" hash="watch" />}
               >
                 <PlayIcon data-icon="inline-start" className="mr-0.5" />
-                {t('See it in action')}
+                <span className="relative top-px">{t('See it in action')}</span>
               </Button>
             </div>
           </div>
