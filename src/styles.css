@@ -2518,19 +2518,21 @@ h6 {
   mask: var(--brand-mask) no-repeat center / 100% 100%;
   -webkit-mask: var(--brand-mask) no-repeat center / 100% 100%;
 }
+/* The shapes come from the layout (src/lib/page-masks.ts), in the page, so
+   they paint with the text; the files are only the fallback. */
 .brand__preview--wordmark {
   aspect-ratio: 4131 / 950;
-  --brand-mask: url('/brand/omarchy-wordmark.svg');
+  --brand-mask: var(--omarchy-wordmark, url('/brand/omarchy-wordmark.svg'));
 }
 .brand__preview--logo {
   aspect-ratio: 1;
   max-width: 20rem;
-  --brand-mask: url('/brand/omarchy-logo.svg');
+  --brand-mask: var(--omarchy-logo, url('/brand/omarchy-logo.svg'));
 }
 .brand__preview--oma {
   aspect-ratio: 722 / 300;
   max-width: 30rem;
-  --brand-mask: url('/brand/oma-logo-mask.svg');
+  --brand-mask: var(--oma-logo, url('/brand/oma-logo-mask.svg'));
 }
 
 /* Compact, permanently linked headings for pages presented as principles. */
