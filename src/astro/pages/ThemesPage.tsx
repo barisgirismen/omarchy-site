@@ -335,10 +335,7 @@ export function ThemesPage() {
           >
             {list.map((theme) => (
               <li key={theme.slug}>
-                <ThemeRow
-                  theme={theme}
-                  onAuthor={(author) => update({ author })}
-                />
+                <ThemeRow theme={theme} />
               </li>
             ))}
           </ol>
@@ -354,10 +351,7 @@ export function ThemesPage() {
           >
             {list.map((theme) => (
               <li key={theme.slug}>
-                <ThemeTile
-                  theme={theme}
-                  onAuthor={(author) => update({ author })}
-                />
+                <ThemeTile theme={theme} />
               </li>
             ))}
           </ol>

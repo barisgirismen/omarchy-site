@@ -41,9 +41,10 @@ export function makerLoginAt(pathname: string): string | null {
   }
 }
 
-/** Their GitHub picture, served by GitHub at any size. */
+/** Their GitHub picture, served by GitHub at any size, straight from its
+ *  image host rather than through github.com's redirect. */
 export const avatarUrl = (login: string, size: number) =>
-  `https://github.com/${encodeURIComponent(login)}.png?size=${size}`
+  `https://avatars.githubusercontent.com/${encodeURIComponent(login)}?s=${size}`
 
 export const githubUrl = (login: string) =>
   `https://github.com/${encodeURIComponent(login)}`

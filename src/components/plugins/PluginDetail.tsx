@@ -38,6 +38,7 @@ import {
   loadPluginRecord,
 } from '@/components/plugins/plugin-data'
 import { Skeleton } from '@/components/ui/skeleton'
+import { MakerAvatar } from '@/components/makers/MakerAvatar'
 import { makerHref, ownerOf as repoOwner } from '@/lib/makers'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
@@ -134,6 +135,9 @@ export function PluginDetail({
           </h1>
           <MetaLine className="mt-3 text-[12px]">
             <span>
+              {maker ? (
+                <MakerAvatar login={maker} size={16} className="me-1.5" />
+              ) : null}
               {t('by')}&nbsp;
               {maker ? (
                 <a href={makerHref(maker)} className={detailLinkClass}>

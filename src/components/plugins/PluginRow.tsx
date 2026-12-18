@@ -5,6 +5,8 @@ import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import { pluginHref } from '@/lib/plugin-catalogue'
 import type { PluginEntry } from '@/lib/plugin-catalogue'
+import { MakerAvatar, makerLinkClass } from '@/components/makers/MakerAvatar'
+import { makerHref } from '@/lib/makers'
 import { cn } from '@/lib/utils'
 
 /** The marketplace's accent names, in the theme's own colours. */
@@ -140,6 +142,23 @@ export function PluginStats({
   )
 }
 
+/** Who made a plugin, with their GitHub picture, a link to their maker's
+ *  page. A built-in plugin's is Omarchy, with no page. */
+function PluginAuthor({ plugin }: { plugin: PluginEntry }) {
+  return (
+    <p className="flex min-w-0 font-mono text-[11px] leading-snug text-text-muted">
+      {plugin.owner ? (
+        <a href={makerHref(plugin.owner)} className={makerLinkClass}>
+          <MakerAvatar login={plugin.owner} size={14} />
+          <span className="truncate">{plugin.author}</span>
+        </a>
+      ) : (
+        <span className="truncate">{plugin.author}</span>
+      )}
+    </p>
+  )
+}
+
 /**
  * One plugin in a listing: its picture, name, author under it, up to two
  * lines of its description, its marks and its counts. The name is the link, and
@@ -160,11 +179,7 @@ export function PluginRow({ plugin }: { plugin: PluginEntry }) {
             {plugin.name}
           </a>
         </h3>
-        {plugin.author ? (
-          <p className="truncate font-mono text-[11px] leading-snug text-text-muted">
-            {plugin.author}
-          </p>
-        ) : null}
+        {plugin.author ? <PluginAuthor plugin={plugin} /> : null}
         <p className="line-clamp-2 text-[13px] leading-snug text-text-secondary">
           {plugin.description}
         </p>
@@ -205,11 +220,7 @@ export function PluginTile({ plugin }: { plugin: PluginEntry }) {
             {plugin.name}
           </a>
         </h3>
-        {plugin.author ? (
-          <p className="truncate font-mono text-[11px] leading-snug text-text-muted">
-            {plugin.author}
-          </p>
-        ) : null}
+        {plugin.author ? <PluginAuthor plugin={plugin} /> : null}
         {/* Two lines of description, kept two lines tall, so the counts
             below line up across a row of cards. */}
         <p className="line-clamp-2 min-h-[2lh] text-[13px] leading-snug text-text-secondary">
