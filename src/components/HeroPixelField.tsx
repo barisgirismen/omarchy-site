@@ -964,12 +964,10 @@ export function HeroPixelField({
       }
 
       // Over the bar's two groups, moved down the hero by the scroll, the
-      // field goes dark: the resting cells, the glow, the sprite and the
-      // music don't light it. Just the groups' boxes, on grid lines, so the
-      // field doesn't flicker behind a label, and right past them it lights
-      // as anywhere else. A stamp is the exception: the logo blooming out
-      // across the field carries on under the panels, seen through their
-      // wash and blur, rather than being cut off square at their edges.
+      // field goes dark: nothing lights it, the resting cells, the glow,
+      // the sprite, the music and a stamp alike. Just the groups' boxes, so
+      // the field doesn't show through behind a label, and right past them
+      // it lights as anywhere else.
       const drop = isHero ? window.scrollY * dpr : 0
       const bar = barBoxes.map((group) => ({
         l: group.l,
@@ -988,7 +986,12 @@ export function HeroPixelField({
         const y = Math.round(yTop)
         const cellH = Math.round(yTop + wmCH) - y
         const cy = yTop + wmCH / 2
-        const nearBar = bar.filter((group) => cy > group.t && cy < group.b)
+        // Any cell the bar covers at all, not just those whose middle it
+        // covers: the bar's edges fall mid-cell, and a cell half under a
+        // panel shows through its blur.
+        const nearBar = bar.filter(
+          (group) => yTop < group.b && yTop + wmCH > group.t,
+        )
         for (let c = 0; c < cols; c++) {
           const col = cMin + c
           if (
@@ -1002,11 +1005,11 @@ export function HeroPixelField({
             continue
           }
 
-          const mid = wmX + (col + 0.5) * wmCW
+          const left = wmX + col * wmCW
           const underBar = nearBar.some(
-            (group) => mid > group.l && mid < group.r,
+            (group) => left < group.r && left + wmCW > group.l,
           )
-          if (underBar && stamps.length === 0) continue
+          if (underBar) continue
           const shade =
             underBar || hushed[r * cols + c] ? 0 : ramp[r * cols + c]
           let lum = 0
