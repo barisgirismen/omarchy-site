@@ -38,7 +38,7 @@ import {
   loadPluginRecord,
 } from '@/components/plugins/plugin-data'
 import { Skeleton } from '@/components/ui/skeleton'
-import { MakerAvatar } from '@/components/makers/MakerAvatar'
+import { MakerAvatar, MakerLink } from '@/components/makers/MakerAvatar'
 import { cn } from '@/lib/utils'
 import { makerHref, ownerOf as repoOwner } from '@/lib/makers'
 import { number } from '@/i18n/format'
@@ -186,11 +186,11 @@ export function PluginDetail({
               <DetailFact term={t('License')}>
                 {plugin.license ?? t('Not specified')}
               </DetailFact>
-              <DetailFact term={t('Owner')}>
-                {owner ? (
-                  <ExternalLink href={owner.href}>{owner.name}</ExternalLink>
+              <DetailFact term={t('Maker')}>
+                {maker ? (
+                  <MakerLink login={maker} name={entry.author ?? maker} />
                 ) : (
-                  (entry.author ?? t('Unknown'))
+                  (owner?.name ?? entry.author ?? t('Unknown'))
                 )}
               </DetailFact>
               <DetailFact term={t('Category')}>
@@ -318,11 +318,11 @@ export function PluginDetail({
           <SideFact term={t('License')}>
             {plugin.license ?? t('Not specified')}
           </SideFact>
-          <SideFact term={t('Owner')}>
-            {owner ? (
-              <ExternalLink href={owner.href}>{owner.name}</ExternalLink>
+          <SideFact term={t('Maker')}>
+            {maker ? (
+              <MakerLink login={maker} name={entry.author ?? maker} />
             ) : (
-              (entry.author ?? '–')
+              (owner?.name ?? entry.author ?? '–')
             )}
           </SideFact>
           <SideFact term={t('Category')}>

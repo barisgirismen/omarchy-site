@@ -11,7 +11,7 @@ import {
 } from '@/components/DirectoryToolbar'
 import { ManualHeading, SideFact, SideFacts } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
-import { MakerAvatar } from '@/components/makers/MakerAvatar'
+import { MakerAvatar, MakerLink } from '@/components/makers/MakerAvatar'
 import { cn } from '@/lib/utils'
 import { makerHref } from '@/lib/makers'
 import { ThemeTile } from '@/components/ThemeTile'
@@ -157,6 +157,15 @@ export function ThemeFacts({
   const updated = day(details.updated)
   return (
     <DetailFacts>
+      <DetailFact term={t('Maker')}>
+        {theme.stock ? (
+          'Omarchy'
+        ) : theme.author ? (
+          <MakerLink login={theme.author} name={theme.author} />
+        ) : (
+          '–'
+        )}
+      </DetailFact>
       <DetailFact term={t('Mode')}>
         <a
           href={directoryHref({ mode: theme.mode })}
@@ -214,16 +223,11 @@ export function ThemeSideFacts({
     : 0
   return (
     <SideFacts label={t('Details')}>
-      <SideFact term={t('Author')}>
+      <SideFact term={t('Maker')}>
         {theme.stock ? (
           'Omarchy'
         ) : theme.author ? (
-          <a
-            href={directoryHref({ author: theme.author })}
-            className={detailLinkClass}
-          >
-            {theme.author}
-          </a>
+          <MakerLink login={theme.author} name={theme.author} />
         ) : (
           '–'
         )}
