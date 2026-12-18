@@ -119,40 +119,45 @@ const telling = (theme: ThemeCard) =>
 export function ThemeRow({ theme }: { theme: ThemeCard }) {
   const description = telling(theme)
   return (
-    <article className="group relative flex items-center gap-4 py-3.5 sm:gap-5">
+    <article className="group relative flex gap-4 py-5 sm:gap-6">
+      {/* The row is as tall as its picture: name and maker at the top,
+          the colors and tags level with its bottom edge. */}
       <div
-        className="aspect-video w-24 shrink-0 overflow-hidden bg-bg-deep sm:w-32"
+        className="aspect-video w-32 shrink-0 self-start overflow-hidden bg-bg-deep sm:w-60"
         style={theme.ground ? { background: theme.ground } : undefined}
       >
         <img
           src={previewUrl(theme, 480)}
           alt=""
-          width={128}
-          height={72}
+          width={240}
+          height={135}
           loading="lazy"
           decoding="async"
           className="img-outlined size-full object-cover"
         />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 className="min-w-0 truncate text-[15px] leading-snug font-medium text-text">
-          <a
-            href={themePath(theme)}
-            className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
-          >
-            <span className="absolute inset-0" aria-hidden="true" />
-            {theme.name}
-          </a>
-        </h3>
-        <p className="flex min-w-0 font-mono text-[11px] leading-snug">
+      <div className="flex min-w-0 flex-1 flex-col sm:min-h-[135px]">
+        <div className="flex min-w-0 items-baseline gap-4">
+          <h3 className="min-w-0 flex-1 truncate text-base leading-snug font-medium text-text">
+            <a
+              href={themePath(theme)}
+              className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
+            >
+              <span className="absolute inset-0" aria-hidden="true" />
+              {theme.name}
+            </a>
+          </h3>
+          {theme.stars > 0 ? <Stars stars={theme.stars} /> : null}
+        </div>
+        <p className="mt-1 flex min-w-0 font-mono text-[11px] leading-snug">
           <Author theme={theme} />
         </p>
         {description ? (
-          <p className="line-clamp-2 text-[13px] leading-snug text-text-secondary">
+          <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-text-secondary">
             {description}
           </p>
         ) : null}
-        <div className="mt-0.5 flex min-w-0 items-center gap-4">
+        <div className="mt-auto flex min-w-0 items-center gap-4 pt-3">
           <Swatches colors={theme.strip} className="shrink-0" />
           {/* One line: tags that don't fit on it are left off rather
               than wrapping under the colors. */}
@@ -165,13 +170,12 @@ export function ThemeRow({ theme }: { theme: ThemeCard }) {
               </span>
             ))}
           </MetaLine>
-          {theme.stars > 0 ? <Stars stars={theme.stars} /> : null}
         </div>
       </div>
       {/* The stretched link's focus ring, drawn around the whole row. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-2 inset-y-0 group-has-[h3_a:focus-visible]:outline-2 group-has-[h3_a:focus-visible]:-outline-offset-2 group-has-[h3_a:focus-visible]:outline-ring"
+        className="pointer-events-none absolute -inset-x-2 inset-y-1 group-has-[h3_a:focus-visible]:outline-2 group-has-[h3_a:focus-visible]:-outline-offset-2 group-has-[h3_a:focus-visible]:outline-ring"
       />
     </article>
   )
