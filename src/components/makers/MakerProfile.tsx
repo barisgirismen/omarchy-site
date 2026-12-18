@@ -1,20 +1,27 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRightIcon } from '@/components/icons'
-import {
-  OnThisPage,
-  centerClass,
-  sectionsClass,
-} from '@/components/ManualLayout'
+import { ArrowUpRightIcon, GithubIcon } from '@/components/icons'
+import { OnThisPage, sectionsClass } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
-import { MetaLine, detailLinkClass } from '@/components/DirectoryToolbar'
-import { PluginTile } from '@/components/plugins/PluginRow'
+import {
+  DirectoryViewToggle,
+  MetaLine,
+  detailLinkClass,
+  directoryColumnClass,
+  directoryGridClass,
+  rememberView,
+  rememberedView,
+} from '@/components/DirectoryToolbar'
+import type { DirectoryView } from '@/components/DirectoryToolbar'
+import { ThemeRow, ThemeTile } from '@/components/ThemeTile'
+import { PluginRow, PluginTile } from '@/components/plugins/PluginRow'
 import { Skeleton } from '@/components/ui/skeleton'
-import { SectionTitle, ThemeGrid } from '@/astro/pages/ThemePage'
+import { SectionTitle } from '@/astro/pages/ThemePage'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import { avatarUrl, githubUrl, makerKey } from '@/lib/makers'
 import type { Maker } from '@/lib/makers'
 import { shardOf } from '@/lib/plugin-catalogue'
+import { cn } from '@/lib/utils'
 
 const TEXT = 'text-[15px] leading-relaxed text-pretty text-text-secondary'
 
@@ -47,6 +54,14 @@ function counted(n: number, one: string, many: string) {
  * all, then their themes and their plugins, as the directories show them.
  */
 export function MakerProfile({ maker }: { maker: Maker }) {
+  // List or grid, as on the directories, and kept across visits.
+  const [view, setView] = useState<DirectoryView>(() =>
+    rememberedView('makers', 'grid'),
+  )
+  const pickView = (next: DirectoryView) => {
+    setView(next)
+    rememberView('makers', next)
+  }
   // Drawn after the page loads, so a #themes or #plugins in the address
   // (from /themes/<login>/ or /plugins/<login>/) is scrolled to here.
   useEffect(() => {
@@ -67,7 +82,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
   ].filter((heading) => heading !== null)
   return (
     <>
-      <div className={centerClass}>
+      <div className={directoryColumnClass}>
         <article className="manual-chapter">
           <header>
             <PageHeading title={t('Makers')} as="p" to="/makers/" />
@@ -89,9 +104,10 @@ export function MakerProfile({ maker }: { maker: Maker }) {
                     href={githubUrl(maker.login)}
                     target="_blank"
                     rel="noreferrer"
-                    className={detailLinkClass}
+                    className={cn(detailLinkClass, 'inline-flex items-center')}
                   >
-                    {maker.name ? `@${maker.login}` : t('GitHub')}
+                    <GithubIcon className="me-1.5 size-4 shrink-0" />
+                    {maker.name ? `@${maker.login}` : maker.login}
                     <span className="sr-only">
                       {' '}
                       {t('on GitHub (opens in a new tab)')}
@@ -101,43 +117,78 @@ export function MakerProfile({ maker }: { maker: Maker }) {
                 </p>
               </div>
             </div>
-            <MetaLine className="mt-5 text-[12px] tabular-nums">
-              {maker.themes.length ? (
-                <span>
-                  {counted(maker.themes.length, t('theme'), t('themes'))}
-                </span>
-              ) : null}
-              {maker.plugins.length ? (
-                <span>
-                  {counted(maker.plugins.length, t('plugin'), t('plugins'))}
-                </span>
-              ) : null}
-              {stars ? (
-                <span>{counted(stars, t('star'), t('stars'))}</span>
-              ) : null}
-              {hearts ? (
-                <span>{counted(hearts, t('heart'), t('hearts'))}</span>
-              ) : null}
-            </MetaLine>
+            <div className="mt-5 flex items-center justify-between gap-4 border-b border-border-subtle pb-4">
+              <MetaLine className="text-[12px] tabular-nums">
+                {maker.themes.length ? (
+                  <span>
+                    {counted(maker.themes.length, t('theme'), t('themes'))}
+                  </span>
+                ) : null}
+                {maker.plugins.length ? (
+                  <span>
+                    {counted(maker.plugins.length, t('plugin'), t('plugins'))}
+                  </span>
+                ) : null}
+                {stars ? (
+                  <span>{counted(stars, t('star'), t('stars'))}</span>
+                ) : null}
+                {hearts ? (
+                  <span>{counted(hearts, t('heart'), t('hearts'))}</span>
+                ) : null}
+              </MetaLine>
+              <DirectoryViewToggle value={view} onChange={pickView} />
+            </div>
           </header>
 
           {maker.themes.length ? (
             <>
               <SectionTitle id="themes">{t('Themes')}</SectionTitle>
-              <ThemeGrid themes={maker.themes} />
+              {view === 'grid' ? (
+                <ol aria-label={t('Themes')} className={directoryGridClass}>
+                  {maker.themes.map((theme) => (
+                    <li key={theme.slug}>
+                      <ThemeTile theme={theme} />
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <ol
+                  aria-label={t('Themes')}
+                  className="divide-y divide-border-subtle"
+                >
+                  {maker.themes.map((theme) => (
+                    <li key={theme.slug}>
+                      <ThemeRow theme={theme} />
+                    </li>
+                  ))}
+                </ol>
+              )}
             </>
           ) : null}
 
           {maker.plugins.length ? (
             <>
               <SectionTitle id="plugins">{t('Plugins')}</SectionTitle>
-              <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2">
-                {maker.plugins.map((plugin) => (
-                  <li key={plugin.id}>
-                    <PluginTile plugin={plugin} />
-                  </li>
-                ))}
-              </ul>
+              {view === 'grid' ? (
+                <ol aria-label={t('Plugins')} className={directoryGridClass}>
+                  {maker.plugins.map((plugin) => (
+                    <li key={plugin.id}>
+                      <PluginTile plugin={plugin} />
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <ol
+                  aria-label={t('Plugins')}
+                  className="divide-y divide-border-subtle"
+                >
+                  {maker.plugins.map((plugin) => (
+                    <li key={plugin.id}>
+                      <PluginRow plugin={plugin} />
+                    </li>
+                  ))}
+                </ol>
+              )}
             </>
           ) : null}
         </article>
@@ -176,7 +227,7 @@ export function MakerView({ login }: { login: string }) {
 
   return (
     <>
-      <div className={centerClass}>
+      <div className={directoryColumnClass}>
         <PageHeading title={t('Makers')} as="p" to="/makers/" />
         {state.kind === 'loading' ? (
           <div aria-busy="true" aria-label={t('Loading the maker…')}>

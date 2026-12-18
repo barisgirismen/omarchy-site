@@ -28,7 +28,7 @@ const makers = makerList()
         document.documentElement.setAttribute('data-maker-page', '')
     })()
   </script>
-  <ThemesFrame>
+  <ThemesFrame directory>
     <MakersPage client:load top={makers.slice(0, 48)} total={makers.length} />
   </ThemesFrame>
 </Base>
