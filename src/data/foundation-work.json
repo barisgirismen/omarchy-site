@@ -1,81 +1,86 @@
 {
-  "hires": [
+  "staff": [
     {
       "name": "Krzysztof Wilczyński",
-      "detail": "Kernel",
-      "date": "2026-09-03",
-      "post": "/news/2026/09/omacom-foundation-hires-krzysztof-wilczynski/"
+      "meta": "Head of Omarchy Kernel",
+      "href": "https://x.com/kwilczynski",
+      "avatar": "/assets/images/team/krzysztof-wilczynski.webp"
     },
     {
       "name": "outfoxxed",
-      "detail": "Omarchy Shell",
-      "date": "2026-09-09",
-      "post": "/news/2026/09/omacom-foundation-hires-outfoxxed/"
+      "meta": "Head of Omarchy Shell",
+      "href": "https://x.com/outfoxxedd",
+      "avatar": "/assets/images/team/outfoxxed.webp"
     },
     {
       "name": "Emir Beganović",
-      "detail": "Infrastructure",
-      "date": "2026-09-10",
-      "post": "/news/2026/09/omacom-foundation-hires-emir-beganovic/"
+      "meta": "Head of Infrastructure",
+      "href": "https://x.com/emirbeganovic",
+      "avatar": "/assets/images/team/emir-beganovic.webp"
     },
     {
       "name": "HANCORE",
-      "detail": "Design and Community",
-      "date": "2026-10-27",
-      "post": "/news/2026/10/omacom-foundation-hires-hancore/"
+      "meta": "Head of Design and Community",
+      "href": "https://github.com/HANCORE-linux",
+      "avatar": "/assets/images/team/hancore.webp"
     }
   ],
   "sponsorships": [
     {
       "name": "Hyprland",
-      "detail": "Vaxry · exclusive",
-      "date": "2026-08-21",
-      "post": "/news/2026/08/omacom-foundation-to-be-exclusive-hyprland-sponsor/"
+      "meta": "Vaxry",
+      "href": "https://hypr.land/",
+      "avatar": "/assets/images/sponsorships/hyprland.webp"
+    },
+    {
+      "name": "Quickshell",
+      "meta": "outfoxxed",
+      "href": "https://quickshell.org/",
+      "avatar": "/assets/images/sponsorships/quickshell.webp"
     },
     {
       "name": "mise",
-      "detail": "jdx · premier",
-      "date": "2026-08-25",
-      "post": "/news/2026/08/omacom-foundation-to-be-premier-mise-sponsor/"
+      "meta": "jdx",
+      "href": "https://mise.jdx.dev/",
+      "avatar": "/assets/images/sponsorships/mise.webp"
     },
     {
-      "name": "Local AI",
-      "detail": "0xSero · premier",
-      "date": "2026-09-23",
-      "post": "/news/2026/09/omacom-foundation-to-be-premier-sponsor-of-0xsero/"
-    },
-    {
-      "name": "Aurora Silicon",
-      "detail": "Dj and Ryan Murray",
-      "date": "2026-11-20",
-      "post": "/news/2026/11/omacom-foundation-to-sponsor-aurora-silicon/"
+      "name": "Sybil Solutions",
+      "meta": "0xSero",
+      "href": "https://sybilsolutions.ai/",
+      "avatar": "/assets/images/sponsorships/sybil-solutions.svg"
     },
     {
       "name": "TensorFold",
-      "detail": "Ash · premier",
-      "date": "2026-12-02",
-      "post": "/news/2026/12/omacom-foundation-to-be-premier-sponsor-of-tensorfold/"
+      "meta": "Ash",
+      "href": "https://tensorfold.dev/",
+      "avatar": "/assets/images/sponsorships/tensorfold.webp"
+    },
+    {
+      "name": "Aurora Silicon",
+      "meta": "Dj and Ryan Murray",
+      "href": "https://aurorasilicon.org/",
+      "avatar": "/assets/images/sponsorships/aurora-silicon.webp"
     }
   ],
   "residents": [
     {
       "name": "OldJobobo",
-      "detail": "In residence since October",
-      "date": "2026-08-28",
-      "post": "/news/2026/08/introducing-omarchy-air/"
+      "meta": "Themes",
+      "href": "https://github.com/OldJobobo",
+      "avatar": "/assets/images/air/oldjobobo.webp"
     },
     {
-      "name": "HANCORE",
-      "detail": "Alumnus, now on staff",
-      "date": "2026-10-27",
-      "post": "/news/2026/10/omacom-foundation-hires-hancore/"
+      "name": "Taha",
+      "meta": "Omarchist",
+      "href": "https://github.com/tahayvr",
+      "avatar": "/assets/images/air/taha.webp"
     },
     {
-      "name": "Third seat",
-      "detail": "By invitation",
-      "date": null,
-      "post": "/news/2026/08/introducing-omarchy-air/",
-      "open": true
+      "name": "yamz8",
+      "meta": "Themotion",
+      "href": "https://x.com/yamzeight",
+      "avatar": "/assets/images/air/yamz8.webp"
     }
   ]
 }
