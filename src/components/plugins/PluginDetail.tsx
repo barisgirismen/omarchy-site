@@ -18,7 +18,6 @@ import {
   OnThisPage,
   SideFact,
   SideFacts,
-  sectionsClass,
 } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import {
@@ -629,7 +628,6 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
           </div>
         )}
       </div>
-      <div aria-hidden="true" className={sectionsClass} />
     </>
   )
 }
