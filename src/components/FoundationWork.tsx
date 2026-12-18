@@ -6,7 +6,7 @@ const groups = [
   {
     id: 'staff',
     name: t('Staff'),
-    description: t('Full-time Omacom Foundation employees'),
+    description: t('Working on Omarchy full time'),
     members: work.staff,
   },
   {
