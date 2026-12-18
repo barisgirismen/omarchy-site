@@ -35,8 +35,8 @@ import {
 } from '@/components/plugins/PluginsNav'
 import { PluginsPhoneNav } from '@/components/plugins/PluginsPhoneNav'
 import {
-  loadPluginList,
   loadPluginRecord,
+  loadSimilarPlugins,
 } from '@/components/plugins/plugin-data'
 import { Skeleton } from '@/components/ui/skeleton'
 import { MakerAvatar, MakerLink } from '@/components/makers/MakerAvatar'
@@ -49,7 +49,6 @@ import {
   MARKETPLACE_REPO,
   categorySlug,
   imageUrl,
-  similarPlugins,
   toEntry,
 } from '@/lib/plugin-catalogue'
 import type { PluginEntry, PluginRecord } from '@/lib/plugin-catalogue'
@@ -569,15 +568,9 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
         document.title = `${plugin.name} - ${t('Omarchy Plugins')}`
         announceCollection(listingKey(collectionOf(plugin)))
         setState({ kind: 'ready', plugin, similar: null })
-        // Plugins like it come from the directory's list, loaded after.
-        loadPluginList().then(
-          (all) =>
-            live &&
-            setState({
-              kind: 'ready',
-              plugin,
-              similar: similarPlugins(toEntry(plugin), all),
-            }),
+        // Plugins like it come after, worked out with the site's build.
+        loadSimilarPlugins(path).then(
+          (similar) => live && setState({ kind: 'ready', plugin, similar }),
           () => {},
         )
       },
