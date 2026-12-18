@@ -84,11 +84,14 @@ export function MetaLine({
 }
 
 /** The marks a plugin earns: verified by the marketplace, and installed
- *  with one command. A plugin without either has neither mark. */
+ *  with one command. A plugin without either has neither mark. The icon
+ *  is spaced by its own margin, not a gap: in a MetaLine the separating
+ *  dot is part of the item, and a gap would push the icon off the line's
+ *  edge whenever the mark starts a line. */
 export function VerifiedMark() {
   return (
-    <span className="flex items-center gap-1 text-brand">
-      <VerifiedIcon className="size-3.5 shrink-0" />
+    <span className="flex items-center text-brand">
+      <VerifiedIcon className="me-1 size-3.5 shrink-0" />
       {t('Verified')}
     </span>
   )
@@ -96,8 +99,8 @@ export function VerifiedMark() {
 
 export function InstallMark() {
   return (
-    <span className="flex items-center gap-1 text-text-secondary">
-      <ConsoleIcon className="size-3.5 shrink-0" />
+    <span className="flex items-center text-text-secondary">
+      <ConsoleIcon className="me-1 size-3.5 shrink-0" />
       {t('One-command install')}
     </span>
   )
