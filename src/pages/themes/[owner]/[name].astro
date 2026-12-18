@@ -47,7 +47,11 @@ const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.s
 ---
 <Base {...head}>
   <ThemesFrame>
-    <ThemesNav active="all" within counts={themeCounts} />
+    {/* Below the sides breakpoint there's no right column: its details
+        sit under the collections instead. */}
+    <ThemesNav active="all" within counts={themeCounts} rightColumn={false}>
+      <ThemeSideFacts theme={theme} details={details} />
+    </ThemesNav>
     <div class={centerClass}>
       <ThemesNavPhone active="all" within counts={themeCounts} />
       <article class="manual-chapter">
@@ -80,8 +84,8 @@ const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.s
           </Fragment>
         ) : null}
 
-        {/* On a wide screen the details are in the right column instead. */}
-        <div class="xl:hidden">
+        {/* With side columns, the details are in one of them instead. */}
+        <div class="lg:hidden">
           <SectionTitle id="details">{t('Details')}</SectionTitle>
           <ThemeFacts theme={theme} details={details} />
         </div>

@@ -120,8 +120,16 @@ export function CollectionLinks({
  */
 export function ThemesNav({
   children,
+  rightColumn = true,
   ...props
-}: NavProps & { children?: ReactNode }) {
+}: NavProps & {
+  children?: ReactNode
+  /** Draw the children in the right column too, from the sides breakpoint
+   *  up, as a directory's filters are. A page with a right column of its
+   *  own (a theme's) passes false: there they're only for windows too
+   *  narrow for it. */
+  rightColumn?: boolean
+}) {
   const publishing = props.active === 'publish'
   return (
     <>
@@ -158,7 +166,9 @@ export function ThemesNav({
           </div>
         </ScrollArea>
       </aside>
-      {children ? <FiltersColumn>{children}</FiltersColumn> : null}
+      {children && rightColumn ? (
+        <FiltersColumn>{children}</FiltersColumn>
+      ) : null}
     </>
   )
 }
