@@ -1,5 +1,5 @@
 import { assetId } from './lib/asset-id.mjs'
-import { FEATURED_PLUGIN_IDS } from '../src/lib/featured-plugins.ts'
+import { pluginPaths } from '../src/lib/plugin-catalogue.ts'
 
 /**
  * The files omarchy.org serves that the app does not render: the parts of
@@ -51,24 +51,25 @@ export function isPassthrough(pathname) {
 /**
  * The same redirects in development and in the assembled static site.
  *
- * Every plugin used to have /plugins/<id>/. The built-in plugins and the
- * homepage's still do, built as pages; the rest are shown at
- * /plugins/view/?id=<id>, rendered in the browser, and their old addresses
- * redirect there (src/lib/plugin-catalogue.ts, hasStaticPage). The old
- * explore map and development tutorial aren't part of the site; their
- * addresses go to the directory.
+ * Every plugin used to be at /plugins/<id>/ or /plugins/view/?id=<id>. Its
+ * page is now at /plugins/<owner>/<name>/ (src/lib/plugin-catalogue.ts,
+ * pluginPaths), built or drawn in the browser, and the old addresses with
+ * an id in them go there. The old explore map and development tutorial
+ * aren't part of the site; their addresses go to the directory.
  */
 export function createRedirects(plugins) {
+  const paths = pluginPaths(plugins)
   return {
     ...REDIRECTS,
     '/plugins/explore/': '/plugins/',
     '/plugins/develop/': '/plugins/',
     ...Object.fromEntries(
       plugins
-        .filter((p) => !p.builtIn && !FEATURED_PLUGIN_IDS.includes(p.id))
+        // An id without a dot could be an owner's /plugins/<owner>/.
+        .filter((p) => p.id.includes('.') && paths.has(p.id))
         .map((p) => [
           `/plugins/${assetId(p.id)}/`,
-          `/plugins/view/?id=${encodeURIComponent(p.id)}`,
+          `/plugins/${paths.get(p.id)}/`,
         ]),
     ),
   }
