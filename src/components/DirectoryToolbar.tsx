@@ -271,7 +271,7 @@ export function DirectoryViewToggle({
  * (.side-grid in styles.css).
  */
 export const directoryFrameClass =
-  'side-grid grid gap-12 lg:grid-cols-[var(--manual-sections-w,16rem)_minmax(0,1fr)] lg:gap-x-8 sides:grid-cols-[minmax(var(--manual-sections-w,16rem),1fr)_minmax(0,72rem)_minmax(var(--manual-sections-w,16rem),1fr)]'
+  'side-grid grid gap-12 lg:grid-cols-[var(--manual-toc-w,16rem)_minmax(0,1fr)] lg:gap-x-8 sides:grid-cols-[minmax(var(--manual-toc-w,16rem),1fr)_minmax(0,72rem)_minmax(var(--manual-sections-w,16rem),1fr)]'
 
 /** Where a directory's results sit in that frame: the middle column. */
 export const directoryColumnClass =

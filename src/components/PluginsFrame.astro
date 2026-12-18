@@ -21,7 +21,7 @@ interface Props {
 
 const { active, nav = true, directory = false } = Astro.props
 const manualGrid =
-  'side-grid grid gap-12 lg:grid-cols-[var(--manual-sections-w,16rem)_minmax(0,1fr)] lg:gap-x-8 sides:grid-cols-[minmax(var(--manual-sections-w,16rem),1fr)_minmax(0,var(--measure))_minmax(var(--manual-sections-w,16rem),1fr)]'
+  'side-grid grid gap-12 lg:grid-cols-[var(--manual-toc-w,16rem)_minmax(0,1fr)] lg:gap-x-8 sides:grid-cols-[minmax(var(--manual-toc-w,16rem),1fr)_minmax(0,var(--measure))_minmax(var(--manual-sections-w,16rem),1fr)]'
 ---
 <main class="px-4 py-8 sm:px-6 lg:px-[var(--nav-split-right,1.5rem)]">
   <div class={directory ? directoryFrameClass : manualGrid}>
