@@ -50,9 +50,8 @@ export function MakerProfile({ maker }: { maker: Maker }) {
   // Drawn after the page loads, so a #themes or #plugins in the address
   // (from /themes/<login>/ or /plugins/<login>/) is scrolled to here.
   useEffect(() => {
-    const target =
-      location.hash && document.getElementById(location.hash.slice(1))
-    target?.scrollIntoView()
+    if (!location.hash) return
+    document.getElementById(location.hash.slice(1))?.scrollIntoView()
   }, [])
   const stars =
     maker.themes.reduce((sum, theme) => sum + theme.stars, 0) +
