@@ -699,8 +699,6 @@
   --t-field-hover: #aedbc8;
   --t-field-crest: #d3ebe1;
   color-scheme: dark;
-  --t-hdr-text: #faffff;
-  --t-hdr-text-2: #e9fff8;
   --t-hdr-brand: #95e2c4;
   --t-hdr-ink: #162523;
   --t-hdr-surface-2: #2a5244;
@@ -1073,8 +1071,6 @@
   --t-field-hover: #ffbc54;
   --t-field-crest: #ffdba2;
   color-scheme: dark;
-  --t-hdr-text: #ffffff;
-  --t-hdr-text-2: #ffffff;
   --t-hdr-brand: #ffad1a;
   --t-hdr-ink: #1a1c20;
   --t-hdr-surface-2: #3a3a3e;

@@ -5,6 +5,19 @@
 /* Archived routes do not contribute utilities to the live site. */
 @source not './parked';
 
+/* A window wide enough (100rem) for the manual's side columns to stay put
+   with the footer between them, and with the navbar split out to its
+   edges, which is what leaves the middle wide enough: between 100rem and
+   the width where the bar splits, it's centred, its columns sit far in,
+   and the footer between them would be squeezed. */
+@custom-variant pinned {
+  @media (width >= 100rem) {
+    html:has(header[data-nav-split]) & {
+      @slot;
+    }
+  }
+}
+
 /* The brand faces are loaded a subset at a time: the browser fetches only the
    files whose unicode-range a page's text touches, so a Danish page costs the
    Latin files and a Russian one the Cyrillic files besides. The ranges are
@@ -261,6 +274,13 @@
   --radius-2xl: 0px;
   --radius-3xl: 0px;
   --radius-4xl: 0px;
+
+  /* Where the manual's and the directories' pages keep a right column:
+     wide enough for both side columns at 16rem, the chapter's 48rem
+     measure and the 2rem gaps between them, with the page's padding. Below
+     it no page has one, so pages in a section never differ by it. Used as
+     the sides: variant; lib/pixel-grid.ts and styles.css repeat it. */
+  --breakpoint-sides: 85.5rem;
 
   /* z-index scale: no arbitrary values anywhere else */
   --z-nav: 100;
@@ -1412,9 +1432,15 @@ h6 {
   scroll-margin-top: var(--nav-h);
 }
 
-/* Manual headings retain the same 3rem gap below the bar as chapter titles. */
-.manual-chapter [id] {
-  scroll-margin-top: calc(var(--nav-h) + 3rem);
+/* A section you jump to lands with its title's cap height level with the
+   first lines of the manual's side columns, which stick 2rem under the bar.
+   An h3's line box is shorter than an h2's, so it lands 2px lower. */
+.manual-chapter [id],
+.plugin-page [id] {
+  scroll-margin-top: calc(var(--nav-h) + 2rem);
+}
+.manual-chapter h3[id] {
+  scroll-margin-top: calc(var(--nav-h) + 2rem + 0.125rem);
 }
 
 /* Below lg the chapter bar is the first thing in the manual's main and sits
@@ -1424,6 +1450,69 @@ h6 {
   main:has([data-manual-chapter-bar]) {
     padding-top: 0;
   }
+}
+
+/* Over a dark hero the navbar's blended copy adds its light to what is
+   behind it (plus-lighter) rather than taking the difference: the labels
+   read in their usual colour over the dark field and only get brighter
+   over a lit cell, a stamp or the word, where a difference turned them
+   dark. Adding light can't draw dark text on a light hero, so light themes
+   keep the difference, with its colours compensated for it. */
+[data-nav-ghost][data-scheme='dark'] {
+  mix-blend-mode: plus-lighter;
+  --t-hdr-text-2: var(--t-text-secondary);
+}
+
+/* The hero's headline and the two lines under it blend the same way, so a
+   stamp that bursts under them lights them up instead of covering them.
+   They sit straight on the field, so they have no copy to swap in: the
+   ghost's data-scheme says which way the theme leans, and a light theme
+   leaves them as they are. */
+#home:has([data-nav-ghost][data-scheme='dark']) [data-hero-blend] {
+  mix-blend-mode: plus-lighter;
+}
+
+/* The navbar's labels, in colours worked out from each theme's own text and
+   brand rather than picked theme by theme, so a new theme needs nothing
+   here. Only lightness moves; hue and chroma stay the theme's. A label at
+   rest is the theme's text, held to a lightness that reads at the bar's
+   15px (APCA Lc 75 or more); the one under the pointer moves on from it,
+   lighter on a dark theme and darker on a light one; the current section
+   is the brand, its lightness moved until it clears 6:1 on the bar.
+   light-dark() reads the theme's color-scheme. */
+:root {
+  --nav-idle: light-dark(
+    oklch(from var(--t-text) clamp(0.2, l, 0.25) c h),
+    oklch(from var(--t-text) clamp(0.87, l, 0.89) c h)
+  );
+  --nav-hover: light-dark(
+    oklch(from var(--t-text) clamp(0.06, calc(l - 0.15), 0.1) c h),
+    oklch(from var(--t-text) clamp(0.96, calc(l + 0.08), 0.99) c h)
+  );
+  --t-nav-idle: var(--nav-idle);
+  --t-nav-active: light-dark(
+    oklch(from var(--t-brand) min(l, 0.42) c h),
+    oklch(from var(--t-brand) clamp(0.78, l, 0.88) c h)
+  );
+}
+/* A theme with no colour apart from its text has a grey brand, which would
+   read as one more label at rest: its current section takes the pointer's
+   colour instead. */
+[data-theme='kanagawa'],
+[data-theme='vantablack'],
+[data-theme='white'],
+[data-theme='solitude'],
+[data-theme='last-horizon'],
+[data-theme='nord'] {
+  --t-nav-active: var(--nav-hover);
+}
+/* The bar's icons rest and answer the pointer in the same colours as its
+   links. */
+header [data-nav-glyph] {
+  color: var(--nav-idle);
+}
+header [data-nav-glyph]:hover {
+  color: var(--nav-hover);
 }
 
 /* Theme switches must not animate: every color would tween independently */
@@ -1486,12 +1575,171 @@ h6 {
   background: var(--t-field-crest);
 }
 
+/* On a window wide enough (100rem), a manual page keeps its side columns in
+   place to the very end (they're fixed to the window, ManualLayout.tsx), and
+   its footer fills the space between them exactly: from the chapter list's
+   divider to where "On this page" starts. The columns are the same width,
+   so it sits in the middle, and the list's divider meets its top edge, so
+   it reads as the bottom of the same page rather than a box of its own.
+   Its content keeps the 72rem container it has elsewhere, without the
+   navbar's alignment padding, which is for full-width containers. Only
+   with the navbar split, as the columns are fixed only then (the pinned
+   variant above). Narrower, or with the bar not yet split, the middle is
+   too tight for the footer's desktop layout, and the page scrolls the
+   columns away as before. */
+@media (width >= 100rem) {
+  html:has(header[data-nav-split])
+    body:has([data-manual-toc])
+    footer:not(#main footer) {
+    margin-left: calc(
+      var(--nav-split-right, 1.5rem) + var(--manual-toc-w, 16rem)
+    );
+  }
+  html:has(header[data-nav-split])
+    body:has([data-manual-sections])
+    footer:not(#main footer) {
+    margin-right: calc(
+      var(--nav-split-right, 1.5rem) + var(--manual-sections-w, 16rem)
+    );
+    /* The chapter list's divider runs down to the footer's left edge; the
+       sections column has no line of its own, so the footer draws the one
+       on its right. Only here, where it sits between the columns. */
+    border-right: 1px solid var(--color-border-subtle);
+  }
+  /* A chapter without sections has no "On this page" column, but its
+     footer keeps the same middle as one with it: the footer runs to the
+     window's edge, and its content keeps clear of where the column would
+     be, so the footer lines up the same on every manual page. */
+  html:has(header[data-nav-split])
+    body:has([data-manual-toc]):not(:has([data-manual-sections]))
+    footer:not(#main footer) {
+    padding-right: calc(
+      var(--nav-split-right, 1.5rem) + var(--manual-sections-w, 16rem)
+    );
+  }
+  html:has(header[data-nav-split])
+    body:has([data-manual-toc])
+    footer:not(#main footer)
+    .mx-auto.max-w-6xl {
+    max-width: 72rem;
+    padding-inline: 2rem;
+  }
+}
+
+/* The width of the manual's and the directories' side columns, on desktop:
+   the right group of the navbar as you see it, from the search icon's glyph
+   to the window's edge, so "On this page" (its labels inset 0.75rem) starts
+   under the search icon and ends under Install, and the chapter list is as
+   wide, so the two frame the middle evenly (--nav-split-columns, set by
+   lib/pixel-grid.ts on every page with side columns). If the window leaves
+   less room than that beside the chapter's full measure, the columns give
+   way first, down to 16rem, so the chapter keeps its width (as the docs at
+   ui.shadcn.com do: fixed side columns, the text at its own width in
+   between). Below the desktop layout, or before the bar is fitted, this is
+   invalid, and both keep their 16rem fallback. */
+:root {
+  --manual-sections-w: min(
+    var(--nav-split-columns),
+    max(
+      16rem,
+      calc((100vw - var(--measure) - 2 * var(--nav-split-right) - 4rem) / 2)
+    )
+  );
+}
+/* The chapter list's width the same way, from the end of Themes' s
+   (--nav-split-toc). */
+:root {
+  --manual-toc-w: min(
+    var(--nav-split-toc),
+    max(
+      16rem,
+      calc((100vw - var(--measure) - 2 * var(--nav-split-right) - 4rem) / 2)
+    )
+  );
+}
+
+/* A side list's scrollbar sits in the middle of the space between its rows'
+   hover fill and its divider (the rows' right padding, in ManualLayout.tsx's
+   lists), rather than against the divider with all that space on its other
+   side. The bar is 0.375rem wide. Base UI places it inline, hence !important. */
+.side-list [data-slot='scroll-area-scrollbar'][data-orientation='vertical'] {
+  right: calc(
+    (var(--nav-split-inset, 2rem) - 0.5rem - 0.375rem) / 2
+  ) !important;
+}
+
+/* Below the sides breakpoint (85.5rem, in @theme) the manual's and the
+   directories' pages have no right column: every page in a section has the
+   same two, so its content sits in the same place from page to page. The
+   content, up to its usual width (--side-center-max, the measure unless the
+   page sets it), sits midway between the chapter list's divider and the
+   window's edge, at least the grid's 2rem gap from each. The space it sits
+   in (100%) starts that gap past the divider and ends the page's padding
+   short of the edge. From the breakpoint up, every page keeps the right
+   column, whatever is in it, and the content is in the middle of the
+   window. */
+@media (width >= 64rem) and (width < 85.5rem) {
+  .side-grid:has(.side-list) .side-center {
+    --side-center-room: calc(100% + var(--nav-split-right, 1.5rem) - 2rem);
+    --side-center-w: min(
+      var(--side-center-max, var(--measure)),
+      var(--side-center-room)
+    );
+    width: var(--side-center-w);
+    max-width: none;
+    margin-right: 0;
+    margin-left: calc((var(--side-center-room) - var(--side-center-w)) / 2);
+  }
+}
+
+/* The makers' pages share the directories' grid but have no columns: their
+   content sits in the middle of the window, up to the directories' 72rem,
+   and no wider than from under the logo to as far in from the right edge. */
+@media (width >= 64rem) {
+  .side-grid:not(:has(.side-list)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side-grid:not(:has(.side-list)) .side-center {
+    grid-column: 1 / -1;
+    width: min(
+      var(--side-center-max, var(--measure)),
+      100% - 2 * (var(--nav-split-left, 2rem) - var(--nav-split-right, 1.5rem))
+    );
+    max-width: none;
+    margin-inline: auto;
+  }
+}
+
+/* A page's details from its right column, drawn under the left column's
+   links below the sides breakpoint (PluginDetail, the theme page), take
+   those links' 0.5rem inset rather than the right column's 0.75rem, so
+   they start where the links do. */
+.side-list .pl-3 {
+  padding-left: 0.5rem;
+}
+
+/* A side list's row takes the current row's look the moment it's clicked,
+   and the row that was current lets go of it then too, rather than when the
+   new page is in (lib/side-list-going.ts). The colours are the current
+   row's (sideLinkActiveClass in ManualLayout.tsx). */
+.side-list a[data-going] {
+  background-color: var(--color-surface-2);
+  color: var(--color-text);
+  font-weight: 500;
+}
+.side-list:has(a[data-going]) a:not([data-going]):not(:hover) {
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
 /* The manual's chapter list is kept across chapter changes, and a change
    moves it itself: its scroll position carried across the swap, the new
-   chapter brought into view (lib/manual-toc-scroll.ts). That isn't the
-   reader scrolling, so the scrollbar doesn't show for it, unless the
-   pointer is on the list, where it shows anyway. */
-[data-manual-toc][data-settling]
+   chapter brought into view (lib/manual-toc-scroll.ts). The "On this page"
+   list likewise follows the section you're reading. That isn't the reader
+   scrolling, so the scrollbar doesn't show for it, unless the pointer is on
+   the list, where it shows anyway. */
+:is([data-manual-toc], [data-manual-sections])[data-settling]
   [data-slot='scroll-area-scrollbar']:not([data-hovering]) {
   opacity: 0;
   transition: none;
