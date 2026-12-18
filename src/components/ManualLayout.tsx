@@ -160,7 +160,7 @@ export function ManualContent({
  * page can't scroll further. Clicking a section jumps straight to it, its
  * title level with the side columns' first lines. Chapters with fewer than
  * two sections leave the column empty, so the chapter stays centred. Fixed
- * to the window from 100rem, like the chapter list. A plugin's or theme's
+ * to the window when pinned, like the chapter list. A plugin's or theme's
  * page puts its facts under the sections (children), and the column then
  * scrolls as a whole, as the left one does.
  */
