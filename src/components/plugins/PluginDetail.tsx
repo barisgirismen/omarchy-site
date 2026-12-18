@@ -30,6 +30,7 @@ import {
   loadPluginRecord,
 } from '@/components/plugins/plugin-data'
 import { Skeleton } from '@/components/ui/skeleton'
+import { makerHref, ownerOf as repoOwner } from '@/lib/makers'
 import { date, number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import {
@@ -119,6 +120,8 @@ export function PluginDetail({
   const collection = listingHref(collectionOf(plugin))
   const installHeading = plugin.builtIn ? t('Turn it on') : t('Install')
   const owner = ownerOf(plugin)
+  // The byline leads to everything its maker has made here.
+  const maker = plugin.builtIn ? null : repoOwner(plugin.repo)
   const hasStats = Boolean(plugin.views || plugin.copies || plugin.hearts)
   // The right column lists the page's sections, then the metadata and the
   // counts themselves, so those two aren't among the sections it lists.
@@ -149,7 +152,14 @@ export function PluginDetail({
           </h1>
           <MetaLine className="mt-3 text-[12px]">
             <span>
-              {t('by')} {entry.author ?? t('an unknown author')}
+              {t('by')}{' '}
+              {maker ? (
+                <a href={makerHref(maker)} className={LINK}>
+                  {entry.author ?? maker}
+                </a>
+              ) : (
+                (entry.author ?? t('an unknown author'))
+              )}
             </span>
             {entry.verified ? <VerifiedMark /> : null}
             {entry.installable ? <InstallMark /> : null}
