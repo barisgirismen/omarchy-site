@@ -82,7 +82,7 @@ async function patch() {
     [
       'src/layouts/Base.astro',
       '    <script is:inline data-astro-rerun set:html={themeInitScript} />\n',
-      '    <script is:inline data-astro-rerun define:vars={{ editionThemes }}>window.__editionThemes = editionThemes</script>\n    <script is:inline data-astro-rerun set:html={themeInitScript} />\n',
+      '    <script is:inline data-astro-rerun define:vars={{ editionThemes }}>window.__editionThemes = editionThemes</script>\n    <script is:inline>(function(){if(window.__editionsWatched)return;var m=/(?:^|;\\s*)omarchy-edition=([A-Za-z-]+)/.exec(document.cookie);if(m&&m[1]!=="en"&&document.documentElement.lang!==m[1])document.documentElement.setAttribute("data-edition-pending","")})()</script>\n    <style is:inline>html[data-edition-pending] astro-island:is([component-export="SiteHeader"],[component-export="SiteFooter"]){visibility:hidden}</style>\n    <script is:inline data-astro-rerun set:html={themeInitScript} />\n',
     ],
     [
       'src/layouts/Base.astro',
@@ -130,18 +130,82 @@ const edition = () =>
   new RegExp('(?:^|;\\\\s*)' + COOKIE + '=([^;]+)').exec(document.cookie)?.[1] ??
   'en'
 const isHome = (path: string) => path === '/' || path === '/index.html'
-// Fetched once ahead, into the browser's cache, which the router then reads.
-const warmed = new Set<string>()
-const warm = (href: string) => {
-  if (warmed.has(href)) return
-  warmed.add(href)
-  fetch(href, { credentials: 'same-origin' }).catch(() => warmed.delete(href))
+
+// The navbar and the footer, in the edition picked, on every page: the
+// edition's home page has them, and they're taken from there. A link keeps
+// them across the swap (persisted, with the new page's props); a page
+// loaded on its own takes them from the home page as it arrives, hidden
+// until then (data-edition-pending, set in the head).
+const CHROME = ['SiteHeader', 'SiteFooter']
+const island = (root: ParentNode, name: string) =>
+  root.querySelector<HTMLElement>('astro-island[component-export="' + name + '"]')
+const homes = new Map<string, Promise<Document>>()
+const ready = new Map<string, Document>()
+const homeOf = (code: string) => {
+  let home = homes.get(code)
+  if (!home) {
+    home = fetch(code === 'en' ? '/' : '/' + code + '/', { credentials: 'same-origin' })
+      .then((res) => res.text())
+      .then((html) => {
+        const doc = new DOMParser().parseFromString(html, 'text/html')
+        ready.set(code, doc)
+        return doc
+      })
+    homes.set(code, home)
+    home.catch(() => homes.delete(code))
+  }
+  return home
+}
+
+// Islands set to render afresh (client="only") wait for this directive,
+// which a page only has if it has an island of its own like that.
+const astro = ((window as { Astro?: Record<string, unknown> }).Astro ??= {})
+astro.only ??= async (load: () => Promise<() => Promise<void>>) => {
+  const hydrate = await load()
+  await hydrate()
+}
+
+// A page's navbar and footer swapped for the edition's: the edition's
+// component, with the page's own props (its path, whether it has a hero).
+function dress(page: Document, home: Document, code: string) {
+  for (const name of CHROME) {
+    const from = island(home, name)
+    const here = island(page, name)
+    if (!from || !here || here.getAttribute('data-edition') === code) continue
+    const next = page.importNode(from, true) as HTMLElement
+    const props = here.getAttribute('props')
+    if (props) next.setAttribute('props', props)
+    // Rendered afresh rather than hydrated over the home page's markup,
+    // which marks no section, has the home page's hero, and whose differing
+    // attributes React wouldn't patch up. The markup stays till then.
+    next.setAttribute('client', 'only')
+    next.setAttribute('data-edition', code)
+    if (name === 'SiteHeader')
+      next.setAttribute('data-astro-transition-persist', 'site-header-' + code)
+    else next.removeAttribute('data-astro-transition-persist')
+    here.replaceWith(next)
+  }
+}
+
+async function wear(code: string) {
+  try {
+    dress(document, await homeOf(code), code)
+  } finally {
+    document.documentElement.removeAttribute('data-edition-pending')
+  }
 }
 
 export function watchEditions() {
   const win = window as { __editionsWatched?: boolean }
   if (win.__editionsWatched) return
   win.__editionsWatched = true
+
+  // Arriving on a page in another edition than the one picked.
+  if (edition() !== 'en') void homeOf(edition()).catch(() => {})
+  if (document.documentElement.hasAttribute('data-edition-pending')) {
+    window.setTimeout(() => document.documentElement.removeAttribute('data-edition-pending'), 2500)
+    void wear(edition())
+  }
 
   // The home page, in the edition picked, at its own address.
   document.addEventListener('astro:before-preparation', (event) => {
@@ -160,13 +224,28 @@ export function watchEditions() {
     }
   })
 
+  // A page another edition built comes in with the picked edition's
+  // navbar and footer already in it, by a link or back and forward alike;
+  // if that edition's home page isn't fetched yet, they follow it in.
+  document.addEventListener('astro:before-swap', (event) => {
+    const code = edition()
+    const incoming = (event as unknown as { newDocument: Document }).newDocument
+    if (code === 'en' || incoming.documentElement.lang === code) return
+    const home = ready.get(code)
+    if (home) dress(incoming, home, code)
+    else {
+      incoming.documentElement.setAttribute('data-edition-pending', '')
+      document.addEventListener('astro:after-swap', () => void wear(code), { once: true })
+    }
+  })
+
   // Pointing at a language fetches its home page ahead of the click.
   document.addEventListener(
     'pointerover',
     (event) => {
       const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[hreflang]')
       if (!link || !(link.hreflang in themes()) || link.hreflang === 'en') return
-      if (isHome(location.pathname)) warm('/' + link.hreflang + '/')
+      void homeOf(link.hreflang).catch(() => {})
     },
     { passive: true },
   )
@@ -196,8 +275,9 @@ export function watchEditions() {
       // Close the menu it came from.
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
       link.blur()
-      if (isHome(location.pathname) && document.documentElement.lang !== code)
-        navigate('/', { history: 'replace' })
+      if (isHome(location.pathname)) {
+        if (document.documentElement.lang !== code) navigate('/', { history: 'replace' })
+      } else void wear(code)
     },
     true,
   )
