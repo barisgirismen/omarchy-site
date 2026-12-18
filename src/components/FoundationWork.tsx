@@ -6,13 +6,13 @@ const groups = [
   {
     id: 'staff',
     name: t('Staff'),
-    description: t('Full time, paid for by the patrons'),
+    description: t('Full-time Omacom Foundation employees'),
     members: work.staff,
   },
   {
     id: 'sponsorships',
     name: t('Sponsorships'),
-    description: t('Multi-year, for the work underneath'),
+    description: t('Funding the projects Omarchy is built on'),
     members: work.sponsorships,
   },
   {
