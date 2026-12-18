@@ -324,9 +324,14 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
     fitNavToGrid()
     window.addEventListener('resize', fitNavToGrid)
     fonts?.addEventListener('loadingdone', fitNavToGrid)
+    // The header is kept across pages, and whether it splits depends on the
+    // page (data-side-columns), so it's fitted again as each page swaps in,
+    // before that page paints.
+    document.addEventListener('astro:after-swap', fitNavToGrid)
     return () => {
       window.removeEventListener('resize', fitNavToGrid)
       fonts?.removeEventListener('loadingdone', fitNavToGrid)
+      document.removeEventListener('astro:after-swap', fitNavToGrid)
     }
   }, [])
   useEffect(() => {

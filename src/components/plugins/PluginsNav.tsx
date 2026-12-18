@@ -12,6 +12,8 @@ import { t } from '@/i18n/site'
 import { BUILT_IN, MARKETPLACE_REPO, readQuery } from '@/lib/plugin-catalogue'
 import type { PluginNav } from '@/astro/plugins-data'
 import { cn } from '@/lib/utils'
+import { dividedClass } from '@/components/DirectoryToolbar'
+import { FiltersColumn } from '@/components/FiltersColumn'
 
 /** The marketplace's categories, as the site names them. */
 const CATEGORY_LABELS: Record<string, string> = {
@@ -225,24 +227,31 @@ export function PluginsNav({
     )
   }
   return (
-    <nav
-      aria-label={t('Plugins')}
-      data-manual-toc
-      className={sideListClass}
-      // lib/manual-toc-scroll.ts marks the column data-settling as a page
-      // arrives, which can be before this island hydrates.
-      suppressHydrationWarning
-    >
-      {/* As tall as the column, up to the window; past that it scrolls. */}
-      <ScrollArea
-        className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
-        scrollFade
+    <>
+      <nav
+        aria-label={t('Plugins')}
+        data-manual-toc
+        className={sideListClass}
+        // lib/manual-toc-scroll.ts marks the column data-settling as a page
+        // arrives, which can be before this island hydrates.
+        suppressHydrationWarning
       >
-        <div className="flex flex-col pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
-          <ul>{items.map(row)}</ul>
-          {children}
-        </div>
-      </ScrollArea>
-    </nav>
+        {/* As tall as the column, up to the window; past that it scrolls. */}
+        <ScrollArea
+          className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
+          scrollFade
+        >
+          <div className="flex flex-col pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
+            <ul>{items.map(row)}</ul>
+            {children ? (
+              <div className={cn(dividedClass, 'pb-3 sides:hidden')}>
+                {children}
+              </div>
+            ) : null}
+          </div>
+        </ScrollArea>
+      </nav>
+      {children ? <FiltersColumn>{children}</FiltersColumn> : null}
+    </>
   )
 }

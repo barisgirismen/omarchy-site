@@ -238,7 +238,7 @@ export function PluginDirectory({
         active={{ key: listingKey(query.category), current: true }}
         onCategory={pickCategory}
       >
-        <div className={cn(dividedClass, 'pb-3')}>{refine}</div>
+        {refine}
       </PluginsNav>
 
       {/* The results, in the middle column, under a title where the

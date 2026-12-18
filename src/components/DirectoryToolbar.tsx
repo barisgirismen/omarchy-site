@@ -266,13 +266,16 @@ export function DirectoryViewToggle({
  * A directory page's columns: the manual's three (ManualFrame.astro), so
  * its wordmark and title sit where the manual's and the news's do, in the
  * middle of the window. The middle column is wider than a chapter's
- * measure, up to 72rem, for the results; the right one stays empty.
+ * measure, up to 72rem, for the results. The right one stays empty, so
+ * the results take the space it would have where the window is narrow
+ * (.side-grid in styles.css).
  */
 export const directoryFrameClass =
-  'grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,72rem)_minmax(16rem,1fr)]'
+  'side-grid grid gap-12 lg:grid-cols-[var(--manual-sections-w,16rem)_minmax(0,1fr)] lg:gap-x-8 sides:grid-cols-[minmax(var(--manual-sections-w,16rem),1fr)_minmax(0,72rem)_minmax(var(--manual-sections-w,16rem),1fr)]'
 
 /** Where a directory's results sit in that frame: the middle column. */
-export const directoryColumnClass = 'min-w-0 lg:col-start-2'
+export const directoryColumnClass =
+  'side-center min-w-0 [--side-center-max:72rem] lg:col-start-2'
 
 /** The grid view's columns: as many as fit at 15rem or wider, the same in
  *  both directories. */

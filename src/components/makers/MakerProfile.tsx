@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRightIcon, GithubIcon } from '@/components/icons'
-import {
-  ManualHeading,
-  OnThisPage,
-  sectionsClass,
-} from '@/components/ManualLayout'
+import { ManualHeading, OnThisPage } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import {
   DirectorySort,
@@ -345,7 +341,6 @@ export function MakerView({ login }: { login: string }) {
           </div>
         )}
       </div>
-      <div aria-hidden="true" className={sectionsClass} />
     </>
   )
 }
