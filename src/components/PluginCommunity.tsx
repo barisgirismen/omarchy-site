@@ -202,6 +202,10 @@ function WinnerCard({
   eager: boolean
   onDimmedClick: () => void
 }) {
+  // The maker's GitHub picture beside their name, as on the directory's
+  // cards: the owner in the plugin's address. A plugin since gone from the
+  // catalogue has none.
+  const maker = plugin && !plugin.builtIn ? plugin.path.split('/')[0] : null
   return (
     <a
       href={plugin ? pluginHref(plugin) : `${contest.url}/${winner.slug}`}
@@ -244,7 +248,21 @@ function WinnerCard({
       <h4 className="mt-2 truncate text-lg font-medium tracking-tight text-text group-hover:text-brand">
         {winner.name}
       </h4>
-      <p className={cn(meta, 'mt-0.5 truncate')}>{winner.author}</p>
+      <p className={cn(meta, 'mt-0.5 flex min-w-0 items-center gap-1.5')}>
+        {maker ? (
+          <img
+            src={`https://avatars.githubusercontent.com/${encodeURIComponent(maker)}?s=28`}
+            alt=""
+            width={14}
+            height={14}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+            draggable={false}
+            className="img-outlined size-3.5 shrink-0 bg-surface-2 object-cover"
+          />
+        ) : null}
+        <span className="truncate">{winner.author}</span>
+      </p>
       {plugin?.description ? (
         <p className="mt-2 line-clamp-2 text-[15px] leading-relaxed text-text-secondary">
           {t(plugin.description)}
