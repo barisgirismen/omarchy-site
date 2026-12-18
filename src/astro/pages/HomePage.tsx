@@ -1110,7 +1110,7 @@ export function HomePage({ data }: { data: HomeData }) {
           </VillagePart>
           <VillagePart
             id="patrons"
-            title={t('Who pays for it')}
+            title={t('Backed by the oligarchy')}
             description={t(
               "The billionaires, mere millionaires, and corporations funding the lion's share of the development, maintenance, and spread of Omarchy.",
             )}
