@@ -564,7 +564,7 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
       (plugin) => {
         if (!live) return
         if (!plugin) return setState({ kind: 'missing' })
-        document.title = `${plugin.name} - ${t('Omarchy plugins')}`
+        document.title = `${plugin.name} - ${t('Omarchy Plugins')}`
         announceCollection(listingKey(collectionOf(plugin)))
         setState({ kind: 'ready', plugin, similar: null })
         // Plugins like it come from the directory's list, loaded after.
