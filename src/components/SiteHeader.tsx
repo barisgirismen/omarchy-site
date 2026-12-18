@@ -549,7 +549,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                     'px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
                     (inSection(link.to)
                       ? 'text-[var(--t-nav-active,var(--t-brand))]'
-                      : 'text-[var(--t-nav-idle,var(--t-text-secondary))] hover:text-text')
+                      : 'text-[var(--t-nav-idle,var(--t-text-secondary))] hover:text-[var(--nav-hover,var(--t-text))]')
                   }
                 >
                   {link.label}
