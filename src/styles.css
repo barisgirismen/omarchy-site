@@ -1204,6 +1204,12 @@ body {
   .nav-row .nav-icons {
     gap: 0;
   }
+  /* The bar's icons and Install sit on the pixel grid, so a press doesn't
+     shrink them as it does buttons elsewhere: at 96% an icon moved most of
+     a pixel while held, and read as the bar shifting. */
+  .nav-row .nav-icons :is(a, button):active {
+    scale: none;
+  }
   .nav-row .nav-install {
     margin-left: var(--pxc);
   }
