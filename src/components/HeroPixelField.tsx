@@ -7,6 +7,7 @@ import {
   fitHeroToGrid,
   fitPitch,
   gridRule,
+  viewportHeight,
 } from '@/lib/pixel-grid'
 import {
   WORDMARK_HEIGHT,
@@ -265,6 +266,8 @@ const FIELD_DENSITY = 0.3
 const CLEAR_REACH = 150
 const HUSH_REACH = 96
 const CLEAR_CURVE = 3
+/** The whole cells the hero's resting field keeps clear around its word and copy. */
+const HUSH_CELLS = 2
 
 type Props = {
   /** Fired once the field has painted, so the SSR wordmark can step aside. */
@@ -496,6 +499,14 @@ export function HeroPixelField({
     let cMin = 0
     let rMin = 0
     let ramp = new Float32Array(0)
+    /** Cells the resting field leaves dark, being near the word or copy. */
+    let hushed = new Uint8Array(0)
+    /** The bar's two groups, each from its first item to its last and the
+     *  bar's height, out to the window's edges and a cell into the middle, in device px down and across the hero with the page at
+     *  the top. The bar stays at the top of the window, so the cells it
+     *  clears move down the hero as the page scrolls: draw() shifts these by
+     *  the scroll each frame. */
+    let barBoxes: { l: number; t: number; r: number; b: number }[] = []
     let publishedGrid = ''
 
     // The quiet block's own box is much taller and wider than the words in
@@ -586,7 +597,11 @@ export function HeroPixelField({
         ground.style.setProperty('--field-grow', '0px')
         const base = host.getBoundingClientRect()
         const ratio = window.devicePixelRatio || 1
-        const cell = fitCell(Math.round(base.width * ratio), ratio)
+        const cell = fitCell(
+          Math.round(base.width * ratio),
+          ratio,
+          viewportHeight(ratio),
+        )
         const grow = (cell - (Math.round(base.height * ratio) % cell)) % cell
         if (grow) ground.style.setProperty('--field-grow', `${grow / ratio}px`)
       }
@@ -629,7 +644,7 @@ export function HeroPixelField({
       } else {
         // No word to place: the hero's lattice, rows from the top edge (the
         // block was grown to fit them, above), columns edge to edge.
-        wmCH = fitCell(width, dpr)
+        wmCH = fitCell(width, dpr, viewportHeight(dpr))
         wmCW = fitPitch(width, wmCH)
         wmX = 0
         wmY = 0
@@ -690,12 +705,91 @@ export function HeroPixelField({
         return (nearest / clearReach) ** CLEAR_CURVE
       }
 
+      // On the hero, the resting field stays dark within HUSH_CELLS of the
+      // word's box (its counters included), a line of copy or a control in
+      // the bar: the ramp only thins it near them, so a cell could still
+      // flicker on beside a letter. What a visitor sets off (a click's
+      // stamp, the word breaking apart, the cursor's glow) still crosses it.
+      // A cell this far off or more stays free, so the clear space is whole
+      // cells.
+      hushed = new Uint8Array(cols * rows)
+      if (isHero) {
+        const word = document
+          .querySelector<HTMLElement>('[data-hero-wordmark]')
+          ?.getBoundingClientRect()
+        const zone = HUSH_CELLS * wmCW
+        // The hero's own copy and the wordmark, not every quiet element:
+        // the music card floating over the corner is one too, and the field
+        // runs right up to it.
+        const near = [
+          ...[
+            ...(sectionEl?.querySelectorAll<HTMLElement>('[data-hero-quiet]') ??
+              []),
+          ].flatMap((el) => [...el.children] as HTMLElement[]),
+        ].map((el) => el.getBoundingClientRect())
+        if (word) near.push(word)
+        for (const rect of near) {
+          if (rect.width < 1 || rect.height < 1) continue
+          const l = (rect.left - box.left) * dpr - zone
+          const t = (rect.top - box.top) * dpr - zone
+          const r = (rect.right - box.left) * dpr + zone
+          const b = (rect.bottom - box.top) * dpr + zone
+          const c0 = Math.max(0, Math.floor((l - wmX) / wmCW + 0.001) - cMin)
+          const c1 = Math.min(cols, Math.ceil((r - wmX) / wmCW - 0.001) - cMin)
+          const r0 = Math.max(0, Math.floor((t - wmY) / wmCH + 0.001) - rMin)
+          const r1 = Math.min(rows, Math.ceil((b - wmY) / wmCH - 0.001) - rMin)
+          for (let rr = r0; rr < r1; rr++)
+            hushed.fill(1, rr * cols + c0, rr * cols + Math.max(c0, c1))
+        }
+        // The bar's groups, where they sit with the page at the top (taken
+        // from wherever the bar has stuck now, less the scroll): the logo
+        // and the links from the window's left edge to a cell past Themes,
+        // then the icons and Install from a cell before the first icon to
+        // the window's right edge. The same boxes as the split bar's
+        // panels, and the cells the logo, Themes, the first icon and
+        // Install answer in.
+        barBoxes = []
+        for (const row of document.querySelectorAll<HTMLElement>(
+          'header .nav-row',
+        )) {
+          const bar = row.getBoundingClientRect()
+          if (bar.width < 1 || bar.height < 1) continue
+          const spans = [Infinity, -Infinity, Infinity, -Infinity]
+          for (const el of row.querySelectorAll<HTMLElement>('a, button')) {
+            const rect = el.getBoundingClientRect()
+            if (rect.width < 1 || rect.height < 1) continue
+            const at = el.closest('.nav-icons, [data-nav-install]') ? 2 : 0
+            spans[at] = Math.min(spans[at], rect.left)
+            spans[at + 1] = Math.max(spans[at + 1], rect.right)
+          }
+          for (const at of [0, 2]) {
+            if (spans[at] > spans[at + 1]) continue
+            barBoxes.push({
+              l: at ? (spans[at] - box.left) * dpr - wmCW : -box.left * dpr,
+              r: at
+                ? (window.innerWidth - box.left) * dpr
+                : (spans[at + 1] - box.left) * dpr + wmCW,
+              t: (bar.top - box.top - window.scrollY) * dpr,
+              b: (bar.bottom - box.top - window.scrollY) * dpr,
+            })
+          }
+        }
+      }
+
       ramp = new Float32Array(cols * rows)
+      // On the hero the field thins out towards the top, under a bar that
+      // spans the window. Split, the bar is only its two groups, which
+      // clear their own boxes, so the field runs up to the window's top.
+      const split = document
+        .querySelector('header.pixel-container')
+        ?.hasAttribute('data-nav-split')
       for (let r = 0; r < rows; r++) {
         const y = wmY + (rMin + r + 0.5) * wmCH
         const ny = (y / height) * 2 - 1
         const clear = isHero
-          ? Math.min(1, Math.max(0.16, (y / dpr - 24) / 130))
+          ? split
+            ? 1
+            : Math.min(1, Math.max(0.16, (y / dpr - 24) / 130))
           : FIELD_DENSITY
         for (let c = 0; c < cols; c++) {
           const x = wmX + (cMin + c + 0.5) * wmCW
@@ -869,6 +963,14 @@ export function HeroPixelField({
         return amp
       }
 
+      // Where the bar's two groups sit with the page at the top, the field
+      // stays dark: nothing lights it, the resting cells, the glow, the
+      // sprite, the music and a stamp alike, as it stays clear around the
+      // headline. Just the groups' boxes, so right past them it lights as
+      // anywhere else. They stay put on the hero, so as it scrolls the
+      // cells below rise behind the bar and show through its blur.
+      const bar = barBoxes
+
       // The ground's cells fade into the ground colour as the hero leaves;
       // gone, they aren't drawn at all.
       const ground = recede()
@@ -879,6 +981,12 @@ export function HeroPixelField({
         const y = Math.round(yTop)
         const cellH = Math.round(yTop + wmCH) - y
         const cy = yTop + wmCH / 2
+        // Down, any row the bar covers at all, not just those whose middle
+        // it covers: the bar's bottom falls mid-row, and a cell half under
+        // a panel shows through its blur.
+        const nearBar = bar.filter(
+          (group) => yTop < group.b && yTop + wmCH > group.t,
+        )
         for (let c = 0; c < cols; c++) {
           const col = cMin + c
           if (
@@ -892,7 +1000,15 @@ export function HeroPixelField({
             continue
           }
 
-          const shade = ramp[r * cols + c]
+          // Across, a group's sides are on grid lines, so a cell is under
+          // it by its middle; any wider and the bar looks a cell wider.
+          const mid = wmX + (col + 0.5) * wmCW
+          const underBar = nearBar.some(
+            (group) => mid > group.l && mid < group.r,
+          )
+          if (underBar) continue
+          const shade =
+            underBar || hushed[r * cols + c] ? 0 : ramp[r * cols + c]
           let lum = 0
 
           if (shade > 0.002) {
@@ -914,7 +1030,7 @@ export function HeroPixelField({
           const cx = xLeft + wmCW / 2
 
           let glowAmount = 0
-          for (const glow of glows) {
+          for (const glow of underBar ? [] : glows) {
             const dx = cx - glow.x
             const dy = cy - glow.y
             const dist = Math.sqrt(dx * dx + dy * dy)
@@ -967,8 +1083,9 @@ export function HeroPixelField({
             waveAmount,
             specAmount * SPECTRUM_HEAT,
           )
+          const tone = heat > 0.34 ? 2 : heat > 0.1 ? 1 : 0
           ctx.fillStyle =
-            heat > 0.34 ? palette.lit : heat > 0.1 ? palette.mid : palette.dim
+            tone === 2 ? palette.lit : tone === 1 ? palette.mid : palette.dim
           const x = Math.round(xLeft)
           ctx.fillRect(x, y, Math.round(xLeft + wmCW) - x, cellH)
         }
@@ -1284,15 +1401,17 @@ export function HeroPixelField({
     if (finePointer) {
       window.addEventListener('pointermove', onPointerMove, { passive: true })
     }
-    // Without the animation loop, the ground's fade needs a redraw on scroll.
-    let scrollFrame = 0
+    // The cells the bar clears move with the scroll, so a scroll redraws at
+    // once rather than on the loop's next tick, and a still field (reduced
+    // motion) is redrawn at all.
     const onScroll = () => {
-      if (!reducedMotion || !isHero || !drawing || !visible || scrollFrame)
-        return
-      scrollFrame = requestAnimationFrame(() => {
-        scrollFrame = 0
+      if (!visible || !isHero) return
+      if (reducedMotion) {
         draw(0)
-      })
+        return
+      }
+      lastDraw = performance.now()
+      draw(lastDraw)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     // Always attached: the wordmark click must work on touch and under
@@ -1328,7 +1447,6 @@ export function HeroPixelField({
       window.removeEventListener(PICKER_STATE_EVENT, onPickerState)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('scroll', onScroll)
-      cancelAnimationFrame(scrollFrame)
       window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('pointerup', onPointerUp)
       window.removeEventListener('pointercancel', onPointerCancel)
