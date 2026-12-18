@@ -5,6 +5,19 @@
 /* Archived routes do not contribute utilities to the live site. */
 @source not './parked';
 
+/* A window wide enough (100rem) for the manual's side columns to stay put
+   with the footer between them, and with the navbar split out to its
+   edges, which is what leaves the middle wide enough: between 100rem and
+   the width where the bar splits, it's centred, its columns sit far in,
+   and the footer between them would be squeezed. */
+@custom-variant pinned {
+  @media (width >= 100rem) {
+    html:has(header[data-nav-split]) & {
+      @slot;
+    }
+  }
+}
+
 /* The brand faces are loaded a subset at a time: the browser fetches only the
    files whose unicode-range a page's text touches, so a Danish page costs the
    Latin files and a Russian one the Cyrillic files besides. The ranges are
@@ -1221,16 +1234,22 @@ h6 {
    so it sits in the middle, and the list's divider meets its top edge, so
    it reads as the bottom of the same page rather than a box of its own.
    Its content keeps the 72rem container it has elsewhere, without the
-   navbar's alignment padding, which is for full-width containers. Narrower,
-   the middle is too tight for the footer's desktop layout, and the page
-   scrolls the columns away as before. */
+   navbar's alignment padding, which is for full-width containers. Only
+   with the navbar split, as the columns are fixed only then (the pinned
+   variant above). Narrower, or with the bar not yet split, the middle is
+   too tight for the footer's desktop layout, and the page scrolls the
+   columns away as before. */
 @media (width >= 100rem) {
-  body:has([data-manual-toc]) footer:not(#main footer) {
+  html:has(header[data-nav-split])
+    body:has([data-manual-toc])
+    footer:not(#main footer) {
     margin-left: calc(
       var(--nav-split-left, 2rem) - 0.5rem + var(--manual-sections-w, 16rem)
     );
   }
-  body:has([data-manual-sections]) footer:not(#main footer) {
+  html:has(header[data-nav-split])
+    body:has([data-manual-sections])
+    footer:not(#main footer) {
     margin-right: calc(
       var(--nav-split-right, 1.5rem) + var(--manual-sections-w, 16rem)
     );
@@ -1239,7 +1258,21 @@ h6 {
        on its right. Only here, where it sits between the columns. */
     border-right: 1px solid var(--color-border-subtle);
   }
-  body:has([data-manual-toc]) footer:not(#main footer) .mx-auto.max-w-6xl {
+  /* A chapter without sections has no "On this page" column, but its
+     footer keeps the same middle as one with it: the footer runs to the
+     window's edge, and its content keeps clear of where the column would
+     be, so the footer lines up the same on every manual page. */
+  html:has(header[data-nav-split])
+    body:has([data-manual-toc]):not(:has([data-manual-sections]))
+    footer:not(#main footer) {
+    padding-right: calc(
+      var(--nav-split-right, 1.5rem) + var(--manual-sections-w, 16rem)
+    );
+  }
+  html:has(header[data-nav-split])
+    body:has([data-manual-toc])
+    footer:not(#main footer)
+    .mx-auto.max-w-6xl {
     max-width: 72rem;
     padding-inline: 2rem;
   }
