@@ -3,9 +3,9 @@ import {
   DirectoryCount,
   DirectorySort,
   DirectoryToolbar,
+  directoryColumnClass,
   SearchClear,
 } from '@/components/DirectoryToolbar'
-import { centerClass, sectionsClass } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import { SearchField } from '@/components/SearchField'
 import { MakerAvatar } from '@/components/makers/MakerAvatar'
@@ -161,7 +161,7 @@ function MakersIndex({
 
   return (
     <>
-      <div className={centerClass}>
+      <div className={directoryColumnClass}>
         <PageHeading title={t('Makers')} to="/makers/">
           <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
             {t('Everyone who has made a theme or a plugin for Omarchy.')}
@@ -198,7 +198,7 @@ function MakersIndex({
           />
         </div>
         {visible.length ? (
-          <ul className="mt-4 grid gap-x-6 sm:grid-cols-2">
+          <ul className="mt-4 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((maker) => (
               <li key={maker.login} className="min-w-0">
                 <MakerRow maker={maker} />
@@ -226,7 +226,6 @@ function MakersIndex({
           </div>
         ) : null}
       </div>
-      <div aria-hidden="true" className={sectionsClass} />
     </>
   )
 }
