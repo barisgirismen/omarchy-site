@@ -155,8 +155,8 @@ export function addressSlug(name: string) {
 
 /**
  * Every plugin's address under /plugins/, `<owner>/<name>`, by id: its
- * owner's login and its own name, so /plugins/letsfg/flights/ rather than
- * its id. Two plugins of one owner with the same name are told apart by
+ * owner's login and its own name, less the owner's if it starts with it,
+ * so /plugins/letsfg/flights/ rather than its id. Two plugins of one owner with the same name are told apart by
  * the order they were listed in: the later one gets -2, -3 and so on.
  */
 export function pluginPaths(
@@ -173,10 +173,16 @@ export function pluginPaths(
   )
   for (const p of ordered) {
     const owner = pluginOwner(p)
-    const base =
+    const slug =
       addressSlug(p.name) ||
       addressSlug(p.id.split('.').at(-1) ?? '') ||
       'plugin'
+    // The address names the owner already: LetsFG Flights by letsfg is
+    // /plugins/letsfg/flights/.
+    const base =
+      slug.startsWith(`${owner}-`) && slug.length > owner.length + 1
+        ? slug.slice(owner.length + 1)
+        : slug
     let name = base
     for (let n = 2; taken.has(`${owner}/${name}`); n++) name = `${base}-${n}`
     taken.add(`${owner}/${name}`)
