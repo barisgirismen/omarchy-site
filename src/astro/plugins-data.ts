@@ -1,12 +1,14 @@
 import pluginsJson from '../data/plugins.json'
 import statsJson from '../data/plugin-stats.json'
 import {
+  BUILT_IN,
   CATEGORIES,
   EMPTY_QUERY,
   PAGE_SIZE,
   categorySlug,
   encodeList,
   hasStaticPage,
+  pluginPaths,
   queryPlugins,
   shardOf,
   similarPlugins,
@@ -24,9 +26,10 @@ const snapshot = pluginsJson as unknown as {
  *  apart from the catalogue since they change on every refresh. */
 const stats = statsJson as unknown as Record<string, [number, number, number]>
 
+const paths = pluginPaths(snapshot.plugins)
 const records: Array<PluginRecord> = snapshot.plugins.map((p) => {
   const [views, copies, hearts] = stats[p.id] ?? [0, 0, 0]
-  return { ...p, views, copies, hearts }
+  return { ...p, views, copies, hearts, path: paths.get(p.id) }
 })
 const byId = new Map(records.map((p) => [p.id, p]))
 let entries: Array<PluginEntry> | null = null
@@ -79,9 +82,36 @@ export const pluginList = () => encodeList(records, snapshot.generatedAt)
 export function pluginShards(): Map<string, Array<PluginRecord>> {
   const shards = new Map<string, Array<PluginRecord>>()
   for (const p of records) {
-    const key = shardOf(p.id)
+    const key = shardOf(p.path ?? p.id)
     if (!shards.has(key)) shards.set(key, [])
     shards.get(key)!.push(p)
   }
   return shards
+}
+
+/**
+ * Where /plugins/<owner>/ leads, for every owner: the directory, searched
+ * for the name their plugins give, or for Omarchy's own, its built-in
+ * plugins. Owners named like the pages under /plugins/ keep those pages.
+ */
+export function pluginOwnerPages(): Array<{ owner: string; to: string }> {
+  const names = new Map<string, Map<string, number>>()
+  for (const p of records) {
+    const owner = p.path!.split('/')[0]
+    const tally = names.get(owner) ?? new Map<string, number>()
+    if (p.author) tally.set(p.author, (tally.get(p.author) ?? 0) + 1)
+    names.set(owner, tally)
+  }
+  return [...names]
+    .filter(([owner]) => !['view', 'publish'].includes(owner))
+    .map(([owner, tally]) => {
+      const name = [...tally].sort((a, b) => b[1] - a[1])[0]?.[0] ?? owner
+      return {
+        owner,
+        to:
+          owner === 'omarchy'
+            ? `/plugins/?category=${BUILT_IN}`
+            : `/plugins/?q=${encodeURIComponent(name)}`,
+      }
+    })
 }

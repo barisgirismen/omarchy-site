@@ -97,14 +97,18 @@ test('the snapshot has one plugin to a line', () => {
 
 test('old plugin addresses land on the pages that replaced them', () => {
   const redirects = createRedirects([
-    { id: 'omarchy.clock', builtIn: true },
-    { id: 'io.github.ann.bar' },
+    { id: 'omarchy.clock', name: 'Clock', builtIn: true },
+    {
+      id: 'io.github.ann.bar',
+      name: 'The Bar',
+      repo: 'https://github.com/Ann/omarchy-bar',
+    },
   ])
   assert.equal(
     redirects['/plugins/io.github.ann.bar/'],
-    '/plugins/view/?id=io.github.ann.bar',
+    '/plugins/ann/the-bar/',
   )
-  assert.equal(redirects['/plugins/omarchy.clock/'], undefined)
+  assert.equal(redirects['/plugins/omarchy.clock/'], '/plugins/omarchy/clock/')
   assert.equal(redirects['/plugins/'], undefined)
   assert.equal(redirects['/plugins/publish/'], undefined)
   assert.equal(redirects['/plugins/develop/'], '/plugins/')

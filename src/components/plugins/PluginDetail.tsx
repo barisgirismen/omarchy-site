@@ -527,10 +527,12 @@ function Verification({
 }
 
 /**
- * The page for a plugin without one of its own in the build: one address,
- * /plugins/view/?id=…, that reads the plugin's shard of the catalogue and
- * renders its page here. The build renders this frame, with the plugin's
- * place held, so the page around it is up before the plugin arrives.
+ * The page for a plugin without one of its own in the build, at its own
+ * address all the same, /plugins/<owner>/<name>/: the site loads this
+ * frame there (src/lib/clean-routes.ts, src/pages/404.astro), which reads
+ * the plugin's shard of the catalogue and renders its page here. The
+ * build renders the frame, with the plugin's place held, so the page
+ * around it is up before the plugin arrives.
  */
 export function PluginDetailView({ nav }: { nav: PluginNav }) {
   const [state, setState] = useState<
@@ -546,8 +548,11 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
 
   useEffect(() => {
     let live = true
-    const id = new URLSearchParams(location.search).get('id') ?? ''
-    loadPluginRecord(id).then(
+    const at = /^\/plugins\/([^/]+)\/([^/]+)\/?$/.exec(location.pathname)
+    const path = at
+      ? `${decodeURIComponent(at[1])}/${decodeURIComponent(at[2])}`.toLowerCase()
+      : ''
+    loadPluginRecord(path).then(
       (plugin) => {
         if (!live) return
         if (!plugin) return setState({ kind: 'missing' })
