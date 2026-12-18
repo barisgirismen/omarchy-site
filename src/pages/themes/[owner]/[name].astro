@@ -1,5 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro'
+import Base from '../../../layouts/Base.astro'
 import ThemesFrame from '@/components/ThemesFrame.astro'
 import { InstallCommand } from '@/components/InstallCommand'
 import { OnThisPage, centerClass } from '@/components/ManualLayout'
@@ -21,35 +21,35 @@ import {
   ThemeTags,
   themeHeadings,
 } from '@/astro/pages/ThemePage'
-import { getThemePage, themes, themeCounts, themesRelease } from '../../astro/themes-data'
-import { headProps } from '../../astro/head'
-import { themeSeo } from '../../astro/page-seo'
+import { getThemePage, themes, themeCounts, themesRelease } from '../../../astro/themes-data'
+import { headProps } from '../../../astro/head'
+import { themeSeo } from '../../../astro/page-seo'
 import { t } from '@/i18n/site'
 import { SITE_THEMES } from '@/lib/theme'
 import { installCommand, themePath, wallpaperUrls } from '@/lib/theme-directory'
 
-// /themes/publish/ is a page of its own (publish.astro), which a theme of
-// that name would otherwise shadow.
+// Every theme at its owner's login and its own name (themePaths).
 export function getStaticPaths() {
-  return themes
-    .filter((theme) => theme.slug !== 'publish')
-    .map((theme) => ({ params: { slug: theme.slug } }))
+  return themes.map((theme) => {
+    const [owner, name] = theme.path!.split('/')
+    return { params: { owner, name }, props: { slug: theme.slug } }
+  })
 }
 
-const { slug } = Astro.params
-const data = getThemePage(slug ?? '')
+const { slug } = Astro.props as { slug: string }
+const data = getThemePage(slug)
 if (!data) throw new Error(`Theme not found: ${slug}`)
 const { theme, details, similar } = data
-const head = headProps(themeSeo(theme), themePath(theme.slug))
+const head = headProps(themeSeo(theme), themePath(theme))
 // Only a theme this site can wear itself: one of Omarchy's own, which the
 // site's picker has.
 const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.slug)
 ---
 <Base {...head}>
   <ThemesFrame>
-    <ThemesNav active={null} counts={themeCounts} />
+    <ThemesNav active="all" within counts={themeCounts} />
     <div class={centerClass}>
-      <ThemesNavPhone active={null} counts={themeCounts} />
+      <ThemesNavPhone active="all" within counts={themeCounts} />
       <article class="manual-chapter">
         <ThemeIntro theme={theme} release={themesRelease} />
 

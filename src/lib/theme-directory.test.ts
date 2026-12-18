@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  themePaths,
   DEFAULT_QUERY,
   collectionCounts,
   directoryHref,
@@ -180,4 +181,19 @@ test('shadeOf splits the gray bucket by the background', async () => {
   assert.equal(shadeOf('gray', '#ecd3a1'), 'gray')
   // Only the gray bucket is split.
   assert.equal(shadeOf('blue', '#000000'), 'blue')
+})
+
+test('a theme lives at its owner and its name', () => {
+  const paths = themePaths([
+    { slug: 'tokyo-night', author: null, stock: true },
+    { slug: 'sunset-drive', author: 'tahayvr' },
+    { slug: 'gruvbox-Ann', author: 'Ann' },
+    { slug: 'nord-bo', author: 'bo' },
+    { slug: 'nord', author: 'bo' },
+  ])
+  assert.equal(paths.get('tokyo-night'), 'omarchy/tokyo-night')
+  assert.equal(paths.get('sunset-drive'), 'tahayvr/sunset-drive')
+  assert.equal(paths.get('gruvbox-Ann'), 'ann/gruvbox')
+  assert.equal(paths.get('nord-bo'), 'bo/nord-bo')
+  assert.equal(paths.get('nord'), 'bo/nord')
 })

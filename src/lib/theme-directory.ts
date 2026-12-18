@@ -52,6 +52,8 @@ export type ThemeCard = {
   ground: string | null
   /** Accent, background, foreground and the six terminal colors. */
   strip: string[]
+  /** Its address under /themes/, as `<owner>/<name>` (themePaths). */
+  path?: string
 }
 
 /** The rest of a theme's page (src/data/theme-details.json). */
@@ -400,8 +402,40 @@ export function previewUrl(theme: ThemeCard, width: 480 | 1200) {
     : `${THEMES_CDN}/v1/previews/${encodeURIComponent(theme.slug)}/${theme.commit}/${width}.webp`
 }
 
-export const themePath = (slug: string) =>
-  `/themes/${encodeURIComponent(slug)}/`
+/** A theme's page: /themes/<owner>/<name>/ (themePaths). */
+export const themePath = (theme: Pick<ThemeCard, 'path' | 'slug'>) =>
+  `/themes/${theme.path ?? theme.slug}/`
+
+/** Who a theme is listed under: its author's GitHub login, lowercased, or
+ *  omarchy for the themes Omarchy ships. */
+export const themeOwner = (theme: Pick<ThemeCard, 'author' | 'stock'>) =>
+  theme.stock || !theme.author ? 'omarchy' : theme.author.toLowerCase()
+
+/**
+ * Every theme's address under /themes/, `<owner>/<name>`, by slug: its
+ * author's login and its own name, so /themes/tahayvr/sunset-drive/. The
+ * registry names a theme after its author when the name was taken
+ * (gruvbox-yourname), which the address already says, so that's dropped,
+ * unless the author has a theme of the plain name too.
+ */
+export function themePaths(
+  themes: ReadonlyArray<Pick<ThemeCard, 'slug' | 'author' | 'stock'>>,
+): Map<string, string> {
+  const paths = new Map<string, string>()
+  const taken = new Set(
+    themes.map((theme) => `${themeOwner(theme)}/${theme.slug}`),
+  )
+  for (const theme of themes) {
+    const owner = themeOwner(theme)
+    const suffix = `-${owner}`
+    const short = theme.slug.toLowerCase().endsWith(suffix)
+      ? theme.slug.slice(0, -suffix.length)
+      : null
+    const name = short && !taken.has(`${owner}/${short}`) ? short : theme.slug
+    paths.set(theme.slug, `${owner}/${name}`)
+  }
+  return paths
+}
 
 /**
  * The command that installs a theme. Omarchy installs a listed theme from
