@@ -9,10 +9,16 @@ export type PluginCommunity = {
   perDay: number
   /** When the first plugin was listed, as YYYY-MM-DD. */
   since: string | null
-  /** The catalogue's size at the end of each stretch since the first
-   *  listing, oldest first: as many equal stretches of whole days as fit
-   *  `COLUMNS`, so the chart keeps its shape as the months go by. */
-  growth: Array<{ end: string; total: number }>
+  /** Each week since the first listing, oldest first: when it started
+   *  (a Monday, YYYY-MM-DD), the plugins listed in it, and the catalogue's
+   *  size at its end. The last week is cut short at `asOf` (`partial`)
+   *  unless it's whole. */
+  growth: Array<{
+    start: string
+    added: number
+    total: number
+    partial: boolean
+  }>
 }
 
 type Listed = {
@@ -22,9 +28,18 @@ type Listed = {
 }
 
 const DAY = 86_400_000
-/** At most this many stretches: dense enough for a smooth climb, few
- *  enough that each is a chunky square on a phone. */
-const COLUMNS = 40
+const WEEK = 7 * DAY
+
+/** The Monday, 00:00 UTC, of the week a time falls in. */
+function weekOf(at: number) {
+  const day = new Date(at)
+  const sinceMonday = (day.getUTCDay() + 6) % 7
+  return Date.UTC(
+    day.getUTCFullYear(),
+    day.getUTCMonth(),
+    day.getUTCDate() - sinceMonday,
+  )
+}
 
 export function pluginCommunity(
   plugins: ReadonlyArray<Listed>,
@@ -47,19 +62,17 @@ export function pluginCommunity(
 
   const growth: PluginCommunity['growth'] = []
   if (dated.length) {
-    const start = dated[0]
-    const days = Math.max(1, Math.ceil((now - start) / DAY))
-    const span = Math.ceil(days / COLUMNS) * DAY
     let i = 0
-    for (let end = start + span; ; end += span) {
-      const last = end >= now
-      const until = last ? Infinity : end
-      while (i < dated.length && dated[i] < until) i++
+    for (let start = weekOf(dated[0]); start <= now; start += WEEK) {
+      const end = start + WEEK
+      const from = i
+      while (i < dated.length && dated[i] < end) i++
       growth.push({
-        end: new Date(last ? now : end).toISOString().slice(0, 10),
+        start: new Date(start).toISOString().slice(0, 10),
+        added: i - from,
         total: undated + i,
+        partial: end > now,
       })
-      if (last) break
     }
   }
 
