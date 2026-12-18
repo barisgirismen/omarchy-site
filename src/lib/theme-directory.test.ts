@@ -197,3 +197,14 @@ test('a theme lives at its owner and its name', () => {
   assert.equal(paths.get('nord-bo'), 'bo/nord-bo')
   assert.equal(paths.get('nord'), 'bo/nord')
 })
+
+test('a theme address leaves off the theme and omarchy it repeats', () => {
+  const paths = themePaths([
+    { slug: 'theme-cosmos', author: 'tcballard' },
+    { slug: 'gerenuk-omarchy', author: 'ann' },
+    { slug: 'theme', author: 'bo' },
+  ])
+  assert.equal(paths.get('theme-cosmos'), 'tcballard/cosmos')
+  assert.equal(paths.get('gerenuk-omarchy'), 'ann/gerenuk')
+  assert.equal(paths.get('theme'), 'bo/theme')
+})
