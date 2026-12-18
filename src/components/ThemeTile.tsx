@@ -33,8 +33,8 @@ const authorLink =
 function Stars({ stars }: { stars: number }) {
   return (
     <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-text-muted tabular-nums">
-      <StarIcon className="size-3" aria-hidden="true" />
-      <span className="sr-only">{t('GitHub stars')}</span>
+      <StarIcon className="size-3.5" aria-hidden="true" />
+      <span className="sr-only">{t('Stars')}</span>
       {number(stars)}
     </span>
   )
