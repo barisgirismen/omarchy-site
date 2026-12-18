@@ -1209,6 +1209,17 @@ h6 {
   background: var(--t-field-crest);
 }
 
+/* The manual's chapter list is kept across chapter changes, and a change
+   moves it itself: its scroll position carried across the swap, the new
+   chapter brought into view (lib/manual-toc-scroll.ts). That isn't the
+   reader scrolling, so the scrollbar doesn't show for it, unless the
+   pointer is on the list, where it shows anyway. */
+[data-manual-toc][data-settling]
+  [data-slot='scroll-area-scrollbar']:not([data-hovering]) {
+  opacity: 0;
+  transition: none;
+}
+
 .typed-caret {
   display: inline-block;
   width: 0.1em;
