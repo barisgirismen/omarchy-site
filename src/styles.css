@@ -1473,17 +1473,17 @@ h6 {
   }
 }
 
-/* The width of the manual's side columns while the navbar is split out to
-   the window's edges: each reaches past the bar's group above it, "On this
-   page" from under the first icon (its labels are inset 0.75rem) to under
-   Install, and the two are the same width, so they frame the middle evenly
-   (--nav-split-columns, lib/pixel-grid.ts, set on every page with side
-   columns, split or not). If the window leaves less room than that beside
-   the chapter's full measure, the columns give way first, down to 16rem,
-   so the chapter keeps its width (as the docs at ui.shadcn.com do: fixed
-   side columns, the text at its own width in between). Below the desktop
-   layout, or before the bar is fitted, this is invalid, and both keep
-   their 16rem fallback. */
+/* The width of the manual's and the directories' side columns, on desktop:
+   the right group of the navbar as you see it, from the search icon's glyph
+   to the window's edge, so "On this page" (its labels inset 0.75rem) starts
+   under the search icon and ends under Install, and the chapter list is as
+   wide, so the two frame the middle evenly (--nav-split-columns, set by
+   lib/pixel-grid.ts on every page with side columns). If the window leaves
+   less room than that beside the chapter's full measure, the columns give
+   way first, down to 16rem, so the chapter keeps its width (as the docs at
+   ui.shadcn.com do: fixed side columns, the text at its own width in
+   between). Below the desktop layout, or before the bar is fitted, this is
+   invalid, and both keep their 16rem fallback. */
 :root {
   --manual-sections-w: min(
     var(--nav-split-columns),

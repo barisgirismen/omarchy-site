@@ -19,7 +19,8 @@ export function FiltersColumn({ children }: { children: ReactNode }) {
         className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
         scrollFade
       >
-        <div className="pb-3">{children}</div>
+        {/* Its labels start under the search icon, as "On this page" does. */}
+        <div className="pb-3 pl-1">{children}</div>
       </ScrollArea>
     </aside>
   )

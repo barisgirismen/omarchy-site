@@ -415,8 +415,7 @@ export function fitNavToGrid() {
       start = next
       ink = end + gap
     })
-    // `right`: the last link's box, where its focus ring ends.
-    return { css, end: start, right: reached }
+    return { css, end: start }
   }
   // The icons are three cells square and Install its label plus its 12 px
   // padding and border, rounded up to whole cells, with a cell between
@@ -485,54 +484,60 @@ export function fitNavToGrid() {
   const leftEdgeRow = leftRow(kEdge)
   const rightEdgeRow = rightRow(kEdgeRight)
   // Each group's panel, from the window's edge: a cell past the row's end
-  // (the split panels' width, below). The columns' width split: as wide as
-  // the wider group itself, the logo to the end of the last link's box or
-  // the first icon's box to Install, so the chapter list's divider meets
-  // the end of Themes' box (or "On this page" starts under the first icon)
-  // and the two stay the same width; as wide as the window leaves beside
-  // the measure; and at least 16rem (--manual-sections-w, styles.css).
-  // Device px.
+  // (the split panels' width, below).
   const leftNeed = at(leftEdgeRow.end + 1)
   const rightNeed = across - at(rightEdgeRow.start - 1)
-  const leftGroupEnd = leftEdgeRow.right
-  const rightGroupStart = across - at(rightEdgeRow.start)
-  const sideNeed = Math.max(leftGroupEnd, rightGroupStart) - edgeRight
+  // The side columns are as wide as the right group as you see it: from
+  // where the first icon's glyph starts to the window's edge, so "On this
+  // page" (its labels inset 0.75rem) starts under the search icon and ends
+  // under Install, and the chapter list is as wide. If the window leaves
+  // less beside the chapter's measure, they give way, down to 16rem
+  // (--manual-sections-w, styles.css). Device px.
+  const firstIcon = icons[0]
+  const iconInside = firstIcon
+    ? (width(firstIcon) - width(firstIcon.querySelector('svg'))) / 2
+    : 0
+  const sideNeed =
+    across - at(rightEdgeRow.start) - iconInside + 0.75 * rem - edgeRight
   const sideWidth = Math.min(
     sideNeed,
     Math.max(16 * rem, (across - measure - 4 * rem) / 2 - edgeRight),
   )
   const reach = edgeRight + sideWidth
-  // Below the sides breakpoint (85.5rem, styles.css) no page has the
-  // right column, and the content sits midway between the chapter list's
-  // divider and the window's edge (.side-grid in styles.css), so the right
-  // group sits over the space beside the content instead: it splits only if
-  // that space is as wide as the group. From the breakpoint up every page
-  // keeps the right column, so the columns alone decide. A page with no
-  // columns at all (the makers') has its content in the middle of the
-  // window, under the logo and Install at most, and splits only if both
-  // groups fit beside it. Read from the page once its grid is in (the
-  // frames call this again then); before, the columns alone decide.
+  // The bar splits only if the space beside the page's content, on each
+  // side, is as wide as the panel above it. Where the content is depends on
+  // the page (.side-grid in styles.css): from the sides breakpoint (85.5rem)
+  // up, a page with side columns has the middle column between two of them,
+  // in the middle of the window; below it, no right column, and the content
+  // midway between the chapter list's divider and the window's edge. A
+  // page with no columns (the makers') has it in the middle of the window,
+  // under the logo and Install at most. Each up to its usual width
+  // (--side-center-max, the measure unless the page sets it). Read from the
+  // page once its grid is in (the frames call this again then); before, the
+  // measure stands in for the content.
   const grid = document.querySelector('.side-grid')
   const center = grid?.querySelector<HTMLElement>('.side-center')
   const listed = !grid || !!grid.querySelector('.side-list')
-  let besideContent = Infinity
-  if (center && (!listed || across < 85.5 * rem)) {
-    const most =
+  const most =
+    (center &&
       parseFloat(
         getComputedStyle(center).getPropertyValue('--side-center-max'),
-      ) * rem || measure
-    const room = listed ? across - reach : across
-    const content = listed
-      ? Math.min(most, room - 4 * rem)
-      : Math.min(most, across - 2 * (edge + inside))
-    besideContent = (room - content) / 2
+      ) * rem) ||
+    measure
+  let spaceLeft: number
+  let spaceRight: number
+  if (!listed) {
+    const content = Math.min(most, across - 2 * (edge + inside))
+    spaceLeft = spaceRight = (across - content) / 2
+  } else if (across >= 85.5 * rem) {
+    const content = Math.min(most, across - 2 * reach - 4 * rem)
+    spaceLeft = spaceRight = (across - content) / 2
+  } else {
+    const content = Math.min(most, across - reach - 4 * rem)
+    spaceRight = (across - reach - content) / 2
+    spaceLeft = across - spaceRight - content
   }
-  // A column has to reach past its group itself (the logo to the last link,
-  // the first icon to Install); content beside a panel, past the panel.
-  const sidesSplit = listed
-    ? reach >= Math.max(leftGroupEnd, rightGroupStart) &&
-      besideContent >= rightNeed
-    : besideContent >= Math.max(leftNeed, rightNeed)
+  const sidesSplit = spaceLeft >= leftNeed && spaceRight >= rightNeed
   // Elsewhere, tested against the unrounded inset, with the most the
   // snapping can add (the logo's line is at most a cell past the gap to
   // News, the content's edge at most half a cell inside the inset), so the
