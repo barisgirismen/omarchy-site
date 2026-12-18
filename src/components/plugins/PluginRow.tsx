@@ -148,7 +148,11 @@ function PluginAuthor({ plugin }: { plugin: PluginEntry }) {
   return (
     <p className="flex min-w-0 font-mono text-[11px] leading-snug text-text-muted">
       {plugin.owner ? (
-        <a href={makerHref(plugin.owner)} className={makerLinkClass}>
+        <a
+          href={makerHref(plugin.owner)}
+          data-astro-reload
+          className={makerLinkClass}
+        >
           <MakerAvatar login={plugin.owner} size={14} />
           <span className="truncate">{plugin.author}</span>
         </a>

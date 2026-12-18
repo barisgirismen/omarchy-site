@@ -75,7 +75,11 @@ export function ThemeIntro({
           <span>
             <MakerAvatar login={theme.author} size={16} className="me-1.5" />
             {t('by')}&nbsp;
-            <a href={makerHref(theme.author)} className={detailLinkClass}>
+            <a
+              href={makerHref(theme.author)}
+              data-astro-reload
+              className={detailLinkClass}
+            >
               {theme.author}
             </a>
           </span>

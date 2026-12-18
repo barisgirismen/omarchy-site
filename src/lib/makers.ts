@@ -15,6 +15,16 @@ export type Maker = {
   plugins: Array<PluginEntry>
 }
 
+/** A maker in the makers list: who, and what they've made in all. */
+export type MakerSummary = {
+  login: string
+  name: string | null
+  themes: number
+  plugins: number
+  stars: number
+  hearts: number
+}
+
 /** The GitHub login that owns a repository, from its address. */
 export function ownerOf(repo: string | null | undefined): string | null {
   const match = /^https:\/\/github\.com\/([^/]+)\//i.exec(repo ?? '')
@@ -25,8 +35,11 @@ export function ownerOf(repo: string | null | undefined): string | null {
 export const makerKey = (login: string) => login.toLowerCase()
 
 /** A maker's page. There's no page built for each of the thousands of
- *  makers: the not-found page, which the hosts serve at any address without
- *  a page of its own, draws it there (src/pages/404.astro). */
+ *  makers. The hosts serve the not-found page at an address without a page
+ *  of its own, which sends a maker's on to /makers/?login=…, and that page
+ *  puts the maker's address back and draws their page (src/pages/404.astro,
+ *  src/pages/makers/index.astro). Links to it load the page whole
+ *  (data-astro-reload), so the router never swaps the not-found page in. */
 export const makerHref = (login: string) =>
   `/makers/${encodeURIComponent(login)}/`
 

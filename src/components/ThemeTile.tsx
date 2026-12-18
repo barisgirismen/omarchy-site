@@ -44,7 +44,11 @@ function Author({ theme }: { theme: ThemeCard }) {
   if (theme.stock || !theme.author)
     return <span className="text-text-muted">{t('Ships with Omarchy')}</span>
   return (
-    <a href={makerHref(theme.author)} className={makerLinkClass}>
+    <a
+      href={makerHref(theme.author)}
+      data-astro-reload
+      className={makerLinkClass}
+    >
       <MakerAvatar login={theme.author} size={14} />
       <span className="truncate">{theme.author}</span>
     </a>

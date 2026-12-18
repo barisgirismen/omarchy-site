@@ -2,7 +2,7 @@ import { pluginEntries, pluginRecords } from './plugins-data'
 import { themes } from './themes-data'
 import { shardOf } from '../lib/plugin-catalogue'
 import { makerKey, ownerOf } from '../lib/makers'
-import type { Maker } from '../lib/makers'
+import type { Maker, MakerSummary } from '../lib/makers'
 
 let makers: Map<string, Maker> | null = null
 
@@ -73,4 +73,25 @@ export function makerShards(): Map<string, Record<string, Maker>> {
     shards.get(shard)![key] = found
   }
   return shards
+}
+
+/** Every maker in brief, the most starred and hearted first, for /makers/. */
+export function makerList(): Array<MakerSummary> {
+  return [...allMakers().values()]
+    .map((maker) => ({
+      login: maker.login,
+      name: maker.name,
+      themes: maker.themes.length,
+      plugins: maker.plugins.length,
+      stars:
+        maker.themes.reduce((sum, theme) => sum + theme.stars, 0) +
+        maker.plugins.reduce((sum, plugin) => sum + plugin.stars, 0),
+      hearts: maker.plugins.reduce((sum, plugin) => sum + plugin.hearts, 0),
+    }))
+    .sort(
+      (a, b) =>
+        b.stars + b.hearts - (a.stars + a.hearts) ||
+        b.themes + b.plugins - (a.themes + a.plugins) ||
+        a.login.localeCompare(b.login),
+    )
 }
