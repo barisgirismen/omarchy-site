@@ -8,13 +8,14 @@ import type { TransitionBeforePreparationEvent } from 'astro:transitions/client'
  * place while the address stays the clean one, so neither the frame's own
  * address nor the not-found page ever shows. A visit from outside, or a
  * reload, reaches the not-found page, which sends it to the frame
- * (src/pages/404.astro). Addresses that do have a page, like the built-in
+ * (src/pages/404.astro); behind omarchy.baris.sh's Cloudflare worker, the
+ * address itself answers with the frame, named for the plugin or maker, so
+ * that's loaded directly. Addresses that do have a page, like the built-in
  * plugins', load as any page does.
  */
-const ROUTES: Array<{ match: RegExp; shell: string; built?: false }> = [
+const ROUTES: Array<{ match: RegExp; shell: string }> = [
   { match: /^\/plugins\/[^/]+\/[^/]+\/?$/, shell: '/plugins/view/' },
-  // No maker has a page of their own, so there's nothing to ask first.
-  { match: /^\/makers\/[^/]+\/?$/, shell: '/makers/view/', built: false },
+  { match: /^\/makers\/[^/]+\/?$/, shell: '/makers/view/' },
 ]
 
 export function watchCleanRoutes() {
@@ -28,16 +29,16 @@ export function watchCleanRoutes() {
     preparation.loader = async () => {
       const to = preparation.to
       const shell = new URL(route.shell, to)
-      if (route.built !== false) {
-        // Fetch the frame while asking whether the address has a page, so
-        // it's in the cache by the time it's needed rather than after.
-        fetch(shell.href, { signal: preparation.signal }).catch(() => {})
-        const page = await fetch(to.href, {
-          method: 'HEAD',
-          signal: preparation.signal,
-        }).catch(() => null)
-        if (page?.ok) return load()
-      }
+      // Ask whether the address answers with a page: a built plugin's, or,
+      // behind the site's Cloudflare worker, the frame already named for
+      // the plugin or maker. Fetch the frame meanwhile, so it's in the
+      // cache by the time it's needed rather than after.
+      fetch(shell.href, { signal: preparation.signal }).catch(() => {})
+      const page = await fetch(to.href, {
+        method: 'HEAD',
+        signal: preparation.signal,
+      }).catch(() => null)
+      if (page?.ok) return load()
       preparation.to = shell
       try {
         await load()
