@@ -2459,6 +2459,9 @@ h6 {
   content: '';
   position: absolute;
   inset: calc(var(--team-gap) / -2) -8px;
+  /* Under the face's link, inside the face's own layer: the face itself
+     still takes the pointer and the click, as a link. */
+  z-index: -1;
 }
 .team-named {
   pointer-events: auto;
