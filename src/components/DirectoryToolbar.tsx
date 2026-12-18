@@ -9,6 +9,7 @@ import {
   CheckIcon,
   ChevronDownIcon,
   CrossIcon,
+  GithubIcon,
 } from '@/components/icons'
 import { fieldClass } from '@/components/SearchField'
 import { cn } from '@/lib/utils'
@@ -729,5 +730,32 @@ function GridIcon(props: SVGProps<SVGSVGElement>) {
         fill="currentColor"
       />
     </svg>
+  )
+}
+
+/**
+ * A theme's or plugin's repository, under what it says about itself: the
+ * GitHub mark and the repository's owner/name, opening it on GitHub. The
+ * first place to look for its code, so it's a button, not a fact among
+ * the details.
+ */
+export function RepoLink({ href }: { href: string }) {
+  const name = new URL(href).pathname
+    .split('/')
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('/')
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="mt-5 inline-flex min-h-10 max-w-full items-center gap-2 border border-border-strong px-3 font-mono text-[13px] text-text transition-[background-color,scale] duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.96]"
+    >
+      <GithubIcon className="size-4 shrink-0" />
+      <span className="truncate">{name}</span>
+      <span className="sr-only"> {t('on GitHub (opens in a new tab)')}</span>
+      <ArrowUpRightIcon className="size-3.5 shrink-0 text-text-muted rtl:-scale-x-100" />
+    </a>
   )
 }
