@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRightIcon, GithubIcon } from '@/components/icons'
-import { OnThisPage, sectionsClass } from '@/components/ManualLayout'
+import {
+  ManualHeading,
+  OnThisPage,
+  sectionsClass,
+} from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import {
   DirectoryViewToggle,
@@ -15,7 +19,6 @@ import type { DirectoryView } from '@/components/DirectoryToolbar'
 import { ThemeRow, ThemeTile } from '@/components/ThemeTile'
 import { PluginRow, PluginTile } from '@/components/plugins/PluginRow'
 import { Skeleton } from '@/components/ui/skeleton'
-import { SectionTitle } from '@/astro/pages/ThemePage'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import { avatarUrl, githubUrl, makerKey } from '@/lib/makers'
@@ -42,6 +45,18 @@ async function loadMaker(login: string): Promise<Maker | null> {
     load.catch(() => shards.delete(shard))
   }
   return (await load)[key] ?? null
+}
+
+/** A part of a maker's page, titled and linked as a manual chapter's
+ *  sections are, but flush with the wide column the themes and plugins
+ *  fill: the prose styles center a heading in a column wider than a line
+ *  of text. */
+function PartTitle({ id, children }: { id: string; children: string }) {
+  return (
+    <div className="prose [&>h2]:mx-0! [&>h2]:max-w-none!">
+      <ManualHeading id={id}>{children}</ManualHeading>
+    </div>
+  )
 }
 
 /** "3 themes", "1 plugin": a count and what it counts. */
@@ -142,7 +157,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
 
           {maker.themes.length ? (
             <>
-              <SectionTitle id="themes">{t('Themes')}</SectionTitle>
+              <PartTitle id="themes">{t('Themes')}</PartTitle>
               {view === 'grid' ? (
                 <ol aria-label={t('Themes')} className={directoryGridClass}>
                   {maker.themes.map((theme) => (
@@ -168,7 +183,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
 
           {maker.plugins.length ? (
             <>
-              <SectionTitle id="plugins">{t('Plugins')}</SectionTitle>
+              <PartTitle id="plugins">{t('Plugins')}</PartTitle>
               {view === 'grid' ? (
                 <ol aria-label={t('Plugins')} className={directoryGridClass}>
                   {maker.plugins.map((plugin) => (
