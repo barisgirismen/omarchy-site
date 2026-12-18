@@ -15,6 +15,7 @@ import { MusicControl } from '@/components/MusicControl'
 import { DEFAULT_THEME, themeInitScript } from '@/lib/theme'
 import { themeColor, themeFaviconHref } from '@/astro/theme-head'
 import { etchInitScript } from '@/lib/etch'
+import { heroIntroInitScript } from '@/lib/hero-intro'
 import { NAV_GRID_STYLE, PIXEL_DPR_STYLE, pixelDprScript } from '@/lib/pixel-grid'
 import { socialImage, SITE_DESCRIPTION, SITE_URL } from '@/lib/seo'
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
@@ -117,6 +118,7 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
     <script is:inline set:html={pixelDprScript} />
     <script is:inline data-astro-rerun set:html={themeInitScript} />
     <script is:inline data-astro-rerun set:html={etchInitScript} />
+    <script is:inline data-astro-rerun set:html={heroIntroInitScript} />
   </head>
   <body>
     <Fragment set:html={maskDefs(BRAND_MASKS)} />
