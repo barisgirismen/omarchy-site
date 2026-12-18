@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { ReactNode, SVGProps } from 'react'
-import { Dialog } from '@base-ui/react/dialog'
+import type { SVGProps } from 'react'
 import { t } from '@/i18n/site'
 import { number } from '@/i18n/format'
 import { PageHeading } from '@/components/PageHeading'
@@ -8,20 +7,30 @@ import { SearchField } from '@/components/SearchField'
 import { CrossIcon } from '@/components/icons'
 import {
   DirectoryCount,
+  DirectoryEmpty,
+  DirectoryFilters,
   DirectorySort,
   DirectoryToolbar,
   DirectoryViewToggle,
+  RefineGroup,
+  RefineOption,
+  RefineReset,
+  SearchClear,
+  SheetCollections,
+  SheetLink,
   directoryColumnClass,
-  directoryControlClass,
   directoryGridClass,
+  dividedClass,
   pendingView,
+  refineClass,
+  refineRowClass,
   rememberView,
   rememberedView,
 } from '@/components/DirectoryToolbar'
 import type { DirectoryView } from '@/components/DirectoryToolbar'
 import { ThemeRow, ThemeTile } from '@/components/ThemeTile'
 import {
-  CollectionLinks,
+  PUBLISH_PATH,
   ThemesNav,
   collectionTitle,
   hueLabel,
@@ -29,6 +38,7 @@ import {
 } from '@/components/ThemesLayout'
 import { cn } from '@/lib/utils'
 import {
+  COLLECTIONS,
   DEFAULT_QUERY,
   HUES,
   HUE_SWATCHES,
@@ -63,8 +73,8 @@ const placeKey = () => {
   return index === undefined ? null : `themes-place:${index}`
 }
 
-const quietLink =
-  'inline-flex min-h-10 items-center text-[13px] text-text-secondary underline decoration-border-strong underline-offset-4 transition-colors duration-150 ease-out hover:text-text hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+const counted = (n: number) =>
+  `${number(n)} ${n === 1 ? t('theme') : t('themes')}`
 
 /**
  * The theme directory: the collections on the left, search and the themes
@@ -178,6 +188,7 @@ export function ThemesPage() {
     return [...query.tag.filter((tag) => !top.includes(tag)), ...top]
   }, [query.collection, query.tag])
 
+  // Clears the search and the filters, keeping the collection and the order.
   const reset = () =>
     update({
       q: '',
@@ -189,7 +200,9 @@ export function ThemesPage() {
     })
   const list = results.slice(0, shown)
   const left = results.length - list.length
+  // What the Filters button counts: the collection picked, and each filter.
   const refinements = [
+    query.collection !== 'all',
     query.mode,
     query.hue.length,
     query.tag.length,
@@ -237,6 +250,11 @@ export function ThemesPage() {
                 onChange={(q) => update({ q })}
                 placeholder={t('Search themes')}
                 label={t('Search themes by name, author, tag or description')}
+                trailing={
+                  query.q ? (
+                    <SearchClear onClear={() => update({ q: '' })} />
+                  ) : null
+                }
               />
             }
             sort={
@@ -258,7 +276,7 @@ export function ThemesPage() {
             }
             count={
               <DirectoryCount
-                text={`${number(results.length)} ${results.length === 1 ? t('theme') : t('themes')}`}
+                text={counted(results.length)}
                 group={
                   [
                     query.collection !== 'all'
@@ -272,70 +290,40 @@ export function ThemesPage() {
               />
             }
             filters={
-              <Dialog.Root open={sheet} onOpenChange={setSheet}>
-                <Dialog.Trigger
-                  className={cn(
-                    directoryControlClass,
-                    'items-center gap-2 px-3.5 transition-[border-color,scale] active:scale-[0.96]',
-                  )}
-                >
-                  {t('Filters')}
-                  {refinements ? (
-                    <span className="text-brand tabular-nums">
-                      {number(refinements)}
-                    </span>
-                  ) : null}
-                </Dialog.Trigger>
-                <Dialog.Portal>
-                  <Dialog.Backdrop className="fixed inset-0 z-(--z-modal) bg-black/40 transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
-                  <Dialog.Popup className="fixed inset-x-0 bottom-0 z-(--z-modal) flex max-h-[85dvh] flex-col border-t border-border-strong bg-bg pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] outline-none data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none">
-                    <div className="flex items-center justify-between border-b border-border-subtle py-1 pr-1 pl-4">
-                      <Dialog.Title className="font-mono text-[13px] font-normal text-text">
-                        {t('Filters')}
-                      </Dialog.Title>
-                      <Dialog.Close
-                        aria-label={t('Close')}
-                        className="flex size-11 items-center justify-center text-text-secondary transition-colors duration-150 ease-out hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-                      >
-                        <CrossIcon className="size-5" />
-                      </Dialog.Close>
-                    </div>
-                    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-3">
-                      <Group label={t('Collection')}>
-                        <CollectionLinks
-                          active={query.collection}
-                          counts={themeCounts}
-                          onPick={(collection) => update({ collection })}
-                        />
-                      </Group>
-                      <div className="mt-5">{refine}</div>
-                    </div>
-                    <div className="border-t border-border-subtle p-3">
-                      <Dialog.Close className="flex min-h-11 w-full items-center justify-center gap-2 bg-brand-fill font-mono text-[13px] text-brand-ink transition-[scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]">
-                        {t('Show themes')}
-                        <span className="tabular-nums opacity-70">
-                          {number(results.length)}
-                        </span>
-                      </Dialog.Close>
-                    </div>
-                  </Dialog.Popup>
-                </Dialog.Portal>
-              </Dialog.Root>
+              <DirectoryFilters
+                open={sheet}
+                onOpenChange={setSheet}
+                refined={refinements}
+                show={`${t('Show')} ${counted(results.length)}`}
+              >
+                <SheetCollections
+                  label={t('Theme collections')}
+                  items={COLLECTIONS.map((collection) => ({
+                    key: collection,
+                    label: collectionTitle(collection),
+                    count: themeCounts[collection],
+                    on: collection === query.collection,
+                    pick: () => update({ collection }),
+                  }))}
+                />
+                <SheetLink href={PUBLISH_PATH}>
+                  {t('Publish a theme')}
+                </SheetLink>
+                <div className={dividedClass}>{refine}</div>
+              </DirectoryFilters>
             }
           />
         </div>
 
         {results.length === 0 ? (
-          <div className="mt-6 border border-border-subtle px-6 py-12 text-center">
-            <p className="text-[15px] text-text">{t('No themes match.')}</p>
-            <button
-              type="button"
-              onClick={() => update({ ...DEFAULT_QUERY, sort: query.sort })}
-              className={cn(quietLink, 'mt-2')}
-            >
-              {t('Show all themes')}
-            </button>
-          </div>
+          <DirectoryEmpty
+            title={
+              query.q.trim()
+                ? `${t('No themes match')} “${query.q.trim()}”`
+                : t('No themes match these filters')
+            }
+            onReset={reset}
+          />
         ) : view === 'list' || !settled ? (
           <ol
             aria-label={t('Themes')}
@@ -401,9 +389,6 @@ export function ThemesPage() {
 
 type Counts = ReturnType<typeof refineCounts>
 
-const rowClass =
-  'flex w-full items-center gap-2.5 px-2 py-1.5 text-left text-[13px] leading-snug pointer-coarse:min-h-11 transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-default'
-
 /** What refines the directory: an author, the mode, hues, video
  *  wallpapers and tags, each with how many themes picking it would leave. */
 function Refine({
@@ -422,24 +407,24 @@ function Refine({
   const toggle = <T,>(items: T[], item: T) =>
     items.includes(item) ? items.filter((x) => x !== item) : [...items, item]
   return (
-    <div className="flex flex-col gap-5 pb-4">
+    <div className={refineClass}>
       {query.author ? (
-        <Group label={t('Author')}>
+        <RefineGroup label={t('Author')}>
           <button
             type="button"
             onClick={() => update({ author: null })}
             aria-label={`${t('Remove')}: ${query.author}`}
-            className={cn(rowClass, 'text-text')}
+            className={cn(refineRowClass, 'text-text')}
           >
             <span className="min-w-0 flex-1 truncate font-medium">
               {query.author}
             </span>
             <CrossIcon aria-hidden="true" className="size-4 text-text-muted" />
           </button>
-        </Group>
+        </RefineGroup>
       ) : null}
 
-      <Group label={t('Mode')}>
+      <RefineGroup label={t('Mode')}>
         <div className="mx-2 mt-1 grid grid-cols-2 border border-border-strong">
           {(['dark', 'light'] as Mode[]).map((mode, i) => {
             const on = query.mode === mode
@@ -465,7 +450,7 @@ function Refine({
                 {modeLabel(mode)}
                 <span
                   className={cn(
-                    'text-xs tabular-nums',
+                    'font-mono text-[11px] tabular-nums',
                     on ? 'text-brand-ink/70' : 'text-text-muted',
                   )}
                 >
@@ -475,12 +460,12 @@ function Refine({
             )
           })}
         </div>
-      </Group>
+      </RefineGroup>
 
-      <Group label={t('Color')}>
+      <RefineGroup label={t('Color')}>
         <ul>
           {HUES.map((hue) => (
-            <Option
+            <RefineOption
               key={hue}
               on={query.hue.includes(hue)}
               count={counts.hue[hue] ?? 0}
@@ -488,134 +473,43 @@ function Refine({
               onClick={() => update({ hue: toggle(query.hue, hue) })}
             >
               {hueLabel(hue)}
-            </Option>
+            </RefineOption>
           ))}
         </ul>
-      </Group>
+      </RefineGroup>
 
-      <Group label={t('Wallpapers')}>
+      <RefineGroup label={t('Wallpapers')}>
         <ul>
-          <Option
+          <RefineOption
             on={query.video}
             count={counts.video}
             onClick={() => update({ video: !query.video })}
           >
             {t('Has video wallpapers')}
-          </Option>
+          </RefineOption>
         </ul>
-      </Group>
+      </RefineGroup>
 
       {tags.length ? (
-        <Group label={t('Tags')}>
+        <RefineGroup label={t('Tags')}>
           <ul>
             {tags.map((tag) => (
-              <Option
+              <RefineOption
                 key={tag}
+                mono
                 on={query.tag.includes(tag)}
                 count={counts.tag[tag] ?? 0}
                 onClick={() => update({ tag: toggle(query.tag, tag) })}
               >
                 {tag}
-              </Option>
+              </RefineOption>
             ))}
           </ul>
-        </Group>
+        </RefineGroup>
       ) : null}
 
-      {reset ? (
-        <button
-          type="button"
-          onClick={reset}
-          className={cn(quietLink, 'ml-2 self-start')}
-        >
-          {t('Reset')}
-        </button>
-      ) : null}
+      {reset ? <RefineReset onClick={reset} /> : null}
     </div>
-  )
-}
-
-function Group({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div role="group" aria-label={label}>
-      <p
-        aria-hidden="true"
-        className="px-2 py-1.5 font-mono text-[13px] leading-snug text-text-muted"
-      >
-        {label}
-      </p>
-      {children}
-    </div>
-  )
-}
-
-/**
- * One way to refine, on or off. An option that's on is set in a heavier
- * weight, over a hidden bold copy that holds the row's width, as "On this
- * page" does, and its square is ringed or filled. One that would leave
- * nothing stays in place, dimmed.
- */
-function Option({
-  on,
-  count,
-  swatch,
-  onClick,
-  children,
-}: {
-  on: boolean
-  count: number
-  swatch?: string
-  onClick: () => void
-  children: ReactNode
-}) {
-  const empty = count === 0 && !on
-  return (
-    <li>
-      <button
-        type="button"
-        onClick={onClick}
-        disabled={empty}
-        aria-pressed={on}
-        className={cn(
-          rowClass,
-          on
-            ? 'text-text'
-            : empty
-              ? 'text-text-muted'
-              : 'text-text-secondary hover:text-text',
-        )}
-      >
-        <span
-          aria-hidden="true"
-          className={cn(
-            'size-3 shrink-0',
-            swatch ? 'img-outlined' : 'border border-border-strong',
-            on && 'ring-1 ring-text ring-offset-2 ring-offset-bg',
-            on && !swatch && 'border-text bg-text',
-          )}
-          style={swatch ? { background: swatch } : undefined}
-        />
-        <span className="grid min-w-0 flex-1">
-          <span
-            aria-hidden="true"
-            className="invisible col-start-1 row-start-1 truncate font-medium"
-          >
-            {children}
-          </span>
-          <span
-            className={cn(
-              'col-start-1 row-start-1 truncate',
-              on && 'font-medium',
-            )}
-          >
-            {children}
-          </span>
-        </span>
-        <span className="shrink-0 text-xs text-text-muted tabular-nums">
-          {number(count)}
-        </span>
-      </button>
-    </li>
   )
 }
 

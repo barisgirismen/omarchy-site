@@ -6,9 +6,10 @@ import {
   sectionsClass,
 } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
-import { MetaLine, PluginTile } from '@/components/plugins/PluginRow'
+import { MetaLine, detailLinkClass } from '@/components/DirectoryToolbar'
+import { PluginTile } from '@/components/plugins/PluginRow'
 import { Skeleton } from '@/components/ui/skeleton'
-import { SectionTitle, ThemeGrid, textLink } from '@/astro/pages/ThemePage'
+import { SectionTitle, ThemeGrid } from '@/astro/pages/ThemePage'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import { avatarUrl, githubUrl, makerKey, makerLoginAt } from '@/lib/makers'
@@ -82,7 +83,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
                     href={githubUrl(maker.login)}
                     target="_blank"
                     rel="noreferrer"
-                    className={textLink}
+                    className={detailLinkClass}
                   >
                     {maker.name ? `@${maker.login}` : t('GitHub')}
                     <span className="sr-only">
@@ -210,10 +211,10 @@ export function MakerView() {
                 : t('Check your connection, then reload the page.')}
             </p>
             <p className="mt-6 flex justify-center gap-6 font-mono text-[13px]">
-              <a href="/themes/" className={textLink}>
+              <a href="/themes/" className={detailLinkClass}>
                 {t('All themes')}
               </a>
-              <a href="/plugins/" className={textLink}>
+              <a href="/plugins/" className={detailLinkClass}>
                 {t('All plugins')}
               </a>
             </p>

@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { dividedClass } from '@/components/DirectoryToolbar'
 import {
   PhoneSectionNav,
   phoneLinkActiveClass,
@@ -72,7 +73,7 @@ const pickInPlace = (onPick: NavProps['onPick'], collection: Collection) =>
     : undefined
 
 /** The collections, each with its count. The one on show takes the
- *  active color in place of the base one, and changes to it at once. */
+ *  active color in place of the base one. */
 export function CollectionLinks({ active, counts, onPick }: NavProps) {
   return (
     <ol>
@@ -88,11 +89,10 @@ export function CollectionLinks({ active, counts, onPick }: NavProps) {
                 sideLinkClass,
                 'flex items-baseline justify-between gap-3',
                 on && sideLinkActiveClass,
-                on && 'transition-none',
               )}
             >
               <span className="truncate">{collectionTitle(collection)}</span>
-              <span className="shrink-0 text-xs font-normal text-text-muted tabular-nums">
+              <span className="shrink-0 font-mono text-[11px] font-normal text-text-muted tabular-nums">
                 {number(counts[collection])}
               </span>
             </a>
@@ -131,19 +131,18 @@ export function ThemesNav({
           <nav aria-label={t('Theme collections')}>
             <CollectionLinks {...props} />
           </nav>
-          <a
-            href={PUBLISH_PATH}
-            aria-current={publishing ? 'page' : undefined}
-            className={cn(
-              sideLinkClass,
-              'mt-6',
-              publishing && sideLinkActiveClass,
-              publishing && 'transition-none',
-            )}
-          >
-            {t('Publish a theme')}
-          </a>
-          {children ? <div className="mt-6">{children}</div> : null}
+          <div className={dividedClass}>
+            <a
+              href={PUBLISH_PATH}
+              aria-current={publishing ? 'page' : undefined}
+              className={cn(sideLinkClass, publishing && sideLinkActiveClass)}
+            >
+              {t('Publish a theme')}
+            </a>
+          </div>
+          {children ? (
+            <div className={cn(dividedClass, 'pb-3')}>{children}</div>
+          ) : null}
         </div>
       </ScrollArea>
     </aside>
@@ -176,7 +175,7 @@ export function ThemesNavPhone({ active, counts, onPick }: NavProps) {
             )}
           >
             {collectionTitle(collection)}
-            <span className="text-xs font-normal text-text-muted tabular-nums">
+            <span className="shrink-0 font-mono text-[11px] font-normal text-text-muted tabular-nums">
               {number(counts[collection])}
             </span>
           </a>
