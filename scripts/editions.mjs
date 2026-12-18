@@ -54,11 +54,12 @@ async function patch() {
       '    if (SITE_THEMES.some((t) => t.id === stored)) return stored as string\n',
       '    if (SITE_THEMES.some((t) => t.id === stored)) return stored as string\n    if (\n      stored &&\n      Object.values(\n        (window as { __editionThemes?: Record<string, string | null> })\n          .__editionThemes ?? {},\n      ).includes(stored)\n    )\n      return stored as string\n',
     ],
-    // The menus link to the edition's home page here, or stay on the page.
+    // The menus stay on this site: on the home page they lead to it (in the
+    // edition picked, src/lib/editions.ts), elsewhere to the page itself.
     [
       'src/i18n/site.ts',
       'export function localeHref(code: string, path: string, suffix = \'\') {\n',
-      "export function localeHref(code: string, path: string, suffix = '') {\n  const home = /^\\/([^/]+\\/)?$/.exec(path)\n  if (home && (!home[1] || Object.hasOwn(locales, home[1].slice(0, -1))))\n    return code === 'en' ? '/' : `/${code}/`\n  if (path) return `${path}${suffix}#edition-${code}`\n",
+      "export function localeHref(code: string, path: string, suffix = '') {\n  const home = /^\\/([^/]+\\/)?$/.exec(path)\n  if (home && (!home[1] || Object.hasOwn(locales, home[1].slice(0, -1))))\n    return '/'\n  if (path) return `${path}${suffix}`\n",
     ],
     // Enter in the menu goes the way a click does.
     [
@@ -109,39 +110,88 @@ async function patch() {
 
   await writeFile(
     file('src/lib/editions.ts'),
-    `import { applyTheme } from '@/lib/theme'
+    `import { navigate } from 'astro:transitions/client'
+import type { TransitionBeforePreparationEvent } from 'astro:transitions/client'
+import { prefetch } from 'astro:prefetch'
+import { applyTheme } from '@/lib/theme'
 
 // Personal, omarchy.baris.sh only (combined-tools/scripts/editions.mjs).
 // Picking a language in the menu or the footer wears its national theme at
-// once; on the home page the link then goes on to that edition's home page.
+// once, as picking a theme does, and the home page is then drawn in that
+// edition, at the home page's own address: its build lives at /<code>/,
+// which the router loads in the address's place, and the site's Cloudflare
+// worker serves at / on a reload, from the cookie set here.
 const STOCK = 'omarchy-site-stock-theme'
+const COOKIE = 'omarchy-edition'
+
+type Themes = Record<string, string | null>
+const themes = () =>
+  (window as { __editionThemes?: Themes }).__editionThemes ?? {}
+const edition = () =>
+  new RegExp('(?:^|;\\\\s*)' + COOKIE + '=([^;]+)').exec(document.cookie)?.[1] ??
+  'en'
+const isHome = (path: string) => path === '/' || path === '/index.html'
 
 export function watchEditions() {
-  if ((window as { __editionsWatched?: boolean }).__editionsWatched) return
-  ;(window as { __editionsWatched?: boolean }).__editionsWatched = true
+  const win = window as { __editionsWatched?: boolean }
+  if (win.__editionsWatched) return
+  win.__editionsWatched = true
+
+  // The home page, in the edition picked, at its own address.
+  document.addEventListener('astro:before-preparation', (event) => {
+    const preparation = event as TransitionBeforePreparationEvent
+    const code = edition()
+    if (code === 'en' || !isHome(preparation.to.pathname)) return
+    const load = preparation.loader
+    preparation.loader = async () => {
+      const to = preparation.to
+      preparation.to = new URL('/' + code + '/', to)
+      try {
+        await load()
+      } finally {
+        preparation.to = to
+      }
+    }
+  })
+
+  // Pointing at a language fetches its home page ahead of the click.
+  document.addEventListener(
+    'pointerover',
+    (event) => {
+      const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[hreflang]')
+      if (!link || !(link.hreflang in themes()) || link.hreflang === 'en') return
+      if (isHome(location.pathname)) prefetch('/' + link.hreflang + '/')
+    },
+    { passive: true },
+  )
+
   document.addEventListener(
     'click',
     (event) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[hreflang]')
-      const themes = (window as { __editionThemes?: Record<string, string | null> }).__editionThemes
-      if (!link || !themes || !(link.hreflang in themes)) return
+      const all = themes()
+      const code = link?.hreflang
+      if (!link || !code || !(code in all)) return
+      event.preventDefault()
       const current = document.documentElement.dataset.theme ?? ''
-      const national = Object.values(themes).includes(current)
       try {
-        if (!national) localStorage.setItem(STOCK, current)
+        if (!Object.values(all).includes(current)) localStorage.setItem(STOCK, current)
       } catch {}
       let stock = 'tokyo-night'
       try {
         stock = localStorage.getItem(STOCK) || stock
       } catch {}
-      applyTheme(themes[link.hreflang] ?? stock)
-      if (new URL(link.href).hash.startsWith('#edition-')) {
-        event.preventDefault()
-        // Close the menu it came from.
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
-        link.blur()
-      }
+      applyTheme(all[code] ?? stock)
+      document.cookie =
+        code === 'en'
+          ? COOKIE + '=; path=/; max-age=0; samesite=lax'
+          : COOKIE + '=' + code + '; path=/; max-age=31536000; samesite=lax'
+      // Close the menu it came from.
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      link.blur()
+      if (isHome(location.pathname) && document.documentElement.lang !== code)
+        navigate('/', { history: 'replace' })
     },
     true,
   )
