@@ -9,8 +9,11 @@
  *   src/data/version.json      the current release, from the OS repo's
  *                              releases, and its ISOs on iso.omarchy.org;
  *                              the Mac installer from the signed stable catalog
+ *   src/data/themes.json       the theme directory: the registry's catalog
+ *   src/data/theme-details.json  (cdn.themes.omarchy.org) and the themes the
+ *                              release ships (scripts/lib/theme-catalog.mjs)
  * Everything the site shows from its own files - the manual, the news, the
- * pages, the teams, the theme gallery - is read at build time by
+ * pages, the teams - is read at build time by
  * scripts/port_content.py instead, so it is never behind a deploy.
  *
  * Run: node scripts/refresh-data.mjs   (npm run refresh-data)
@@ -22,6 +25,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import prettier from 'prettier'
 import { FEATURED_PLUGIN_IDS } from '../src/lib/featured-plugins.ts'
+import { STOCK_THEMES } from '../src/lib/site-themes.ts'
 import { assetId } from './lib/asset-id.mjs'
 import {
   MARKETPLACE_ASSETS,
@@ -33,6 +37,12 @@ import { decodeCalendarText } from './lib/ical.mjs'
 import { geocodeTitle } from './lib/geocode.mjs'
 import { macInstallerEntry } from './lib/mac-stable.mjs'
 import { releaseIsos } from './lib/release-isos.mjs'
+import {
+  CDN as THEMES_CDN,
+  listedTheme,
+  stockName,
+  stockTheme,
+} from './lib/theme-catalog.mjs'
 import {
   fetchDonations,
   replaceSections,
@@ -189,6 +199,82 @@ await writeFile(versionPath, JSON.stringify(listed, null, 1))
 console.log(
   `version.json: ${listed.version}, ISOs for ${Object.keys(listed.isos).join(', ')}; China ISOs for ${Object.keys(listed.cn).join(', ') || 'none'}`,
 )
+
+// ----------------------------------------------------------------- themes
+// The theme directory: every theme the registry lists, from the catalog it
+// publishes for themes.omarchy.org, and the themes Omarchy itself ships,
+// read from the release the site offers. Listed themes' previews stay on
+// the registry's CDN. The stock themes' are the theme picker's own, where
+// it has one, and the release's preview.png otherwise, so nothing new is
+// stored here. When the catalog can't be read the directory stays as it
+// was.
+try {
+  const catalog = JSON.parse(await fetchText(`${THEMES_CDN}/v1/catalog.json`))
+  if (!Array.isArray(catalog.themes) || catalog.themes.length === 0)
+    throw new Error('the catalog lists no themes')
+  const tag = `v${listed.version}`
+  const treeRes = await fetch(
+    `https://api.github.com/repos/omacom/omarchy/git/trees/${tag}?recursive=1`,
+    {
+      headers: {
+        accept: 'application/vnd.github+json',
+        ...(process.env.GITHUB_TOKEN
+          ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
+          : {}),
+      },
+    },
+  )
+  if (!treeRes.ok) throw new Error(`omarchy ${tag} tree → ${treeRes.status}`)
+  const tree = (await treeRes.json()).tree ?? []
+  const stockIds = [
+    ...new Set(
+      tree
+        .map((entry) => /^themes\/([^/]+)\/colors\.toml$/.exec(entry.path)?.[1])
+        .filter(Boolean),
+    ),
+  ].sort()
+  const stock = []
+  for (const id of stockIds.map(assetId)) {
+    const picker = `assets/images/theme-previews/${id}.webp`
+    stock.push(
+      stockTheme({
+        id,
+        name: stockName(id, STOCK_THEMES),
+        toml: await fetchText(
+          `https://raw.githubusercontent.com/omacom/omarchy/${tag}/themes/${id}/colors.toml`,
+        ),
+        version: listed.version,
+        preview: existsSync(path.join(ROOT, picker)) ? `/${picker}` : null,
+      }),
+    )
+  }
+
+  const byName = new Intl.Collator('en', { sensitivity: 'base' }).compare
+  const community = catalog.themes
+    .filter((theme) => theme.slug && theme.name && theme.repo && theme.commit)
+    .map((theme) => listedTheme({ ...theme, slug: assetId(theme.slug) }))
+    .sort((a, b) => byName(a.card.name, b.card.name))
+  const all = [...stock, ...community]
+  await writeFile(
+    path.join(OUT, 'themes.json'),
+    JSON.stringify({
+      generatedAt: catalog.generated_at ?? null,
+      release: listed.version,
+      themes: all.map((theme) => theme.card),
+    }),
+  )
+  await writeFile(
+    path.join(OUT, 'theme-details.json'),
+    JSON.stringify(
+      Object.fromEntries(all.map((theme) => [theme.card.slug, theme.details])),
+    ),
+  )
+  console.log(
+    `themes.json: ${community.length} listed themes, and ${stock.length} that ship with Omarchy ${listed.version}`,
+  )
+} catch (error) {
+  console.warn(`themes.json: left as it was, ${error.message}`)
+}
 
 // Refresh GitHub figures; foundation and download announcements are maintained separately.
 const MOMENTUM = path.join(OUT, 'momentum.json')
