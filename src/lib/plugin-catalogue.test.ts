@@ -171,7 +171,7 @@ test('a plugin lives at its owner and its name', () => {
     { id: 'omarchy.battery', name: 'Battery', builtIn: true },
     {
       id: 'io.github.letsfg.flights',
-      name: 'Flights',
+      name: 'LetsFG Flights',
       repo: 'https://github.com/LetsFG/omarchy-flights',
       addedAt: '2026-01-01',
     },
