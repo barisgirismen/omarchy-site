@@ -12,6 +12,7 @@ import {
 import { ManualHeading, SideFact, SideFacts } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import { MakerAvatar } from '@/components/makers/MakerAvatar'
+import { cn } from '@/lib/utils'
 import { makerHref } from '@/lib/makers'
 import { ThemeTile } from '@/components/ThemeTile'
 import { hueLabel, modeLabel } from '@/components/ThemesLayout'
@@ -73,12 +74,12 @@ export function ThemeIntro({
           </span>
         ) : (
           <span>
-            <MakerAvatar login={theme.author} size={16} className="me-1.5" />
             {t('by')}&nbsp;
             <a
               href={makerHref(theme.author)}
-              className={detailLinkClass}
+              className={cn(detailLinkClass, 'inline-flex items-center')}
             >
+              <MakerAvatar login={theme.author} size={16} className="me-1.5" />
               {theme.author}
             </a>
           </span>
