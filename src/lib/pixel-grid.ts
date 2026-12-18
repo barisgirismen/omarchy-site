@@ -531,8 +531,11 @@ export function fitNavToGrid() {
       : Math.min(most, across - 2 * (edge + inside))
     besideContent = (room - content) / 2
   }
+  // A column has to reach past its group itself (the logo to the last link,
+  // the first icon to Install); content beside a panel, past the panel.
   const sidesSplit = listed
-    ? reach >= Math.max(leftNeed, rightNeed) && besideContent >= rightNeed
+    ? reach >= Math.max(at(leftEdgeRow.end), across - at(rightEdgeRow.start)) &&
+      besideContent >= rightNeed
     : besideContent >= Math.max(leftNeed, rightNeed)
   // Elsewhere, tested against the unrounded inset, with the most the
   // snapping can add (the logo's line is at most a cell past the gap to
