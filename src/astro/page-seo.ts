@@ -195,9 +195,9 @@ export function pluginsSeo() {
 
 export function pluginSeo(plugin: PluginRecord) {
   return seo({
-    title: `${plugin.name} - Omarchy plugins`,
+    title: `${plugin.name} - Omarchy Plugins`,
     description: plugin.description || PLUGINS_DESCRIPTION,
-    path: `/plugins/${plugin.id}/`,
+    path: `/plugins/${plugin.path ?? plugin.id}/`,
   })
 }
 

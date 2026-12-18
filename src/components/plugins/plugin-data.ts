@@ -32,13 +32,14 @@ export function loadPluginList() {
 
 const shards = new Map<string, Promise<Array<PluginRecord>>>()
 
-export async function loadPluginRecord(id: string) {
-  const key = shardOf(id)
+/** A plugin by its address under /plugins/, `<owner>/<name>`. */
+export async function loadPluginRecord(path: string) {
+  const key = shardOf(path)
   let shard = shards.get(key)
   if (!shard) {
     shard = json<Array<PluginRecord>>(`/data/plugins/${key}.json`)
     shards.set(key, shard)
     shard.catch(() => shards.delete(key))
   }
-  return (await shard).find((p) => p.id === id) ?? null
+  return (await shard).find((p) => p.path === path) ?? null
 }
