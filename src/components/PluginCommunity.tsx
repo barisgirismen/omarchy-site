@@ -471,7 +471,7 @@ export function PluginContests({ plugins }: { plugins: Array<PluginEntry> }) {
           type="button"
           aria-pressed={i === shown}
           onClick={() => setShown(i)}
-          className="relative flex items-center px-4 text-[13px] text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-text"
+          className="relative flex items-center px-4 text-[13px] text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-brand-fill aria-pressed:text-brand-ink"
         >
           {t(c.short)}
         </button>
