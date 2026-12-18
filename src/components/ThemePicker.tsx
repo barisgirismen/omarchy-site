@@ -307,20 +307,22 @@ export function ThemePicker() {
       img.decode?.().catch(() => {})
     }
   }, [])
+  // Fetch the previews around the current theme once someone heads for the
+  // navbar, where the picker opens from (the pointer over it, or focus in
+  // it, as the phone menu opens), rather than on every page anyone visits:
+  // that was some 800 KB of pictures for visitors who never open it.
   useEffect(() => {
-    let cancelled = false
-    // Some WebViews lack requestIdleCallback; retain a timeout fallback.
-    const idle =
-      (window as { requestIdleCallback?: (cb: () => void) => void })
-        .requestIdleCallback ??
-      ((cb: () => void) => window.setTimeout(cb, 1500))
-    idle(() => {
-      if (cancelled) return
+    const header = document.querySelector('header')
+    if (!header) return
+    const warm = () => {
       const current = SITE_THEMES.findIndex((t) => t.id === readTheme())
       warmAround(SITE_THEMES, current >= 0 ? current : 0)
-    })
+    }
+    header.addEventListener('pointerover', warm, { once: true })
+    header.addEventListener('focusin', warm, { once: true })
     return () => {
-      cancelled = true
+      header.removeEventListener('pointerover', warm)
+      header.removeEventListener('focusin', warm)
     }
   }, [warmAround])
   useEffect(() => {
