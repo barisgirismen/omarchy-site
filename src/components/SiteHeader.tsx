@@ -678,9 +678,11 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
             {t('Change the theme')}
           </button>
           <MusicMenuControl open={menuOpen} path={pathname} />
-          <div className="mt-2 flex flex-wrap items-center gap-2.5 border-t border-border-subtle pt-4 pb-2">
+          {/* Install on a row of its own, the one to act on; under it RSS,
+              GitHub and X, labeled, a third of the row each. */}
+          <div className="mt-2 flex flex-col gap-2.5 border-t border-border-subtle pt-4 pb-2">
             <Button
-              className="flex-1"
+              className="w-full"
               nativeButton={false}
               onClick={(event) => {
                 setMenuOpen(false)
@@ -691,35 +693,32 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
               <DownloadIcon className="size-5" />
               {t('Install')}
             </Button>
-            {/* RSS, GitHub and X as the desktop bar has them, as icons:
-                labeled, the three of them and Install don't fit a phone. */}
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={t('Omarchy RSS feed')}
-              nativeButton={false}
-              render={<a href="/news/rss.xml" />}
-            >
-              <RssIcon className="size-5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={t('Omarchy on GitHub')}
-              nativeButton={false}
-              render={<a href="https://github.com/omacom/omarchy" />}
-            >
-              <GithubIcon className="size-5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={t('Omarchy on X')}
-              nativeButton={false}
-              render={<a href="https://x.com/omarchy" />}
-            >
-              <XIcon className="size-5" />
-            </Button>
+            <div className="grid grid-cols-3 gap-2.5">
+              <Button
+                variant="outline"
+                nativeButton={false}
+                render={<a href="/news/rss.xml" />}
+              >
+                <RssIcon className="size-5" />
+                RSS
+              </Button>
+              <Button
+                variant="outline"
+                nativeButton={false}
+                render={<a href="https://github.com/omacom/omarchy" />}
+              >
+                <GithubIcon className="size-5" />
+                GitHub
+              </Button>
+              <Button
+                variant="outline"
+                aria-label={t('Omarchy on X')}
+                nativeButton={false}
+                render={<a href="https://x.com/omarchy" />}
+              >
+                <XIcon className="size-5" />X
+              </Button>
+            </div>
           </div>
         </nav>
       </div>
