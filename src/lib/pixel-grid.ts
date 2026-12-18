@@ -415,7 +415,8 @@ export function fitNavToGrid() {
       start = next
       ink = end + gap
     })
-    return { css, end: start }
+    // `right`: the last link's box, where its focus ring ends.
+    return { css, end: start, right: reached }
   }
   // The icons are three cells square and Install its label plus its 12 px
   // padding and border, rounded up to whole cells, with a cell between
@@ -483,24 +484,19 @@ export function fitNavToGrid() {
   const measure = parseFloat(root.getPropertyValue('--measure')) * rem
   const leftEdgeRow = leftRow(kEdge)
   const rightEdgeRow = rightRow(kEdgeRight)
-  // How far inside its box the first icon's glyph starts, in device px.
-  const firstIcon = icons[0]
-  const iconInside = firstIcon
-    ? (width(firstIcon) - width(firstIcon.querySelector('svg'))) / 2
-    : 0
   // Each group's panel, from the window's edge: a cell past the row's end
-  // (the split panels' width, below). The columns' width split: enough
-  // that each reaches past both panels (the right one from 0.75rem before
-  // the first icon's glyph at least), so the two stay the same width; as
-  // wide as the window leaves beside the measure; and at least 16rem
-  // (--manual-sections-w, styles.css). Device px.
+  // (the split panels' width, below). The columns' width split: as wide as
+  // the wider group itself, the logo to the end of the last link's box or
+  // the first icon's box to Install, so the chapter list's divider meets
+  // the end of Themes' box (or "On this page" starts under the first icon)
+  // and the two stay the same width; as wide as the window leaves beside
+  // the measure; and at least 16rem (--manual-sections-w, styles.css).
+  // Device px.
   const leftNeed = at(leftEdgeRow.end + 1)
   const rightNeed = across - at(rightEdgeRow.start - 1)
-  const sideNeed = Math.max(
-    across - at(rightEdgeRow.start) - iconInside + 0.75 * rem - edgeRight,
-    leftNeed - edgeRight,
-    rightNeed - edgeRight,
-  )
+  const leftGroupEnd = leftEdgeRow.right
+  const rightGroupStart = across - at(rightEdgeRow.start)
+  const sideNeed = Math.max(leftGroupEnd, rightGroupStart) - edgeRight
   const sideWidth = Math.min(
     sideNeed,
     Math.max(16 * rem, (across - measure - 4 * rem) / 2 - edgeRight),
@@ -534,7 +530,7 @@ export function fitNavToGrid() {
   // A column has to reach past its group itself (the logo to the last link,
   // the first icon to Install); content beside a panel, past the panel.
   const sidesSplit = listed
-    ? reach >= Math.max(at(leftEdgeRow.end), across - at(rightEdgeRow.start)) &&
+    ? reach >= Math.max(leftGroupEnd, rightGroupStart) &&
       besideContent >= rightNeed
     : besideContent >= Math.max(leftNeed, rightNeed)
   // Elsewhere, tested against the unrounded inset, with the most the
