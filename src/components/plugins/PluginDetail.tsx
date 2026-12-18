@@ -133,19 +133,15 @@ export function PluginDetail({
             {plugin.name}
           </h1>
           <MetaLine className="mt-3 text-[12px]">
-            {/* A meta line's items are flex boxes, which drop the space
-                between "by" and the link; one inline span keeps it. */}
             <span>
-              <span>
-                {t('by')}{' '}
-                {maker ? (
-                  <a href={makerHref(maker)} className={LINK}>
-                    {entry.author ?? maker}
-                  </a>
-                ) : (
-                  (entry.author ?? t('an unknown author'))
-                )}
-              </span>
+              {t('by')}&nbsp;
+              {maker ? (
+                <a href={makerHref(maker)} className={detailLinkClass}>
+                  {entry.author ?? maker}
+                </a>
+              ) : (
+                (entry.author ?? t('an unknown author'))
+              )}
             </span>
             {entry.verified ? <VerifiedMark /> : null}
             {entry.installable ? <InstallMark /> : null}
