@@ -28,8 +28,8 @@ const columns = [
       { label: 'X', href: 'https://x.com/omarchy' },
       { label: t('Meetups'), to: '/meetups/' },
       { label: t('Teams'), to: '/teams/' },
+      { label: t('Makers'), href: '/makers/' },
       { label: t('Workstations'), splat: 'workstations' },
-      { label: t('Doctrine'), to: '/doctrine/' },
     ],
   },
   {
@@ -45,6 +45,7 @@ const columns = [
   {
     title: t('Project'),
     links: [
+      { label: t('Doctrine'), to: '/doctrine/' },
       { label: t('Security'), splat: 'security' },
       { label: 'GitHub', href: 'https://github.com/omacom/omarchy' },
       { label: t('Brand'), splat: 'brand' },
