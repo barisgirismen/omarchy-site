@@ -90,6 +90,15 @@ export function DirectoryCount({
   )
 }
 
+/** Every order the plugins and the themes can be sorted in, which the
+ *  sort control is sized by. */
+const sortNames = () => [
+  t('Popular'),
+  t('Newest'),
+  t('Recently updated'),
+  t('Name'),
+]
+
 /**
  * The sort: the search field's box, as wide as its longest order, and a
  * list that opens under it in the same box: the same border, ground and
@@ -123,18 +132,22 @@ export function DirectorySort<T extends string>({
       >
         {/* Every order's name in the same cell, all but the one in use
             unseen: the control is as wide as the longest, so picking
-            another never resizes it, or the search beside it. */}
+            another never resizes it, or the search beside it. The names
+            are every order either directory offers, not just this one's,
+            so plugins and themes have the same control. */}
         <span className="grid min-w-0">
           <Select.Value className="col-start-1 row-start-1 truncate" />
-          {options.map((option) => (
-            <span
-              key={option.value}
-              aria-hidden="true"
-              className="invisible col-start-1 row-start-1 whitespace-nowrap"
-            >
-              {option.label}
-            </span>
-          ))}
+          {[...new Set([...sortNames(), ...options.map((o) => o.label)])].map(
+            (label) => (
+              <span
+                key={label}
+                aria-hidden="true"
+                className="invisible col-start-1 row-start-1 whitespace-nowrap"
+              >
+                {label}
+              </span>
+            ),
+          )}
         </span>
         <ChevronDownIcon className="pointer-events-none absolute end-2.5 top-1/2 size-5 -translate-y-1/2 text-text-muted" />
       </Select.Trigger>
