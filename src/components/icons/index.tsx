@@ -1,4 +1,4 @@
-// From Central Icons' square set, filled, radius 0, stroke 2: each icon
+// From the Central Icon System's square set, filled, radius 0, stroke 2: each icon
 // below is one of the set's, drawn as the set draws it, with its black as
 // currentColor (the set's name is beside each that's swapped in). The menu
 // bars are the set's three bars, drawn as lines so they fold into a cross.
