@@ -32,6 +32,13 @@ const ROWS = 8
 /** How wide each week's column is, in cells. */
 const WEEK_CELLS = 2
 
+/** A week as the chart reads it out: "Week of Dec 7", or the week under
+ *  way. */
+const weekLabel = (week: PluginCommunity['growth'][number]) =>
+  week.partial
+    ? t('This week so far')
+    : `${t('Week of')} ${date('monthDay', new Date(week.start), 'UTC')}`
+
 /**
  * The catalogue's size at the end of each week, drawn as columns of square
  * cells in the theme's field colors, the hero's pixels: each week two cells
@@ -45,6 +52,13 @@ function GrowthChart({ growth }: { growth: PluginCommunity['growth'] }) {
   const shown = growth[at] ?? growth[last]
   if (!shown) return null
   const first = growth[0]
+  const longest = (texts: Array<string>) =>
+    Math.max(...texts.map((text) => text.length))
+  const widths = {
+    label: longest(growth.map(weekLabel)),
+    added: longest(growth.map((week) => `+${number(week.added)}`)),
+    total: longest(growth.map((week) => number(week.total))),
+  }
   return (
     <figure className="min-w-0">
       <div
@@ -88,12 +102,18 @@ function GrowthChart({ growth }: { growth: PluginCommunity['growth'] }) {
       </div>
       <figcaption className={cn(meta, 'mt-3 flex justify-between gap-4')}>
         <span>{date('monthDay', new Date(first.start), 'UTC')}</span>
-        <span className="text-right text-text-secondary">
-          {shown.partial
-            ? t('This week so far')
-            : `${t('Week of')} ${date('monthDay', new Date(shown.start), 'UTC')}`}{' '}
-          · <span className="text-text">+{number(shown.added)}</span> ·{' '}
-          <span className="text-text">{number(shown.total)}</span>{' '}
+        {/* Each part padded to its longest across the weeks, in the mono
+            face, so moving from week to week changes the digits and never
+            shifts the words: Dec 7 and Dec 14 take the same room. */}
+        <span className="text-right whitespace-pre text-text-secondary">
+          {weekLabel(shown).padStart(widths.label)} ·{' '}
+          <span className="text-text">
+            {`+${number(shown.added)}`.padStart(widths.added)}
+          </span>{' '}
+          ·{' '}
+          <span className="text-text">
+            {number(shown.total).padStart(widths.total)}
+          </span>{' '}
           {t('plugins')}
         </span>
       </figcaption>
