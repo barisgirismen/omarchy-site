@@ -1,0 +1,10 @@
+# Paths that one PR edits and another deletes (a modify/delete clash, which
+# git's rerere can't remember). A clashing path matching a line is deleted.
+# One glob per line.
+
+# #67 drops Osaka Jade (Omarchy replaced it with Jade Horse); #31 had
+# regenerated its social cards for its contrast fixes.
+public/brand/social/osaka-jade.png
+public/brand/social/*/osaka-jade.png
+# #79 replaces the old theme gallery page
+themes/index.html

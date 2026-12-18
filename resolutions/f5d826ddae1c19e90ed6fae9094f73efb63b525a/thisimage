@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro'
+import { NotFoundHero } from '@/components/NotFoundHero'
+import { headProps } from '../astro/head'
+import { notFoundSeo } from '../astro/page-seo'
+
+const head = headProps(notFoundSeo(), '/404/')
+---
+<<<<<<<
+<Base {...head} hero>
+=======
+<Base {...head}>
+  {/*
+    A maker's page lives at /makers/<login>/, but there are thousands of
+    makers, too many to build a page each, so the hosts serve this page
+    there. Before anything shows, it sends the visit on to /makers/, which
+    draws the maker's page and puts their address back.
+  */}
+  <script is:inline>
+    (function () {
+      var maker = /^\/makers\/([^/]+)\/?$/.exec(location.pathname)
+      if (!maker) return
+      document.documentElement.style.visibility = 'hidden'
+      location.replace('/makers/?login=' + maker[1] + location.hash)
+    })()
+  </script>
+>>>>>>>
+  <NotFoundHero client:load />
+</Base>

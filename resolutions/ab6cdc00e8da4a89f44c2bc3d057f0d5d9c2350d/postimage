@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro'
+import ThemesFrame from '@/components/ThemesFrame.astro'
+import { NotFoundHero } from '@/components/NotFoundHero'
+import { MakerView } from '@/components/makers/MakerProfile'
+import { headProps } from '../astro/head'
+import { notFoundSeo } from '../astro/page-seo'
+
+const head = headProps(notFoundSeo(), '/404/')
+---
+<Base {...head} hero>
+  {/*
+    A maker's page lives at /makers/<login>/. There are thousands, too many
+    to build a page each, and the hosts serve this page at any address that
+    has none, so this page is where they're drawn: at a maker's address it
+    sets data-maker-page before anything paints, which hides the not-found
+    hero, then takes the hero out altogether once it's parsed, so the bar
+    doesn't take the page for one that opens on a hero. MakerView reads the
+    login from the address.
+  */}
+  <script is:inline>
+    if (/^\/makers\/[^/]+\/?$/.test(location.pathname))
+      document.documentElement.setAttribute('data-maker-page', '')
+  </script>
+  <div data-not-found class="contents [html[data-maker-page]_&]:hidden">
+    <NotFoundHero client:load />
+  </div>
+  <script is:inline>
+    if (document.documentElement.hasAttribute('data-maker-page'))
+      document.querySelector('[data-not-found]')?.remove()
+  </script>
+  <div class="hidden [html[data-maker-page]_&]:contents">
+    <ThemesFrame>
+      <MakerView client:load />
+    </ThemesFrame>
+  </div>
+</Base>

@@ -1,0 +1,762 @@
+{
+  "22": [
+    {
+      "path": "/",
+      "selector": "#install",
+      "label": "Install cards",
+      "how": "Compare the USB icon on the ISO cards with the Apple mark"
+    }
+  ],
+  "24": [
+    {
+      "path": "/",
+      "selector": "header",
+      "label": "Header",
+      "how": "Scroll slowly from the hero into the next section; labels shouldn't blink"
+    }
+  ],
+  "25": [
+    {
+      "path": "/",
+      "selector": "header a[href=\"/\"]",
+      "label": "Header logo",
+      "how": "Click the logo: it should go home, not open search"
+    },
+    {
+      "path": "/",
+      "selector": "button[aria-label=\"Change website theme\"]",
+      "label": "Header icon row",
+      "how": "Search is the new first icon here; hover the icons for tooltips"
+    }
+  ],
+  "27": [
+    {
+      "path": "/",
+      "selector": "#install",
+      "label": "Header line at Install",
+      "how": "Click the header's Install button and watch the line under the bar"
+    }
+  ],
+  "28": [
+    {
+      "path": "/",
+      "selector": "#home a[href=\"/#install\"]",
+      "label": "Get Omarchy button",
+      "how": "Tab to it, press Enter, then Tab: focus should land in Install"
+    },
+    {
+      "path": "/",
+      "selector": "#watch",
+      "label": "Video carousel",
+      "how": "Tab to a play button and press Enter; focus should go into the player"
+    },
+    {
+      "path": "/",
+      "selector": "#meetups",
+      "label": "Meetup arrows",
+      "how": "Press Next with the keyboard to the end; focus should stay on it"
+    }
+  ],
+  "29": [
+    {
+      "path": "/",
+      "selector": "h1",
+      "label": "Hero headline",
+      "how": "Open in a new private window and watch the headline rise in once"
+    }
+  ],
+  "30": [
+    {
+      "path": "/",
+      "selector": "#watch",
+      "label": "Video carousel",
+      "how": "Open in a phone-width window and watch YouTube requests in DevTools"
+    }
+  ],
+  "31": [
+    {
+      "path": "/",
+      "selector": "#install",
+      "label": "Install buttons",
+      "how": "Switch to Rosé Pine, Nord or Osaka Jade and check text contrast"
+    },
+    {
+      "path": "/news/",
+      "selector": "main",
+      "label": "News dates",
+      "how": "Switch to Everforest or Miasma; muted dates should read clearer"
+    },
+    {
+      "path": "/",
+      "selector": "#plugins",
+      "label": "Section dividers",
+      "how": "Switch to Last Horizon or Solitude; the dividers should show"
+    }
+  ],
+  "32": [
+    {
+      "path": "/doctrine/",
+      "selector": "h1",
+      "label": "Doctrine page",
+      "how": "Nothing changes on screen; this only adds a test that keeps this page"
+    }
+  ],
+  "33": [
+    {
+      "path": "/",
+      "selector": "#gaming",
+      "label": "Gaming section",
+      "how": "Use the arrows or drag to walk the seven games"
+    }
+  ],
+  "34": [
+    {
+      "path": "/",
+      "selector": "#install",
+      "label": "Install card icons",
+      "how": ""
+    }
+  ],
+  "35": [
+    {
+      "path": "/",
+      "selector": "a[aria-label=\"Omarchy on GitHub\"]",
+      "label": "Header icons",
+      "how": "At the top, hover an icon, then move the pointer down into the hero"
+    }
+  ],
+  "36": [
+    {
+      "path": "/meetups/",
+      "selector": "nav[aria-label=\"Filter the meetups by region\"]",
+      "label": "Region filter row",
+      "how": "Type a city or country into the search field at the row's end"
+    }
+  ],
+  "37": [
+    {
+      "path": "/news/",
+      "selector": "#main [role=\"img\"][aria-label=\"Omarchy\"]",
+      "label": "Page wordmark",
+      "how": "Reload in Firefox and watch the wordmark paint with the text"
+    },
+    {
+      "path": "/foundation/",
+      "selector": "[aria-label=\"OMA\"]",
+      "label": "OMA logo",
+      "how": "Reload in Firefox and watch the logo paint with the text"
+    },
+    {
+      "path": "/brand/",
+      "selector": "[aria-label=\"OMARCHY wordmark\"]",
+      "label": "Brand previews",
+      "how": "Reload and watch the previews and download names"
+    }
+  ],
+  "38": [
+    {
+      "path": "/news/",
+      "selector": "header",
+      "label": "Header logo",
+      "how": "Reload in a phone-width window; the wordmark should show from the start"
+    },
+    {
+      "path": "/manual/hotkeys/",
+      "selector": "header",
+      "label": "Header surface",
+      "how": "Reload partway down; the bar should be frosted from the first frame"
+    },
+    {
+      "path": "/404/",
+      "selector": "header",
+      "label": "404 header",
+      "how": "Reload and watch for doubled header labels"
+    }
+  ],
+  "39": [
+    {
+      "path": "/meetups/",
+      "selector": "svg[aria-label^=\"Where the meetups are\"]",
+      "label": "Meetup map",
+      "how": "Reload and watch the lit pins; they shouldn't go out and back"
+    }
+  ],
+  "40": [
+    {
+      "path": "/meetups/",
+      "selector": "svg[aria-label^=\"Where the meetups are\"]",
+      "label": "Meetup map",
+      "how": "Every upcoming meetup should have a solid green dot"
+    }
+  ],
+  "41": [
+    {
+      "path": "/brand/",
+      "selector": "[aria-label=\"Omarchy logo\"]",
+      "label": "Logo preview",
+      "how": "Compare the band edges: 4·2·3·2·4 on the logo"
+    },
+    {
+      "path": "/brand/",
+      "selector": "[aria-label=\"OMARCHY wordmark\"]",
+      "label": "Wordmark preview",
+      "how": "Compare the band edges: 4·3·4·3·5 on the wordmark"
+    },
+    {
+      "path": "/",
+      "selector": "header a[href=\"/\"]",
+      "label": "Header mark",
+      "how": ""
+    }
+  ],
+  "42": [
+    {
+      "path": "/",
+      "selector": "header",
+      "label": "Favicon",
+      "how": "Look at the browser tab's icon, then switch themes"
+    }
+  ],
+  "43": [
+    {
+      "path": "/",
+      "selector": "header",
+      "label": "Browser bar color",
+      "how": "Open on a phone in a light theme and watch the browser's bar on load"
+    }
+  ],
+  "44": [
+    {
+      "path": "/",
+      "selector": "#home",
+      "label": "Hero pixel field",
+      "how": "Zoom in on the pixels: every cell should be whole and square"
+    },
+    {
+      "path": "/",
+      "selector": "footer",
+      "label": "Footer pixel field",
+      "how": ""
+    },
+    {
+      "path": "/404/",
+      "selector": "main",
+      "label": "404 hero",
+      "how": ""
+    },
+    {
+      "path": "/",
+      "selector": "#home",
+      "label": "Hero field on scroll",
+      "how": "Scroll the hero away slowly: its cells dim and are gone before the last strip slides under the navbar"
+    }
+  ],
+  "45": [
+    {
+      "path": "/",
+      "selector": "header",
+      "label": "Header bar",
+      "how": "Widen the window to 1800px or more to see the bar split"
+    },
+    {
+      "path": "/",
+      "selector": "#watch",
+      "label": "Content column",
+      "how": "Check the text and rail arrows line up with the logo and Install"
+    }
+  ],
+  "46": [
+    {
+      "path": "/manual/faq/",
+      "selector": "nav[aria-label=\"Manual chapters\"]",
+      "label": "Manual chapter list",
+      "how": "With the pointer on the list, click another chapter; watch the scrollbar"
+    }
+  ],
+  "47": [
+    {
+      "path": "/manual/hotkeys/",
+      "selector": "main",
+      "label": "Manual layout",
+      "how": "Open 1280px or wider to see On this page on the right"
+    },
+    {
+      "path": "/manual/hotkeys/",
+      "selector": "nav[aria-label=\"Manual chapters\"]",
+      "label": "Manual chapter list",
+      "how": ""
+    }
+  ],
+  "48": [
+    {
+      "path": "/manual/dotfiles/",
+      "selector": "nav[aria-label=\"Manual chapters\"]",
+      "label": "Manual chapter list",
+      "how": "Hard reload; the list should open on Dotfiles without a jump"
+    }
+  ],
+  "49": [
+    {
+      "path": "/",
+      "selector": "header a[href=\"/\"]",
+      "label": "Header logo",
+      "how": "Only on a national language edition (e.g. Turkish): the flag on the mark"
+    },
+    {
+      "path": "/",
+      "selector": "#home",
+      "label": "Hero click stamp",
+      "how": "On a national edition, click the hero; the stamp wears the flag"
+    }
+  ],
+  "50": [
+    {
+      "path": "/",
+      "selector": "[data-astro-transition-persist=\"music-control\"] > div",
+      "label": "Music card",
+      "how": "Hard reload a wide window and watch the hero's bottom left"
+    }
+  ],
+  "51": [
+    {
+      "path": "/",
+      "selector": "#figures",
+      "label": "Home figures",
+      "how": "Reload with the figures in view; they shouldn't drop to zero"
+    }
+  ],
+  "52": [
+    {
+      "path": "/",
+      "selector": "#install",
+      "label": "Install cards",
+      "how": "Load on an ARM machine; its ISO card should be first from the start"
+    }
+  ],
+  "53": [
+    {
+      "path": "/",
+      "selector": "h1",
+      "label": "Hero headline",
+      "how": "Only on Turkish or Polish editions: cold-load and watch ğ ş İ / ę ą"
+    }
+  ],
+  "54": [
+    {
+      "path": "/",
+      "selector": "#themes figure",
+      "label": "Theme showcase",
+      "how": "Pick a theme, then hard reload and watch the screenshot"
+    }
+  ],
+  "55": [
+    {
+      "path": "/workstations/",
+      "selector": "main",
+      "label": "Workstation photos",
+      "how": "Reload from cache; photos should paint with the text"
+    },
+    {
+      "path": "/themes/",
+      "selector": "main",
+      "label": "Theme screenshots",
+      "how": "Reload from cache; photos should paint with the text"
+    },
+    {
+      "path": "/teams/",
+      "selector": "main",
+      "label": "Team photos",
+      "how": "Reload from cache; photos should paint with the text"
+    }
+  ],
+  "56": [
+    {
+      "path": "/",
+      "selector": "#news",
+      "label": "Header far down",
+      "how": "Reload with the page scrolled here and watch the header"
+    }
+  ],
+  "57": [
+    {
+      "path": "/",
+      "selector": "button[aria-label^=\"Language\"]",
+      "label": "Language menu",
+      "how": "Open the language menu"
+    }
+  ],
+  "58": [
+    {
+      "path": "/",
+      "selector": "#news",
+      "label": "Mid-page reload",
+      "how": "Reload here; the page should open in place, no glide from the top"
+    },
+    {
+      "path": "/manual/hotkeys/",
+      "selector": "main",
+      "label": "Long manual page",
+      "how": "Scroll halfway down, then reload"
+    }
+  ],
+  "59": [
+    {
+      "path": "/",
+      "selector": "footer nav[aria-label=\"Language\"]",
+      "label": "Footer language names",
+      "how": "Names look as before; DevTools Network shows small font files"
+    },
+    {
+      "path": "/",
+      "selector": "button[aria-label^=\"Language\"]",
+      "label": "Language menu",
+      "how": "Open the language menu"
+    }
+  ],
+  "60": [
+    {
+      "path": "/themes/",
+      "selector": "a[href$=\"omarchy-crimson-gold-theme\"]",
+      "label": "After Crimson Gold",
+      "how": "Cryogenic Orchard and Cyber Ember should follow Crimson Gold"
+    }
+  ],
+  "61": [
+    {
+      "path": "/manual/hotkeys/",
+      "selector": "footer:not(#main footer)",
+      "label": "Manual footer",
+      "how": "On a window 1600px or wider, scroll to the end of a long chapter"
+    }
+  ],
+  "62": [
+    {
+      "path": "/manual/",
+      "selector": "header a[href=\"/\"]",
+      "label": "Header logo",
+      "how": "Rest the pointer on the logo; passing over it quickly does nothing"
+    }
+  ],
+  "63": [
+    {
+      "path": "/manual/hotkeys/",
+      "selector": "main h1",
+      "label": "Chapter bar",
+      "how": "Open in a phone-width window, then scroll and tap the bar under the navbar"
+    },
+    {
+      "path": "/manual/hotkeys/",
+      "selector": "[data-manual-chapter-bar]",
+      "label": "Chapter bar tucks away",
+      "how": "At phone width, scroll down a chapter: the bar slides under the navbar; scroll up and it comes back"
+    }
+  ],
+  "64": [
+    {
+      "path": "/",
+      "selector": "#about",
+      "label": "About section",
+      "how": "At a window 768–1023px wide, the quote sits beside the text"
+    },
+    {
+      "path": "/",
+      "selector": "#patrons",
+      "label": "Patrons",
+      "how": "From 864px wide, the patrons are in two columns like the teams above"
+    }
+  ],
+  "65": [
+    {
+      "path": "/",
+      "selector": "#meetups",
+      "label": "Meetups",
+      "how": "With every meetup on screen there are no arrows or scrollbar; narrow the window and they come back"
+    }
+  ],
+  "66": [
+    {
+      "path": "/",
+      "selector": "header",
+      "label": "Theme picker",
+      "how": "Press T, then type part of a theme's name; Escape clears, then closes"
+    }
+  ],
+  "67": [
+    {
+      "path": "/",
+      "selector": "#themes",
+      "label": "Theme row",
+      "how": "Starship and Jade Horse are in the list, Osaka Jade is gone, and it says Rose Pine"
+    }
+  ],
+  "68": [
+    {
+      "path": "/",
+      "selector": "#themes",
+      "label": "Theme list",
+      "how": "Each theme name has four of its own pixels in front of it"
+    }
+  ],
+  "69": [
+    {
+      "path": "/news/",
+      "selector": "header",
+      "label": "Navbar tooltips",
+      "how": "Hover one icon until its tooltip shows, then move along the row: no replayed fade"
+    },
+    {
+      "path": "/",
+      "selector": "#teams",
+      "label": "Team names",
+      "how": "Hover a face, then the next: the name swaps in place"
+    }
+  ],
+  "70": [
+    {
+      "path": "/",
+      "selector": "#home",
+      "label": "News link",
+      "how": "Move the pointer near the news link at the top of the hero: the cells behind it are blurred"
+    }
+  ],
+  "71": [
+    {
+      "path": "/",
+      "selector": "#home",
+      "label": "Hero stamp",
+      "how": "Click the hero field: the square logo stamp wears the logo's bands, top to bottom"
+    }
+  ],
+  "72": [
+    {
+      "path": "/",
+      "selector": "#themes",
+      "label": "T key",
+      "how": "Click the T in \"Or press T to flip through them\": the theme picker opens"
+    }
+  ],
+  "73": [
+    {
+      "path": "/",
+      "selector": "#home",
+      "label": "Music card",
+      "how": "Bottom-left: the progress line starts at the cover's edge, the meter sits evenly, the ring pulses three times"
+    }
+  ],
+  "74": [
+    {
+      "path": "/",
+      "selector": "#home",
+      "label": "Wordmark animations",
+      "how": "Reload the home page, or click the wordmark: while each effect runs, the letters wear the logo's real bands"
+    }
+  ],
+  "75": [
+    {
+      "path": "/",
+      "selector": "header",
+      "label": "Phone navbar",
+      "how": "At phone width, look at the bar over the hero: theme, language and menu all show, evenly spaced, with the menu ending on the content edge"
+    }
+  ],
+  "76": [
+    {
+      "path": "/",
+      "selector": "header",
+      "label": "Logo crossfade",
+      "how": "Phone width only: scroll slowly past the hero and back. The square logo blurs into the wordmark instead of a plain fade; it's over in about 100 ms"
+    }
+  ],
+  "77": [
+    {
+      "path": "/",
+      "selector": "header",
+      "label": "Navbar blend",
+      "how": "On desktop over the hero, click under the navbar so a stamp blooms behind the labels: they brighten instead of going dark"
+    }
+  ],
+  "78": [
+    {
+      "path": "/",
+      "selector": "body",
+      "label": "Theme picker",
+      "how": "Press T: the picker fades and grows in like search; Esc fades it out"
+    }
+  ],
+  "79": [
+    {
+      "path": "/themes/",
+      "selector": "main",
+      "label": "Themes",
+      "how": "Search, pick a collection on the left, refine on the right, then open a theme"
+    },
+    {
+      "path": "/themes/publish/",
+      "selector": "main",
+      "label": "Publish a theme",
+      "how": ""
+    }
+  ],
+  "80": [
+    {
+      "path": "/plugins/",
+      "selector": "main",
+      "label": "Plugins",
+      "how": "Search, pick a category on the left, refine on the right, then open a plugin"
+    },
+    {
+      "path": "/plugins/publish/",
+      "selector": "main",
+      "label": "Publish a plugin",
+      "how": ""
+    }
+  ],
+  "81": [
+    {
+      "path": "/manual/hotkeys/",
+      "selector": "header",
+      "label": "Navbar",
+      "how": "In any manual chapter or news post, the section's link has a green line under it"
+    }
+  ],
+  "82": [
+    {
+      "path": "/news/",
+      "selector": "main",
+      "label": "News",
+      "how": "The list and posts line up with a manual chapter's text column"
+    }
+  ],
+  "83": [
+    {
+      "path": "/manual/hotkeys/",
+      "selector": "main header",
+      "label": "Manual heading",
+      "how": "Click the OMARCHY wordmark or MANUAL at the top: it goes to /manual/"
+    }
+  ],
+  "85": [
+    {
+      "path": "/",
+      "selector": "#gaming",
+      "label": "Gaming rail",
+      "how": "Press the left arrow on Steam: the last games wait on the left, and it never blinks"
+    },
+    {
+      "path": "/",
+      "selector": "#watch",
+      "label": "Videos",
+      "how": "Go back from the first video, or past the last"
+    }
+  ],
+  "86": [
+    {
+      "path": "/",
+      "selector": "#plugins",
+      "label": "Plugins",
+      "how": "Point at the growth chart's columns, then look over the contest podium"
+    }
+  ],
+  "87": [
+    {
+      "path": "/",
+      "selector": "header",
+      "label": "Theme picker",
+      "how": "Press T, then move the pointer left and right along the strip; click to apply"
+    }
+  ],
+  "88": [
+    {
+      "path": "/",
+      "selector": "header",
+      "label": "Icons",
+      "how": "Look over the navbar, the arrows and chevrons, and the agents' Antigravity logo"
+    }
+  ],
+  "89": [
+    {
+      "path": "/",
+      "selector": ".team-clusters-wrap",
+      "label": "Patrons",
+      "how": "On a phone, check the founding patrons' last face; on desktop, point at the last face in each group"
+    }
+  ],
+  "90": [
+    {
+      "path": "/",
+      "selector": "header",
+      "label": "Phone menu",
+      "how": "On a phone, open the menu and look at its last row"
+    }
+  ],
+  "91": [
+    {
+      "path": "/",
+      "selector": "#foundation",
+      "label": "Foundation",
+      "how": "Below the patrons: the staff, sponsorships and artists in residence"
+    }
+  ],
+  "92": [
+    {
+      "path": "/",
+      "selector": "[data-hero-cta]",
+      "label": "Hero buttons",
+      "how": "Get Omarchy and See it in action: the labels sit a pixel lower"
+    }
+  ],
+  "93": [
+    {
+      "path": "/makers/tahayvr/",
+      "selector": "main",
+      "label": "Maker page",
+      "how": "Also reached from the by-line on any theme or plugin page"
+    }
+  ],
+  "94": [
+    {
+      "path": "/news/",
+      "selector": "header",
+      "label": "Any link",
+      "how": "Move between pages and watch the tab title"
+    }
+  ],
+  "95": [
+    {
+      "path": "/",
+      "selector": "#teams",
+      "label": "Teams and patrons",
+      "how": "Hover the faces, move between them, and move off"
+    }
+  ],
+  "96": [
+    {
+      "path": "/",
+      "selector": "#behind-omarchy",
+      "label": "Behind Omarchy",
+      "how": "Who builds it, who pays for it, and what the foundation funds"
+    }
+  ],
+  "266": [
+    {
+      "path": "/news/",
+      "selector": "footer",
+      "label": "Footer wordmark",
+      "how": "The footer's OMARCHY wordmark has the hero's gradient bands"
+    },
+    {
+      "path": "/news/",
+      "selector": "header",
+      "label": "Phone header wordmark",
+      "how": "On a phone, scroll past the top: the header's wordmark has the bands too"
+    }
+  ],
+  "654": [
+    {
+      "path": "/teams/",
+      "selector": "#design",
+      "label": "Design team",
+      "how": "HANCORE is first in Omarchy Design"
+    }
+  ]
+}

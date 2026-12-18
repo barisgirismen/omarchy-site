@@ -1,0 +1,46 @@
+{
+  "categories": [
+    {
+      "id": "design",
+      "label": "Design"
+    },
+    {
+      "id": "bug",
+      "label": "Bug"
+    },
+    {
+      "id": "perf",
+      "label": "Perf"
+    },
+    {
+      "id": "feature",
+      "label": "Feature"
+    },
+    {
+      "id": "a11y",
+      "label": "Accessibility"
+    },
+    {
+      "id": "content",
+      "label": "Content"
+    },
+    {
+      "id": "tests",
+      "label": "Tests"
+    }
+  ],
+  "verdicts": [
+    {
+      "id": "approved",
+      "label": "Approved"
+    },
+    {
+      "id": "needs-work",
+      "label": "Needs work"
+    },
+    {
+      "id": "declined",
+      "label": "Declined"
+    }
+  ]
+}

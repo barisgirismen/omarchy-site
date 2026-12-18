@@ -1,0 +1,312 @@
+{
+  "24": {
+    "area": "Navbar",
+    "text": "Labels don't blink when it leaves the hero"
+  },
+  "25": {
+    "area": "Navbar",
+    "text": "Search gets its own button; the logo goes home"
+  },
+  "27": {
+    "area": "Navbar",
+    "text": "Section underline stays on Install"
+  },
+  "28": {
+    "area": "Home",
+    "text": "Keyboard focus stays on the page"
+  },
+  "29": {
+    "area": "Hero",
+    "text": "Headline rises in, no flash first",
+    "see": "reload"
+  },
+  "30": {
+    "area": "Home",
+    "text": "Phones load one video player, when near",
+    "see": "hidden"
+  },
+  "31": {
+    "area": "Themes",
+    "text": "Readable text in every theme"
+  },
+  "32": {
+    "area": "Tests",
+    "text": "Check that no content page goes missing",
+    "see": "hidden"
+  },
+  "33": {
+    "area": "Gaming",
+    "text": "Seven games in a swipeable rail"
+  },
+  "34": {
+    "area": "Install",
+    "text": "Each card gets its own machine icon"
+  },
+  "35": {
+    "area": "Navbar",
+    "text": "Icons don't blink when the pointer leaves"
+  },
+  "36": {
+    "area": "Meetups",
+    "text": "Search meetups by name or place"
+  },
+  "37": {
+    "area": "Logos",
+    "text": "Show with the page, no pop-in",
+    "see": "reload"
+  },
+  "38": {
+    "area": "Navbar",
+    "text": "No flicker on pages without a hero",
+    "see": "reload"
+  },
+  "39": {
+    "area": "Meetups",
+    "text": "Map pins drop in from the start",
+    "see": "reload"
+  },
+  "40": {
+    "area": "Meetups",
+    "text": "Map stays current, upcoming pins on top"
+  },
+  "41": {
+    "area": "Logos",
+    "text": "Official color bands on every logo"
+  },
+  "42": {
+    "area": "Browser tab",
+    "text": "Favicon in the theme's colors"
+  },
+  "43": {
+    "area": "Browser",
+    "text": "Phone browser bar matches the theme"
+  },
+  "44": {
+    "area": "Hero",
+    "text": "Crisp pixel grid, no half pixels"
+  },
+  "45": {
+    "area": "Navbar",
+    "text": "Sits on the pixel grid, splits on wide windows"
+  },
+  "46": {
+    "area": "Manual",
+    "text": "Chapter list scrollbar stays put"
+  },
+  "47": {
+    "area": "Manual",
+    "text": "Centered chapter, sections on the right"
+  },
+  "48": {
+    "area": "Manual",
+    "text": "Chapter list opens at your chapter"
+  },
+  "49": {
+    "area": "Themes",
+    "text": "National themes' flag on the square logo"
+  },
+  "50": {
+    "area": "Music card",
+    "text": "Shows with the page, no pop-in",
+    "see": "reload"
+  },
+  "51": {
+    "area": "Home",
+    "text": "Numbers don't drop back to zero"
+  },
+  "52": {
+    "area": "Install",
+    "text": "ARM visitors see their ISO first",
+    "see": "reload"
+  },
+  "53": {
+    "area": "Speed",
+    "text": "Each language's fonts load sooner",
+    "see": "hidden"
+  },
+  "54": {
+    "area": "Themes",
+    "text": "Theme screenshot shows instantly",
+    "see": "reload"
+  },
+  "55": {
+    "area": "Speed",
+    "text": "First photos load with the text",
+    "see": "reload"
+  },
+  "56": {
+    "area": "Navbar",
+    "text": "Right state from the start, no flicker",
+    "see": "reload"
+  },
+  "57": {
+    "area": "Language menu",
+    "text": "Hangs from the navbar, steady while scrolling"
+  },
+  "58": {
+    "area": "Any page",
+    "text": "Reload keeps your scroll position",
+    "see": "reload"
+  },
+  "59": {
+    "area": "Speed",
+    "text": "25–35 KB smaller font downloads",
+    "see": "hidden"
+  },
+  "60": {
+    "area": "Themes",
+    "text": "Two missing themes are back"
+  },
+  "61": {
+    "area": "Manual",
+    "text": "Side columns stay, footer between them"
+  },
+  "62": {
+    "area": "Logos",
+    "text": "Hover animation only when the pointer rests"
+  },
+  "63": {
+    "area": "Phone manual",
+    "text": "Chapter bar hides as you scroll down"
+  },
+  "64": {
+    "area": "Home",
+    "text": "Better layout on mid-size windows"
+  },
+  "65": {
+    "area": "Meetups",
+    "text": "No arrows or scrollbar when all meetups fit"
+  },
+  "66": {
+    "area": "Theme picker",
+    "text": "Type to filter themes"
+  },
+  "67": {
+    "area": "Themes",
+    "text": "Stock themes match Omarchy 4.6"
+  },
+  "68": {
+    "area": "Themes",
+    "text": "Color swatches beside each theme's name"
+  },
+  "69": {
+    "area": "Tooltips",
+    "text": "Glide between neighbors"
+  },
+  "70": {
+    "area": "Hero",
+    "text": "News link gets a blurred backing"
+  },
+  "71": {
+    "area": "Hero",
+    "text": "Logo stamps in the square logo's colors"
+  },
+  "72": {
+    "area": "Themes",
+    "text": "Click the T to open the theme picker"
+  },
+  "73": {
+    "area": "Music card",
+    "text": "Tidier labels, meter, progress line and ring"
+  },
+  "74": {
+    "area": "Hero",
+    "text": "Wordmark animates in its color bands"
+  },
+  "75": {
+    "area": "Phone navbar",
+    "text": "Buttons show over the hero, evenly spaced"
+  },
+  "76": {
+    "area": "Phone navbar",
+    "text": "Logo crossfades into the wordmark"
+  },
+  "77": {
+    "area": "Navbar",
+    "text": "Brighter labels and hero text over the field on dark themes"
+  },
+  "78": {
+    "area": "Theme picker",
+    "text": "Opens and closes smoothly"
+  },
+  "79": {
+    "area": "Themes",
+    "text": "Full theme directory, in the manual's layout"
+  },
+  "80": {
+    "area": "Plugins",
+    "text": "Plugin directory inside the site"
+  },
+  "81": {
+    "area": "Navbar",
+    "text": "Marks the section you're in"
+  },
+  "82": {
+    "area": "News",
+    "text": "As wide as the manual"
+  },
+  "83": {
+    "area": "Any page",
+    "text": "Section heading links to its page"
+  },
+  "84": {
+    "area": "Sidebars",
+    "text": "Current item doesn't flip colors as a page loads"
+  },
+  "85": {
+    "area": "Home",
+    "text": "Gaming and video rails loop; a click brings a game in"
+  },
+  "86": {
+    "area": "Home",
+    "text": "Plugins show the community's size and its contests"
+  },
+  "87": {
+    "area": "Theme picker",
+    "text": "Omarchy's strip; the pointer scrubs through themes"
+  },
+  "88": {
+    "area": "Icons",
+    "text": "Icons that drifted, back on the Central Icon System"
+  },
+  "89": {
+    "area": "Home",
+    "text": "Patron faces never cut off at a row's end"
+  },
+  "90": {
+    "area": "Phone menu",
+    "text": "Install on its own row; RSS, GitHub and X under it"
+  },
+  "91": {
+    "area": "Home",
+    "text": "Where the foundation's money goes: staff, sponsorships, AIRs"
+  },
+  "92": {
+    "area": "Home",
+    "text": "Hero button labels a pixel lower"
+  },
+  "93": {
+    "area": "Makers",
+    "text": "A page per maker: their themes and plugins"
+  },
+  "94": {
+    "area": "Any page",
+    "text": "Tab title changes once when moving between pages"
+  },
+  "95": {
+    "area": "Home",
+    "text": "Face hovers: one trigger, a clear leave, and an exit animation"
+  },
+  "96": {
+    "area": "Home",
+    "text": "Teams, patrons and the foundation as one section"
+  },
+  "266": {
+    "area": "Logos",
+    "text": "Header and footer wordmarks get the gradient"
+  },
+  "654": {
+    "area": "Team",
+    "text": "Adds HANCORE to the Design team"
+  }
+}

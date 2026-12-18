@@ -1,0 +1,267 @@
+---
+import '../styles.css'
+import 'virtual:national-theme.css'
+import 'virtual:lang-name-fonts.css'
+import '../i18n/international.css'
+import { language, locale, locales, hasTranslation, t } from '../i18n/site'
+import { ClientRouter } from 'astro:transitions'
+import { SiteHeader } from '@/components/SiteHeader'
+import { SiteFooter } from '@/components/SiteFooter'
+import { BRAND_MASKS } from '@/astro/brand-masks'
+import { maskCss, maskDefs } from '@/lib/page-masks'
+import { ThemePicker } from '@/components/ThemePicker'
+import { SearchPalette } from '@/components/SearchPalette'
+import { PixelSnap } from '@/components/PixelSnap'
+import { MusicControl } from '@/components/MusicControl'
+<<<<<<<
+import { DEFAULT_THEME, themeInitScript } from '@/lib/theme'
+import { themeColor, themeFaviconHref } from '@/astro/theme-head'
+=======
+import { themeInitScript } from '@/lib/theme'
+>>>>>>>
+import { directoryViewScript } from '@/lib/directory-view'
+import { etchInitScript } from '@/lib/etch'
+import { heroIntroInitScript } from '@/lib/hero-intro'
+import { NAV_GRID_STYLE, PIXEL_DPR_STYLE, pixelDprScript } from '@/lib/pixel-grid'
+import { isoArchInitScript } from '@/lib/iso-arch'
+import { socialImage, SITE_DESCRIPTION, SITE_URL } from '@/lib/seo'
+import { navScrollInitScript } from '@/lib/nav-scroll'
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
+import geistLatinExt from '@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2?url'
+import geistCyrillic from '@fontsource-variable/geist/files/geist-cyrillic-wght-normal.woff2?url'
+import geistCyrillicExt from '@fontsource-variable/geist/files/geist-cyrillic-ext-wght-normal.woff2?url'
+import geistVietnamese from '@fontsource-variable/geist/files/geist-vietnamese-wght-normal.woff2?url'
+import monoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url'
+import monoLatinExt from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2?url'
+import monoCyrillic from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-wght-normal.woff2?url'
+import monoCyrillicExt from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-ext-wght-normal.woff2?url'
+import monoGreek from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-greek-wght-normal.woff2?url'
+import monoVietnamese from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-vietnamese-wght-normal.woff2?url'
+
+export interface Props {
+  title?: string
+  description?: string
+  path?: string
+  type?: 'website' | 'article'
+  robots?: string
+  published?: string
+  /** The page opens on a full-height hero the header sits over (home, 404). */
+  hero?: boolean
+}
+
+const {
+  title = 'Omarchy - Beautiful, fun & agentic Linux by DHH',
+  description = SITE_DESCRIPTION,
+  path = '/',
+  type = 'website',
+  robots,
+  published,
+  hero = false,
+} = Astro.props
+const url = `${SITE_URL}${path}`
+const chromeGround = hero ? 'field-bg' : 'bg'
+const ogImage = socialImage(path)
+
+// The font subsets this edition's own text is set in, preloaded ahead of the
+// stylesheet's discovery of them, so a heading never paints a letter in the
+// system face and then swaps it. The config reads them off the stylesheet's
+// ranges for the letters of the edition's catalogue: Latin alone for English
+// and French, Latin Extended besides for Turkish ğ or Polish ę, Cyrillic for
+// Russian, the Vietnamese file for Vietnamese and for the Romanian ă and
+// Croatian đ it also claims. Geist has no Greek, so a Greek edition's sans
+// falls to the system while its mono still comes from the brand face. Scripts
+// the faces do not carry preload Latin alone.
+//
+// Every upright brand file the stylesheet declares, by name. (Imported one by
+// one: a glob of them here reorders the page's stylesheets in the build.)
+declare const __FONT_FILES__: string[]
+const fontUrl: Record<string, string> = {
+  'geist-latin-wght-normal.woff2': geistLatin,
+  'geist-latin-ext-wght-normal.woff2': geistLatinExt,
+  'geist-cyrillic-wght-normal.woff2': geistCyrillic,
+  'geist-cyrillic-ext-wght-normal.woff2': geistCyrillicExt,
+  'geist-vietnamese-wght-normal.woff2': geistVietnamese,
+  'jetbrains-mono-latin-wght-normal.woff2': monoLatin,
+  'jetbrains-mono-latin-ext-wght-normal.woff2': monoLatinExt,
+  'jetbrains-mono-cyrillic-wght-normal.woff2': monoCyrillic,
+  'jetbrains-mono-cyrillic-ext-wght-normal.woff2': monoCyrillicExt,
+  'jetbrains-mono-greek-wght-normal.woff2': monoGreek,
+  'jetbrains-mono-vietnamese-wght-normal.woff2': monoVietnamese,
+}
+const fontPreloads = __FONT_FILES__.map((file) => fontUrl[file]).filter(Boolean)
+---
+
+<!doctype html>
+<html lang={language} dir={locale.direction ?? 'ltr'} transition:name="root" transition:animate="none">
+  <head>
+    <ClientRouter fallback="swap" />
+    <script is:inline defer data-domain="omarchy.org" src="https://plausible.io/js/script.js" transition:persist="plausible" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:site_name" content="Omarchy" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={url} />
+    {type === 'article' && published ? <meta property="article:published_time" content={published} /> : null}
+    {robots ? <meta name="robots" content={robots} /> : null}
+    <meta property="og:image" content={ogImage.url} />
+    <meta property="og:image:width" content={ogImage.width} />
+    <meta property="og:image:height" content={ogImage.height} />
+    <meta property="og:image:alt" content={ogImage.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage.url} />
+    <meta name="twitter:image:alt" content={ogImage.alt} />
+    {/* The browser's bar takes the ground at the top of the window: the hero's
+        on a page that opens on one, else the page's. Its default theme's
+        colour here; the head script puts up a returning visitor's. */}
+    <meta name="theme-color" content={themeColor(DEFAULT_THEME, chromeGround)} data-ground={chromeGround} />
+    <link rel="icon" href="/assets/images/favicon.png" type="image/png" sizes="300x300" />
+    <link rel="icon" href={themeFaviconHref(DEFAULT_THEME)} type="image/svg+xml" data-theme-icon transition:persist="theme-icon" />
+    <link rel="canonical" href={url} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`Omarchy – ${t('News')}`}
+      href={`${SITE_URL}/news/rss.xml`}
+    />
+    {Object.entries(locales).filter(([code]) => hasTranslation(code, path)).map(([code, entry]) => (
+      <link rel="alternate" hreflang={code} href={`${entry.domain}${path}`} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={`${locales.en.domain}${path}`} />
+    <meta property="og:locale" content={locale.ogLocale} />
+    <style is:inline set:html={maskCss(BRAND_MASKS)} />
+    {fontPreloads.map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />
+    ))}
+    <style is:inline data-astro-transition-persist={PIXEL_DPR_STYLE}></style>
+    <style is:inline data-astro-transition-persist={NAV_GRID_STYLE}></style>
+    <script is:inline set:html={pixelDprScript} />
+    <script is:inline data-astro-rerun set:html={themeInitScript} />
+    <script is:inline data-astro-rerun set:html={etchInitScript} />
+<<<<<<<
+=======
+    <script is:inline data-astro-rerun set:html={heroIntroInitScript} />
+    <script is:inline set:html={isoArchInitScript} />
+    {/* A reload (or back or forward from another site) puts the reader back
+        where they were, but the browser paints the top of the page before it
+        has read far enough to scroll there. So when there's a place to go
+        back to, the page stays unpainted until the script at the end of the
+        body has scrolled to it; the browser keeps showing the old page
+        meanwhile. It shows anyway once the document is read, or after 1.5 s. */}
+    <script is:inline>
+      ;(() => {
+        const state = history.state
+        if (!state || !(state.scrollY > 0)) return
+        const root = document.documentElement
+        const show = () => root.style.removeProperty('visibility')
+        root.style.visibility = 'hidden'
+        window.__showPlaced = show
+        document.addEventListener('DOMContentLoaded', show)
+        setTimeout(show, 1500)
+      })()
+    </script>
+>>>>>>>
+    <script is:inline data-astro-rerun set:html={directoryViewScript} />
+  </head>
+  <body>
+    <Fragment set:html={maskDefs(BRAND_MASKS)} />
+    <a
+      href="#main"
+      class="bg-bg text-text focus-visible:outline-ring absolute left-4 z-(--z-modal) -translate-y-[120%] px-3 py-2 text-sm font-medium underline outline-offset-2 focus:translate-y-4 focus-visible:outline-2"
+    >
+      {t('Skip to content')}
+    </a>
+    <div class="flex min-h-dvh flex-col">
+      <SiteHeader client:load path={Astro.url.pathname} hero={hero} transition:persist="site-header" />
+      {/* The card is fixed over the hero, so it goes in early: at the end of
+          the body the parser reaches it only after the hero has painted. */}
+      <MusicControl client:load path={Astro.url.pathname} transition:persist="music-control" />
+      <div id="main" class="relative z-10 min-h-dvh flex-1 bg-bg"><slot /></div>
+      <script is:inline set:html={navScrollInitScript} />
+      <SiteFooter path={Astro.url.pathname} client:visible={{ rootMargin: "300px" }} />
+    </div>
+    <ThemePicker client:load />
+    <SearchPalette client:load />
+    <PixelSnap client:load />
+    {/* Puts the reader back where they were on that first load, then lets
+        the page paint (see the head). Astro's router does it too, but from
+        a module script that runs after the first paint. Within the site the
+        router places the page itself. */}
+    <script is:inline>
+      ;(() => {
+        if (window.__placedOnLoad) return
+        window.__placedOnLoad = true
+        const state = history.state
+        if (state && typeof state.scrollY === 'number')
+          scrollTo({ left: state.scrollX, top: state.scrollY, behavior: 'instant' })
+        window.__showPlaced?.()
+      })()
+    </script>
+    <script>
+      import type { TransitionBeforeSwapEvent } from 'astro:transitions/client'
+      import { readTheme } from '@/lib/theme'
+      import { watchOutbound } from '@/lib/outbound'
+      import { watchBrandDownloads } from '@/lib/brand-downloads'
+      import { watchManualTocScroll } from '@/lib/manual-toc-scroll'
+<<<<<<<
+      import { fitCell, fitHeroToGrid, fitPitch, gridRule } from '@/lib/pixel-grid'
+      import { markDirectoryViews } from '@/lib/directory-view'
+=======
+      import { markDirectoryViews } from '@/lib/directory-view'
+      import { watchCleanRoutes } from '@/lib/clean-routes'
+>>>>>>>
+
+      watchBrandDownloads()
+      watchManualTocScroll()
+      watchOutbound()
+<<<<<<<
+      // Astro's router puts the reader back where they were on a reload, back
+      // or forward with a plain scrollTo, which the page's smooth
+      // scroll-behavior would turn into a glide down from the top. So smooth
+      // scrolling is off from just before a page comes in until it's in
+      // place (the swap also drops the attribute with the old root's), and
+      // back on for the links and keys used on it.
+      const root = document.documentElement
+      document.addEventListener('astro:before-swap', () => {
+        root.removeAttribute('data-smooth-scroll')
+      })
+      document.addEventListener('astro:page-load', () => {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => root.setAttribute('data-smooth-scroll', '')),
+        )
+      })
+=======
+      watchCleanRoutes()
+>>>>>>>
+      // Navigation should paint live text, not briefly rasterize it through
+      // the snapshot animation used for palette changes.
+      document.addEventListener('astro:before-swap', (event) => {
+        (event as TransitionBeforeSwapEvent).viewTransition.skipTransition()
+      })
+      // Restore the selected palette before the incoming page is painted.
+      document.addEventListener('astro:after-swap', () => {
+        document.documentElement.dataset.theme = readTheme()
+        markDirectoryViews()
+<<<<<<<
+=======
+      })
+      // Put an incoming hero on the grid in the swap itself. Its inline fit
+      // script does this on a full load, but after a client navigation Astro
+      // only runs inline scripts once the new page is already on screen, so
+      // the page painted off the grid first and then jumped a few px onto it.
+      document.addEventListener('astro:after-swap', () => {
+        for (const column of document.querySelectorAll<HTMLElement>(
+          '[data-pixel-column]',
+        )) {
+          if (column.parentElement) fitHeroToGrid(column.parentElement, fitCell, fitPitch, gridRule)
+        }
+>>>>>>>
+      })
+    </script>
+  </body>
+</html>
