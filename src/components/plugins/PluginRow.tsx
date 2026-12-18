@@ -103,7 +103,7 @@ export function InstallMark() {
   )
 }
 
-// The counts' marks, from Central Icons' square set (filled, radius 0):
+// The counts' marks, from the Central Icon System's square set (filled, radius 0):
 // IconEyeOpen and IconHeart; copies use the shared CopyIcon.
 function EyeIcon(props: SVGProps<SVGSVGElement>) {
   return (
