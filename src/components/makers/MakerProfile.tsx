@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { SectionTitle, ThemeGrid, textLink } from '@/astro/pages/ThemePage'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
-import { avatarUrl, githubUrl, makerKey } from '@/lib/makers'
+import { avatarUrl, githubUrl, makerKey, makerLoginAt } from '@/lib/makers'
 import type { Maker } from '@/lib/makers'
 import { shardOf } from '@/lib/plugin-catalogue'
 
@@ -140,20 +140,22 @@ export function MakerProfile({ maker }: { maker: Maker }) {
   )
 }
 
-/** /makers/view/?login=…: the maker's page, once their shard loads. */
+/** /makers/<login>/: the maker's page, once their shard loads. */
 export function MakerView() {
   const [state, setState] = useState<
     | { kind: 'loading' }
     | { kind: 'missing' }
     | { kind: 'failed' }
     | { kind: 'ready'; maker: Maker }
+    | { kind: 'elsewhere' }
   >({ kind: 'loading' })
 
   useEffect(() => {
     let live = true
-    const login = new URLSearchParams(location.search).get('login') ?? ''
+    const login = makerLoginAt(location.pathname)
+    // Any other address the not-found page is shown at: nothing to draw.
     if (!login) {
-      setState({ kind: 'missing' })
+      setState({ kind: 'elsewhere' })
       return
     }
     loadMaker(login).then(
@@ -171,6 +173,7 @@ export function MakerView() {
   }, [])
 
   if (state.kind === 'ready') return <MakerProfile maker={state.maker} />
+  if (state.kind === 'elsewhere') return null
 
   return (
     <>

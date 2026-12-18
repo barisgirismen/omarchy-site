@@ -12,7 +12,7 @@ export function getStaticPaths() {
 }
 
 /** The makers whose lowercased logins hash to this shard, with their
- *  themes and plugins, for the maker pages (/makers/view/?login=…). */
+ *  themes and plugins, for the maker pages (/makers/<login>/). */
 export const GET: APIRoute<{ makers: Record<string, Maker> }> = ({ props }) =>
   new Response(JSON.stringify(props.makers), {
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
