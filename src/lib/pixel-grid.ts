@@ -431,10 +431,13 @@ export function fitNavToGrid() {
       css += `.nav-row .nav-install.nav-install{margin-left:${(at(from) - at(from - 1)) / dpr}px}`
       from -= 1
     }
+    // Counted among the icons alone, not among every child of their row:
+    // an open popup's focus guards are spans that come and go beside its
+    // button, and counted in, they moved each width onto another icon
+    // once the popup closed, if the bar was fitted while it was open (the
+    // language menu loads fonts for its names, which fits it again).
     for (let i = icons.length - 1; i >= 0; i--) {
-      const nth =
-        [...(icons[i].parentElement?.children ?? [])].indexOf(icons[i]) + 1
-      css += `.nav-row .nav-icons.nav-icons>:nth-child(${nth}){width:${(at(from) - at(from - 3)) / dpr}px}`
+      css += `.nav-row .nav-icons.nav-icons>:nth-child(${i + 1} of :is(a,button)){width:${(at(from) - at(from - 3)) / dpr}px}`
       from -= 3
     }
     return { css, start: from }
