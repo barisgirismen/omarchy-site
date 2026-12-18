@@ -267,18 +267,15 @@ export const NAV_GRID_STYLE = 'nav-grid'
  *   and border, rounded up to whole cells, and centred on its letters (a
  *   font leaves a little more blank space before some letters than after
  *   others). A longer translation still fits.
- * - The page's content column follows the bar, so the page lines up with
- *   what you see in it: its left edge is the logo's left edge and its
- *   right edge is Install's.
- * - On a window wide enough that the logo and links fit in the space left
- *   of the content, and the icons and Install in the space right of it,
- *   the two groups move out to the window's edges instead. Both or
- *   neither, so the bar never sits half in and half out. Split, it sets
- *   --nav-split-left, --nav-split-right and --nav-split-columns, so
- *   layouts that run to the window's edges can line up with it too.
- * - Pages with side columns (the manual, the directories) keep the groups
- *   at the window's edges at any desktop width, as one bar until the
- *   columns under them are wide enough to split it over them.
+ * - The two groups sit at the window's edges on every page, on grid
+ *   lines, so the bar stays put from page to page. The page's content
+ *   column keeps its centred place on the same grid (--page-left and
+ *   --page-right), and pages with side columns (the manual, the
+ *   directories) put those under the groups (--nav-split-left,
+ *   --nav-split-right, --nav-split-columns).
+ * - The bar is one bar from edge to edge, and splits into a panel behind
+ *   each group only where the space beside the page's content fits the
+ *   panel: both or neither, so it never sits half in and half out.
  *
  * Works from the header's own width, so it holds on every page, with or
  * without a hero behind it. Runs before first paint from navFitScript and
@@ -575,7 +572,11 @@ export function fitNavToGrid() {
     'data-nav-split',
     wide && window.matchMedia('(width >= 64rem)').matches,
   )
-  const atEdges = wide || sides
+  // The groups sit at the window's edges on every page, split or not, so
+  // the bar stays put from page to page; the page's own content keeps its
+  // column (the rule above), and the bar splits over it only where the
+  // space beside it fits the panels.
+  const atEdges = true
   const leftLaid = atEdges ? leftRow(kEdge) : narrowLeft
   const rightLaid = atEdges ? rightRow(kEdgeRight) : narrowRight
   rules += leftLaid.css + rightLaid.css
