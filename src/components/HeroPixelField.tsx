@@ -963,18 +963,13 @@ export function HeroPixelField({
         return amp
       }
 
-      // Over the bar's two groups, moved down the hero by the scroll, the
-      // field goes dark: nothing lights it, the resting cells, the glow,
-      // the sprite, the music and a stamp alike. Just the groups' boxes, so
-      // the field doesn't show through behind a label, and right past them
-      // it lights as anywhere else.
-      const drop = isHero ? window.scrollY * dpr : 0
-      const bar = barBoxes.map((group) => ({
-        l: group.l,
-        r: group.r,
-        t: group.t + drop,
-        b: group.b + drop,
-      }))
+      // Where the bar's two groups sit with the page at the top, the field
+      // stays dark: nothing lights it, the resting cells, the glow, the
+      // sprite, the music and a stamp alike, as it stays clear around the
+      // headline. Just the groups' boxes, so right past them it lights as
+      // anywhere else. They stay put on the hero, so as it scrolls the
+      // cells below rise behind the bar and show through its blur.
+      const bar = barBoxes
 
       // The ground's cells fade into the ground colour as the hero leaves;
       // gone, they aren't drawn at all.
