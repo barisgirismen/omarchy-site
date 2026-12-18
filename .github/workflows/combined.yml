@@ -98,8 +98,14 @@ jobs:
         working-directory: site
         run: |
           npm ci --no-audit --no-fund
+          # Personal, this deploy only: the language menus wear each
+          # edition's national theme here, and every edition's home page is
+          # built under /<code>/ (combined-tools/scripts/editions.mjs). If
+          # the site has moved on and its edits don't apply, it's skipped.
+          if node ../tools/scripts/editions.mjs patch .; then export OMARCHY_EDITIONS=1; fi
           node node_modules/astro/bin/astro.mjs build
           node scripts/assemble-static.mjs
+          if [ -n "$OMARCHY_EDITIONS" ]; then node ../tools/scripts/editions.mjs build . || echo "editions: skipped"; fi
 
       - name: Add the PR panel
         if: steps.compose.outputs.publish == 'true'
