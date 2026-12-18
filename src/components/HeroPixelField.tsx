@@ -268,6 +268,46 @@ const HUSH_REACH = 96
 const CLEAR_CURVE = 3
 /** The whole cells the hero's resting field keeps clear around its word and copy. */
 const HUSH_CELLS = 2
+/** How many cells out from the bar's groups the resting field thins, and
+ *  how much of it is left right beside them: a few cells fade up to the
+ *  bar rather than packing against its edges, which would show that its
+ *  boxes are where the field stops. */
+const BAR_THIN_CELLS = 3
+const BAR_THIN_FLOOR = 0.25
+
+/**
+ * The bar's groups, in the window: the logo and the links from the
+ * window's left edge to a cell past Themes, then the icons and Install
+ * from a cell before the first icon to the window's right edge. The same
+ * boxes as the split bar's panels, and the cells the logo, Themes, the
+ * first icon and Install answer in. `cell` is a cell's width in CSS px.
+ */
+function barGroups(cell: number) {
+  const groups: { left: number; right: number; top: number; bottom: number }[] =
+    []
+  for (const row of document.querySelectorAll<HTMLElement>('header .nav-row')) {
+    const bar = row.getBoundingClientRect()
+    if (bar.width < 1 || bar.height < 1) continue
+    const spans = [Infinity, -Infinity, Infinity, -Infinity]
+    for (const el of row.querySelectorAll<HTMLElement>('a, button')) {
+      const rect = el.getBoundingClientRect()
+      if (rect.width < 1 || rect.height < 1) continue
+      const at = el.closest('.nav-icons, [data-nav-install]') ? 2 : 0
+      spans[at] = Math.min(spans[at], rect.left)
+      spans[at + 1] = Math.max(spans[at + 1], rect.right)
+    }
+    for (const at of [0, 2]) {
+      if (spans[at] > spans[at + 1]) continue
+      groups.push({
+        left: at ? spans[at] - cell : 0,
+        right: at ? window.innerWidth : spans[at + 1] + cell,
+        top: bar.top,
+        bottom: bar.bottom,
+      })
+    }
+  }
+  return groups
+}
 
 type Props = {
   /** Fired once the field has painted, so the SSR wordmark can step aside. */
@@ -741,41 +781,30 @@ export function HeroPixelField({
           for (let rr = r0; rr < r1; rr++)
             hushed.fill(1, rr * cols + c0, rr * cols + Math.max(c0, c1))
         }
-        // The bar's groups, where they sit with the page at the top (taken
-        // from wherever the bar has stuck now, less the scroll): the logo
-        // and the links from the window's left edge to a cell past Themes,
-        // then the icons and Install from a cell before the first icon to
-        // the window's right edge. The same boxes as the split bar's
-        // panels, and the cells the logo, Themes, the first icon and
-        // Install answer in.
-        barBoxes = []
-        for (const row of document.querySelectorAll<HTMLElement>(
-          'header .nav-row',
-        )) {
-          const bar = row.getBoundingClientRect()
-          if (bar.width < 1 || bar.height < 1) continue
-          const spans = [Infinity, -Infinity, Infinity, -Infinity]
-          for (const el of row.querySelectorAll<HTMLElement>('a, button')) {
-            const rect = el.getBoundingClientRect()
-            if (rect.width < 1 || rect.height < 1) continue
-            const at = el.closest('.nav-icons, [data-nav-install]') ? 2 : 0
-            spans[at] = Math.min(spans[at], rect.left)
-            spans[at + 1] = Math.max(spans[at + 1], rect.right)
-          }
-          for (const at of [0, 2]) {
-            if (spans[at] > spans[at + 1]) continue
-            barBoxes.push({
-              l: at ? (spans[at] - box.left) * dpr - wmCW : -box.left * dpr,
-              r: at
-                ? (window.innerWidth - box.left) * dpr
-                : (spans[at + 1] - box.left) * dpr + wmCW,
-              t: (bar.top - box.top - window.scrollY) * dpr,
-              b: (bar.bottom - box.top - window.scrollY) * dpr,
-            })
-          }
-        }
+        // The bar's groups (barGroups), where they sit with the page at the
+        // top: taken from wherever the bar has stuck now, less the scroll.
+        barBoxes = barGroups(wmCW / dpr).map((group) => ({
+          l: (group.left - box.left) * dpr,
+          r: (group.right - box.left) * dpr,
+          t: (group.top - box.top - window.scrollY) * dpr,
+          b: (group.bottom - box.top - window.scrollY) * dpr,
+        }))
       }
 
+      // Beside the bar's groups the resting field thins to a quarter, back
+      // to full BAR_THIN_CELLS cells out.
+      const barReach = BAR_THIN_CELLS * wmCW
+      const barThin = (x: number, y: number) => {
+        let nearest = Infinity
+        for (const q of barBoxes) {
+          const dx = Math.max(q.l - x, 0, x - q.r)
+          const dy = Math.max(q.t - y, 0, y - q.b)
+          nearest = Math.min(nearest, Math.sqrt(dx * dx + dy * dy))
+        }
+        if (nearest >= barReach) return 1
+        const k = nearest / barReach
+        return BAR_THIN_FLOOR + (1 - BAR_THIN_FLOOR) * k * k
+      }
       ramp = new Float32Array(cols * rows)
       // On the hero the field thins out towards the top, under a bar that
       // spans the window. Split, the bar is only its two groups, which
@@ -797,7 +826,7 @@ export function HeroPixelField({
           const rr = Math.sqrt(nx * nx + ny * ny * 0.82)
           const eased = Math.min(1, Math.max(0, (rr - 0.42) / 0.85))
           const shape = isHero ? eased * eased : 1
-          ramp[r * cols + c] = shape * clear * clearOf(x, y)
+          ramp[r * cols + c] = shape * clear * clearOf(x, y) * barThin(x, y)
         }
       }
       return true
@@ -1293,7 +1322,15 @@ export function HeroPixelField({
     const reach = isHero ? HUSH_REACH : clearReachCss
 
     const strengthAt = (clientX: number, clientY: number) => {
-      const dist = nearestTo(quietElements, clientX, clientY)
+      // The bar's groups as a whole, not just their labels, so the glow
+      // stays off the panels and doesn't light up right under them.
+      let dist = nearestTo(quietElements, clientX, clientY)
+      if (isHero)
+        for (const rect of barGroups(wmCW / dpr)) {
+          const dx = Math.max(rect.left - clientX, 0, clientX - rect.right)
+          const dy = Math.max(rect.top - clientY, 0, clientY - rect.bottom)
+          dist = Math.min(dist, Math.sqrt(dx * dx + dy * dy))
+        }
       return dist >= reach ? 1 : (dist / reach) ** CLEAR_CURVE
     }
 
