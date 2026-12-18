@@ -5,6 +5,7 @@ import {
   DetailFacts,
   ExternalLink,
   MetaLine,
+  RepoLink,
   detailLinkClass,
   shortDay,
   tagChipClass,
@@ -54,9 +55,12 @@ export function SectionTitle({
 export function ThemeIntro({
   theme,
   release,
+  repo,
 }: {
   theme: ThemeCard
   release: string
+  /** Where its files are on GitHub. */
+  repo: string
 }) {
   return (
     <header>
@@ -86,6 +90,9 @@ export function ThemeIntro({
           {theme.description}
         </p>
       ) : null}
+      <div>
+        <RepoLink href={repo} />
+      </div>
     </header>
   )
 }
