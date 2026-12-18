@@ -153,10 +153,32 @@ export function addressSlug(name: string) {
     .replace(/^-+|-+$/g, '')
 }
 
+/** What an address under /plugins/<owner>/ already says, so a plugin's
+ *  name leaves it off. A leading plugin- stays: plugin-manager means more
+ *  than manager. */
+const REDUNDANT = [
+  /^omarchy-/,
+  /-(?:for|in|on|by|with)-omarchy$/,
+  /-omarchy$/,
+  /-plugin$/,
+]
+
+/** A plugin's name less its owner's and the words the address repeats. */
+function shortName(slug: string, owner: string) {
+  let name = slug
+  if (name.startsWith(`${owner}-`) && name.length > owner.length + 1)
+    name = name.slice(owner.length + 1)
+  for (const extra of REDUNDANT) {
+    const trimmed = name.replace(extra, '')
+    if (trimmed) name = trimmed
+  }
+  return name
+}
+
 /**
  * Every plugin's address under /plugins/, `<owner>/<name>`, by id: its
- * owner's login and its own name, less the owner's if it starts with it,
- * so /plugins/letsfg/flights/ rather than its id. Two plugins of one owner with the same name are told apart by
+ * owner's login and its own name, less what the address says already
+ * (shortName), so /plugins/letsfg/flights/ rather than its id. Two plugins of one owner with the same name are told apart by
  * the order they were listed in: the later one gets -2, -3 and so on.
  */
 export function pluginPaths(
@@ -177,12 +199,12 @@ export function pluginPaths(
       addressSlug(p.name) ||
       addressSlug(p.id.split('.').at(-1) ?? '') ||
       'plugin'
-    // The address names the owner already: LetsFG Flights by letsfg is
-    // /plugins/letsfg/flights/.
-    const base =
-      slug.startsWith(`${owner}-`) && slug.length > owner.length + 1
-        ? slug.slice(owner.length + 1)
-        : slug
+    // The address says whose plugin it is and that it's Omarchy's, so the
+    // name leaves both off: LetsFG Flights by letsfg is
+    // /plugins/letsfg/flights/, Proton Drive for Omarchy is proton-drive.
+    // If that name is taken already, the full one is kept.
+    const short = shortName(slug, owner)
+    const base = taken.has(`${owner}/${short}`) ? slug : short
     let name = base
     for (let n = 2; taken.has(`${owner}/${name}`); n++) name = `${base}-${n}`
     taken.add(`${owner}/${name}`)
