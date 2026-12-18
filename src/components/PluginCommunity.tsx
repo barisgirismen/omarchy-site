@@ -27,93 +27,74 @@ const money = (dollars: number) => `$${number(dollars)}`
 /** A news post's path, as the router takes it. */
 const NEWS_PATH = /^\/news\/(\d{4})\/(\d{2})\/([^/]+)\/$/
 
-/** How tall the weekly chart is, in cells. */
+/** How tall the growth chart is, in cells. */
 const ROWS = 8
-/** How wide each week's column is, in cells. */
-const WEEK_CELLS = 2
 
 /**
- * Plugins listed each week since the first, drawn as columns of square
- * cells in the theme's field colors, the hero's pixels: each week two
- * cells wide, as tall as its share of the busiest week, its top cell lit.
- * The week under way is drawn dimmer, since it isn't over. Pointing at a
- * week reads it out below; otherwise the latest whole week is read out.
+ * The catalogue's size every few days, drawn as columns of square cells in
+ * the theme's field colors, the hero's pixels: each column's top cell lit,
+ * the latest one at its crest. Pointing at a column reads it out below.
  */
-function WeeklyChart({ weekly }: { weekly: PluginCommunity['weekly'] }) {
-  // The latest whole week, or the only one there is.
-  const rest =
-    weekly.length > 1 && weekly.at(-1)?.partial
-      ? weekly.length - 2
-      : weekly.length - 1
-  const [at, setAt] = useState<number | null>(null)
-  const most = Math.max(1, ...weekly.map((week) => week.added))
-  const shown = weekly[at ?? rest]
+function GrowthChart({
+  growth,
+  since,
+}: {
+  growth: PluginCommunity['growth']
+  since: string | null
+}) {
+  const last = growth.length - 1
+  const [at, setAt] = useState(last)
+  const most = growth[last]?.total || 1
+  const shown = growth[at] ?? growth[last]
   if (!shown) return null
-  const first = weekly[0]
-  const busiest = weekly.reduce((a, b) => (b.added > a.added ? b : a))
+  const first = growth[0]
   return (
     <figure className="min-w-0">
       <div
         role="img"
-        aria-label={`${t('Plugins listed each week')}: ${t('busiest')} ${number(busiest.added)}, ${t('latest week')} ${number(weekly[rest].added)}`}
+        aria-label={`${t('Plugins in the catalogue, over time')}: ${number(first.total)} → ${number(growth[last].total)}`}
         className="grid gap-[2px]"
         style={{
-          gridTemplateColumns: `repeat(${weekly.length}, minmax(0, 1fr))`,
+          gridTemplateColumns: `repeat(${growth.length}, minmax(0, 1fr))`,
         }}
-        onPointerLeave={() => setAt(null)}
+        onPointerLeave={() => setAt(last)}
       >
-        {weekly.map((week, i) => {
-          const filled =
-            week.added > 0
-              ? Math.max(1, Math.round((week.added / most) * ROWS))
-              : 0
-          const pointed = i === at
+        {growth.map((stretch, i) => {
+          const filled = Math.max(1, Math.round((stretch.total / most) * ROWS))
+          const pointed = i === at && at !== last
           return (
             <div
-              key={week.start}
-              className="grid grid-flow-col gap-[2px]"
-              style={{
-                gridTemplateColumns: `repeat(${WEEK_CELLS}, minmax(0, 1fr))`,
-              }}
+              key={stretch.end}
+              className="flex flex-col-reverse gap-[2px]"
               onPointerEnter={() => setAt(i)}
             >
-              {Array.from({ length: WEEK_CELLS }, (_, cell) => (
-                <div key={cell} className="flex flex-col-reverse gap-[2px]">
-                  {Array.from({ length: ROWS }, (_, row) => (
-                    <span
-                      key={row}
-                      className={cn(
-                        'aspect-square w-full',
-                        row >= filled
-                          ? 'bg-border-subtle/40'
-                          : week.partial
-                            ? pointed
-                              ? 'bg-(--t-field-mid)'
-                              : 'bg-(--t-field-dim)'
-                            : row === filled - 1
-                              ? pointed
-                                ? 'bg-(--t-field-crest)'
-                                : 'bg-(--t-field-lit)'
-                              : pointed
-                                ? 'bg-(--t-field-mid)'
-                                : 'bg-(--t-field-dim)',
-                      )}
-                    />
-                  ))}
-                </div>
+              {Array.from({ length: ROWS }, (_, row) => (
+                <span
+                  key={row}
+                  className={cn(
+                    'aspect-square w-full',
+                    row >= filled
+                      ? 'bg-border-subtle/40'
+                      : row === filled - 1
+                        ? i === last || pointed
+                          ? 'bg-(--t-field-crest)'
+                          : 'bg-(--t-field-lit)'
+                        : pointed
+                          ? 'bg-(--t-field-mid)'
+                          : 'bg-(--t-field-dim)',
+                  )}
+                />
               ))}
             </div>
           )
         })}
       </div>
       <figcaption className={cn(meta, 'mt-3 flex justify-between gap-4')}>
-        <span>{date('monthDay', new Date(first.start), 'UTC')}</span>
+        <span>{date('monthDay', new Date(since ?? first.end), 'UTC')}</span>
         <span className="text-text-secondary">
-          {shown.partial
-            ? t('This week so far')
-            : `${t('Week of')} ${date('monthDay', new Date(shown.start), 'UTC')}`}{' '}
-          · <span className="text-text">{number(shown.added)}</span>{' '}
-          {t('new plugins')}
+          {date('monthDay', new Date(shown.end), 'UTC')} ·{' '}
+          <span className="text-text">{number(shown.total)}</span>{' '}
+          {t('plugins')}
         </span>
       </figcaption>
     </figure>
@@ -161,7 +142,7 @@ export function PluginGrowth({ community }: { community: PluginCommunity }) {
         <Figure value={community.makers} label={t('people making them')} />
         <Figure value={community.perDay} label={t('new a day, past 30 days')} />
       </dl>
-      <WeeklyChart weekly={community.weekly} />
+      <GrowthChart growth={community.growth} since={community.since} />
     </div>
   )
 }
