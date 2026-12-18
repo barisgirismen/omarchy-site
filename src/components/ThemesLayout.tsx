@@ -52,9 +52,12 @@ export const plainClick = (event: MouseEvent) =>
   !event.altKey
 
 type NavProps = {
-  /** The collection on show, or the publishing page; none on a theme's
-   *  own page. */
+  /** The collection on show, or the publishing page. A theme's own page
+   *  marks All themes, the collection it's always in, as the section it's
+   *  in rather than the page (`within`), as a plugin's page marks its
+   *  category. */
   active: Collection | 'publish' | null
+  within?: boolean
   counts: Record<Collection, number>
   /** On the directory, picks a collection in place instead of loading it. */
   onPick?: (collection: Collection) => void
@@ -74,7 +77,12 @@ const pickInPlace = (onPick: NavProps['onPick'], collection: Collection) =>
 
 /** The collections, each with its count. The one on show takes the
  *  active color in place of the base one. */
-export function CollectionLinks({ active, counts, onPick }: NavProps) {
+export function CollectionLinks({
+  active,
+  within = false,
+  counts,
+  onPick,
+}: NavProps) {
   return (
     <ol>
       {COLLECTIONS.map((collection) => {
@@ -83,7 +91,7 @@ export function CollectionLinks({ active, counts, onPick }: NavProps) {
           <li key={collection}>
             <a
               href={directoryHref({ collection })}
-              aria-current={on ? 'page' : undefined}
+              aria-current={on && !within ? 'page' : undefined}
               onClick={pickInPlace(onPick, collection)}
               className={cn(
                 sideLinkClass,
@@ -151,7 +159,12 @@ export function ThemesNav({
 
 /** The collections on a phone or tablet: the manual's own folded
  *  chapter list (PhoneSectionNav), under the one on show. */
-export function ThemesNavPhone({ active, counts, onPick }: NavProps) {
+export function ThemesNavPhone({
+  active,
+  within = false,
+  counts,
+  onPick,
+}: NavProps) {
   return (
     <PhoneSectionNav
       label={
@@ -166,7 +179,7 @@ export function ThemesNavPhone({ active, counts, onPick }: NavProps) {
         <li key={collection}>
           <a
             href={directoryHref({ collection })}
-            aria-current={collection === active ? 'page' : undefined}
+            aria-current={collection === active && !within ? 'page' : undefined}
             onClick={pickInPlace(onPick, collection)}
             className={cn(
               phoneLinkClass,

@@ -47,9 +47,9 @@ const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.s
 ---
 <Base {...head}>
   <ThemesFrame>
-    <ThemesNav active={null} counts={themeCounts} />
+    <ThemesNav active="all" within counts={themeCounts} />
     <div class={centerClass}>
-      <ThemesNavPhone active={null} counts={themeCounts} />
+      <ThemesNavPhone active="all" within counts={themeCounts} />
       <article class="manual-chapter">
         <ThemeIntro theme={theme} release={themesRelease} />
 
