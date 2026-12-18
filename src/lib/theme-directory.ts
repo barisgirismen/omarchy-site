@@ -411,28 +411,48 @@ export const themePath = (theme: Pick<ThemeCard, 'path' | 'slug'>) =>
 export const themeOwner = (theme: Pick<ThemeCard, 'author' | 'stock'>) =>
   theme.stock || !theme.author ? 'omarchy' : theme.author.toLowerCase()
 
+/** What an address under /themes/<owner>/ already says, so a theme's own
+ *  name leaves it off: theme-cosmos and gerenuk-omarchy are cosmos and
+ *  gerenuk there. */
+const REDUNDANT = [/^theme-/, /-theme$/, /^omarchy-/, /-omarchy$/]
+
 /**
  * Every theme's address under /themes/, `<owner>/<name>`, by slug: its
  * author's login and its own name, so /themes/tahayvr/sunset-drive/. The
- * registry names a theme after its author when the name was taken
- * (gruvbox-yourname), which the address already says, so that's dropped,
- * unless the author has a theme of the plain name too.
+ * name drops what the address says already: the username the registry
+ * adds to a taken name (gruvbox-yourname), and theme or omarchy at either
+ * end. A shortening that would give two of an author's themes the same
+ * address is skipped, so every address stays its own.
  */
 export function themePaths(
   themes: ReadonlyArray<Pick<ThemeCard, 'slug' | 'author' | 'stock'>>,
 ): Map<string, string> {
-  const paths = new Map<string, string>()
+  const shorten = (slug: string, owner: string) => {
+    let name = slug.toLowerCase()
+    const suffix = `-${owner}`
+    if (name.endsWith(suffix) && name.length > suffix.length)
+      name = name.slice(0, -suffix.length)
+    for (const extra of REDUNDANT) {
+      const trimmed = name.replace(extra, '')
+      if (trimmed) name = trimmed
+    }
+    return name
+  }
+  const wanted = themes.map((theme) => {
+    const owner = themeOwner(theme)
+    return { theme, owner, name: shorten(theme.slug, owner) }
+  })
+  const count = new Map<string, number>()
+  for (const { owner, name } of wanted)
+    count.set(`${owner}/${name}`, (count.get(`${owner}/${name}`) ?? 0) + 1)
   const taken = new Set(
     themes.map((theme) => `${themeOwner(theme)}/${theme.slug}`),
   )
-  for (const theme of themes) {
-    const owner = themeOwner(theme)
-    const suffix = `-${owner}`
-    const short = theme.slug.toLowerCase().endsWith(suffix)
-      ? theme.slug.slice(0, -suffix.length)
-      : null
-    const name = short && !taken.has(`${owner}/${short}`) ? short : theme.slug
-    paths.set(theme.slug, `${owner}/${name}`)
+  const paths = new Map<string, string>()
+  for (const { theme, owner, name } of wanted) {
+    const key = `${owner}/${name}`
+    const clash = count.get(key)! > 1 || (name !== theme.slug && taken.has(key))
+    paths.set(theme.slug, clash ? `${owner}/${theme.slug}` : key)
   }
   return paths
 }
