@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowUpRightIcon, VerifiedIcon } from '@/components/icons'
+import {
+  DetailFact,
+  DetailFacts,
+  ExternalLink,
+  MetaLine,
+  detailLinkClass,
+  shortDay,
+  tagChipClass,
+} from '@/components/DirectoryToolbar'
+import { VerifiedIcon } from '@/components/icons'
 import { InstallCommand } from '@/components/InstallCommand'
 import {
   centerClass,
@@ -13,7 +22,6 @@ import {
 import { PageHeading } from '@/components/PageHeading'
 import {
   InstallMark,
-  MetaLine,
   PluginRow,
   STATS,
   VerifiedMark,
@@ -30,7 +38,7 @@ import {
   loadPluginRecord,
 } from '@/components/plugins/plugin-data'
 import { Skeleton } from '@/components/ui/skeleton'
-import { date, number } from '@/i18n/format'
+import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import {
   BUILT_IN,
@@ -62,36 +70,10 @@ function Heading({ id, children }: { id: string; children: ReactNode }) {
 }
 
 const TEXT = 'text-[15px] leading-relaxed text-pretty text-text-secondary'
-const LINK =
-  'text-text underline decoration-border-strong underline-offset-3 transition-colors duration-150 ease-out hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-
-const day = (value: string) => date('shortDate', new Date(`${value}T00:00:00Z`))
 
 /** The collection a plugin is listed in, as the left column keys it. */
 export const collectionOf = (p: PluginRecord) =>
   p.builtIn ? BUILT_IN : categorySlug(p.category)
-
-function External({
-  href,
-  className = LINK,
-  children,
-}: {
-  href: string
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <a href={href} target="_blank" rel="noreferrer" className={className}>
-      {children}
-      <span className="sr-only"> {t('(opens in a new tab)')}</span>
-      {/* Joined to the text, so the arrow never wraps onto a line alone. */}
-      <span className="whitespace-nowrap">
-        &#8288;
-        <ArrowUpRightIcon className="ms-1 inline size-3.5 -translate-y-px align-middle text-text-muted rtl:-scale-x-100" />
-      </span>
-    </a>
-  )
-}
 
 /**
  * A plugin's page: the middle column, and its sections in the right one,
@@ -120,7 +102,7 @@ export function PluginDetail({
   const installHeading = plugin.builtIn ? t('Turn it on') : t('Install')
   const owner = ownerOf(plugin)
   const hasStats = Boolean(plugin.views || plugin.copies || plugin.hearts)
-  // The right column lists the page's sections, then the metadata and the
+  // The right column lists the page's sections, then the details and the
   // counts themselves, so those two aren't among the sections it lists.
   const headings = [
     { id: 'install', text: installHeading, level: 2 as const },
@@ -149,7 +131,12 @@ export function PluginDetail({
           </h1>
           <MetaLine className="mt-3 text-[12px]">
             <span>
-              {t('by')} {entry.author ?? t('an unknown author')}
+              {t('by')}&nbsp;
+              {owner ? (
+                <ExternalLink href={owner.href}>{owner.name}</ExternalLink>
+              ) : (
+                (entry.author ?? t('an unknown author'))
+              )}
             </span>
             {entry.verified ? <VerifiedMark /> : null}
             {entry.installable ? <InstallMark /> : null}
@@ -174,49 +161,55 @@ export function PluginDetail({
 
           {/* On a wide screen these are in the right column instead. */}
           <div className="xl:hidden">
-            <Heading id="metadata">{t('Metadata')}</Heading>
-            <dl className="grid grid-cols-[minmax(6rem,auto)_minmax(0,1fr)] border-t border-border-subtle text-[14px]">
-              <Fact term={t('Availability')}>{availability(plugin)}</Fact>
-              <Fact term={t('Verification')}>
+            <Heading id="details">{t('Details')}</Heading>
+            <DetailFacts>
+              <DetailFact term={t('Availability')}>
+                {availability(plugin)}
+              </DetailFact>
+              <DetailFact term={t('Verification')}>
                 <Verification plugin={plugin} repo={repo ?? ''} />
-              </Fact>
-              <Fact term={t('Version')} mono>
+              </DetailFact>
+              <DetailFact term={t('Version')} mono>
                 {plugin.version ?? t('Not given')}
-              </Fact>
-              <Fact term={t('License')}>
-                {plugin.license ?? t('See the repository')}
-              </Fact>
-              <Fact term={t('Owner')}>
+              </DetailFact>
+              <DetailFact term={t('License')}>
+                {plugin.license ?? t('Not specified')}
+              </DetailFact>
+              <DetailFact term={t('Owner')}>
                 {owner ? (
-                  <External href={owner.href}>{owner.name}</External>
+                  <ExternalLink href={owner.href}>{owner.name}</ExternalLink>
                 ) : (
                   (entry.author ?? t('Unknown'))
                 )}
-              </Fact>
-              <Fact term={t('Category')}>
-                <a href={collection} className={LINK}>
+              </DetailFact>
+              <DetailFact term={t('Category')}>
+                <a href={collection} className={detailLinkClass}>
                   {plugin.builtIn
                     ? t('Built into Omarchy')
                     : categoryLabel(plugin.category)}
                 </a>
-              </Fact>
-              {plugin.kind ? <Fact term={t('Kind')}>{plugin.kind}</Fact> : null}
+              </DetailFact>
+              {plugin.kind ? (
+                <DetailFact term={t('Kind')}>{plugin.kind}</DetailFact>
+              ) : null}
               {plugin.stars ? (
-                <Fact term={t('Stars')} mono>
+                <DetailFact term={t('Stars')} mono>
                   {number(plugin.stars)}
-                </Fact>
+                </DetailFact>
               ) : null}
               {plugin.updatedAt ? (
-                <Fact term={t('Last updated')}>{day(plugin.updatedAt)}</Fact>
+                <DetailFact term={t('Last updated')}>
+                  {shortDay(plugin.updatedAt)}
+                </DetailFact>
               ) : null}
               {repo && source ? (
-                <Fact term={t('Repository')}>
-                  <External href={source}>
+                <DetailFact term={t('Repository')}>
+                  <ExternalLink href={source}>
                     {repo.replace(/^https:\/\/github\.com\//, '')}
-                  </External>
-                </Fact>
+                  </ExternalLink>
+                </DetailFact>
               ) : null}
-            </dl>
+            </DetailFacts>
 
             {hasStats ? (
               <>
@@ -259,7 +252,7 @@ export function PluginDetail({
                   <li key={tag}>
                     <a
                       href={`${collection}&tag=${encodeURIComponent(tag)}`}
-                      className="flex min-h-8 items-center border border-border-subtle px-2.5 font-mono text-[12px] text-text-secondary transition-colors duration-150 ease-out hover:border-border-strong hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11"
+                      className={tagChipClass}
                     >
                       {tag}
                     </a>
@@ -294,16 +287,16 @@ export function PluginDetail({
                 {t(
                   'The marketplace’s checks are not a security audit, and the install command fetches the repository as it is now, not the verified commit, so read the source before you install.',
                 )}{' '}
-                <External href={SECURITY_URL}>
+                <ExternalLink href={SECURITY_URL}>
                   {t('The marketplace’s security policy')}
-                </External>
+                </ExternalLink>
               </p>
             </section>
           ) : null}
         </article>
       </div>
       <OnThisPage headings={headings}>
-        <SideFacts label={t('Metadata')}>
+        <SideFacts label={t('Details')}>
           <SideFact term={t('Version')} mono>
             {plugin.version ?? '–'}
           </SideFact>
@@ -313,16 +306,18 @@ export function PluginDetail({
           <SideFact term={t('Availability')}>
             {shortAvailability(plugin)}
           </SideFact>
-          <SideFact term={t('License')}>{plugin.license ?? '–'}</SideFact>
+          <SideFact term={t('License')}>
+            {plugin.license ?? t('Not specified')}
+          </SideFact>
           <SideFact term={t('Owner')}>
             {owner ? (
-              <External href={owner.href}>{owner.name}</External>
+              <ExternalLink href={owner.href}>{owner.name}</ExternalLink>
             ) : (
               (entry.author ?? '–')
             )}
           </SideFact>
           <SideFact term={t('Category')}>
-            <a href={collection} className={LINK}>
+            <a href={collection} className={detailLinkClass}>
               {plugin.builtIn
                 ? t('Built into Omarchy')
                 : categoryLabel(plugin.category)}
@@ -335,12 +330,12 @@ export function PluginDetail({
           ) : null}
           {plugin.updatedAt ? (
             <SideFact term={t('Last updated')}>
-              {day(plugin.updatedAt)}
+              {shortDay(plugin.updatedAt)}
             </SideFact>
           ) : null}
           {repo && source ? (
             <SideFact term={t('Source')}>
-              <External href={source}>{t('GitHub')}</External>
+              <ExternalLink href={source}>{t('GitHub')}</ExternalLink>
             </SideFact>
           ) : null}
         </SideFacts>
@@ -392,11 +387,11 @@ function ShortVerification({
   if (plugin.builtIn) return <>{t('Ships with Omarchy')}</>
   if (plugin.suite || !plugin.listingCommit) return <>{t('Not verified')}</>
   const commit = (
-    <External href={`${repo}/commit/${plugin.listingCommit}`}>
+    <ExternalLink href={`${repo}/commit/${plugin.listingCommit}`}>
       <code className="font-mono text-[12px]">
         {plugin.listingCommit.slice(0, 7)}
       </code>
-    </External>
+    </ExternalLink>
   )
   if (!plugin.snapshotVerified) return <>{t('Not verified')}</>
   // Verified at the commit it's listed at; when it's had pushes since, only
@@ -419,29 +414,6 @@ function ShortVerification({
         )}
       </span>
     </span>
-  )
-}
-
-function Fact({
-  term,
-  mono,
-  children,
-}: {
-  term: string
-  mono?: boolean
-  children: ReactNode
-}) {
-  return (
-    <div className="col-span-2 grid grid-cols-subgrid border-b border-border-subtle py-2.5">
-      <dt className="pe-6 font-mono text-[12px] leading-6 text-text-muted">
-        {term}
-      </dt>
-      <dd
-        className={`min-w-0 leading-6 break-words text-text ${mono ? 'font-mono text-[13px] tabular-nums' : ''}`}
-      >
-        {children}
-      </dd>
-    </div>
   )
 }
 
@@ -524,11 +496,11 @@ function Verification({
     )
   if (!plugin.listingCommit) return <>{t('Not verified.')}</>
   const commit = (
-    <External href={`${repo}/commit/${plugin.listingCommit}`}>
+    <ExternalLink href={`${repo}/commit/${plugin.listingCommit}`}>
       <code className="font-mono text-[13px]">
         {plugin.listingCommit.slice(0, 7)}
       </code>
-    </External>
+    </ExternalLink>
   )
   if (plugin.snapshotVerified)
     return plugin.updateUnverified ? (
@@ -635,7 +607,7 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
             </p>
             <a
               href="/plugins/"
-              className={`mt-6 inline-flex font-mono text-[13px] ${LINK}`}
+              className={`mt-6 inline-flex font-mono text-[13px] ${detailLinkClass}`}
             >
               {t('All plugins')}
             </a>
