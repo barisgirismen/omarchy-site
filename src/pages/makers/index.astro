@@ -10,22 +10,16 @@ const makers = makerList()
 ---
 <Base {...headProps(makersSeo(), '/makers/')}>
   {/*
-    A maker's own address, /makers/<login>/, has no page: the not-found
-    page sends it here as ?login=<login>. Before anything paints, this puts
-    the maker's address back and hides the list, so MakersPage draws the
-    maker's page in its place.
+    An older link to a maker, /makers/?login=<login>, goes on to the maker
+    frame, which puts their own address back.
   */}
   <script is:inline>
     (function () {
       var login = new URLSearchParams(location.search).get('login')
       if (login)
-        history.replaceState(
-          history.state,
-          '',
-          '/makers/' + encodeURIComponent(login) + '/' + location.hash,
+        location.replace(
+          '/makers/view/?login=' + encodeURIComponent(login) + location.hash,
         )
-      if (/^\/makers\/[^/]+\/?$/.test(location.pathname))
-        document.documentElement.setAttribute('data-maker-page', '')
     })()
   </script>
   <ThemesFrame directory>
