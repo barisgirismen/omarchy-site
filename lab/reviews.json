@@ -1,0 +1,213 @@
+{
+  "22": {
+    "category": "design",
+    "title": "Use a solid USB icon on the ISO install cards"
+  },
+  "24": {
+    "category": "bug",
+    "title": "Keep the header's labels through the hero swap"
+  },
+  "25": {
+    "category": "design",
+    "title": "Link the logo home and give search its own button"
+  },
+  "27": {
+    "category": "bug",
+    "title": "Keep the line under the header at Install"
+  },
+  "28": {
+    "category": "a11y",
+    "title": "Keep keyboard focus with the page on the home page"
+  },
+  "29": {
+    "category": "bug",
+    "title": "Decide the hero intro before the first paint"
+  },
+  "30": {
+    "category": "perf",
+    "title": "Load one video player on phones, when the carousel is near"
+  },
+  "31": {
+    "category": "a11y",
+    "title": "Bring every theme's text up to AA contrast"
+  },
+  "32": {
+    "category": "tests",
+    "title": "Test that the committed pages.json keeps every content page"
+  },
+  "33": {
+    "category": "design",
+    "title": "Show the gaming section as a rail of seven games"
+  },
+  "34": {
+    "category": "design",
+    "title": "Give each install card its own machine mark"
+  },
+  "35": {
+    "category": "bug",
+    "title": "Keep header icons from blinking as the pointer leaves the bar"
+  },
+  "36": {
+    "category": "feature",
+    "title": "Search the meetups by name or place"
+  },
+  "37": {
+    "category": "bug",
+    "title": "Paint the logos with the page, not after it"
+  },
+  "38": {
+    "category": "bug",
+    "title": "Start the header in the right state on pages without a hero"
+  },
+  "39": {
+    "category": "bug",
+    "title": "Play the meetup pins' arrival from the first paint"
+  },
+  "40": {
+    "category": "bug",
+    "title": "Keep the meetup map current, and draw upcoming pins on top"
+  },
+  "41": {
+    "category": "design",
+    "title": "Give every wordmark the 4\u00b73\u00b74\u00b73\u00b75 bands and the square logo 4\u00b72\u00b73\u00b72\u00b74"
+  },
+  "42": {
+    "category": "design",
+    "title": "Paint the favicon in the theme's bands, toned for the tab"
+  },
+  "43": {
+    "category": "design",
+    "title": "Open the browser's bar in the theme's colour"
+  },
+  "44": {
+    "category": "design",
+    "title": "Draw the pixel hero on whole-pixel cells"
+  },
+  "45": {
+    "category": "design",
+    "title": "Lay the navbar on the pixel grid, and split it on wide windows"
+  },
+  "46": {
+    "category": "bug",
+    "title": "Keep the manual's chapter list scrollbar steady when you change pages"
+  },
+  "47": {
+    "category": "design",
+    "title": "Centre the manual's chapter and list its sections on the right"
+  },
+  "48": {
+    "category": "bug",
+    "title": "Open the manual's chapter list on the current chapter"
+  },
+  "49": {
+    "category": "design",
+    "title": "Wear each national theme's flag on the square mark again",
+    "updatedAt": "2026-12-16T10:20:18.692Z"
+  },
+  "50": {
+    "category": "bug",
+    "title": "Paint the music card with the page"
+  },
+  "51": {
+    "category": "bug",
+    "title": "Keep the home figures from dropping back to zero"
+  },
+  "52": {
+    "category": "bug",
+    "title": "Show ARM visitors their ISO first from the first paint"
+  },
+  "53": {
+    "category": "perf",
+    "title": "Preload the font files each language site's text needs"
+  },
+  "54": {
+    "category": "bug",
+    "title": "Show the worn theme's screenshot from the first paint"
+  },
+  "55": {
+    "category": "perf",
+    "title": "Load the first screen of photos with the text"
+  },
+  "56": {
+    "category": "bug",
+    "title": "Set the home header's state before it goes live on a reload"
+  },
+  "57": {
+    "category": "design",
+    "title": "Hang the language menu from the bar, on the grid"
+  },
+  "58": {
+    "category": "design",
+    "title": "Put a reader straight back where they were on a reload",
+    "updatedAt": "2026-12-16T13:34:13.681Z"
+  },
+  "59": {
+    "category": "perf",
+    "title": "Download 25\u201335 KB less font per site by cutting the language names' fonts to their letters",
+    "updatedAt": "2026-12-16T10:16:06.075Z"
+  },
+  "60": {
+    "category": "content",
+    "title": "Bring back two themes a merge dropped, and refresh themes.json",
+    "updatedAt": "2026-12-16T09:58:27.079Z"
+  },
+  "63": {
+    "category": "design",
+    "title": "Keep the manual's chapters under the navbar on phones",
+    "updatedAt": "2026-12-16T13:32:42.137Z"
+  },
+  "64": {
+    "category": "design",
+    "title": "Use the room on mid-size windows: the about quote beside its text, the patrons in two columns"
+  },
+  "65": {
+    "category": "design",
+    "title": "Drop the meetups' arrows and scrollbar when every meetup already fits"
+  },
+  "66": {
+    "category": "feature",
+    "title": "Filter the theme picker by typing, as Omarchy's own picker does"
+  },
+  "67": {
+    "category": "content",
+    "title": "Bring the stock themes up to Omarchy 4.6"
+  },
+  "68": {
+    "category": "design",
+    "title": "Show each theme's colours beside its name",
+    "updatedAt": "2026-12-16T13:41:38.754Z"
+  },
+  "654": {
+    "category": "content",
+    "title": "Add HANCORE to the Design team",
+    "updatedAt": "2026-12-16T12:56:28.432Z"
+  },
+  "72": {
+    "category": "feature",
+    "title": "Open the theme picker from the T in the theme section"
+  },
+  "73": {
+    "category": "design",
+    "title": "Tidy the music card"
+  },
+  "74": {
+    "category": "design",
+    "title": "Hero wordmark animations wear the real logo bands"
+  },
+  "75": {
+    "category": "fix",
+    "title": "Phone bar shows all its buttons over the hero, evenly spaced"
+  },
+  "76": {
+    "category": "design",
+    "title": "Phone navbar logo crossfades from mark to wordmark"
+  },
+  "77": {
+    "category": "design",
+    "title": "Hero navbar labels blend with plus-lighter on dark themes"
+  },
+  "78": {
+    "category": "design",
+    "title": "Theme picker eases in and out like search"
+  }
+}

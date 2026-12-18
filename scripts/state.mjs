@@ -15,6 +15,36 @@ const composed = read(composedPath)
 const { categories, verdicts } = read(join(tools, 'lab', 'static.json'))
 const idle = { phase: 'idle', message: '' }
 
+// Each PR's category and verdict, as the lab's reviews give them
+// (src/reviews.mjs): the saved ones, or a category guessed from the title.
+function guessCategory(title) {
+  const t = title.toLowerCase()
+  if (/\b(kb|faster|preload|download|lazy|load (one|the first)|bytes?)\b/.test(t)) return 'perf'
+  if (/\b(contrast|keyboard|focus|screen reader|aria|a11y)\b/.test(t)) return 'a11y'
+  if (/\btests?\b/.test(t)) return 'tests'
+  if (/\b(blink|first paint|steady|keep|fix|from the page|with the page|before)\b/.test(t)) return 'bug'
+  if (/\b(search|add|show)\b/.test(t)) return 'feature'
+  return 'design'
+}
+const saved = read(join(tools, 'lab', 'reviews.json'))
+const reviews = Object.fromEntries(
+  prs.map((pr) => {
+    const review = saved[pr.number] || {}
+    return [
+      pr.number,
+      {
+        category: review.category || guessCategory(pr.title),
+        guessed: !review.category,
+        verdict: review.verdict || null,
+        notes: review.notes || '',
+        reviewedSha: review.reviewedSha || null,
+        updatedAt: review.updatedAt || null,
+        stale: !!(review.verdict && review.reviewedSha && review.reviewedSha !== pr.headSha),
+      },
+    ]
+  }),
+)
+
 mkdirSync(dirname(out), { recursive: true })
 writeFileSync(
   out,
@@ -38,6 +68,6 @@ writeFileSync(
     comparing: null,
     categories,
     verdicts,
-    reviews: {},
+    reviews,
   }),
 )
