@@ -16,12 +16,81 @@ import { cn } from '@/lib/utils'
 
 const previewSrc = (id: string) => `/assets/images/theme-previews/${id}.webp`
 
-/** Omarchy's card slant: a 2.5% lean, top edge shifted right of the bottom. */
-const PARALLELOGRAM = 'polygon(2.5% 0%, 100% 0%, 97.5% 100%, 0% 100%)'
+/**
+ * Omarchy's picker, in its own pixels (shell/plugins/image-picker in
+ * basecamp/omarchy): the theme in front is a 768 x 475 card, and the rest
+ * are 108 x 432 slices either side of it, each overlapping the next by 30,
+ * all leaning 28 at the top. Here it's all scaled to fit the window.
+ */
+const OS = {
+  cardW: 768,
+  cardH: 475,
+  sliceW: 108,
+  sliceH: 432,
+  spacing: -30,
+  skew: 28,
+}
 
-/** Inset in the same coordinate box to keep the slanted border edges parallel. */
-const parallelogramInset = (b: string) =>
-  `polygon(calc(2.5% + ${b}) ${b}, calc(100% - ${b}) ${b}, calc(97.5% - ${b}) calc(100% - ${b}), ${b} calc(100% - ${b}))`
+/** A slanted card's outline in its own box: its top edge `skew` right of
+ *  its bottom, as Omarchy draws it. */
+const slant = (w: number, h: number, skew: number) =>
+  `${skew},0 ${w},0 ${w - skew},${h} 0,${h}`
+
+/**
+ * Omarchy's pointer scrubbing (ImagePickerModel.js): the first move in the
+ * strip anchors the theme in front where the pointer is; from there each
+ * step of the pointer, left or right, is one theme. The step is what fits
+ * the themes either side between the anchor and 40 px in from that edge of
+ * the window, between 32 and 96 px. Within 6 px of the boundary between two
+ * themes, the one in front stays, so a hand's tremor never flips them.
+ */
+const SCRUB = { edge: 40, minPitch: 32, maxPitch: 96, hysteresis: 6 }
+
+type ScrubAnchor = {
+  x: number
+  pos: number
+  leftPitch: number
+  rightPitch: number
+}
+
+function scrubAnchor(
+  count: number,
+  pos: number,
+  x: number,
+  width: number,
+): ScrubAnchor {
+  const pitch = (room: number, themes: number) =>
+    themes > 0
+      ? Math.max(SCRUB.minPitch, Math.min(SCRUB.maxPitch, room / themes))
+      : SCRUB.maxPitch
+  return {
+    x,
+    pos,
+    leftPitch: pitch(Math.max(0, x - SCRUB.edge), pos),
+    rightPitch: pitch(Math.max(0, width - SCRUB.edge - x), count - 1 - pos),
+  }
+}
+
+function scrubPosition(
+  count: number,
+  pos: number,
+  anchor: ScrubAnchor,
+  x: number,
+) {
+  const centerOf = (at: number) =>
+    at >= anchor.pos
+      ? anchor.x + (at - anchor.pos) * anchor.rightPitch
+      : anchor.x - (anchor.pos - at) * anchor.leftPitch
+  const left = pos > 0 ? (centerOf(pos - 1) + centerOf(pos)) / 2 : -Infinity
+  const right =
+    pos < count - 1 ? (centerOf(pos) + centerOf(pos + 1)) / 2 : Infinity
+  if (x >= left - SCRUB.hysteresis && x <= right + SCRUB.hysteresis) return pos
+  const raw =
+    x >= anchor.x
+      ? anchor.pos + Math.round((x - anchor.x) / anchor.rightPitch)
+      : anchor.pos - Math.round((anchor.x - x) / anchor.leftPitch)
+  return Math.max(0, Math.min(count - 1, raw))
+}
 
 /** True while the keystroke belongs to a field the reader is typing into. */
 const isTyping = (target: EventTarget | null) => {
@@ -57,6 +126,11 @@ const dropWord = (filter: string) => filter.replace(/\S*\s*$/, '')
 export function ThemePicker() {
   const portrait = useIsNarrow()
   const [open, setOpen] = useState(false)
+  // Mounted while it's on screen or fading out; shown while it's open, which
+  // the fade and scale transition to and from - the way search opens.
+  const [mounted, setMounted] = useState(false)
+  const [shown, setShown] = useState(false)
+  const leaving = useRef(0)
   const [selected, setSelected] = useState(SITE_THEMES[0].id)
   /** Typed while the picker is open, as in Omarchy: no field, just keys. */
   const [filter, setFilter] = useState('')
@@ -96,11 +170,19 @@ export function ThemePicker() {
     const trigger = document.activeElement as HTMLElement | null
     restoreFocus.current = trigger
     restoreRing.current = trigger?.matches(':focus-visible') ?? false
+    window.clearTimeout(leaving.current)
+    setMounted(true)
     setOpen(true)
   }, [])
 
-  const close = useCallback(() => {
+  /** Close, fading out; or at once, for the theme wipe (see choose). */
+  const close = useCallback((now = false) => {
     setOpen(false)
+    setShown(false)
+    window.clearTimeout(leaving.current)
+    if (now) setMounted(false)
+    // Unmounted once the 150 ms fade out is over.
+    else leaving.current = window.setTimeout(() => setMounted(false), 150)
     // Restore focus and the trigger's original focus-visible state.
     restoreFocus.current?.focus({
       focusVisible: restoreRing.current,
@@ -110,6 +192,23 @@ export function ThemePicker() {
 
   /** Where a finger went down, and how far it has travelled since. */
   const swipe = useRef({ id: -1, from: 0, moved: 0 })
+
+  /** The window's size, which the strip is scaled to. */
+  const [view, setView] = useState({ w: 1280, h: 800 })
+  /** The strip's band across the whole window, where the pointer scrubs. */
+  const band = useRef<HTMLDivElement>(null)
+  /** Set by the first move in the band, as in Omarchy; null until then,
+   *  and again once the pointer leaves the band or a key takes over. */
+  const anchor = useRef<ScrubAnchor | null>(null)
+  const [scrubbing, setScrubbing] = useState(false)
+  /** Where the pointer was first seen since opening: the picker opening
+   *  under a resting pointer is not the pointer moving. */
+  const rest = useRef<{ x: number; y: number } | null>(null)
+  const disarm = useCallback(() => {
+    anchor.current = null
+    rest.current = null
+    setScrubbing(false)
+  }, [])
 
   /** Steps through the themes the filter finds, wrapping at either end. */
   const step = useCallback(
@@ -139,7 +238,7 @@ export function ThemePicker() {
     // element that disappears mid-transition makes the browser drop the
     // whole wipe. Hence the flush, rather than letting React close it on
     // its own schedule a frame later.
-    switchTheme(next.id, () => flushSync(() => close()), { frosted: true })
+    switchTheme(next.id, () => flushSync(() => close(true)), { frosted: true })
   }, [close])
 
   // The entry point is T. Omarchy's own chord still works for anyone not on
@@ -208,20 +307,22 @@ export function ThemePicker() {
       img.decode?.().catch(() => {})
     }
   }, [])
+  // Fetch the previews around the current theme once someone heads for the
+  // navbar, where the picker opens from (the pointer over it, or focus in
+  // it, as the phone menu opens), rather than on every page anyone visits:
+  // that was some 800 KB of pictures for visitors who never open it.
   useEffect(() => {
-    let cancelled = false
-    // Some WebViews lack requestIdleCallback; retain a timeout fallback.
-    const idle =
-      (window as { requestIdleCallback?: (cb: () => void) => void })
-        .requestIdleCallback ??
-      ((cb: () => void) => window.setTimeout(cb, 1500))
-    idle(() => {
-      if (cancelled) return
+    const header = document.querySelector('header')
+    if (!header) return
+    const warm = () => {
       const current = SITE_THEMES.findIndex((t) => t.id === readTheme())
       warmAround(SITE_THEMES, current >= 0 ? current : 0)
-    })
+    }
+    header.addEventListener('pointerover', warm, { once: true })
+    header.addEventListener('focusin', warm, { once: true })
     return () => {
-      cancelled = true
+      header.removeEventListener('pointerover', warm)
+      header.removeEventListener('focusin', warm)
     }
   }, [warmAround])
   useEffect(() => {
@@ -237,9 +338,11 @@ export function ThemePicker() {
       // IE/embedded WebViews deliver the legacy names, so accept both.
       if (event.key === 'ArrowLeft' || event.key === 'Left') {
         event.preventDefault()
+        disarm()
         step(-1)
       } else if (event.key === 'ArrowRight' || event.key === 'Right') {
         event.preventDefault()
+        disarm()
         step(1)
       } else if (event.key === 'Enter') {
         event.preventDefault()
@@ -252,6 +355,7 @@ export function ThemePicker() {
       } else if (event.key === 'Backspace') {
         if (!typed) return
         event.preventDefault()
+        disarm()
         refilter(
           event.ctrlKey || event.altKey || event.metaKey
             ? dropWord(typed)
@@ -270,22 +374,104 @@ export function ThemePicker() {
       ) {
         // Any printable key filters the deck, as in Omarchy's picker.
         event.preventDefault()
+        disarm()
         refilter(typed + event.key)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, step, close, choose, refilter])
+  }, [open, step, close, choose, refilter, disarm])
 
-  if (!open) return null
+  useEffect(() => {
+    if (!mounted) return
+    disarm()
+    const measure = () =>
+      setView({ w: window.innerWidth, h: window.innerHeight })
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [mounted, disarm])
+
+  // In the frame after mounting, so the closed styles are painted first and
+  // the open ones transition from them.
+  useEffect(() => {
+    if (!mounted) return
+    const frame = requestAnimationFrame(() =>
+      requestAnimationFrame(() => setShown(true)),
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [mounted])
+
+  if (!mounted) return null
 
   const front = at >= 0 ? themes[at] : undefined
 
+  // Omarchy's strip, scaled to the window: the card a touch over half its
+  // width on a desktop, taller than wide on a phone, as the deck was.
+  const cardW = Math.round(
+    portrait
+      ? Math.min(view.w * 0.68, 736)
+      : Math.min(
+          OS.cardW,
+          view.w * 0.62,
+          (view.h * 0.56 * OS.cardW) / OS.cardH,
+        ),
+  )
+  const cardH = Math.round(
+    portrait ? (cardW * 5) / 4 : (cardW * OS.cardH) / OS.cardW,
+  )
+  const kx = cardW / OS.cardW
+  const ky = cardH / OS.cardH
+  const sliceW = Math.round(OS.sliceW * kx)
+  const sliceH = Math.round(OS.sliceH * ky)
+  const spacing = Math.round(OS.spacing * kx)
+  const skew = Math.round(OS.skew * ky)
+  const pitch = sliceW + spacing
+  const cardX = Math.round((view.w - cardW) / 2)
+  // As many slices as the window shows either side, and one more.
+  const reach = Math.min(16, Math.ceil((view.w - cardW) / (2 * pitch)) + 1)
+
+  /** The pointer moved over the dialog: in the strip's band, it scrubs. */
+  const scrub = (x: number, y: number) => {
+    const el = band.current
+    if (!el || !shown) return
+    const box = el.getBoundingClientRect()
+    if (y < box.top || y > box.bottom) {
+      if (anchor.current) {
+        anchor.current = null
+        setScrubbing(false)
+      }
+      return
+    }
+    if (!rest.current) {
+      rest.current = { x, y }
+      return
+    }
+    if (
+      !anchor.current &&
+      Math.hypot(x - rest.current.x, y - rest.current.y) < 3
+    )
+      return
+    const found = themesMatching(filterRef.current)
+    const pos = found.findIndex((t) => t.id === selectedRef.current)
+    if (pos < 0) return
+    if (!anchor.current) {
+      anchor.current = scrubAnchor(found.length, pos, x, box.width)
+      setScrubbing(true)
+    }
+    const next = scrubPosition(found.length, pos, anchor.current, x)
+    if (next !== pos) select(found[next].id)
+  }
+
   return (
     <>
+      {/* The dimmer and the deck open and close as one, as search does:
+          the same curve, 200 ms in and 150 ms out, and still for reduced
+          motion. */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-(--z-modal) isolate bg-black/55 supports-backdrop-filter:backdrop-blur-xs"
+        data-open={shown ? '' : undefined}
+        className="fixed inset-0 z-(--z-modal) isolate bg-black/55 opacity-0 transition-opacity duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] supports-backdrop-filter:backdrop-blur-xs data-open:opacity-100 data-open:duration-200 motion-reduce:transition-none"
       />
       <div
         ref={dialogRef}
@@ -302,9 +488,14 @@ export function ThemePicker() {
           swipe.current = { id: event.pointerId, from: event.clientX, moved: 0 }
         }}
         onPointerMove={(event) => {
+          if (event.pointerType !== 'touch') scrub(event.clientX, event.clientY)
           const drag = swipe.current
           if (event.pointerId !== drag.id) return
           drag.moved = event.clientX - drag.from
+        }}
+        onPointerLeave={() => {
+          anchor.current = null
+          setScrubbing(false)
         }}
         onPointerUp={(event) => {
           const drag = swipe.current
@@ -319,7 +510,11 @@ export function ThemePicker() {
           event.stopPropagation()
         }}
         // Disable native panning so it cannot cancel the deck's pointer gesture.
-        className="fixed inset-0 z-(--z-modal) flex touch-none flex-col items-center justify-center outline-none"
+        data-open={shown ? '' : undefined}
+        className={cn(
+          'fixed inset-0 z-(--z-modal) flex touch-none flex-col items-center justify-center opacity-0 outline-none scale-[0.97] transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] data-open:scale-100 data-open:opacity-100 data-open:duration-200 motion-reduce:transition-none',
+          !shown && 'pointer-events-none',
+        )}
         // Its own layer in the theme wipe (see theme-transition.css): kept out
         // of the page's snapshot so the page can be frosted as it is on
         // screen while the cards stay sharp, and both open along the slit.
@@ -327,65 +522,59 @@ export function ThemePicker() {
       >
         {/* A click on the dimmer closes the picker. The dimmer itself is
           drawn above, outside the dialog; this is only its click target. */}
-        <div aria-hidden="true" onClick={close} className="absolute inset-0" />
-
         <div
-          className={cn(
-            'pointer-events-none relative flex w-full items-center justify-center',
-          )}
+          aria-hidden="true"
+          onClick={() => close()}
+          className="absolute inset-0"
+        />
+
+        {/* The strip, across the whole window. The theme in front is a card
+            and the rest are slices either side of it, Omarchy's way: in
+            reading order, starting at the first theme and ending at the
+            last rather than wrapping, the slices dimmed and the card
+            outlined in the brand color. Nothing animates between them, as
+            in Omarchy: the pointer and the keys move it at once. */}
+        <div
+          ref={band}
+          className="pointer-events-none relative w-full"
+          style={{ height: cardH }}
         >
-          {themes.map((theme, i) => {
-            // Signed distance from the front card, wrapped so the fan is
-            // symmetric around the front of the deck.
-            const raw = i - at
-            const half = themes.length / 2
-            const offset =
-              raw > half
-                ? raw - themes.length
-                : raw < -half
-                  ? raw + themes.length
-                  : raw
-            const depth = Math.abs(offset)
-            if (depth > 2) return null
-            // Neighbours tuck in close behind the front card and stay solid,
-            // just darkened, the way the OS stacks its deck. The first term
-            // compensates for the front card being scale 1 against the sides'
-            // 0.88, so every card's visible sliver comes out the same width;
-            // a flat step per depth did not, the outer gaps ran wider.
-            const shift =
-              offset === 0 ? 0 : Math.sign(offset) * (6 + depth * 12)
-            return (
-              <div
-                key={theme.id}
-                aria-hidden={offset !== 0}
-                className="absolute w-[min(68vw,46rem)] sm:w-[min(72vw,46rem)]"
-                style={{
-                  transform: `translateX(${shift}%) scale(${depth === 0 ? 1 : 0.88})`,
-                  zIndex: 10 - depth,
-                }}
-              >
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  aria-hidden={offset !== 0}
-                  aria-label={
-                    offset === 0 ? `Use ${theme.name}` : `Show ${theme.name}`
-                  }
-                  onClick={() => (offset === 0 ? choose() : step(offset))}
-                  className="pointer-events-auto block w-full cursor-pointer [--card-dim:0.55] hover:[--card-dim:0.78]"
-                >
+          {at >= 0
+            ? Array.from({ length: reach * 2 + 1 }, (_, n) => {
+                const offset = n - reach
+                const theme = themes[at + offset]
+                if (!theme) return null
+                const isFront = offset === 0
+                const w = isFront ? cardW : sliceW
+                const h = isFront ? cardH : sliceH
+                const x = isFront
+                  ? cardX
+                  : offset < 0
+                    ? cardX + offset * pitch
+                    : cardX + cardW + spacing + (offset - 1) * pitch
+                return (
                   <div
-                    className={
-                      'shadow-2xl ' + (depth === 0 ? 'bg-brand' : 'bg-zinc-500')
-                    }
-                    style={{ clipPath: PARALLELOGRAM }}
+                    key={theme.id}
+                    aria-hidden={!isFront}
+                    className="absolute"
+                    style={{
+                      left: x,
+                      top: (cardH - h) / 2,
+                      width: w,
+                      height: h,
+                      zIndex: isFront ? 100 : 50 - Math.abs(offset),
+                    }}
                   >
-                    <div
-                      className="bg-black"
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      aria-label={
+                        isFront ? `Use ${theme.name}` : `Show ${theme.name}`
+                      }
+                      onClick={() => (isFront ? choose() : select(theme.id))}
+                      className="pointer-events-auto absolute inset-0 cursor-pointer bg-bg"
                       style={{
-                        clipPath: parallelogramInset(
-                          depth === 0 ? '3px' : '1px',
-                        ),
+                        clipPath: `polygon(${skew}px 0, 100% 0, calc(100% - ${skew}px) 100%, 0 100%)`,
                       }}
                     >
                       <img
@@ -403,25 +592,49 @@ export function ThemePicker() {
                             img.src = `${previewSrc(theme.id)}?retry`
                           }, 1000)
                         }}
-                        className="w-full select-none object-cover"
-                        style={{
-                          aspectRatio: portrait ? '4 / 5' : '1800 / 1012',
-                          filter:
-                            depth === 0
-                              ? undefined
-                              : 'brightness(var(--card-dim))',
-                        }}
+                        className="size-full select-none object-cover"
                       />
-                    </div>
+                      {isFront ? null : (
+                        // Omarchy's dim: the page's background, 42% over it.
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-0"
+                          style={{
+                            background:
+                              'color-mix(in srgb, var(--t-bg) 42%, transparent)',
+                          }}
+                        />
+                      )}
+                    </button>
+                    <svg
+                      aria-hidden="true"
+                      width={w}
+                      height={h}
+                      className="pointer-events-none absolute inset-0 overflow-visible"
+                    >
+                      <polygon
+                        points={slant(w, h, skew)}
+                        fill="none"
+                        stroke={
+                          isFront ? 'var(--t-brand)' : 'var(--t-border-strong)'
+                        }
+                        strokeWidth={isFront ? 3 : 1}
+                        strokeLinejoin="miter"
+                      />
+                    </svg>
                   </div>
-                </button>
-              </div>
-            )
-          })}
-          {/* Spacer that gives the absolute stack its height */}
+                )
+              })
+            : null}
+          {/* Once the pointer is scrubbing, the whole band is one target, as
+              in Omarchy: a click anywhere along it takes the theme in front. */}
           <div
-            className="invisible w-[min(68vw,46rem)] sm:w-[min(72vw,46rem)]"
-            style={{ aspectRatio: portrait ? '4 / 5' : '1800 / 1012' }}
+            aria-hidden="true"
+            onClick={choose}
+            className={cn(
+              'absolute inset-0 z-[200] cursor-pointer',
+              scrubbing ? 'pointer-events-auto' : 'pointer-events-none',
+            )}
           />
         </div>
 
@@ -483,7 +696,7 @@ export function ThemePicker() {
             step(-1)
           }}
           className={cn(
-            'absolute left-3 top-1/2 flex size-11 cursor-pointer -translate-y-1/2 items-center justify-center border border-border-subtle bg-bg text-text transition-colors duration-150 ease-out hover:bg-surface-2 sm:left-6',
+            'absolute left-3 top-1/2 flex size-11 cursor-pointer -translate-y-1/2 items-center justify-center border border-border-subtle bg-bg text-text transition-colors duration-150 ease-out hover:bg-surface-2 z-[300] sm:left-6 pointer-fine:hidden',
             themes.length < 2 && 'invisible',
           )}
         >
@@ -497,7 +710,7 @@ export function ThemePicker() {
             step(1)
           }}
           className={cn(
-            'absolute right-3 top-1/2 flex size-11 cursor-pointer -translate-y-1/2 items-center justify-center border border-border-subtle bg-bg text-text transition-colors duration-150 ease-out hover:bg-surface-2 sm:right-6',
+            'absolute right-3 top-1/2 flex size-11 cursor-pointer -translate-y-1/2 items-center justify-center border border-border-subtle bg-bg text-text transition-colors duration-150 ease-out hover:bg-surface-2 z-[300] sm:right-6 pointer-fine:hidden',
             themes.length < 2 && 'invisible',
           )}
         >
