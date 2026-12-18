@@ -59,6 +59,7 @@ export interface HomeData {
   news: Array<NewsSummary>
 }
 import releaseData from '@/data/version.json'
+import { OPEN_PICKER_EVENT } from '@/lib/theme'
 
 /** The release and its ISOs by architecture, for the global edition and
  *  the China edition. The refresh lists an architecture once its ISO is
@@ -970,9 +971,18 @@ export function HomePage({ data }: { data: HomeData }) {
                 <span className="hidden sm:inline">
                   {' '}
                   {t('Or press')}{' '}
-                  <kbd className="border border-border-strong px-1.5 py-0.5 font-mono text-[11px] text-text-secondary">
-                    T
-                  </kbd>{' '}
+                  {/* The key, and a way to the picker for a pointer too. */}
+                  <button
+                    type="button"
+                    aria-label={t('Change website theme')}
+                    title={t('Change website theme')}
+                    onClick={() =>
+                      window.dispatchEvent(new CustomEvent(OPEN_PICKER_EVENT))
+                    }
+                    className="cursor-pointer border border-border-strong px-1.5 py-0.5 font-mono text-[11px] text-text-secondary transition-colors duration-150 ease-out hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <kbd className="font-[inherit]">T</kbd>
+                  </button>{' '}
                   {t('to flip through them.')}
                 </span>
               </>
