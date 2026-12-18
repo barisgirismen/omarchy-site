@@ -300,9 +300,7 @@ export function PluginDetail({
           <SideFact term={t('Version')} mono>
             {plugin.version ?? '–'}
           </SideFact>
-          <SideFact term={t('Verification')}>
-            <ShortVerification plugin={plugin} repo={repo ?? ''} />
-          </SideFact>
+          <ShortVerification plugin={plugin} repo={repo ?? ''} />
           <SideFact term={t('Availability')}>
             {shortAvailability(plugin)}
           </SideFact>
@@ -375,8 +373,10 @@ function shortAvailability(plugin: PluginRecord) {
   return (plugin.status && STATUS_LABELS[plugin.status]) ?? t('Manual setup')
 }
 
-/** Verification, short, for the right column: whether it's verified, and
- *  at which commit. The page below xl says it in full (Verification). */
+/** Verification, short, for the right column, a fact to a line: whether
+ *  it's verified, at which commit, and, when it's had pushes since,
+ *  that the latest isn't. The page below xl says it in full
+ *  (Verification). */
 function ShortVerification({
   plugin,
   repo,
@@ -384,36 +384,29 @@ function ShortVerification({
   plugin: PluginRecord
   repo: string
 }) {
-  if (plugin.builtIn) return <>{t('Ships with Omarchy')}</>
-  if (plugin.suite || !plugin.listingCommit) return <>{t('Not verified')}</>
-  const commit = (
-    <ExternalLink href={`${repo}/commit/${plugin.listingCommit}`}>
-      <code className="font-mono text-[12px]">
-        {plugin.listingCommit.slice(0, 7)}
-      </code>
-    </ExternalLink>
+  const status = (value: ReactNode) => (
+    <SideFact term={t('Verification')}>{value}</SideFact>
   )
-  if (!plugin.snapshotVerified) return <>{t('Not verified')}</>
-  // Verified at the commit it's listed at; when it's had pushes since, only
-  // at that commit, which isn't what the install command fetches.
+  if (plugin.builtIn) return status(t('Ships with Omarchy'))
+  if (plugin.suite || !plugin.listingCommit || !plugin.snapshotVerified)
+    return status(t('Not verified'))
   return (
-    <span className="flex flex-col items-end">
-      <span className="inline-flex items-center gap-1 text-brand">
-        <VerifiedIcon className="size-3.5 shrink-0" />
-        {t('Verified')}
-      </span>
-      <span className="font-mono text-[12px] text-text-muted">
-        {plugin.updateUnverified ? (
-          <>
-            {commit} {t('only')}
-          </>
-        ) : (
-          <>
-            {t('at')} {commit}
-          </>
-        )}
-      </span>
-    </span>
+    <>
+      {status(
+        <span className="inline-flex items-center gap-1 text-brand">
+          <VerifiedIcon className="size-3.5 shrink-0" />
+          {t('Verified')}
+        </span>,
+      )}
+      <SideFact term={t('Verified commit')} mono>
+        <ExternalLink href={`${repo}/commit/${plugin.listingCommit}`}>
+          {plugin.listingCommit.slice(0, 7)}
+        </ExternalLink>
+      </SideFact>
+      {plugin.updateUnverified ? (
+        <SideFact term={t('Latest commit')}>{t('Not verified')}</SideFact>
+      ) : null}
+    </>
   )
 }
 
