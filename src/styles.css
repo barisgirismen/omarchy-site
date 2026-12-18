@@ -1175,6 +1175,15 @@ h6 {
   --t-hdr-text-2: var(--t-text-secondary);
 }
 
+/* The hero's headline and the two lines under it blend the same way, so a
+   stamp that bursts under them lights them up instead of covering them.
+   They sit straight on the field, so they have no copy to swap in: the
+   ghost's data-scheme says which way the theme leans, and a light theme
+   leaves them as they are. */
+#home:has([data-nav-ghost][data-scheme='dark']) [data-hero-blend] {
+  mix-blend-mode: plus-lighter;
+}
+
 /* Theme switches must not animate: every color would tween independently */
 .no-transitions,
 .no-transitions * {
