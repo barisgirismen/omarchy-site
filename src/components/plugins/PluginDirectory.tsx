@@ -63,19 +63,6 @@ const SORT_OPTIONS = SORTS.map((value) => ({
   label: SORT_LABELS[value],
 }))
 
-/** The view an address asks for: `view=grid`, or a list when it says none. */
-const viewIn = (search: string): DirectoryView | null => {
-  const view = new URLSearchParams(search).get('view')
-  return view === 'list' || view === 'grid' ? view : null
-}
-
-/** The address's search for a query and a view; a list is the default. */
-const searchFor = (query: PluginQuery, view: DirectoryView) => {
-  const search = writeQuery(query)
-  if (view === 'list') return search
-  return `${search ? `${search}&` : '?'}view=${view}`
-}
-
 /** The scroll position and how many plugins were shown, kept with the
  *  page's history entry so Back from a plugin finds the list as it was. */
 type Kept = { scrollY?: number; pluginsShown?: number } | null
@@ -135,7 +122,7 @@ export function PluginDirectory({
     const kept = history.state as Kept
     setQuery(readQuery(location.search))
     setShown(Math.max(PAGE_SIZE, kept?.pluginsShown ?? PAGE_SIZE))
-    setView(viewIn(location.search) ?? rememberedView('plugins', 'list'))
+    setView(rememberedView('plugins', 'list'))
     setMounted(true)
     restore.current = kept?.scrollY || null
     let live = true
@@ -158,19 +145,20 @@ export function PluginDirectory({
     }
   }, [])
 
-  // The address follows the query and the view: a search once typing
-  // pauses, anything else at once.
+  // The address follows the query, a search once typing pauses, anything
+  // else at once. The view isn't in it: it's kept for the next visit
+  // instead (rememberView).
   const typing = useRef(false)
   useEffect(() => {
     if (!mounted) return
-    const search = searchFor(query, view)
+    const search = writeQuery(query)
     if (search === location.search) return
     const write = () =>
       history.replaceState(history.state, '', `${location.pathname}${search}`)
     if (!typing.current) return write()
     const wait = window.setTimeout(write, 300)
     return () => window.clearTimeout(wait)
-  }, [query, view, mounted])
+  }, [query, mounted])
 
   const pickView = (next: DirectoryView) => {
     typing.current = false

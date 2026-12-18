@@ -1,6 +1,6 @@
 /**
- * Marks the view each directory was last left in, or the one its address
- * asks for, on <html> as `data-plugins-view` and `data-themes-view`, before
+ * Marks the view each directory was last left in on <html>, as
+ * `data-plugins-view` and `data-themes-view`, before
  * the page paints: run from the head (Base.astro), and again after every
  * page swap. A directory's page as the server built it shows that view
  * from there (DirectoryToolbar's pendingView), where it used to show the
@@ -12,10 +12,7 @@ export function markDirectoryViews() {
   for (const directory of ['plugins', 'themes']) {
     let view: string | null = null
     try {
-      if (location.pathname.startsWith(`/${directory}/`))
-        view = new URLSearchParams(location.search).get('view')
-      if (view !== 'list' && view !== 'grid')
-        view = localStorage.getItem(`omarchy-directory-view:${directory}`)
+      view = localStorage.getItem(`omarchy-directory-view:${directory}`)
     } catch {
       view = null
     }
