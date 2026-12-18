@@ -20,21 +20,21 @@ const chapterPath = (slug: string) =>
 /** The left column's place in the grid, and its links; the theme
  *  directory lists its collections the same way (ThemesLayout.tsx). */
 export const sideListClass =
-  'hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block min-[100rem]:fixed min-[100rem]:left-[calc(var(--nav-split-left,2rem)-0.5rem)] min-[100rem]:ml-0'
+  'hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block pinned:fixed pinned:left-[calc(var(--nav-split-left,2rem)-0.5rem)] pinned:ml-0'
 export const sideLinkClass =
   'block truncate px-2 py-1.5 text-[13px] leading-snug text-text-secondary transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 export const sideLinkActiveClass = 'bg-surface-2 text-text font-medium'
 /** The right column's place in the grid. */
 export const sectionsClass =
-  'sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block min-[100rem]:fixed min-[100rem]:right-[var(--nav-split-right,1.5rem)]'
+  'sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block pinned:fixed pinned:right-[var(--nav-split-right,1.5rem)]'
 /** The chapter column, between the two. */
 export const centerClass =
   'min-w-0 lg:col-start-2 lg:mx-auto lg:w-full lg:max-w-(--measure)'
 
 /**
  * The manual's sticky chapter list, the left column on desktop. On windows
- * wide enough for the footer to sit between the side columns (100rem), it's
- * fixed to the window instead, so it stays put to the very end of the page,
+ * wide enough for the footer to sit between the side columns (the pinned
+ * variant, styles.css), it's fixed to the window instead, so it stays put to the very end of the page,
  * with the footer beside it (see styles.css). The manual
  * pages keep its island across chapter changes (transition:persist in
  * ManualFrame.astro), so the list, where it's scrolled to and its scrollbar
@@ -160,7 +160,7 @@ export function ManualContent({
  * page can't scroll further. Clicking a section jumps straight to it, its
  * title level with the side columns' first lines. Chapters with fewer than
  * two sections leave the column empty, so the chapter stays centred. Fixed
- * to the window from 100rem, like the chapter list. A plugin's or theme's
+ * to the window when pinned, like the chapter list. A plugin's or theme's
  * page puts its facts under the sections (children), and the column then
  * scrolls as a whole, as the left one does.
  */
