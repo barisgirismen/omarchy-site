@@ -156,7 +156,7 @@ export function MakerView({ login }: { login: string }) {
       (maker) => {
         if (!live) return
         if (!maker) return setState({ kind: 'missing' })
-        document.title = `${maker.name ?? maker.login} - ${t('Omarchy makers')}`
+        document.title = `${maker.name ?? maker.login} - ${t('Omarchy Makers')}`
         setState({ kind: 'ready', maker })
       },
       () => live && setState({ kind: 'failed' }),
