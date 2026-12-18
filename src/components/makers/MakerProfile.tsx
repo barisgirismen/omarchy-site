@@ -1,0 +1,223 @@
+import { useEffect, useState } from 'react'
+import { ArrowUpRightIcon } from '@/components/icons'
+import {
+  OnThisPage,
+  centerClass,
+  sectionsClass,
+} from '@/components/ManualLayout'
+import { PageHeading } from '@/components/PageHeading'
+import { MetaLine, PluginTile } from '@/components/plugins/PluginRow'
+import { Skeleton } from '@/components/ui/skeleton'
+import { SectionTitle, ThemeGrid, textLink } from '@/astro/pages/ThemePage'
+import { number } from '@/i18n/format'
+import { t } from '@/i18n/site'
+import { avatarUrl, githubUrl, makerKey } from '@/lib/makers'
+import type { Maker } from '@/lib/makers'
+import { shardOf } from '@/lib/plugin-catalogue'
+
+const TEXT = 'text-[15px] leading-relaxed text-pretty text-text-secondary'
+
+/** The shards already fetched this visit, so moving between makers never
+ *  loads one twice. A failed load is forgotten, so the next try fetches. */
+const shards = new Map<string, Promise<Record<string, Maker>>>()
+
+async function loadMaker(login: string): Promise<Maker | null> {
+  const key = makerKey(login)
+  const shard = shardOf(key)
+  let load = shards.get(shard)
+  if (!load) {
+    load = fetch(`/data/makers/${shard}.json`).then((res) => {
+      if (!res.ok) throw new Error(`/data/makers/${shard}.json: ${res.status}`)
+      return res.json() as Promise<Record<string, Maker>>
+    })
+    shards.set(shard, load)
+    load.catch(() => shards.delete(shard))
+  }
+  return (await load)[key] ?? null
+}
+
+/** "3 themes", "1 plugin": a count and what it counts. */
+function counted(n: number, one: string, many: string) {
+  return `${number(n)} ${n === 1 ? one : many}`
+}
+
+/**
+ * A maker's page: their GitHub picture and name, what they've made in
+ * all, then their themes and their plugins, as the directories show them.
+ */
+export function MakerProfile({ maker }: { maker: Maker }) {
+  const stars =
+    maker.themes.reduce((sum, theme) => sum + theme.stars, 0) +
+    maker.plugins.reduce((sum, plugin) => sum + plugin.stars, 0)
+  const hearts = maker.plugins.reduce((sum, plugin) => sum + plugin.hearts, 0)
+  const headings = [
+    maker.themes.length
+      ? { id: 'themes', text: t('Themes'), level: 2 as const }
+      : null,
+    maker.plugins.length
+      ? { id: 'plugins', text: t('Plugins'), level: 2 as const }
+      : null,
+  ].filter((heading) => heading !== null)
+  return (
+    <>
+      <div className={centerClass}>
+        <article className="manual-chapter">
+          <header>
+            <PageHeading title={t('Makers')} as="p" />
+            <div className="flex items-center gap-5">
+              <img
+                src={avatarUrl(maker.login, 160)}
+                alt=""
+                width={80}
+                height={80}
+                decoding="async"
+                className="img-outlined size-20 shrink-0 bg-surface-2 object-cover"
+              />
+              <div className="min-w-0">
+                <h1 className="truncate text-3xl font-semibold tracking-tight text-text">
+                  {maker.name ?? maker.login}
+                </h1>
+                <p className="mt-2 text-[13px] text-text-secondary">
+                  <a
+                    href={githubUrl(maker.login)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={textLink}
+                  >
+                    {maker.name ? `@${maker.login}` : t('GitHub')}
+                    <span className="sr-only">
+                      {' '}
+                      {t('on GitHub (opens in a new tab)')}
+                    </span>
+                  </a>
+                  <ArrowUpRightIcon className="ms-1 inline size-3.5 -translate-y-px align-middle text-text-muted rtl:-scale-x-100" />
+                </p>
+              </div>
+            </div>
+            <MetaLine className="mt-5 text-[12px] tabular-nums">
+              {maker.themes.length ? (
+                <span>
+                  {counted(maker.themes.length, t('theme'), t('themes'))}
+                </span>
+              ) : null}
+              {maker.plugins.length ? (
+                <span>
+                  {counted(maker.plugins.length, t('plugin'), t('plugins'))}
+                </span>
+              ) : null}
+              {stars ? (
+                <span>{counted(stars, t('star'), t('stars'))}</span>
+              ) : null}
+              {hearts ? (
+                <span>{counted(hearts, t('heart'), t('hearts'))}</span>
+              ) : null}
+            </MetaLine>
+          </header>
+
+          {maker.themes.length ? (
+            <>
+              <SectionTitle id="themes">{t('Themes')}</SectionTitle>
+              <ThemeGrid themes={maker.themes} />
+            </>
+          ) : null}
+
+          {maker.plugins.length ? (
+            <>
+              <SectionTitle id="plugins">{t('Plugins')}</SectionTitle>
+              <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2">
+                {maker.plugins.map((plugin) => (
+                  <li key={plugin.id}>
+                    <PluginTile plugin={plugin} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </article>
+      </div>
+      <OnThisPage headings={headings} />
+    </>
+  )
+}
+
+/** /makers/view/?login=…: the maker's page, once their shard loads. */
+export function MakerView() {
+  const [state, setState] = useState<
+    | { kind: 'loading' }
+    | { kind: 'missing' }
+    | { kind: 'failed' }
+    | { kind: 'ready'; maker: Maker }
+  >({ kind: 'loading' })
+
+  useEffect(() => {
+    let live = true
+    const login = new URLSearchParams(location.search).get('login') ?? ''
+    if (!login) {
+      setState({ kind: 'missing' })
+      return
+    }
+    loadMaker(login).then(
+      (maker) => {
+        if (!live) return
+        if (!maker) return setState({ kind: 'missing' })
+        document.title = `${maker.name ?? maker.login} - ${t('Omarchy makers')}`
+        setState({ kind: 'ready', maker })
+      },
+      () => live && setState({ kind: 'failed' }),
+    )
+    return () => {
+      live = false
+    }
+  }, [])
+
+  if (state.kind === 'ready') return <MakerProfile maker={state.maker} />
+
+  return (
+    <>
+      <div className={centerClass}>
+        <PageHeading title={t('Makers')} as="p" />
+        {state.kind === 'loading' ? (
+          <div aria-busy="true" aria-label={t('Loading the maker…')}>
+            <div className="flex items-center gap-5">
+              <Skeleton className="size-20 shrink-0" />
+              <div className="flex-1">
+                <Skeleton className="h-9 w-1/2" />
+                <Skeleton className="mt-3 h-4 w-1/4" />
+              </div>
+            </div>
+            <Skeleton className="mt-6 h-4 w-1/3" />
+            <Skeleton className="mt-12 h-6 w-24" />
+            <div className="mt-5 grid gap-x-5 gap-y-10 sm:grid-cols-2">
+              <Skeleton className="aspect-video w-full" />
+              <Skeleton className="aspect-video w-full" />
+            </div>
+          </div>
+        ) : (
+          <div className="py-8 text-center">
+            <h1 className="text-2xl font-semibold tracking-tight text-text">
+              {state.kind === 'missing'
+                ? t('No themes or plugins by this maker')
+                : t('The maker didn’t load')}
+            </h1>
+            <p className={`mx-auto mt-3 max-w-md ${TEXT}`}>
+              {state.kind === 'missing'
+                ? t(
+                    'Their address may be mistyped, or nothing of theirs is listed yet.',
+                  )
+                : t('Check your connection, then reload the page.')}
+            </p>
+            <p className="mt-6 flex justify-center gap-6 font-mono text-[13px]">
+              <a href="/themes/" className={textLink}>
+                {t('All themes')}
+              </a>
+              <a href="/plugins/" className={textLink}>
+                {t('All plugins')}
+              </a>
+            </p>
+          </div>
+        )}
+      </div>
+      <div aria-hidden="true" className={sectionsClass} />
+    </>
+  )
+}

@@ -35,6 +35,9 @@ export const pluginEntries = () => (entries ??= records.map(toEntry))
 
 export const pluginRecord = (id: string) => byId.get(id) ?? null
 
+/** Every plugin, with every field. */
+export const pluginRecords = () => records
+
 /** What the plugin pages' left column lists: every community plugin, each
  *  category, and the built-in plugins, with how many each holds. */
 export type PluginNav = {

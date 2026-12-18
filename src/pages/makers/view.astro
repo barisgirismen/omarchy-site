@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro'
+import ThemesFrame from '@/components/ThemesFrame.astro'
+import { MakerView } from '@/components/makers/MakerProfile'
+import { headProps } from '../../astro/head'
+import { makerViewSeo } from '../../astro/page-seo'
+---
+<Base {...headProps(makerViewSeo(), '/makers/view/')}>
+  <ThemesFrame>
+    <MakerView client:load />
+  </ThemesFrame>
+</Base>

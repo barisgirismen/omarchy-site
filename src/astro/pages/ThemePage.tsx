@@ -3,6 +3,7 @@ import { t } from '@/i18n/site'
 import { date, number } from '@/i18n/format'
 import { SideFact, SideFacts } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
+import { makerHref } from '@/lib/makers'
 import { ThemeTile } from '@/components/ThemeTile'
 import { hueLabel, modeLabel } from '@/components/ThemesLayout'
 import { HUE_SWATCHES, directoryHref, previewUrl } from '@/lib/theme-directory'
@@ -73,10 +74,7 @@ export function ThemeIntro({
         ) : (
           <>
             {t('by')}{' '}
-            <a
-              href={directoryHref({ author: theme.author })}
-              className={textLink}
-            >
+            <a href={makerHref(theme.author)} className={textLink}>
               {theme.author}
             </a>
           </>
