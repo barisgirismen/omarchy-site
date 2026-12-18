@@ -1183,8 +1183,12 @@ h6 {
   transition-duration: 150ms;
   transition-timing-function: ease-out;
 }
+/* A card you can click is outlined in the theme's own colour (Install's
+   fill) while it's pointed at, faintly, over its usual edge. */
 .ring-elevation-hover:hover {
-  box-shadow: var(--t-elevation-hover);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-primary) 55%, transparent),
+    var(--t-elevation-hover);
 }
 
 .scroll-accent {
