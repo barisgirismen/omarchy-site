@@ -243,7 +243,7 @@ export function DirectoryViewToggle({
       aria-pressed={value === view}
       onClick={() => onChange(view)}
       className={cn(
-        'relative flex w-10 items-center justify-center text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-text',
+        'relative flex w-10 items-center justify-center text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-brand-fill aria-pressed:text-brand-ink',
         pending?.[view],
       )}
     >

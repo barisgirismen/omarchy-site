@@ -26,7 +26,11 @@ export const sideListClass =
   'side-list hidden w-[calc(var(--manual-toc-w,16rem)+var(--nav-split-right,1.5rem)+0.5rem-var(--nav-split-left,2rem))] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block pinned:fixed pinned:left-[calc(var(--nav-split-left,2rem)-0.5rem)] pinned:ml-0'
 export const sideLinkClass =
   'block truncate px-2 py-1.5 text-[13px] leading-snug text-text-secondary transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-export const sideLinkActiveClass = 'bg-surface-2 text-text font-medium'
+/** The row you're on: its tint, with a bar in the brand colour down its
+ *  left edge, which shows on every theme, where the tint alone barely does
+ *  on some (and not at all on Solitude or Last Horizon). */
+export const sideLinkActiveClass =
+  'bg-surface-2 text-text font-medium shadow-[inset_2px_0_0_var(--color-brand)]'
 /** The right column's place in the grid. */
 export const sectionsClass =
   'sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end sides:block pinned:fixed pinned:right-[var(--nav-split-right,1.5rem)]'
