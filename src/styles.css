@@ -2381,11 +2381,10 @@ h6 {
   z-index: var(--z);
   transform: translateX(calc(var(--i) * -20px + var(--shift)));
   pointer-events: auto;
-  /* Coming down, the face keeps its place on top while it shrinks back,
-     instead of dropping under its neighbours at once. */
-  transition:
-    transform var(--team-pace) var(--team-ease),
-    z-index var(--team-pace) linear;
+  /* Coming down, the face goes back under its neighbour at once: parted,
+     they barely overlap, so the neighbour then slides over it as both
+     settle, instead of snapping over it once they have. */
+  transition: transform var(--team-pace) var(--team-ease);
 }
 .team-face a {
   outline: 2px solid transparent;
@@ -2404,9 +2403,6 @@ h6 {
 }
 .team-face[data-lit] {
   z-index: 60;
-  transition:
-    transform var(--team-pace) var(--team-ease),
-    z-index 0s;
 }
 .team-face[data-lit] a {
   scale: 1.15;
