@@ -691,23 +691,34 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
               <DownloadIcon className="size-5" />
               {t('Install')}
             </Button>
+            {/* RSS, GitHub and X as the desktop bar has them, as icons:
+                labeled, the three of them and Install don't fit a phone. */}
             <Button
               variant="outline"
-              className="flex-1"
+              size="icon"
+              aria-label={t('Omarchy RSS feed')}
               nativeButton={false}
               render={<a href="/news/rss.xml" />}
             >
               <RssIcon className="size-5" />
-              RSS
             </Button>
             <Button
               variant="outline"
-              className="flex-1"
+              size="icon"
+              aria-label={t('Omarchy on GitHub')}
               nativeButton={false}
               render={<a href="https://github.com/omacom/omarchy" />}
             >
               <GithubIcon className="size-5" />
-              GitHub
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={t('Omarchy on X')}
+              nativeButton={false}
+              render={<a href="https://x.com/omarchy" />}
+            >
+              <XIcon className="size-5" />
             </Button>
           </div>
         </nav>
