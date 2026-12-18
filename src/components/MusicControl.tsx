@@ -1,9 +1,10 @@
 import { t } from '@/i18n/site'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from '@tanstack/react-router'
 import { VolumeIcon, VolumeOffIcon } from '@/components/icons'
 import { MUSIC_EVENT, TRACK, loadMusic, music } from '@/lib/music'
 import type { MusicState } from '@/lib/music'
+import { fitMusicCard, musicFitScript } from '@/lib/pixel-grid'
 
 /** Bars in the little meter, and the pixel steps each can climb. */
 const METER_BARS = 4
@@ -157,6 +158,19 @@ export function MusicControl({ path = '/' }: { path?: string }) {
   const readout = useRef<HTMLSpanElement>(null)
   const bars = useRef<Array<HTMLSpanElement | null>>([])
   const scrubbing = useRef(false)
+  const card = useRef<HTMLDivElement>(null)
+  // The card sits on the hero's pixel grid (fitMusicCard). The server-
+  // rendered card is put there before first paint by musicFitScript; this
+  // keeps it there on resize, once fonts load, and when the text changes.
+  useLayoutEffect(() => {
+    const el = card.current
+    if (!el) return
+    const fit = () => fitMusicCard(el)
+    fit()
+    void document.fonts?.ready.then(fit)
+    addEventListener('resize', fit)
+    return () => removeEventListener('resize', fit)
+  }, [shown, state])
   useEffect(() => {
     if (!shown) return
     const levels = new Float32Array(METER_BARS)
@@ -197,102 +211,113 @@ export function MusicControl({ path = '/' }: { path?: string }) {
   const title = TRACK.title.replace(/ \(.*\)$/, '')
 
   return (
-    <div
-      data-hero-quiet
-      data-no-stamp
-      className="group/card pointer-events-auto fixed bottom-5 left-5 z-(--z-dropdown) hidden h-[46px] items-stretch border border-border-subtle bg-bg/85 supports-backdrop-filter:backdrop-blur-sm sm:flex"
-    >
-      <button
-        type="button"
-        onClick={() => music.toggle()}
-        aria-pressed={on}
-        aria-label={on ? t('Turn the sound off') : t('Turn the sound on')}
-        title={on ? t('Sound off') : t('Sound on')}
-        className="relative size-11 shrink-0 self-center border-r border-border-subtle bg-cover bg-center text-white touch-manipulation focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-        style={{ backgroundImage: `url(${TRACK.art})` }}
+    <>
+      <div
+        ref={card}
+        // musicFitScript styles the card and its cover before hydration.
+        suppressHydrationWarning
+        data-hero-quiet
+        data-no-stamp
+        className="group/card pointer-events-auto fixed bottom-5 left-5 z-(--z-dropdown) hidden h-[46px] items-stretch border border-border-subtle bg-bg/85 supports-backdrop-filter:backdrop-blur-sm sm:flex"
       >
-        {untouched ? (
-          <span
-            aria-hidden="true"
-            className="music-ring pointer-events-none absolute -inset-px border border-brand"
-          />
-        ) : null}
-        <span
-          className={
-            'absolute inset-0 flex items-center justify-center bg-black/45 transition-opacity duration-150 ease-out ' +
-            (on
-              ? 'opacity-0 group-hover/card:opacity-100 group-has-[:focus-visible]/card:opacity-100 pointer-coarse:opacity-100'
-              : 'opacity-100')
-          }
+        <button
+          suppressHydrationWarning
+          type="button"
+          onClick={() => music.toggle()}
+          aria-pressed={on}
+          aria-label={on ? t('Turn the sound off') : t('Turn the sound on')}
+          title={on ? t('Sound off') : t('Sound on')}
+          className="relative size-11 shrink-0 self-center border-r border-border-subtle bg-cover bg-center text-white touch-manipulation focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          style={{ backgroundImage: `url(${TRACK.art})` }}
         >
-          {on ? (
-            <VolumeIcon className="size-[18px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]" />
-          ) : (
-            <VolumeOffIcon className="size-[18px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]" />
-          )}
-        </span>
-      </button>
-      <span className="flex flex-col justify-center pr-4 pl-3 leading-tight">
-        <span className="font-sans text-[12px] font-medium text-text">
-          {state === 'failed' ? t('The sound could not start') : title}
-        </span>
-        <span className="relative mt-0.5 font-mono text-[12px] text-text-secondary">
-          <span className="transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-0 group-has-[input:focus-visible]/card:opacity-0 group-has-[input:active]/card:opacity-0">
-            {TRACK.artist}
+          {untouched ? (
+            <span
+              aria-hidden="true"
+              className="music-ring pointer-events-none absolute -inset-px border border-brand"
+            />
+          ) : null}
+          <span
+            className={
+              'absolute inset-0 flex items-center justify-center bg-black/45 transition-opacity duration-150 ease-out ' +
+              (on
+                ? 'opacity-0 group-hover/card:opacity-100 group-has-[:focus-visible]/card:opacity-100 pointer-coarse:opacity-100'
+                : 'opacity-100')
+            }
+          >
+            {on ? (
+              <VolumeIcon className="size-[18px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]" />
+            ) : (
+              <VolumeOffIcon className="size-[18px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]" />
+            )}
           </span>
-          <span
-            ref={readout}
-            aria-hidden="true"
-            className="absolute inset-0 opacity-0 transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-100 group-has-[input:focus-visible]/card:opacity-100 group-has-[input:active]/card:opacity-100"
-          />
+        </button>
+        <span className="flex flex-col justify-center pr-4 pl-3 leading-tight">
+          <span className="font-sans text-[12px] font-medium text-text sm:text-[13px]">
+            {state === 'failed' ? t('The sound could not start') : title}
+          </span>
+          <span className="relative mt-0.5 font-mono text-[12px] text-text-secondary sm:text-[13px]">
+            <span className="transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-0 group-has-[input:focus-visible]/card:opacity-0 group-has-[input:active]/card:opacity-0">
+              {TRACK.artist}
+            </span>
+            <span
+              ref={readout}
+              aria-hidden="true"
+              className="absolute inset-0 opacity-0 transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-100 group-has-[input:focus-visible]/card:opacity-100 group-has-[input:active]/card:opacity-100"
+            />
+          </span>
         </span>
-      </span>
-      <span
-        aria-hidden="true"
-        className="mr-3 flex w-[18px] items-end gap-[2px] self-center"
-        style={{ height: METER_STEPS * 2 + 2 }}
-      >
-        {Array.from({ length: METER_BARS }, (_, i) => (
-          <span
-            key={i}
-            ref={(el) => {
-              bars.current[i] = el
-            }}
-            className="block w-[3px] shrink-0 bg-brand"
-            style={{ height: 2 }}
-          />
-        ))}
-      </span>
-      {/* Progress and seeking, along the foot of the card. The painted line
+        <span
+          aria-hidden="true"
+          className="mr-3 flex w-[18px] items-end gap-[2px] self-center"
+          style={{ height: METER_STEPS * 2 + 2 }}
+        >
+          {Array.from({ length: METER_BARS }, (_, i) => (
+            <span
+              key={i}
+              ref={(el) => {
+                bars.current[i] = el
+              }}
+              className="block w-[3px] shrink-0 bg-brand"
+              style={{ height: 2 }}
+            />
+          ))}
+        </span>
+        {/* Progress and seeking, along the foot of the card. The painted line
           is the span; the range on top of it is the control, with a hit
           area a good deal taller than the line it draws and no handle of
           its own: the end of the line is the handle. */}
-      <span
-        ref={line}
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-brand transition-[height] duration-150 ease-out group-hover/card:h-[4px] group-has-[:focus-visible]/card:h-[4px]"
-        style={{ transform: 'scaleX(0)' }}
+        <span
+          ref={line}
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-brand transition-[height] duration-150 ease-out group-hover/card:h-[4px] group-has-[:focus-visible]/card:h-[4px]"
+          style={{ transform: 'scaleX(0)' }}
+        />
+        <input
+          ref={range}
+          type="range"
+          min={0}
+          max={1000}
+          step={5}
+          defaultValue={0}
+          aria-label={t('Position in the track')}
+          onPointerDown={() => {
+            scrubbing.current = true
+          }}
+          onPointerUp={() => {
+            scrubbing.current = false
+          }}
+          onPointerCancel={() => {
+            scrubbing.current = false
+          }}
+          onInput={(event) => onScrub(Number(event.currentTarget.value))}
+          className="music-seek absolute inset-x-0 -bottom-[6px] h-[14px] w-full cursor-pointer touch-none appearance-none bg-transparent focus-visible:outline-none"
+        />
+      </div>
+      {/* Puts the card on the grid before first paint. */}
+      <script
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: musicFitScript }}
       />
-      <input
-        ref={range}
-        type="range"
-        min={0}
-        max={1000}
-        step={5}
-        defaultValue={0}
-        aria-label={t('Position in the track')}
-        onPointerDown={() => {
-          scrubbing.current = true
-        }}
-        onPointerUp={() => {
-          scrubbing.current = false
-        }}
-        onPointerCancel={() => {
-          scrubbing.current = false
-        }}
-        onInput={(event) => onScrub(Number(event.currentTarget.value))}
-        className="music-seek absolute inset-x-0 -bottom-[6px] h-[14px] w-full cursor-pointer touch-none appearance-none bg-transparent focus-visible:outline-none"
-      />
-    </div>
+    </>
   )
 }

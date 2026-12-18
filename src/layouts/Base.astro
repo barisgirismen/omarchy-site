@@ -13,6 +13,7 @@ import { MusicControl } from '@/components/MusicControl'
 import { themeInitScript } from '@/lib/theme'
 import { directoryViewScript } from '@/lib/directory-view'
 import { etchInitScript } from '@/lib/etch'
+import { NAV_GRID_STYLE, PIXEL_DPR_STYLE, pixelDprScript } from '@/lib/pixel-grid'
 import { socialImage, SITE_DESCRIPTION, SITE_URL } from '@/lib/seo'
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
 import geistCyrillic from '@fontsource-variable/geist/files/geist-cyrillic-wght-normal.woff2?url'
@@ -102,6 +103,9 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
     {fontPreloads.map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />
     ))}
+    <style is:inline data-astro-transition-persist={PIXEL_DPR_STYLE}></style>
+    <style is:inline data-astro-transition-persist={NAV_GRID_STYLE}></style>
+    <script is:inline set:html={pixelDprScript} />
     <script is:inline data-astro-rerun set:html={themeInitScript} />
     <script is:inline data-astro-rerun set:html={etchInitScript} />
     <script is:inline data-astro-rerun set:html={directoryViewScript} />
@@ -128,6 +132,7 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
       import { watchOutbound } from '@/lib/outbound'
       import { watchBrandDownloads } from '@/lib/brand-downloads'
       import { watchManualTocScroll } from '@/lib/manual-toc-scroll'
+      import { fitCell, fitHeroToGrid, fitPitch, gridRule } from '@/lib/pixel-grid'
       import { markDirectoryViews } from '@/lib/directory-view'
       import { watchCleanRoutes } from '@/lib/clean-routes'
 
@@ -144,6 +149,17 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
       document.addEventListener('astro:after-swap', () => {
         document.documentElement.dataset.theme = readTheme()
         markDirectoryViews()
+      })
+      // Put an incoming hero on the grid in the swap itself. Its inline fit
+      // script does this on a full load, but after a client navigation Astro
+      // only runs inline scripts once the new page is already on screen, so
+      // the page painted off the grid first and then jumped a few px onto it.
+      document.addEventListener('astro:after-swap', () => {
+        for (const column of document.querySelectorAll<HTMLElement>(
+          '[data-pixel-column]',
+        )) {
+          if (column.parentElement) fitHeroToGrid(column.parentElement, fitCell, fitPitch, gridRule)
+        }
       })
     </script>
   </body>
