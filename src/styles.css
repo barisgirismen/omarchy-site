@@ -1241,6 +1241,22 @@ body {
     left: calc(var(--pxc) * -1);
     right: calc(var(--pxc) / -2);
   }
+  /* The logo's focus ring is a square as tall as the links' boxes, centred
+     on the mark, so the mark has the same room on every side, as each
+     link's label has across its box. Drawn on its own layer, so the link
+     keeps its width and nothing in the row moves. */
+  .nav-row .nav-mark:focus-visible {
+    outline: none;
+  }
+  .nav-row .nav-mark:focus-visible::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc((var(--pxc) * 2 - var(--pxr) * 3) / 2);
+    outline: 2px solid var(--t-brand);
+    outline-offset: 2px;
+    pointer-events: none;
+  }
   .nav-row [data-nav-cells] > a:first-child::after {
     left: calc(var(--pxc) / -2);
   }
