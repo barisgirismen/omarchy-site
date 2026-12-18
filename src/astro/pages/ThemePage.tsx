@@ -1,7 +1,15 @@
-import type { ReactNode } from 'react'
 import { t } from '@/i18n/site'
-import { date, number } from '@/i18n/format'
-import { SideFact, SideFacts } from '@/components/ManualLayout'
+import { number } from '@/i18n/format'
+import {
+  DetailFact,
+  DetailFacts,
+  ExternalLink,
+  MetaLine,
+  detailLinkClass,
+  shortDay,
+  tagChipClass,
+} from '@/components/DirectoryToolbar'
+import { ManualHeading, SideFact, SideFacts } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import { ThemeTile } from '@/components/ThemeTile'
 import { hueLabel, modeLabel } from '@/components/ThemesLayout'
@@ -26,10 +34,8 @@ export function themeHeadings({ theme, details, similar }: ThemePageData) {
     .map(([id, text]) => ({ id, text, level: 2 as const }))
 }
 
-export const textLink =
-  'text-text underline decoration-border-strong underline-offset-[3px] transition-[text-decoration-color] duration-150 ease-out hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-
-/** A section's title, set and linked like a manual chapter's. */
+/** A section's title, as a manual chapter renders it and spaces it: the
+ *  plugin pages' heading too. */
 export function SectionTitle({
   id,
   children,
@@ -39,14 +45,7 @@ export function SectionTitle({
 }) {
   return (
     <div className="prose">
-      <h2 id={id} className="mb-5!">
-        <a className="manual__heading-link" href={`#${id}`}>
-          {children}
-          <span className="manual__hash" aria-hidden="true">
-            #
-          </span>
-        </a>
-      </h2>
+      <ManualHeading id={id}>{children}</ManualHeading>
     </div>
   )
 }
@@ -62,28 +61,28 @@ export function ThemeIntro({
   return (
     <header>
       <PageHeading title={t('Themes')} as="p" to="/themes/" />
-      <h1 className="text-3xl font-semibold tracking-tight text-text">
+      <h1 className="text-3xl font-semibold tracking-tight text-balance text-text">
         {theme.name}
       </h1>
-      <p className="mt-3 text-[13px] text-text-secondary">
+      <MetaLine className="mt-3 text-[12px]">
         {theme.stock || !theme.author ? (
-          <>
+          <span>
             {t('Ships with Omarchy')} {release}
-          </>
+          </span>
         ) : (
-          <>
-            {t('by')}{' '}
+          <span>
+            {t('by')}&nbsp;
             <a
               href={directoryHref({ author: theme.author })}
-              className={textLink}
+              className={detailLinkClass}
             >
               {theme.author}
             </a>
-          </>
+          </span>
         )}
-      </p>
+      </MetaLine>
       {theme.description ? (
-        <p className="mt-5 text-[15px] leading-[1.65] text-text-secondary">
+        <p className="mt-4 text-[15px] leading-relaxed text-pretty text-text-secondary">
           {theme.description}
         </p>
       ) : null}
@@ -94,7 +93,7 @@ export function ThemeIntro({
 /** What the command does, under it. */
 export function InstallNote({ theme }: { theme: ThemeCard }) {
   return (
-    <p className="mt-3 text-[13px] leading-relaxed text-text-muted">
+    <p className="mt-3 text-[14px] leading-relaxed text-pretty text-text-secondary">
       {theme.stock
         ? t(
             'It’s already on every Omarchy computer. Run this, or pick it from the menu under Style → Theme.',
@@ -128,16 +127,13 @@ export function ThemePreview({ theme }: { theme: ThemeCard }) {
 
 export function PaletteNote() {
   return (
-    <p className="-mt-2 mb-5 text-[13px] text-text-muted">
+    <p className="mb-4 text-[13px] text-text-muted">
       {t('From the theme’s colors.toml. Pick a color to copy it.')}
     </p>
   )
 }
 
-const day = (iso: string | null) =>
-  iso
-    ? date('longDate', new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso))
-    : null
+const day = (iso: string | null) => (iso ? shortDay(iso) : null)
 
 /** The theme's facts, as a two-column list. */
 export function ThemeFacts({
@@ -155,55 +151,44 @@ export function ThemeFacts({
         .slice(0, 2)
         .join('/')
   const updated = day(details.updated)
-  const rows: [string, ReactNode][] = [
-    [
-      t('Mode'),
-      <a
-        key="mode"
-        href={directoryHref({ mode: theme.mode })}
-        className={textLink}
-      >
-        {modeLabel(theme.mode)}
-      </a>,
-    ],
-    [
-      t('Color'),
-      <a
-        key="hue"
-        href={directoryHref({ hue: [theme.hue] })}
-        className={`${textLink} inline-flex items-center gap-2`}
-      >
-        <span
-          aria-hidden="true"
-          className="img-outlined size-2.5"
-          style={{ background: HUE_SWATCHES[theme.hue] }}
-        />
-        {hueLabel(theme.hue)}
-      </a>,
-    ],
-    [t('License'), details.license ?? t('Not specified')],
-  ]
-  if (!theme.stock) rows.push([t('GitHub stars'), number(theme.stars)])
-  if (updated) rows.push([t('Last updated'), updated])
-  rows.push([
-    t('Repository'),
-    <a key="repo" href={details.repo} className={textLink}>
-      {repoName}
-    </a>,
-  ])
   return (
-    <dl className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] border-t border-border-subtle text-[13px] leading-relaxed">
-      {rows.map(([label, value]) => (
-        <div key={label} className="contents">
-          <dt className="border-b border-border-subtle py-2.5 pr-4 text-text-muted">
-            {label}
-          </dt>
-          <dd className="min-w-0 border-b border-border-subtle py-2.5 break-words text-text">
-            {value}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <DetailFacts>
+      <DetailFact term={t('Mode')}>
+        <a
+          href={directoryHref({ mode: theme.mode })}
+          className={detailLinkClass}
+        >
+          {modeLabel(theme.mode)}
+        </a>
+      </DetailFact>
+      <DetailFact term={t('Color')}>
+        <a
+          href={directoryHref({ hue: [theme.hue] })}
+          className={`${detailLinkClass} inline-flex items-center gap-2`}
+        >
+          <span
+            aria-hidden="true"
+            className="img-outlined size-2.5"
+            style={{ background: HUE_SWATCHES[theme.hue] }}
+          />
+          {hueLabel(theme.hue)}
+        </a>
+      </DetailFact>
+      <DetailFact term={t('License')}>
+        {details.license ?? t('Not specified')}
+      </DetailFact>
+      {theme.stock ? null : (
+        <DetailFact term={t('Stars')} mono>
+          {number(theme.stars)}
+        </DetailFact>
+      )}
+      {updated ? (
+        <DetailFact term={t('Last updated')}>{updated}</DetailFact>
+      ) : null}
+      <DetailFact term={t('Repository')}>
+        <ExternalLink href={details.repo}>{repoName}</ExternalLink>
+      </DetailFact>
+    </DetailFacts>
   )
 }
 
@@ -231,7 +216,7 @@ export function ThemeSideFacts({
         ) : theme.author ? (
           <a
             href={directoryHref({ author: theme.author })}
-            className={textLink}
+            className={detailLinkClass}
           >
             {theme.author}
           </a>
@@ -240,14 +225,17 @@ export function ThemeSideFacts({
         )}
       </SideFact>
       <SideFact term={t('Mode')}>
-        <a href={directoryHref({ mode: theme.mode })} className={textLink}>
+        <a
+          href={directoryHref({ mode: theme.mode })}
+          className={detailLinkClass}
+        >
           {modeLabel(theme.mode)}
         </a>
       </SideFact>
       <SideFact term={t('Color')}>
         <a
           href={directoryHref({ hue: [theme.hue] })}
-          className={`${textLink} inline-flex items-center gap-1.5`}
+          className={`${detailLinkClass} inline-flex items-center gap-1.5`}
         >
           <span
             aria-hidden="true"
@@ -272,15 +260,7 @@ export function ThemeSideFacts({
       </SideFact>
       {updated ? <SideFact term={t('Last updated')}>{updated}</SideFact> : null}
       <SideFact term={t('Source')}>
-        <a
-          href={details.repo}
-          target="_blank"
-          rel="noreferrer"
-          className={textLink}
-        >
-          {t('GitHub')}
-          <span className="sr-only"> {t('(opens in a new tab)')}</span>
-        </a>
+        <ExternalLink href={details.repo}>{t('GitHub')}</ExternalLink>
       </SideFact>
     </SideFacts>
   )
@@ -292,10 +272,7 @@ export function ThemeTags({ tags }: { tags: string[] }) {
     <ul className="flex flex-wrap gap-2">
       {tags.map((tag) => (
         <li key={tag}>
-          <a
-            href={directoryHref({ tag: [tag] })}
-            className="inline-flex min-h-9 items-center border border-border-strong px-3 font-mono text-[13px] text-text-secondary transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
+          <a href={directoryHref({ tag: [tag] })} className={tagChipClass}>
             {tag}
           </a>
         </li>
@@ -306,7 +283,7 @@ export function ThemeTags({ tags }: { tags: string[] }) {
 
 export function ThemeGrid({ themes }: { themes: ThemeCard[] }) {
   return (
-    <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2">
+    <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2">
       {themes.map((theme) => (
         <li key={theme.slug}>
           <ThemeTile theme={theme} />
