@@ -2450,6 +2450,29 @@ h6 {
     opacity 200ms ease-out,
     translate 200ms ease-out;
 }
+/* Only the faces and the name on show take the pointer, so a face lets go
+   as soon as the pointer is off them: the lines kept free under the faces
+   for a name hold nothing, empty or not. Each face reaches half the gap
+   to its neighbours, and the name up to the faces, so moving from one to
+   the next never crosses a spot that holds nothing. */
+.team-reach,
+.team-reach > p {
+  pointer-events: none;
+}
+.team-face::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--team-gap) / -2) -8px;
+}
+.team-named {
+  pointer-events: auto;
+}
+.team-named::before {
+  content: '';
+  position: absolute;
+  inset: -0.75rem 0 auto;
+  height: 0.75rem;
+}
 .team-named[data-gone] {
   opacity: 0;
   translate: 0 2px;
