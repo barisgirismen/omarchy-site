@@ -1,0 +1,81 @@
+{
+  "hires": [
+    {
+      "name": "Krzysztof Wilczyński",
+      "detail": "Kernel",
+      "date": "2026-09-03",
+      "post": "/news/2026/09/omacom-foundation-hires-krzysztof-wilczynski/"
+    },
+    {
+      "name": "outfoxxed",
+      "detail": "Omarchy Shell",
+      "date": "2026-09-09",
+      "post": "/news/2026/09/omacom-foundation-hires-outfoxxed/"
+    },
+    {
+      "name": "Emir Beganović",
+      "detail": "Infrastructure",
+      "date": "2026-09-10",
+      "post": "/news/2026/09/omacom-foundation-hires-emir-beganovic/"
+    },
+    {
+      "name": "HANCORE",
+      "detail": "Design and Community",
+      "date": "2026-10-27",
+      "post": "/news/2026/10/omacom-foundation-hires-hancore/"
+    }
+  ],
+  "sponsorships": [
+    {
+      "name": "Hyprland",
+      "detail": "Vaxry · exclusive",
+      "date": "2026-08-21",
+      "post": "/news/2026/08/omacom-foundation-to-be-exclusive-hyprland-sponsor/"
+    },
+    {
+      "name": "mise",
+      "detail": "jdx · premier",
+      "date": "2026-08-25",
+      "post": "/news/2026/08/omacom-foundation-to-be-premier-mise-sponsor/"
+    },
+    {
+      "name": "Local AI",
+      "detail": "0xSero · premier",
+      "date": "2026-09-23",
+      "post": "/news/2026/09/omacom-foundation-to-be-premier-sponsor-of-0xsero/"
+    },
+    {
+      "name": "Aurora Silicon",
+      "detail": "Dj and Ryan Murray",
+      "date": "2026-11-20",
+      "post": "/news/2026/11/omacom-foundation-to-sponsor-aurora-silicon/"
+    },
+    {
+      "name": "TensorFold",
+      "detail": "Ash · premier",
+      "date": "2026-12-02",
+      "post": "/news/2026/12/omacom-foundation-to-be-premier-sponsor-of-tensorfold/"
+    }
+  ],
+  "residents": [
+    {
+      "name": "OldJobobo",
+      "detail": "In residence since October",
+      "date": "2026-08-28",
+      "post": "/news/2026/08/introducing-omarchy-air/"
+    },
+    {
+      "name": "HANCORE",
+      "detail": "Alumnus, now on staff",
+      "date": "2026-10-27",
+      "post": "/news/2026/10/omacom-foundation-hires-hancore/"
+    },
+    {
+      "name": "Third seat",
+      "detail": "By invitation",
+      "date": null,
+      "post": "/news/2026/08/introducing-omarchy-air/",
+      "open": true
+    }
+  ]
+}
