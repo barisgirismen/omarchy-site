@@ -1258,26 +1258,6 @@ h6 {
   }
 }
 
-/* Hide real labels while the blended copy is visible to avoid double painting. */
-[data-nav-blend] [data-nav-links] a,
-[data-nav-blend] [data-nav-glyph],
-[data-nav-blend] [data-nav-toggle] {
-  color: transparent;
-}
-
-/* No active or hover chip while labels are blended. The ghost's colour is compensated
-   against the field behind the bar; a chip is not the field, so a label
-   painted through one comes out near enough black. Hovering hands the labels
-   back to the real layer anyway - this is only here so that the two can never
-   be seen in the same frame. */
-[data-nav-blend] [data-nav-links] a,
-[data-nav-blend] [data-nav-glyph]:hover,
-[data-nav-blend] [data-nav-glyph][aria-expanded='true'],
-[data-nav-blend] [data-nav-toggle]:hover {
-  background-color: transparent;
-  transition: none;
-}
-
 /* A full-bleed rail's own scrollbar would run the whole window width. These
    hide it so the rail can draw one inside the content column instead. */
 .rail-bare {
