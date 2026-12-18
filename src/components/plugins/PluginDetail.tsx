@@ -4,6 +4,7 @@ import {
   DetailFact,
   DetailFacts,
   ExternalLink,
+  RepoLink,
   MetaLine,
   detailLinkClass,
   shortDay,
@@ -143,6 +144,11 @@ export function PluginDetail({
           </MetaLine>
           {plugin.description ? (
             <p className={`mt-4 ${TEXT}`}>{plugin.description}</p>
+          ) : null}
+          {source ? (
+            <div>
+              <RepoLink href={source} />
+            </div>
           ) : null}
 
           <Heading id="install">{installHeading}</Heading>
