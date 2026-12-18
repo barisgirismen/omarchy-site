@@ -14,8 +14,8 @@ on:
   # The base branch's copy of this file, so a PR can't change what runs.
   pull_request_target:
     types: [opened, reopened, synchronize, closed, edited]
-  push:
-    branches: [combined-tools]
+  # The lab's sync-combined.sh starts a run by hand after it updates the
+  # combined-tools branch: a push there can't, as this file isn't on it.
 
 permissions:
   contents: write
