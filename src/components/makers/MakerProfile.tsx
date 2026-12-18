@@ -7,6 +7,7 @@ import {
 } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import {
+  DirectorySort,
   DirectoryViewToggle,
   MetaLine,
   detailLinkClass,
@@ -47,6 +48,49 @@ async function loadMaker(login: string): Promise<Maker | null> {
   return (await load)[key] ?? null
 }
 
+/** A maker's page sorts their themes and plugins the way the directories
+ *  sort theirs. A theme has no update date of its own, so Recently updated
+ *  puts its themes newest first. */
+type ProfileSort = 'popular' | 'newest' | 'updated' | 'name'
+const PROFILE_SORTS: Array<ProfileSort> = [
+  'popular',
+  'newest',
+  'updated',
+  'name',
+]
+const profileSortLabel = (sort: ProfileSort) =>
+  ({
+    popular: t('Popular'),
+    newest: t('Newest'),
+    updated: t('Recently updated'),
+    name: t('Name'),
+  })[sort]
+type ThemeOrder = (
+  a: Maker['themes'][number],
+  b: Maker['themes'][number],
+) => number
+type PluginOrder = (
+  a: Maker['plugins'][number],
+  b: Maker['plugins'][number],
+) => number
+const byName = (a: { name: string }, b: { name: string }) =>
+  a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+const later = (a: string | null | undefined, b: string | null | undefined) =>
+  (b ?? '').localeCompare(a ?? '')
+const THEME_ORDERS: Record<ProfileSort, ThemeOrder> = {
+  popular: (a, b) => b.stars - a.stars || byName(a, b),
+  newest: (a, b) => later(a.added, b.added) || byName(a, b),
+  updated: (a, b) => later(a.added, b.added) || byName(a, b),
+  name: byName,
+}
+const PLUGIN_ORDERS: Record<ProfileSort, PluginOrder> = {
+  popular: (a, b) => b.hearts - a.hearts || b.stars - a.stars || byName(a, b),
+  newest: (a, b) => later(a.addedAt, b.addedAt) || byName(a, b),
+  updated: (a, b) =>
+    later(a.updatedAt ?? a.addedAt, b.updatedAt ?? b.addedAt) || byName(a, b),
+  name: byName,
+}
+
 /** A part of a maker's page, titled and linked as a manual chapter's
  *  sections are, but flush with the wide column the themes and plugins
  *  fill: the prose styles center a heading in a column wider than a line
@@ -73,6 +117,9 @@ export function MakerProfile({ maker }: { maker: Maker }) {
   const [view, setView] = useState<DirectoryView>(() =>
     rememberedView('makers', 'grid'),
   )
+  const [sort, setSort] = useState<ProfileSort>('popular')
+  const themes = [...maker.themes].sort(THEME_ORDERS[sort])
+  const plugins = [...maker.plugins].sort(PLUGIN_ORDERS[sort])
   const pickView = (next: DirectoryView) => {
     setView(next)
     rememberView('makers', next)
@@ -132,7 +179,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
                 </p>
               </div>
             </div>
-            <div className="mt-5 flex items-center justify-between gap-4 border-b border-border-subtle pb-4">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-4">
               <MetaLine className="text-[12px] tabular-nums">
                 {maker.themes.length ? (
                   <span>
@@ -151,7 +198,17 @@ export function MakerProfile({ maker }: { maker: Maker }) {
                   <span>{counted(hearts, t('heart'), t('hearts'))}</span>
                 ) : null}
               </MetaLine>
-              <DirectoryViewToggle value={view} onChange={pickView} />
+              <div className="flex shrink-0 gap-2">
+                <DirectorySort
+                  value={sort}
+                  options={PROFILE_SORTS.map((value) => ({
+                    value,
+                    label: profileSortLabel(value),
+                  }))}
+                  onChange={setSort}
+                />
+                <DirectoryViewToggle value={view} onChange={pickView} />
+              </div>
             </div>
           </header>
 
@@ -160,7 +217,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
               <PartTitle id="themes">{t('Themes')}</PartTitle>
               {view === 'grid' ? (
                 <ol aria-label={t('Themes')} className={directoryGridClass}>
-                  {maker.themes.map((theme) => (
+                  {themes.map((theme) => (
                     <li key={theme.slug}>
                       <ThemeTile theme={theme} />
                     </li>
@@ -171,7 +228,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
                   aria-label={t('Themes')}
                   className="divide-y divide-border-subtle"
                 >
-                  {maker.themes.map((theme) => (
+                  {themes.map((theme) => (
                     <li key={theme.slug}>
                       <ThemeRow theme={theme} />
                     </li>
@@ -186,7 +243,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
               <PartTitle id="plugins">{t('Plugins')}</PartTitle>
               {view === 'grid' ? (
                 <ol aria-label={t('Plugins')} className={directoryGridClass}>
-                  {maker.plugins.map((plugin) => (
+                  {plugins.map((plugin) => (
                     <li key={plugin.id}>
                       <PluginTile plugin={plugin} />
                     </li>
@@ -197,7 +254,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
                   aria-label={t('Plugins')}
                   className="divide-y divide-border-subtle"
                 >
-                  {maker.plugins.map((plugin) => (
+                  {plugins.map((plugin) => (
                     <li key={plugin.id}>
                       <PluginRow plugin={plugin} />
                     </li>
