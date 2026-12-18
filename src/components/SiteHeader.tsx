@@ -548,8 +548,8 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                   className={
                     'px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
                     (inSection(link.to)
-                      ? 'text-brand'
-                      : 'text-text-secondary hover:text-text')
+                      ? 'text-[var(--t-nav-active,var(--t-brand))]'
+                      : 'text-[var(--t-nav-idle,var(--t-text-secondary))] hover:text-text')
                   }
                 >
                   {link.label}
@@ -674,7 +674,9 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 // weight, which would reflow the label.
                 className={
                   'py-3 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ' +
-                  (inSection(link.to) ? 'text-brand' : 'text-text-secondary')
+                  (inSection(link.to)
+                    ? 'text-[var(--t-nav-active,var(--t-brand))]'
+                    : 'text-[var(--t-nav-idle,var(--t-text-secondary))]')
                 }
               >
                 {link.label}
