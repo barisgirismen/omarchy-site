@@ -1100,6 +1100,19 @@ body,
   --ground: var(--color-bg-deep);
 }
 
+/* The install cards, an ARM visitor's own ISO first and the other ARM ISO
+   next, from the first paint: data-iso-arch comes from isoArchInitScript in
+   <head>. The home page sorts the cards' DOM the same way once it hydrates,
+   which these orders leave where they are. */
+:root[data-iso-arch='aarch64'] [data-iso='aarch64'],
+:root[data-iso-arch='snapdragon'] [data-iso='snapdragon'] {
+  order: -2;
+}
+:root[data-iso-arch='aarch64'] [data-iso='snapdragon'],
+:root[data-iso-arch='snapdragon'] [data-iso='aarch64'] {
+  order: -1;
+}
+
 body {
   margin: 0;
   /* Include the safe area in the sticky bar; viewport-fit=cover fills the notch. */
