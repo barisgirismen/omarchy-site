@@ -1,4 +1,5 @@
 import { NOT_FOUND_HEIGHT, NOT_FOUND_WIDTH } from '@/data/not-found-bitmap'
+import { BRAND_BAND_LAYOUT, BRAND_BAND_ROWS } from '@/lib/brand-bands'
 import { cn } from '@/lib/utils'
 
 /** The square-spiral glyph from public/brand/omarchy-logo.svg, inlined. The
@@ -25,14 +26,10 @@ export function OmarchyMark({ className }: { className?: string }) {
 }
 
 /** Brand gradient bands as wordmark pixel rows, shared by wordmark and mark. */
-const BRAND_BANDS: [color: string, rows: number][] = [
-  ['var(--t-field-crest)', 5],
-  ['var(--t-field-hover)', 2],
-  ['var(--t-field-lit)', 4],
-  ['var(--t-field-mid)', 3],
-  ['var(--t-field-dim)', 5],
-]
-const BAND_ROWS = BRAND_BANDS.reduce((sum, [, rows]) => sum + rows, 0)
+const BRAND_BANDS = BRAND_BAND_LAYOUT.map(
+  ([ink, rows]) => [`var(--t-field-${ink})`, rows] as const,
+)
+const BAND_ROWS = BRAND_BAND_ROWS
 
 /** Band edges in percent of the height. */
 const BAND_STOPS = BRAND_BANDS.reduce<{
