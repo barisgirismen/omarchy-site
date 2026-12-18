@@ -1,7 +1,8 @@
 import { t } from '@/i18n/site'
 import { number } from '@/i18n/format'
 import { StarIcon } from '@/components/icons'
-import { plainClick } from '@/components/ThemesLayout'
+import { MetaLine } from '@/components/DirectoryToolbar'
+import { modeLabel, plainClick } from '@/components/ThemesLayout'
 import { directoryHref, previewUrl, themePath } from '@/lib/theme-directory'
 import type { ThemeCard } from '@/lib/theme-directory'
 
@@ -125,10 +126,20 @@ export function ThemeTile({
   )
 }
 
+/** A description worth showing: not just "X theme for Omarchy", which
+ *  says no more than the name beside it. */
+const GENERIC = /^\s*[\w\s.&-]*\btheme\b[\w\s]*\bomarchy\b[\w\s]*\.?\s*$/i
+const telling = (theme: ThemeCard) =>
+  theme.description && !GENERIC.test(theme.description)
+    ? theme.description
+    : null
+
 /**
- * A theme in the list view: a small preview, then its name, author and
- * colors, and its stars at the end. The name's link is stretched over the
- * whole row; the author keeps a link of its own above it, as on a tile.
+ * A theme in the list view, laid out as a plugin's row is: a preview, its
+ * name, its author under it, up to two lines of what it says about
+ * itself, then its colors, whether it's dark or light, its tags and its
+ * stars. The name's link is stretched over the whole row; the author
+ * keeps a link of its own above it, as on a tile.
  */
 export function ThemeRow({
   theme,
@@ -137,6 +148,7 @@ export function ThemeRow({
   theme: ThemeCard
   onAuthor?: (author: string) => void
 }) {
+  const description = telling(theme)
   return (
     <article className="group relative flex items-center gap-4 py-3.5 sm:gap-5">
       <div
@@ -166,9 +178,25 @@ export function ThemeRow({
         <p className="truncate font-mono text-[11px] leading-snug">
           <Author theme={theme} onAuthor={onAuthor} />
         </p>
-        <Swatches colors={theme.strip} className="mt-1" />
+        {description ? (
+          <p className="line-clamp-2 text-[13px] leading-snug text-text-secondary">
+            {description}
+          </p>
+        ) : null}
+        <div className="mt-0.5 flex min-w-0 items-center gap-4">
+          <Swatches colors={theme.strip} className="shrink-0" />
+          <MetaLine className="flex-1 text-[11px]">
+            <span>{modeLabel(theme.mode)}</span>
+            {theme.video ? <span>{t('Video wallpaper')}</span> : null}
+            {theme.tags.slice(0, 3).map((tag) => (
+              <span key={tag} className="min-w-0 truncate">
+                {tag}
+              </span>
+            ))}
+          </MetaLine>
+          {theme.stars > 0 ? <Stars stars={theme.stars} /> : null}
+        </div>
       </div>
-      {theme.stars > 0 ? <Stars stars={theme.stars} /> : null}
       {/* The stretched link's focus ring, drawn around the whole row. */}
       <div
         aria-hidden="true"
