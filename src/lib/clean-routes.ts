@@ -14,7 +14,7 @@ import type { TransitionBeforePreparationEvent } from 'astro:transitions/client'
 const ROUTES: Array<{ match: RegExp; shell: string; built?: false }> = [
   { match: /^\/plugins\/[^/]+\/[^/]+\/?$/, shell: '/plugins/view/' },
   // No maker has a page of their own, so there's nothing to ask first.
-  { match: /^\/makers\/[^/]+\/?$/, shell: '/makers/', built: false },
+  { match: /^\/makers\/[^/]+\/?$/, shell: '/makers/view/', built: false },
 ]
 
 export function watchCleanRoutes() {
@@ -27,19 +27,28 @@ export function watchCleanRoutes() {
     const load = preparation.loader
     preparation.loader = async () => {
       const to = preparation.to
+      const shell = new URL(route.shell, to)
       if (route.built !== false) {
+        // Fetch the frame while asking whether the address has a page, so
+        // it's in the cache by the time it's needed rather than after.
+        fetch(shell.href, { signal: preparation.signal }).catch(() => {})
         const page = await fetch(to.href, {
           method: 'HEAD',
           signal: preparation.signal,
         }).catch(() => null)
         if (page?.ok) return load()
       }
-      preparation.to = new URL(route.shell, to)
+      preparation.to = shell
       try {
         await load()
       } finally {
         preparation.to = to
       }
+      // The tab keeps the page's title until the frame has drawn the plugin
+      // or maker and names it, so it changes once, not to the frame's
+      // title first.
+      if (preparation.newDocument)
+        preparation.newDocument.title = document.title
     }
   })
 }

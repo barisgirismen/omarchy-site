@@ -19,7 +19,7 @@ const head = headProps(notFoundSeo(), '/404/')
     (function () {
       var routes = [
         [/^\/plugins\/([^/]+\/[^/]+)\/?$/, '/plugins/view/?path='],
-        [/^\/makers\/([^/]+)\/?$/, '/makers/?login='],
+        [/^\/makers\/([^/]+)\/?$/, '/makers/view/?login='],
       ]
       for (var i = 0; i < routes.length; i++) {
         var at = routes[i][0].exec(location.pathname)
