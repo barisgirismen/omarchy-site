@@ -18,7 +18,7 @@ import { PluginRow, PluginTile } from '@/components/plugins/PluginRow'
 import { Skeleton } from '@/components/ui/skeleton'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
-import { avatarUrl, githubUrl, makerKey } from '@/lib/makers'
+import { avatarUrl, githubUrl, makerKey, makerLoginAt } from '@/lib/makers'
 import type { Maker } from '@/lib/makers'
 import { shardOf } from '@/lib/plugin-catalogue'
 import { cn } from '@/lib/utils'
@@ -266,8 +266,16 @@ export function MakerProfile({ maker }: { maker: Maker }) {
   )
 }
 
+/** The maker frame's page (src/pages/makers/view.astro): the maker at the
+ *  address, read once it's in the browser; till then the loading page. */
+export function MakerViewFrame() {
+  const [login, setLogin] = useState<string | null>(null)
+  useEffect(() => setLogin(makerLoginAt(location.pathname)), [])
+  return <MakerView login={login} />
+}
+
 /** /makers/<login>/: the maker's page, once their shard loads. */
-export function MakerView({ login }: { login: string }) {
+export function MakerView({ login }: { login: string | null }) {
   const [state, setState] = useState<
     | { kind: 'loading' }
     | { kind: 'missing' }
@@ -276,6 +284,7 @@ export function MakerView({ login }: { login: string }) {
   >({ kind: 'loading' })
 
   useEffect(() => {
+    if (!login) return
     let live = true
     loadMaker(login).then(
       (maker) => {

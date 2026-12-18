@@ -9,10 +9,9 @@ import {
 import { PageHeading } from '@/components/PageHeading'
 import { SearchField } from '@/components/SearchField'
 import { MakerAvatar } from '@/components/makers/MakerAvatar'
-import { MakerView } from '@/components/makers/MakerProfile'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
-import { makerHref, makerLoginAt } from '@/lib/makers'
+import { makerHref } from '@/lib/makers'
 import type { MakerSummary } from '@/lib/makers'
 
 /** Makers shown at first, and added by each "Show more". */
@@ -221,12 +220,8 @@ function MakersIndex({
   )
 }
 
-/**
- * The makers page, or one maker's: at /makers/<login>/ (which the
- * not-found page sends here, and this page's head script puts back) it's
- * the maker's, otherwise the list. The build renders the list; a maker's
- * address hides it before it paints (data-maker-page).
- */
+/** The makers page: everyone who has made a theme or a plugin. A maker's
+ *  own page is the maker frame's (src/pages/makers/view.astro). */
 export function MakersPage({
   top,
   total,
@@ -234,12 +229,5 @@ export function MakersPage({
   top: Array<MakerSummary>
   total: number
 }) {
-  const [login, setLogin] = useState<string | null>(null)
-  useEffect(() => setLogin(makerLoginAt(location.pathname)), [])
-  if (login) return <MakerView login={login} />
-  return (
-    <div className="contents [html[data-maker-page]_&]:hidden">
-      <MakersIndex top={top} total={total} />
-    </div>
-  )
+  return <MakersIndex top={top} total={total} />
 }
