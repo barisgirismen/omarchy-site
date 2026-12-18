@@ -166,6 +166,9 @@ export function followListing(event: MouseEvent<HTMLAnchorElement>) {
  * On a plugin's page and Publish it's kept across pages (transition:persist
  * in PluginsFrame.astro), so its scroll position and scrollbar stay put.
  */
+/** Fired when the plugins column's slot for a page's details is ready. */
+export const SIDE_EXTRA_EVENT = 'omarchy-side-extra'
+
 export function PluginsNav({
   nav,
   active,
@@ -181,6 +184,11 @@ export function PluginsNav({
   children?: ReactNode
 }) {
   const followed = useActiveItem(active)
+  const markReady = (slot: HTMLDivElement | null) => {
+    if (!slot || slot.hasAttribute('data-ready')) return
+    slot.setAttribute('data-ready', '')
+    window.dispatchEvent(new Event(SIDE_EXTRA_EVENT))
+  }
   // The directory marks its collection from its own query.
   const marked = onCategory ? active : followed
   const items = navItems(nav)
@@ -248,6 +256,10 @@ export function PluginsNav({
                 {children}
               </div>
             ) : null}
+            {/* A plugin's page puts its right column's details here, for
+                windows too narrow for that column (PluginDetail), once this
+                column has hydrated (data-ready), so they don't trip it. */}
+            <div ref={markReady} data-side-extra className="sides:hidden" />
           </div>
         </ScrollArea>
       </nav>
