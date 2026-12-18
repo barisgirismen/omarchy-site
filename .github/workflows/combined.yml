@@ -110,7 +110,7 @@ jobs:
           node ../tools/scripts/inject.mjs dist/client
           echo omarchy-next.baris.sh > dist/client/CNAME
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         if: steps.compose.outputs.publish == 'true'
         with:
           path: site/dist/client
