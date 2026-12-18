@@ -154,7 +154,9 @@ export function ThemeRow({ theme }: { theme: ThemeCard }) {
         ) : null}
         <div className="mt-0.5 flex min-w-0 items-center gap-4">
           <Swatches colors={theme.strip} className="shrink-0" />
-          <MetaLine className="flex-1 text-[11px]">
+          {/* One line: tags that don't fit on it are left off rather
+              than wrapping under the colors. */}
+          <MetaLine className="h-[1.375em] flex-1 text-[11px]">
             <span>{modeLabel(theme.mode)}</span>
             {theme.video ? <span>{t('Video wallpaper')}</span> : null}
             {theme.tags.slice(0, 3).map((tag) => (
