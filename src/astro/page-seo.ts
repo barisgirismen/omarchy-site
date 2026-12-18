@@ -85,7 +85,7 @@ export function themeSeo(theme: ThemeCard) {
       (theme.stock
         ? `${theme.name}, one of the themes that ship with Omarchy.`
         : `${theme.name}, an Omarchy theme by ${theme.author}.`),
-    path: themePath(theme.slug),
+    path: themePath(theme),
   })
 }
 
