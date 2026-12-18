@@ -238,7 +238,7 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
                   onClick={() => setOpen(false)}
                   className={`flex min-h-11 items-baseline gap-4 px-4 py-3 font-mono text-[13px] leading-snug sm:px-6 ${
                     index === at
-                      ? 'text-brand'
+                      ? 'text-[var(--t-nav-active,var(--t-brand))]'
                       : 'text-text-secondary active:text-text'
                   }`}
                 >
