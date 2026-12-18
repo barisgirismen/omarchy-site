@@ -8,21 +8,23 @@ name: Combine every open PR
 
 on:
   workflow_dispatch:
-  # Catches what the events below miss, such as a PR's base moving.
+  # Catches what a PR event misses, such as a PR's base moving.
   schedule:
     - cron: '17,47 * * * *'
-  # The base branch's copy of this file, so a PR can't change what runs.
-  pull_request_target:
-    types: [opened, reopened, synchronize, closed, edited]
-  # The lab's sync-combined.sh starts a run by hand after it updates the
-  # combined-tools branch: a push there can't, as this file isn't on it.
+  # A PR opening, changing or closing starts a run through
+  # combined-trigger.yml, so every deploy runs from master, the one
+  # branch the github-pages environment lets deploy. The lab's
+  # sync-combined.sh starts one the same way after it updates the
+  # combined-tools branch.
 
 permissions:
   contents: write
 
+# One run at a time, and never cancelled halfway: the newest waiting run
+# goes next, and the site keeps serving the last deploy until then.
 concurrency:
   group: combined
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   combine:

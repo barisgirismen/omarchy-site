@@ -1,0 +1,21 @@
+# Starts "Combine every open PR" on master when a PR opens, changes or
+# closes. That workflow deploys omarchy.baris.sh, and the github-pages
+# environment only lets master deploy, so a PR event can't run it itself.
+name: Rebuild the combined site
+
+on:
+  # The base branch's copy of this file, so a PR can't change what runs.
+  pull_request_target:
+    types: [opened, reopened, synchronize, closed, edited]
+
+permissions:
+  actions: write
+
+jobs:
+  rebuild:
+    if: github.event.pull_request.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run combined.yml --repo "$GITHUB_REPOSITORY" --ref master
