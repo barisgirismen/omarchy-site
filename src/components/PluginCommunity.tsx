@@ -29,19 +29,16 @@ const NEWS_PATH = /^\/news\/(\d{4})\/(\d{2})\/([^/]+)\/$/
 
 /** How tall the growth chart is, in cells. */
 const ROWS = 8
+/** How wide each week's column is, in cells. */
+const WEEK_CELLS = 2
 
 /**
- * The catalogue's size every few days, drawn as columns of square cells in
- * the theme's field colors, the hero's pixels: each column's top cell lit,
- * the latest one at its crest. Pointing at a column reads it out below.
+ * The catalogue's size at the end of each week, drawn as columns of square
+ * cells in the theme's field colors, the hero's pixels: each week two cells
+ * wide, its top cell lit, the latest at its crest. Pointing at a week reads
+ * out below what was listed that week and the size it reached.
  */
-function GrowthChart({
-  growth,
-  since,
-}: {
-  growth: PluginCommunity['growth']
-  since: string | null
-}) {
+function GrowthChart({ growth }: { growth: PluginCommunity['growth'] }) {
   const last = growth.length - 1
   const [at, setAt] = useState(last)
   const most = growth[last]?.total || 1
@@ -55,16 +52,16 @@ function GrowthChart({
         aria-label={`${t('Plugins in the catalogue, over time')}: ${number(first.total)} → ${number(growth[last].total)}`}
         className="grid gap-[2px]"
         style={{
-          gridTemplateColumns: `repeat(${growth.length}, minmax(0, 1fr))`,
+          gridTemplateColumns: `repeat(${growth.length * WEEK_CELLS}, minmax(0, 1fr))`,
         }}
         onPointerLeave={() => setAt(last)}
       >
-        {growth.map((stretch, i) => {
-          const filled = Math.max(1, Math.round((stretch.total / most) * ROWS))
+        {growth.flatMap((week, i) => {
+          const filled = Math.max(1, Math.round((week.total / most) * ROWS))
           const pointed = i === at && at !== last
-          return (
+          return Array.from({ length: WEEK_CELLS }, (_, cell) => (
             <div
-              key={stretch.end}
+              key={`${week.start}-${cell}`}
               className="flex flex-col-reverse gap-[2px]"
               onPointerEnter={() => setAt(i)}
             >
@@ -86,13 +83,16 @@ function GrowthChart({
                 />
               ))}
             </div>
-          )
+          ))
         })}
       </div>
       <figcaption className={cn(meta, 'mt-3 flex justify-between gap-4')}>
-        <span>{date('monthDay', new Date(since ?? first.end), 'UTC')}</span>
-        <span className="text-text-secondary">
-          {date('monthDay', new Date(shown.end), 'UTC')} ·{' '}
+        <span>{date('monthDay', new Date(first.start), 'UTC')}</span>
+        <span className="text-right text-text-secondary">
+          {shown.partial
+            ? t('This week so far')
+            : `${t('Week of')} ${date('monthDay', new Date(shown.start), 'UTC')}`}{' '}
+          · <span className="text-text">+{number(shown.added)}</span> ·{' '}
           <span className="text-text">{number(shown.total)}</span>{' '}
           {t('plugins')}
         </span>
@@ -142,7 +142,7 @@ export function PluginGrowth({ community }: { community: PluginCommunity }) {
         <Figure value={community.makers} label={t('people making them')} />
         <Figure value={community.perDay} label={t('new a day, past 30 days')} />
       </dl>
-      <GrowthChart growth={community.growth} since={community.since} />
+      <GrowthChart growth={community.growth} />
     </div>
   )
 }
