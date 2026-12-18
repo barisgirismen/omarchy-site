@@ -1008,6 +1008,7 @@ class OmarchyLab extends HTMLElement {
 
   /** A build's page as built, parsed; fetched once. */
   pageDoc(commit, path) {
+    if (window.__omarchyLabStatic === 1) return Promise.reject(new Error('A static copy has no builds to read'))
     const key = `${commit}|${path}`
     if (!this.pages.has(key)) {
       const p = fetch(`${API}/api/page?build=${commit}&path=${encodeURIComponent(path)}&v=4`)
