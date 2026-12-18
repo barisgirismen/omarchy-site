@@ -80,7 +80,7 @@ export function ThemeTile({ theme }: { theme: ThemeCard }) {
       <div className="mt-3 flex items-baseline justify-between gap-3">
         <h3 className="min-w-0 truncate text-[15px] leading-snug font-medium text-text">
           <a
-            href={themePath(theme.slug)}
+            href={themePath(theme)}
             className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
           >
             <span className="absolute inset-0" aria-hidden="true" />
@@ -127,7 +127,7 @@ export function ThemeRow({ theme }: { theme: ThemeCard }) {
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h3 className="min-w-0 truncate text-[15px] leading-snug font-medium text-text">
           <a
-            href={themePath(theme.slug)}
+            href={themePath(theme)}
             className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
           >
             <span className="absolute inset-0" aria-hidden="true" />
