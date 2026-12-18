@@ -1,4 +1,3 @@
-import { ownerOf } from './makers.ts'
 import { FEATURED_PLUGIN_IDS } from './featured-plugins.ts'
 
 /**
@@ -55,6 +54,8 @@ export type PluginRecord = {
   views?: number
   copies?: number
   hearts?: number
+  /** Its address under /plugins/, as `<owner>/<name>` (pluginPaths). */
+  path?: string
 }
 
 /** What a row in the directory shows and a filter reads. */
@@ -79,9 +80,8 @@ export type PluginEntry = {
   views: number
   copies: number
   hearts: number
-  /** The GitHub login that owns its repository: its maker. None for the
-   *  built-in plugins, which are Omarchy's. */
-  owner?: string | null
+  /** Its address under /plugins/, as `<owner>/<name>` (pluginPaths). */
+  path: string
 }
 
 /** Where the marketplace serves its images. */
@@ -131,15 +131,64 @@ export const categorySlug = (category: string) =>
 export const hasStaticPage = (p: { id: string; builtIn?: boolean }) =>
   Boolean(p.builtIn) || FEATURED_PLUGIN_IDS.includes(p.id)
 
-export function pluginHref(p: { id: string; builtIn?: boolean }) {
-  return hasStaticPage(p)
-    ? `/plugins/${p.id}/`
-    : `/plugins/view/?id=${encodeURIComponent(p.id)}`
+/** A plugin's page: /plugins/<owner>/<name>/, whether the build made it or
+ *  it's drawn in the browser (src/pages/404.astro, src/lib/clean-routes.ts). */
+export const pluginHref = (p: { path: string }) => `/plugins/${p.path}/`
+
+/** Who a plugin is listed under: the GitHub account that owns its
+ *  repository, lowercased, or omarchy for the built-in plugins. */
+export function pluginOwner(p: { repo?: string; builtIn?: boolean }) {
+  if (p.builtIn) return 'omarchy'
+  const login = /^https:\/\/github\.com\/([^/]+)\//i.exec(p.repo ?? '')?.[1]
+  return login ? login.toLowerCase() : 'unknown'
+}
+
+/** A name as an address segment: lowercase letters, digits and hyphens. */
+export function addressSlug(name: string) {
+  return name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+/**
+ * Every plugin's address under /plugins/, `<owner>/<name>`, by id: its
+ * owner's login and its own name, so /plugins/letsfg/flights/ rather than
+ * its id. Two plugins of one owner with the same name are told apart by
+ * the order they were listed in: the later one gets -2, -3 and so on.
+ */
+export function pluginPaths(
+  records: ReadonlyArray<
+    Pick<PluginRecord, 'id' | 'name' | 'repo' | 'builtIn' | 'addedAt'>
+  >,
+): Map<string, string> {
+  const paths = new Map<string, string>()
+  const taken = new Set<string>()
+  const ordered = [...records].sort(
+    (a, b) =>
+      (a.addedAt ?? '').localeCompare(b.addedAt ?? '') ||
+      a.id.localeCompare(b.id),
+  )
+  for (const p of ordered) {
+    const owner = pluginOwner(p)
+    const base =
+      addressSlug(p.name) ||
+      addressSlug(p.id.split('.').at(-1) ?? '') ||
+      'plugin'
+    let name = base
+    for (let n = 2; taken.has(`${owner}/${name}`); n++) name = `${base}-${n}`
+    taken.add(`${owner}/${name}`)
+    paths.set(p.id, `${owner}/${name}`)
+  }
+  return paths
 }
 
 export const SHARDS = 64
 
-/** The detail file a plugin is in: FNV-1a of its id, in SHARDS buckets. */
+/** The detail file a plugin is in: FNV-1a of its path, in SHARDS
+ *  buckets. */
 export function shardOf(id: string): string {
   let hash = 0x811c9dc5
   for (let i = 0; i < id.length; i++) {
@@ -170,7 +219,7 @@ export function toEntry(p: PluginRecord): PluginEntry {
     views: p.views ?? 0,
     copies: p.copies ?? 0,
     hearts: p.hearts ?? 0,
-    owner: p.builtIn ? null : ownerOf(p.repo),
+    path: p.path ?? p.id,
   }
 }
 
@@ -200,7 +249,7 @@ export type EncodedList = {
       views: number,
       copies: number,
       hearts: number,
-      owner: number,
+      path: string,
     ]
   >
 }
@@ -252,7 +301,7 @@ export function encodeList(
       p.views,
       p.copies,
       p.hearts,
-      word(p.owner ?? null),
+      p.path,
     ] satisfies EncodedList['rows'][number]
   })
   return { generatedAt, words, rows }
@@ -279,7 +328,7 @@ export function decodeList(list: EncodedList): Array<PluginEntry> {
       views,
       copies,
       hearts,
-      owner,
+      path,
     ]) => ({
       id,
       name,
@@ -304,7 +353,7 @@ export function decodeList(list: EncodedList): Array<PluginEntry> {
       views,
       copies,
       hearts,
-      owner: w(owner),
+      path,
     }),
   )
 }

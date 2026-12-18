@@ -6,6 +6,7 @@ import {
   decodeList,
   encodeList,
   pluginHref,
+  pluginPaths,
   queryPlugins,
   readQuery,
   shardOf,
@@ -85,7 +86,7 @@ test('the list survives its trip through the encoding', () => {
     views: 0,
     copies: 0,
     hearts: 0,
-    owner: null,
+    path: 'a.spotify',
   })
   assert.equal(list[2].thumb, '/images/plugins/c.clock.webp')
   assert.equal(list[3].author, 'Omarchy')
@@ -165,11 +166,30 @@ test('every plugin lands in one of the shards, the same way each time', () => {
   assert.equal(shardOf('a.spotify'), shardOf('a.spotify'))
 })
 
-test('built-in and featured plugins have pages of their own', () => {
+test('a plugin lives at its owner and its name', () => {
+  const paths = pluginPaths([
+    { id: 'omarchy.battery', name: 'Battery', builtIn: true },
+    {
+      id: 'io.github.letsfg.flights',
+      name: 'Flights',
+      repo: 'https://github.com/LetsFG/omarchy-flights',
+      addedAt: '2026-01-01',
+    },
+    {
+      id: 'io.github.letsfg.flights2',
+      name: 'Flights!',
+      repo: 'https://github.com/LetsFG/flights-two',
+      addedAt: '2026-02-01',
+    },
+    { id: 'a.café', name: 'Café Bar', repo: 'https://github.com/ann/cafe' },
+  ])
+  assert.equal(paths.get('omarchy.battery'), 'omarchy/battery')
+  assert.equal(paths.get('io.github.letsfg.flights'), 'letsfg/flights')
+  assert.equal(paths.get('io.github.letsfg.flights2'), 'letsfg/flights-2')
+  assert.equal(paths.get('a.café'), 'ann/cafe-bar')
   assert.equal(
-    pluginHref({ id: 'omarchy.battery', builtIn: true }),
-    '/plugins/omarchy.battery/',
+    pluginHref({ path: 'letsfg/flights' }),
+    '/plugins/letsfg/flights/',
   )
-  assert.equal(pluginHref({ id: 'a.spotify' }), '/plugins/view/?id=a.spotify')
   assert.equal(thumbUrl(plugin('x')), null)
 })

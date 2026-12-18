@@ -46,7 +46,6 @@ function Author({ theme }: { theme: ThemeCard }) {
   return (
     <a
       href={makerHref(theme.author)}
-      data-astro-reload
       className={makerLinkClass}
     >
       <MakerAvatar login={theme.author} size={14} />

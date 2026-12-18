@@ -77,7 +77,6 @@ export function ThemeIntro({
             {t('by')}&nbsp;
             <a
               href={makerHref(theme.author)}
-              data-astro-reload
               className={detailLinkClass}
             >
               {theme.author}

@@ -85,7 +85,6 @@ function MakerRow({ maker }: { maker: MakerSummary }) {
   return (
     <a
       href={makerHref(maker.login)}
-      data-astro-reload
       className="group flex min-w-0 items-center gap-3 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <MakerAvatar login={maker.login} size={40} />

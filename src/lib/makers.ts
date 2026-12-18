@@ -34,14 +34,18 @@ export function ownerOf(repo: string | null | undefined): string | null {
 /** Logins are matched without case, as GitHub does. */
 export const makerKey = (login: string) => login.toLowerCase()
 
-/** A maker's page. There's no page built for each of the thousands of
- *  makers. The hosts serve the not-found page at an address without a page
- *  of its own, which sends a maker's on to /makers/?login=…, and that page
- *  puts the maker's address back and draws their page (src/pages/404.astro,
- *  src/pages/makers/index.astro). Links to it load the page whole
- *  (data-astro-reload), so the router never swaps the not-found page in. */
+/** A maker's page, by their login lowercased. There's no page built for
+ *  each of the thousands of makers: a link loads /makers/ in its place,
+ *  which reads the address (src/lib/clean-routes.ts), and a visit from
+ *  outside reaches the not-found page, which sends it there
+ *  (src/pages/404.astro, src/pages/makers/index.astro). */
 export const makerHref = (login: string) =>
-  `/makers/${encodeURIComponent(login)}/`
+  `/makers/${encodeURIComponent(login.toLowerCase())}/`
+
+/** Who made a plugin, as its address says: its owner, but none for the
+ *  built-in plugins, which are Omarchy's. */
+export const pluginMaker = (p: { path: string; builtIn?: boolean }) =>
+  p.builtIn ? null : p.path.split('/')[0]
 
 /** The login a maker's address names, or null at any other address. */
 export function makerLoginAt(pathname: string): string | null {

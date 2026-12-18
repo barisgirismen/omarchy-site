@@ -7,6 +7,22 @@ import { headProps } from '../../astro/head'
 import { pluginViewSeo } from '../../astro/page-seo'
 ---
 <Base {...headProps(pluginViewSeo(), '/plugins/view/')}>
+  {/*
+    The frame for plugins drawn in the browser. A visit from outside comes
+    here from the not-found page as ?path=<owner>/<name>; before anything
+    paints, this puts the plugin's own address back, which the page reads.
+  */}
+  <script is:inline>
+    (function () {
+      var path = new URLSearchParams(location.search).get('path')
+      if (path)
+        history.replaceState(
+          history.state,
+          '',
+          '/plugins/' + path.replace(/^\/+|\/+$/g, '') + '/' + location.hash,
+        )
+    })()
+  </script>
   <PluginsFrame active={null}>
     <PluginDetailView client:load nav={pluginNav()} />
   </PluginsFrame>
