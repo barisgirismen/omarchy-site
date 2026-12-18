@@ -118,19 +118,10 @@ function MakersIndex({
   const [sort, setSort] = useState<MakerSort>('made')
   const [shown, setShown] = useState(PAGE)
 
-  // The order is in the address, as the directories' is, so a sorted list
-  // can be shared and comes back on Back.
-  useEffect(() => {
-    const asked = new URLSearchParams(location.search).get('sort')
-    if (MAKER_SORTS.includes(asked as MakerSort)) setSort(asked as MakerSort)
-  }, [])
+  // The order isn't kept in the address, as the directories' view isn't.
   const pickSort = (next: MakerSort) => {
     setSort(next)
     setShown(PAGE)
-    const url = new URL(location.href)
-    if (next === 'made') url.searchParams.delete('sort')
-    else url.searchParams.set('sort', next)
-    history.replaceState(history.state, '', url)
   }
 
   useEffect(() => {
