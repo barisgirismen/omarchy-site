@@ -1557,6 +1557,14 @@ h6 {
   }
 }
 
+/* A page's details from its right column, drawn under the left column's
+   links below the sides breakpoint (PluginDetail, the theme page), take
+   those links' 0.5rem inset rather than the right column's 0.75rem, so
+   they start where the links do. */
+.side-list .pl-3 {
+  padding-left: 0.5rem;
+}
+
 /* A side list's row takes the current row's look the moment it's clicked,
    and the row that was current lets go of it then too, rather than when the
    new page is in (lib/side-list-going.ts). The colours are the current
