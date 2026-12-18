@@ -24,10 +24,22 @@ export function ownerOf(repo: string | null | undefined): string | null {
 /** Logins are matched without case, as GitHub does. */
 export const makerKey = (login: string) => login.toLowerCase()
 
-/** A maker's page. Rendered in the browser, as most plugins' are, since a
- *  page each for thousands of makers would outweigh the rest of the site. */
+/** A maker's page. There's no page built for each of the thousands of
+ *  makers: the not-found page, which the hosts serve at any address without
+ *  a page of its own, draws it there (src/pages/404.astro). */
 export const makerHref = (login: string) =>
-  `/makers/view/?login=${encodeURIComponent(login)}`
+  `/makers/${encodeURIComponent(login)}/`
+
+/** The login a maker's address names, or null at any other address. */
+export function makerLoginAt(pathname: string): string | null {
+  const match = /^\/makers\/([^/]+)\/?$/.exec(pathname)
+  if (!match) return null
+  try {
+    return decodeURIComponent(match[1])
+  } catch {
+    return null
+  }
+}
 
 /** Their GitHub picture, served by GitHub at any size. */
 export const avatarUrl = (login: string, size: number) =>
