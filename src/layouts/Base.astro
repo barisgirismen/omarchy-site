@@ -157,6 +157,13 @@ const sideColumns = /^\/(manual|themes|plugins|makers)\//.test(
       // the snapshot animation used for palette changes.
       document.addEventListener('astro:before-swap', (event) => {
         (event as TransitionBeforeSwapEvent).viewTransition.skipTransition()
+        // The incoming page wears the selected palette from the start. The
+        // swap gives <html> the new page's attributes, and until the palette
+        // was put back after it, anything styled in between (the side lists,
+        // as the router restores focus) took the default theme's colours and
+        // then faded into the right ones.
+        ;(event as TransitionBeforeSwapEvent).newDocument.documentElement.dataset.theme =
+          readTheme()
       })
       // Restore the selected palette before the incoming page is painted.
       document.addEventListener('astro:after-swap', () => {
