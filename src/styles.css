@@ -2287,8 +2287,15 @@ h6 {
 
 /* ---------------------------------------------------------------- nav mark */
 
+/* The mark un-draws itself in the reverse of its drawing order, then draws
+   back in, as one motion. OmarchyMarkDrawn sets data-drawing only once the
+   pointer has rested on the link, so a pass-through hover changes nothing,
+   and it clears the attribute only when every stroke is full again. Each
+   path runs mark-draw twice: reversed (with its easing mirrored) to empty,
+   holding empty until the forward run of the same keyframes takes over. */
 .mark-draw path {
   stroke-dasharray: 1;
+  --mark-ease: cubic-bezier(0.45, 0, 0.25, 1);
 }
 @keyframes mark-draw {
   from {
@@ -2306,27 +2313,34 @@ h6 {
     stroke-dashoffset: 0;
   }
 }
-.mark-draw-trigger:is(:hover, :focus-visible) .mark-draw path {
-  animation: mark-draw 650ms cubic-bezier(0.45, 0, 0.25, 1) both;
+/* The outer square: last out, first back. */
+.mark-draw[data-drawing] path {
+  animation:
+    mark-draw 390ms var(--mark-ease) 110ms reverse forwards,
+    mark-draw 520ms var(--mark-ease) 500ms forwards;
 }
-.mark-draw-trigger:is(:hover, :focus-visible) .mark-draw path:nth-of-type(2) {
-  animation-duration: 110ms;
-  animation-delay: 250ms;
-  animation-timing-function: ease-out;
+/* The tick at the top. */
+.mark-draw[data-drawing] path:nth-of-type(2) {
+  animation:
+    mark-draw 65ms ease-out 285ms reverse forwards,
+    mark-draw 90ms ease-out 700ms forwards;
 }
-.mark-draw-trigger:is(:hover, :focus-visible) .mark-draw path:nth-of-type(3) {
-  animation-duration: 470ms;
-  animation-delay: 360ms;
+/* The inner square: first out, last back. */
+.mark-draw[data-drawing] path:nth-of-type(3) {
+  animation:
+    mark-draw 280ms var(--mark-ease) 0ms reverse forwards,
+    mark-draw 375ms var(--mark-ease) 790ms forwards;
 }
-.mark-draw-trigger:is(:hover, :focus-visible) .mark-draw path:nth-of-type(4) {
-  animation-name: mark-draw-back;
-  animation-duration: 70ms;
-  animation-delay: 540ms;
+/* The ticks at the bottom and the left, drawn from their far ends. */
+.mark-draw[data-drawing] path:nth-of-type(4) {
+  animation:
+    mark-draw-back 40ms var(--mark-ease) 135ms reverse forwards,
+    mark-draw-back 55ms var(--mark-ease) 930ms forwards;
 }
-.mark-draw-trigger:is(:hover, :focus-visible) .mark-draw path:nth-of-type(5) {
-  animation-name: mark-draw-back;
-  animation-duration: 70ms;
-  animation-delay: 600ms;
+.mark-draw[data-drawing] path:nth-of-type(5) {
+  animation:
+    mark-draw-back 40ms var(--mark-ease) 100ms reverse forwards,
+    mark-draw-back 55ms var(--mark-ease) 980ms forwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .mark-draw path {
