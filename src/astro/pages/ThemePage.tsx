@@ -11,6 +11,7 @@ import {
 } from '@/components/DirectoryToolbar'
 import { ManualHeading, SideFact, SideFacts } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
+import { MakerAvatar } from '@/components/makers/MakerAvatar'
 import { makerHref } from '@/lib/makers'
 import { ThemeTile } from '@/components/ThemeTile'
 import { hueLabel, modeLabel } from '@/components/ThemesLayout'
@@ -72,6 +73,7 @@ export function ThemeIntro({
           </span>
         ) : (
           <span>
+            <MakerAvatar login={theme.author} size={16} className="me-1.5" />
             {t('by')}&nbsp;
             <a href={makerHref(theme.author)} className={detailLinkClass}>
               {theme.author}

@@ -85,6 +85,7 @@ test('the list survives its trip through the encoding', () => {
     views: 0,
     copies: 0,
     hearts: 0,
+    owner: null,
   })
   assert.equal(list[2].thumb, '/images/plugins/c.clock.webp')
   assert.equal(list[3].author, 'Omarchy')

@@ -1,3 +1,4 @@
+import { ownerOf } from './makers.ts'
 import { FEATURED_PLUGIN_IDS } from './featured-plugins.ts'
 
 /**
@@ -78,6 +79,9 @@ export type PluginEntry = {
   views: number
   copies: number
   hearts: number
+  /** The GitHub login that owns its repository: its maker. None for the
+   *  built-in plugins, which are Omarchy's. */
+  owner?: string | null
 }
 
 /** Where the marketplace serves its images. */
@@ -166,6 +170,7 @@ export function toEntry(p: PluginRecord): PluginEntry {
     views: p.views ?? 0,
     copies: p.copies ?? 0,
     hearts: p.hearts ?? 0,
+    owner: p.builtIn ? null : ownerOf(p.repo),
   }
 }
 
@@ -195,6 +200,7 @@ export type EncodedList = {
       views: number,
       copies: number,
       hearts: number,
+      owner: number,
     ]
   >
 }
@@ -246,6 +252,7 @@ export function encodeList(
       p.views,
       p.copies,
       p.hearts,
+      word(p.owner ?? null),
     ] satisfies EncodedList['rows'][number]
   })
   return { generatedAt, words, rows }
@@ -272,6 +279,7 @@ export function decodeList(list: EncodedList): Array<PluginEntry> {
       views,
       copies,
       hearts,
+      owner,
     ]) => ({
       id,
       name,
@@ -296,6 +304,7 @@ export function decodeList(list: EncodedList): Array<PluginEntry> {
       views,
       copies,
       hearts,
+      owner: w(owner),
     }),
   )
 }
