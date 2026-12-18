@@ -2,6 +2,11 @@ import { t } from '@/i18n/site'
 import { PageHeading } from '@/components/PageHeading'
 import themes from '@/data/themes.json'
 
+/** Screenshots on the first screen: three rows of three on a laptop, the
+ *  first three on a phone. These load and decode with the page so they paint
+ *  with the text; the rest wait until they are scrolled near. */
+const FIRST_SCREEN = 9
+
 export function ThemesPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -34,7 +39,7 @@ export function ThemesPage() {
       </PageHeading>
 
       <ul className="grid gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
-        {themes.map((theme) => (
+        {themes.map((theme, index) => (
           <li key={theme.name}>
             <a
               href={theme.repo}
@@ -45,8 +50,9 @@ export function ThemesPage() {
                 alt={`${theme.name} theme screenshot`}
                 width={1200}
                 height={675}
-                loading="lazy"
-                decoding="async"
+                loading={index < FIRST_SCREEN ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 ? 'high' : undefined}
+                decoding={index < FIRST_SCREEN ? undefined : 'async'}
                 className="img-outlined aspect-video w-full rounded-lg bg-bg-deep object-cover"
               />
               <span className="mt-2.5 block font-mono text-[13px] text-text-secondary transition-colors duration-150 ease-out group-hover:text-text">
