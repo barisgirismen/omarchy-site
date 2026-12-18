@@ -103,7 +103,13 @@ jobs:
           # built under /<code>/ (combined-tools/scripts/editions.mjs). If
           # the site has moved on and its edits don't apply, it's skipped.
           if node ../tools/scripts/editions.mjs patch .; then export OMARCHY_EDITIONS=1; fi
-          node node_modules/astro/bin/astro.mjs build
+          if ! node node_modules/astro/bin/astro.mjs build; then
+            # The site builds without them rather than not at all.
+            [ -n "$OMARCHY_EDITIONS" ] || exit 1
+            echo "editions: the site didn't build with them, building it without"
+            git checkout -- . && rm -f src/lib/editions.ts && unset OMARCHY_EDITIONS
+            node node_modules/astro/bin/astro.mjs build
+          fi
           node scripts/assemble-static.mjs
           if [ -n "$OMARCHY_EDITIONS" ]; then node ../tools/scripts/editions.mjs build . || echo "editions: skipped"; fi
 
