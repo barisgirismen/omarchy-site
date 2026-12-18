@@ -13,6 +13,7 @@ import { MusicControl } from '@/components/MusicControl'
 import { themeInitScript } from '@/lib/theme'
 import { etchInitScript } from '@/lib/etch'
 import { socialImage, SITE_DESCRIPTION, SITE_URL } from '@/lib/seo'
+import { navScrollInitScript } from '@/lib/nav-scroll'
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
 import geistCyrillic from '@fontsource-variable/geist/files/geist-cyrillic-wght-normal.woff2?url'
 import geistVietnamese from '@fontsource-variable/geist/files/geist-vietnamese-wght-normal.woff2?url'
@@ -114,6 +115,7 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
     <div class="flex min-h-dvh flex-col">
       <SiteHeader client:load path={Astro.url.pathname} transition:persist="site-header" />
       <div id="main" class="relative z-10 min-h-dvh flex-1 bg-bg"><slot /></div>
+      <script is:inline set:html={navScrollInitScript} />
       <SiteFooter path={Astro.url.pathname} client:visible={{ rootMargin: "300px" }} />
     </div>
     <ThemePicker client:load />
