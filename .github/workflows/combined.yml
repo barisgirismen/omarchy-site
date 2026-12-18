@@ -1,0 +1,120 @@
+# Every open PR of the repository's owner, merged onto master into the
+# `combined` branch and published at omarchy-next.baris.sh with a read-only
+# PR panel, as the lab composes them, without the lab's machine. The
+# merging uses the lab's saved conflict fixes, kept on the combined-tools
+# branch with the scripts this runs. A PR that still clashes is left out,
+# and the panel lists it as not applied.
+name: Combine every open PR
+
+on:
+  workflow_dispatch:
+  # Catches what the events below miss, such as a PR's base moving.
+  schedule:
+    - cron: '17,47 * * * *'
+  # The base branch's copy of this file, so a PR can't change what runs.
+  pull_request_target:
+    types: [opened, reopened, synchronize, closed, edited]
+  push:
+    branches: [combined-tools]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: combined
+  cancel-in-progress: true
+
+jobs:
+  combine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      publish: ${{ steps.compose.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          path: site
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          ref: combined-tools
+          path: tools
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Fetch every PR and the saved fixes
+        working-directory: site
+        run: |
+          git config user.name 'combined'
+          git config user.email 'combined@users.noreply.github.com'
+          git config rerere.enabled true
+          git config rerere.autoUpdate true
+          mkdir -p .git/rr-cache
+          cp -R ../tools/resolutions/. .git/rr-cache/
+          rm -f .git/rr-cache/deleted.txt .git/rr-cache/README*
+          git fetch -q origin '+refs/pull/*/head:refs/pr/*' '+refs/heads/combined:refs/remotes/origin/combined' || git fetch -q origin '+refs/pull/*/head:refs/pr/*'
+          upstream=$(node -e 'const u=require("../tools/lab/upstream.json");console.log(u.repo+" "+u.prs.map(n=>`+refs/pull/${n}/head:refs/pr/${n}`).join(" "))')
+          git fetch -q "https://github.com/${upstream%% *}.git" ${upstream#* }
+
+      - name: Merge them
+        id: compose
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          numbers=$(node ../tools/scripts/prs.mjs ../prs.json)
+          echo "PRs: $numbers"
+          git checkout -q -B combined origin/master
+          node ../tools/scripts/compose.mjs ../composed.json $numbers
+          # Only a new combination is pushed; a scheduled run with nothing
+          # new stops here, while anything else republishes (a PR's title
+          # or the panel's labels may have changed).
+          if git rev-parse -q --verify origin/combined >/dev/null &&
+             [ "$(git rev-parse combined^{tree})" = "$(git rev-parse origin/combined^{tree})" ]; then
+            echo "Same as the last combination"
+            [ "${{ github.event_name }}" = schedule ] && echo "publish=false" >> "$GITHUB_OUTPUT" && exit 0
+          else
+            git push -q --force origin combined
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        if: steps.compose.outputs.publish == 'true'
+        working-directory: site
+        run: |
+          npm ci --no-audit --no-fund
+          node node_modules/astro/bin/astro.mjs build
+          node scripts/assemble-static.mjs
+
+      - name: Add the PR panel
+        if: steps.compose.outputs.publish == 'true'
+        working-directory: site
+        env:
+          SITE_URL: https://omarchy-next.baris.sh
+        run: |
+          node ../tools/scripts/state.mjs ../prs.json ../composed.json dist/client/__lab/api/state
+          cp ../tools/lab/panel.js dist/client/__lab/panel.js
+          node ../tools/scripts/inject.mjs dist/client
+          echo omarchy-next.baris.sh > dist/client/CNAME
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.compose.outputs.publish == 'true'
+        with:
+          path: site/dist/client
+          include-hidden-files: true
+
+  deploy:
+    needs: combine
+    if: needs.combine.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: https://omarchy-next.baris.sh
+    steps:
+      - uses: actions/deploy-pages@v4
