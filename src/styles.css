@@ -1239,6 +1239,16 @@ h6 {
        on its right. Only here, where it sits between the columns. */
     border-right: 1px solid var(--color-border-subtle);
   }
+  /* A chapter without sections has no "On this page" column, but its
+     footer keeps the same middle as one with it: the footer runs to the
+     window's edge, and its content keeps clear of where the column would
+     be, so the footer lines up the same on every manual page. */
+  body:has([data-manual-toc]):not(:has([data-manual-sections]))
+    footer:not(#main footer) {
+    padding-right: calc(
+      var(--nav-split-right, 1.5rem) + var(--manual-sections-w, 16rem)
+    );
+  }
   body:has([data-manual-toc]) footer:not(#main footer) .mx-auto.max-w-6xl {
     max-width: 72rem;
     padding-inline: 2rem;
