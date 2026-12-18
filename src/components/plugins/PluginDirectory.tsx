@@ -1,20 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
-import { Dialog as Sheet } from '@base-ui/react/dialog'
-import { CheckIcon, CrossIcon } from '@/components/icons'
 import { PageHeading } from '@/components/PageHeading'
 import { SearchField } from '@/components/SearchField'
 import {
   DirectoryCount,
+  DirectoryEmpty,
+  DirectoryFilters,
   DirectorySort,
   DirectoryToolbar,
   DirectoryViewToggle,
+  RefineGroup,
+  RefineOption,
+  RefineReset,
+  SearchClear,
+  SheetCollections,
+  SheetLink,
   directoryColumnClass,
-  directoryControlClass,
   directoryGridClass,
+  dividedClass,
   pendingView,
   rememberView,
   rememberedView,
+  refineClass,
 } from '@/components/DirectoryToolbar'
 import type { DirectoryView } from '@/components/DirectoryToolbar'
 import { PluginRow, PluginTile } from '@/components/plugins/PluginRow'
@@ -199,7 +205,9 @@ export function PluginDirectory({
     keep({ pluginsShown: PAGE_SIZE })
     setQuery((was) => ({ ...was, ...patch }))
   }
-  const reset = () => change({ ...EMPTY_QUERY, category: query.category })
+  // Clears the search and the filters, keeping the collection and the order.
+  const reset = () =>
+    change({ ...EMPTY_QUERY, category: query.category, sort: query.sort })
 
   // A collection picked in the left column or the sheet keeps the search
   // and the other filters, and brings the results' top into view.
@@ -242,9 +250,7 @@ export function PluginDirectory({
         active={{ key: listingKey(query.category), current: true }}
         onCategory={pickCategory}
       >
-        <div className="mt-3 border-t border-border-subtle pt-3 pb-3">
-          {refine}
-        </div>
+        <div className={cn(dividedClass, 'pb-3')}>{refine}</div>
       </PluginsNav>
 
       {/* The results, in the middle column, under a title where the
@@ -265,17 +271,10 @@ export function PluginDirectory({
               value={query.q}
               onChange={(q) => change({ q })}
               placeholder={t('Search plugins')}
-              label={t('Search plugins by name, description, author or tag')}
+              label={t('Search plugins by name, author, tag or description')}
               trailing={
                 query.q ? (
-                  <button
-                    type="button"
-                    onClick={() => change({ q: '' })}
-                    aria-label={t('Clear search')}
-                    className="relative flex size-6 items-center justify-center text-text-muted transition-colors duration-150 ease-out before:absolute before:-inset-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <CrossIcon className="size-4" />
-                  </button>
+                  <SearchClear onClear={() => change({ q: '' })} />
                 ) : null
               }
             />
@@ -301,57 +300,30 @@ export function PluginDirectory({
             />
           }
           filters={
-            <Sheet.Root open={sheetOpen} onOpenChange={setSheetOpen}>
-              <Sheet.Trigger
-                className={cn(
-                  directoryControlClass,
-                  'items-center gap-2 px-3',
-                  refined && 'border-text',
-                )}
-              >
-                {t('Filters')}
-                {refined ? (
-                  <span className="text-brand tabular-nums">{refined}</span>
-                ) : null}
-              </Sheet.Trigger>
-              <Sheet.Portal>
-                <Sheet.Backdrop className="fixed inset-0 z-(--z-modal) bg-black/40 transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
-                <Sheet.Popup className="fixed inset-x-0 bottom-0 z-(--z-modal) flex max-h-[85dvh] flex-col border-t border-border-strong bg-bg pb-[env(safe-area-inset-bottom)] text-text transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] outline-none data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none">
-                  <div className="flex h-14 shrink-0 items-center justify-between border-b border-border-subtle px-4 sm:px-6">
-                    <Sheet.Title className="font-mono text-[13px] text-text">
-                      {t('Filters')}
-                    </Sheet.Title>
-                    <Sheet.Close
-                      aria-label={t('Close')}
-                      className="relative -mr-1 flex size-8 items-center justify-center text-text-secondary before:absolute before:-inset-1.5 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                    >
-                      <CrossIcon className="size-5" />
-                    </Sheet.Close>
-                  </div>
-                  <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 py-3 sm:px-3">
-                    <Collections
-                      nav={nav}
-                      category={query.category}
-                      pick={(category) => change({ category })}
-                    />
-                    <a
-                      href="/plugins/publish/"
-                      className="mt-3 flex min-h-11 items-center border-t border-border-subtle px-2 pt-3 text-[13px] text-text-secondary"
-                    >
-                      {t('Publish a plugin')}
-                    </a>
-                    <div className="mt-3 border-t border-border-subtle pt-3">
-                      {refine}
-                    </div>
-                  </div>
-                  <div className="shrink-0 border-t border-border-subtle p-4 sm:px-6">
-                    <Sheet.Close className="flex h-11 w-full items-center justify-center bg-primary font-mono text-[13px] text-primary-foreground transition-[background-color,scale] duration-150 ease-out hover:bg-[color-mix(in_oklch,var(--color-primary)_85%,black)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]">
-                      {listing ? `${t('Show')} ${counted(total)}` : t('Done')}
-                    </Sheet.Close>
-                  </div>
-                </Sheet.Popup>
-              </Sheet.Portal>
-            </Sheet.Root>
+            <DirectoryFilters
+              open={sheetOpen}
+              onOpenChange={setSheetOpen}
+              refined={refined}
+              show={listing ? `${t('Show')} ${counted(total)}` : t('Done')}
+            >
+              <SheetCollections
+                label={t('Plugins')}
+                items={navItems(nav)
+                  .filter((item) => item.category !== undefined)
+                  .map((item) => ({
+                    key: item.key,
+                    label: item.label,
+                    count: item.count ?? 0,
+                    on: item.category === query.category,
+                    divided: item.divided,
+                    pick: () => change({ category: item.category ?? null }),
+                  }))}
+              />
+              <SheetLink href="/plugins/publish/">
+                {t('Publish a plugin')}
+              </SheetLink>
+              <div className={dividedClass}>{refine}</div>
+            </DirectoryFilters>
           }
         />
 
@@ -366,7 +338,14 @@ export function PluginDirectory({
         {listing === null ? (
           <Loading />
         ) : items.length === 0 ? (
-          <Empty query={query} onReset={reset} />
+          <DirectoryEmpty
+            title={
+              query.q.trim()
+                ? `${t('No plugins match')} “${query.q.trim()}”`
+                : t('No plugins match these filters')
+            }
+            onReset={reset}
+          />
         ) : (
           <>
             {/* Until the page is up, both views, as the build renders them:
@@ -443,57 +422,8 @@ export function PluginDirectory({
   )
 }
 
-/** The collections, in the phone's Filters sheet: the left column's list,
- *  picked like the checkboxes below it. */
-function Collections({
-  nav,
-  category,
-  pick,
-}: {
-  nav: PluginNav
-  category: string | null
-  pick: (category: string | null) => void
-}) {
-  return (
-    <div role="group" aria-label={t('Plugins')}>
-      <ul>
-        {navItems(nav)
-          .filter((item) => item.category !== undefined)
-          .map((item) => {
-            const on = item.category === category
-            return (
-              <li
-                key={item.key}
-                className={
-                  item.divided
-                    ? 'mt-3 border-t border-border-subtle pt-3'
-                    : undefined
-                }
-              >
-                <button
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => pick(item.category ?? null)}
-                  className={cn(
-                    'flex min-h-11 w-full items-center gap-3 px-2 text-start text-[13px] text-text-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-                    on && 'bg-surface-2 font-medium text-text',
-                  )}
-                >
-                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                  <span className="shrink-0 font-mono text-[11px] font-normal text-text-muted tabular-nums">
-                    {number(item.count ?? 0)}
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-      </ul>
-    </div>
-  )
-}
-
 /** Refine: what narrows a collection down. A checkbox each, with how many
- *  plugins it would leave. The same in the right column and the sheet. */
+ *  plugins it would leave. The same in the left column and the sheet. */
 function Refine({
   query,
   facets,
@@ -507,127 +437,44 @@ function Refine({
 }) {
   const refined = query.verified || query.installable || query.tag || query.q
   return (
-    <div className="flex flex-col gap-4">
-      <Group>
-        <Option
-          on={query.verified}
-          count={facets.verified}
-          onClick={() => change({ verified: !query.verified })}
-        >
-          {t('Verified only')}
-        </Option>
-        <Option
-          on={query.installable}
-          count={facets.installable}
-          onClick={() => change({ installable: !query.installable })}
-        >
-          {t('One-command install')}
-        </Option>
-      </Group>
+    <div className={refineClass}>
+      <RefineGroup label={t('Show only')}>
+        <ul>
+          <RefineOption
+            on={query.verified}
+            count={facets.verified}
+            onClick={() => change({ verified: !query.verified })}
+          >
+            {t('Verified')}
+          </RefineOption>
+          <RefineOption
+            on={query.installable}
+            count={facets.installable}
+            onClick={() => change({ installable: !query.installable })}
+          >
+            {t('One-command install')}
+          </RefineOption>
+        </ul>
+      </RefineGroup>
       {facets.tags.length ? (
-        <Group label={t('Tags')}>
-          {facets.tags.map(([tag, count]) => (
-            <Option
-              key={tag}
-              mono
-              on={query.tag === tag}
-              count={count}
-              onClick={() => change({ tag: query.tag === tag ? null : tag })}
-            >
-              {tag}
-            </Option>
-          ))}
-        </Group>
+        <RefineGroup label={t('Tags')}>
+          <ul>
+            {facets.tags.map(([tag, count]) => (
+              <RefineOption
+                key={tag}
+                mono
+                on={query.tag === tag}
+                count={count}
+                onClick={() => change({ tag: query.tag === tag ? null : tag })}
+              >
+                {tag}
+              </RefineOption>
+            ))}
+          </ul>
+        </RefineGroup>
       ) : null}
-      <div className="px-2">
-        <button
-          type="button"
-          onClick={reset}
-          disabled={!refined}
-          className="py-1.5 font-mono text-[12px] text-text-secondary underline decoration-border-strong underline-offset-3 transition-colors duration-150 ease-out hover:text-text hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:no-underline disabled:opacity-50"
-        >
-          {t('Reset')}
-        </button>
-      </div>
+      {refined ? <RefineReset onClick={reset} /> : null}
     </div>
-  )
-}
-
-function Group({ label, children }: { label?: string; children: ReactNode }) {
-  return (
-    <div role="group" aria-label={label}>
-      {label ? (
-        <p
-          aria-hidden="true"
-          className="px-2 py-1.5 font-mono text-[12px] leading-snug text-text-muted"
-        >
-          {label}
-        </p>
-      ) : null}
-      <ul>{children}</ul>
-    </div>
-  )
-}
-
-/** A checkbox row, as "On this page" sets its sections: the chosen one in a
- *  heavier weight, a hidden bold copy holding its width. 44px tall on touch
- *  screens. */
-function Option({
-  on,
-  onClick,
-  count,
-  mono,
-  children,
-}: {
-  on: boolean
-  onClick: () => void
-  count: number
-  mono?: boolean
-  children: ReactNode
-}) {
-  return (
-    <li>
-      <button
-        type="button"
-        role="checkbox"
-        aria-checked={on}
-        onClick={onClick}
-        className={cn(
-          'flex w-full items-center gap-2 px-2 py-1.5 text-start text-[13px] leading-snug transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11',
-          on ? 'text-text' : 'text-text-secondary hover:text-text',
-          mono && 'font-mono text-[12px]',
-        )}
-      >
-        <span
-          aria-hidden="true"
-          className={cn(
-            'flex size-3.5 shrink-0 items-center justify-center border',
-            on ? 'border-brand bg-brand text-bg' : 'border-border-strong',
-          )}
-        >
-          {on ? <CheckIcon className="size-3" /> : null}
-        </span>
-        <span className="grid min-w-0">
-          <span
-            aria-hidden="true"
-            className="invisible col-start-1 row-start-1 truncate font-medium"
-          >
-            {children}
-          </span>
-          <span
-            className={cn(
-              'col-start-1 row-start-1 truncate',
-              on && 'font-medium',
-            )}
-          >
-            {children}
-          </span>
-        </span>
-        <span className="ml-auto shrink-0 font-mono text-[11px] text-text-muted tabular-nums">
-          {number(count)}
-        </span>
-      </button>
-    </li>
   )
 }
 
@@ -651,30 +498,5 @@ function Loading() {
         </li>
       ))}
     </ol>
-  )
-}
-
-function Empty({
-  query,
-  onReset,
-}: {
-  query: PluginQuery
-  onReset: () => void
-}) {
-  return (
-    <div className="py-16 text-center">
-      <p className="text-[15px] text-text">
-        {query.q.trim()
-          ? `${t('No plugins match')} “${query.q.trim()}”`
-          : t('No plugins match these filters')}
-      </p>
-      <button
-        type="button"
-        onClick={onReset}
-        className="mt-4 font-mono text-[13px] text-text underline decoration-border-strong underline-offset-3 transition-colors duration-150 ease-out hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        {t('Reset the search and filters')}
-      </button>
-    </div>
   )
 }
