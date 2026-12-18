@@ -19,8 +19,8 @@ const chapterPath = (slug: string) =>
 
 /**
  * The manual's sticky chapter list, the left column on desktop. On windows
- * wide enough for the footer to sit between the side columns (100rem), it's
- * fixed to the window instead, so it stays put to the very end of the page,
+ * wide enough for the footer to sit between the side columns (the pinned
+ * variant, styles.css), it's fixed to the window instead, so it stays put to the very end of the page,
  * with the footer beside it (see styles.css). The manual
  * pages keep its island across chapter changes (transition:persist in
  * ManualFrame.astro), so the list, where it's scrolled to and its scrollbar
@@ -41,7 +41,7 @@ export function ManualToc({
     <nav
       aria-label="Manual chapters"
       data-manual-toc
-      className="hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block min-[100rem]:fixed min-[100rem]:left-[calc(var(--nav-split-left,2rem)-0.5rem)] min-[100rem]:ml-0"
+      className="hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block pinned:fixed pinned:left-[calc(var(--nav-split-left,2rem)-0.5rem)] pinned:ml-0"
     >
       {/* The scroll viewport needs a definite height to constrain its contents. */}
       <ScrollArea
@@ -216,7 +216,7 @@ function OnThisPage({ headings }: { headings: Headings }) {
     <nav
       aria-labelledby="on-this-page"
       data-manual-sections
-      className="sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block min-[100rem]:fixed min-[100rem]:right-[var(--nav-split-right,1.5rem)]"
+      className="sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block pinned:fixed pinned:right-[var(--nav-split-right,1.5rem)]"
     >
       <p
         id="on-this-page"
