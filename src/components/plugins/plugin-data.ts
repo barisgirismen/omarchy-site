@@ -32,6 +32,26 @@ export function loadPluginList() {
 
 const shards = new Map<string, Promise<Array<PluginRecord>>>()
 
+const similarShards = new Map<
+  string,
+  Promise<Record<string, Array<PluginEntry>>>
+>()
+
+/** The plugins like the one at `path`, worked out with the site's build
+ *  (/data/plugins/similar/<shard>.json). */
+export async function loadSimilarPlugins(path: string) {
+  const key = shardOf(path)
+  let shard = similarShards.get(key)
+  if (!shard) {
+    shard = json<Record<string, Array<PluginEntry>>>(
+      `/data/plugins/similar/${key}.json`,
+    )
+    similarShards.set(key, shard)
+    shard.catch(() => similarShards.delete(key))
+  }
+  return (await shard)[path] ?? []
+}
+
 /** A plugin by its address under /plugins/, `<owner>/<name>`. */
 export async function loadPluginRecord(path: string) {
   const key = shardOf(path)
