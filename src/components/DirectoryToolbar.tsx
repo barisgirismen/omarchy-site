@@ -243,7 +243,7 @@ export function DirectoryViewToggle({
       aria-pressed={value === view}
       onClick={() => onChange(view)}
       className={cn(
-        'relative flex w-10 items-center justify-center text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-brand-fill aria-pressed:text-brand-ink',
+        'relative flex w-10 items-center justify-center text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-[var(--t-nav-active,var(--t-brand))]',
         pending?.[view],
       )}
     >
@@ -277,10 +277,10 @@ export const directoryFrameClass =
 export const directoryColumnClass =
   'side-center min-w-0 [--side-center-max:72rem] lg:col-start-2'
 
-/** The grid view's columns: as many as fit at 15rem or wider, the same in
- *  both directories. */
+/** The grid view's columns: three at most, fewer where a column would be
+ *  narrower than 15rem, the same in both directories. */
 export const directoryGridClass =
-  'grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-6 gap-y-10'
+  'grid grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-3rem)/3)),1fr))] gap-x-6 gap-y-10'
 
 /** Keeps a directory's view across visits, by directory. */
 export function rememberedView(
