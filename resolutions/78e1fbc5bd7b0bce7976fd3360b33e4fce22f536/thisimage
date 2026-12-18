@@ -233,11 +233,7 @@ type WordmarkProps = {
   label?: string
   /** A CSS background-image to wear instead of the flat currentColor. */
   background?: string
-  /** A CSS mask image to draw the word through instead of the brand SVG. */
-  mask?: string
   'data-hero-wordmark'?: boolean
-  /** The word's size in cells, "columns rows", for fitHeroToGrid. */
-  'data-hero-cells'?: string
 }
 
 /**
@@ -248,8 +244,6 @@ export function OmarchyWordmark({
   className,
   label,
   background,
-  // The file is the fallback for a page without the layout's copy.
-  mask = 'var(--omarchy-wordmark, url(/brand/omarchy-wordmark.svg))',
   ...rest
 }: WordmarkProps) {
   return (
@@ -262,10 +256,12 @@ export function OmarchyWordmark({
         aspectRatio: '4131 / 950',
         backgroundColor: 'currentColor',
         backgroundImage: background,
-        maskImage: mask,
+        // The file is the fallback for a page without the layout's copy.
+        maskImage: 'var(--omarchy-wordmark, url(/brand/omarchy-wordmark.svg))',
         maskRepeat: 'no-repeat',
         maskSize: '100% 100%',
-        WebkitMaskImage: mask,
+        WebkitMaskImage:
+          'var(--omarchy-wordmark, url(/brand/omarchy-wordmark.svg))',
         WebkitMaskRepeat: 'no-repeat',
         WebkitMaskSize: '100% 100%',
       }}
@@ -285,12 +281,7 @@ const NOT_FOUND_MASK = [
 const NOT_FOUND_CSS = maskCss(NOT_FOUND_MASK)
 const NOT_FOUND_DEFS = maskElements(NOT_FOUND_MASK)
 
-export function NotFoundWordmark({
-  className,
-  label,
-  mask = 'var(--not-found-wordmark)',
-  ...rest
-}: WordmarkProps) {
+export function NotFoundWordmark({ className, label, ...rest }: WordmarkProps) {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: NOT_FOUND_CSS }} />
@@ -309,10 +300,10 @@ export function NotFoundWordmark({
         style={{
           aspectRatio: `${NOT_FOUND_WIDTH * 51} / ${NOT_FOUND_HEIGHT * 50}`,
           backgroundColor: 'currentColor',
-          maskImage: mask,
+          maskImage: 'var(--not-found-wordmark)',
           maskRepeat: 'no-repeat',
           maskSize: '100% 100%',
-          WebkitMaskImage: mask,
+          WebkitMaskImage: 'var(--not-found-wordmark)',
           WebkitMaskRepeat: 'no-repeat',
           WebkitMaskSize: '100% 100%',
         }}

@@ -301,6 +301,10 @@
     "area": "Home",
     "text": "Teams, patrons and the foundation as one section"
   },
+  "97": {
+    "area": "Manual",
+    "text": "Side columns at the window edges, filters on the right"
+  },
   "266": {
     "area": "Logos",
     "text": "Header and footer wordmarks get the gradient"

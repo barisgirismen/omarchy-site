@@ -167,7 +167,7 @@ const fontPreloads = __FONT_FILES__.map((file) => fontUrl[file]).filter(Boolean)
       {t('Skip to content')}
     </a>
     <div class="flex min-h-dvh flex-col">
-      <SiteHeader client:load path={Astro.url.pathname} hero={hero} transition:persist="site-header" />
+      <SiteHeader client:load path={Astro.url.pathname} transition:persist="site-header" />
       {/* The card is fixed over the hero, so it goes in early: at the end of
           the body the parser reaches it only after the hero has painted. */}
       <MusicControl client:load path={Astro.url.pathname} transition:persist="music-control" />

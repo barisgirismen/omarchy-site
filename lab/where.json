@@ -737,6 +737,20 @@
       "how": "Who builds it, who pays for it, and what the foundation funds"
     }
   ],
+  "97": [
+    {
+      "path": "/manual/",
+      "selector": "main",
+      "label": "Manual",
+      "how": "Resize the window: the columns stay at the edges, the text stays put between chapters"
+    },
+    {
+      "path": "/themes/",
+      "selector": "main",
+      "label": "Themes",
+      "how": "From 1368px wide, the filters are in the right column"
+    }
+  ],
   "266": [
     {
       "path": "/news/",
