@@ -1,5 +1,5 @@
 # Every open PR of the repository's owner, merged onto master into the
-# `combined` branch and published at omarchy-next.baris.sh with a read-only
+# `combined` branch and published at omarchy.baris.sh with a read-only
 # PR panel, as the lab composes them, without the lab's machine. The
 # merging uses the lab's saved conflict fixes, kept on the combined-tools
 # branch with the scripts this runs. A PR that still clashes is left out,
@@ -103,12 +103,12 @@ jobs:
         if: steps.compose.outputs.publish == 'true'
         working-directory: site
         env:
-          SITE_URL: https://omarchy-next.baris.sh
+          SITE_URL: https://omarchy.baris.sh
         run: |
           node ../tools/scripts/state.mjs ../prs.json ../composed.json dist/client/__lab/api/state
           cp ../tools/lab/panel.js dist/client/__lab/panel.js
           node ../tools/scripts/inject.mjs dist/client
-          echo omarchy-next.baris.sh > dist/client/CNAME
+          echo omarchy.baris.sh > dist/client/CNAME
 
       - uses: actions/upload-pages-artifact@v4
         if: steps.compose.outputs.publish == 'true'
@@ -125,6 +125,6 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: https://omarchy-next.baris.sh
+      url: https://omarchy.baris.sh
     steps:
       - uses: actions/deploy-pages@v4
