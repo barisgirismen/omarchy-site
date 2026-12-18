@@ -92,17 +92,12 @@ export function ThemesPage() {
   const [settled, setSettled] = useState(false)
   const restore = useRef<number | null>(null)
 
-  // The server renders the default view; the address may ask for another,
-  // and this history entry may have been left further down.
+  // The server renders the default view; the last one picked may be the
+  // other, and this history entry may have been left further down.
   useBeforePaint(() => {
     const read = () => {
       setQuery(parseQuery(window.location.search))
-      const asked = new URLSearchParams(window.location.search).get('view')
-      setView(
-        asked === 'list' || asked === 'grid'
-          ? asked
-          : rememberedView('themes', 'grid'),
-      )
+      setView(rememberedView('themes', 'grid'))
       setSettled(true)
     }
     read()
@@ -148,17 +143,14 @@ export function ThemesPage() {
     }
   }, [])
 
-  /** Keep the view in the address: the query, and the list view when
-   *  that's the one on show (the grid is the default). */
-  const writeAddress = (next: ThemeQuery, nextView: DirectoryView) => {
-    const search = queryString(next)
-    const listed = nextView === 'list' ? 'view=list' : ''
-    const both = [search.slice(1), listed].filter(Boolean).join('&')
+  /** Keep the query in the address. The view isn't in it: it's kept for
+   *  the next visit instead (rememberView). */
+  const writeAddress = (next: ThemeQuery) => {
     const { pathname, hash } = window.location
     window.history.replaceState(
       window.history.state,
       '',
-      pathname + (both ? `?${both}` : '') + hash,
+      pathname + queryString(next) + hash,
     )
   }
 
@@ -166,13 +158,14 @@ export function ThemesPage() {
     const next = { ...query, ...change }
     setQuery(next)
     setShown(PAGE)
-    writeAddress(next, view)
+    writeAddress(next)
   }
 
   const pickView = (next: DirectoryView) => {
     setView(next)
     rememberView('themes', next)
-    writeAddress(query, next)
+    // A view=list left in the address by an older link goes with it.
+    writeAddress(query)
   }
 
   const results = useMemo(() => selectThemes(directory, query), [query])
