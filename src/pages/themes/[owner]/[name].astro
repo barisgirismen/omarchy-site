@@ -1,0 +1,112 @@
+---
+import Base from '../../../layouts/Base.astro'
+import ThemesFrame from '@/components/ThemesFrame.astro'
+import { InstallCommand } from '@/components/InstallCommand'
+import { OnThisPage, centerClass } from '@/components/ManualLayout'
+import { ThemesNav, ThemesNavPhone } from '@/components/ThemesLayout'
+import {
+  PaletteSwatches,
+  TryOnSite,
+  Wallpapers,
+} from '@/components/ThemeIslands'
+import {
+  InstallNote,
+  PaletteNote,
+  SectionTitle,
+  ThemeFacts,
+  ThemeGrid,
+  ThemeIntro,
+  ThemePreview,
+  ThemeSideFacts,
+  ThemeTags,
+  themeHeadings,
+} from '@/astro/pages/ThemePage'
+import { getThemePage, themes, themeCounts, themesRelease } from '../../../astro/themes-data'
+import { headProps } from '../../../astro/head'
+import { themeSeo } from '../../../astro/page-seo'
+import { t } from '@/i18n/site'
+import { SITE_THEMES } from '@/lib/theme'
+import { installCommand, themePath, wallpaperUrls } from '@/lib/theme-directory'
+
+// Every theme at its owner's login and its own name (themePaths).
+export function getStaticPaths() {
+  return themes.map((theme) => {
+    const [owner, name] = theme.path!.split('/')
+    return { params: { owner, name }, props: { slug: theme.slug } }
+  })
+}
+
+const { slug } = Astro.props as { slug: string }
+const data = getThemePage(slug)
+if (!data) throw new Error(`Theme not found: ${slug}`)
+const { theme, details, similar } = data
+const head = headProps(themeSeo(theme), themePath(theme))
+// Only a theme this site can wear itself: one of Omarchy's own, which the
+// site's picker has.
+const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.slug)
+---
+<Base {...head}>
+  <ThemesFrame>
+    {/* Below the sides breakpoint there's no right column: its details
+        sit under the collections instead. */}
+    <ThemesNav active="all" within counts={themeCounts} rightColumn={false}>
+      <ThemeSideFacts theme={theme} details={details} />
+    </ThemesNav>
+    <div class={centerClass}>
+      <ThemesNavPhone active="all" within counts={themeCounts} />
+      <article class="manual-chapter">
+        <ThemeIntro theme={theme} release={themesRelease} repo={details.repo} />
+
+        <SectionTitle id="install">{t('Install')}</SectionTitle>
+        <InstallCommand client:visible command={installCommand(theme, details)} />
+        <InstallNote theme={theme} />
+        {wearable ? (
+          <div class="mt-4">
+            <TryOnSite client:visible id={theme.slug} />
+          </div>
+        ) : null}
+
+        <SectionTitle id="preview">{t('Preview')}</SectionTitle>
+        <ThemePreview theme={theme} />
+
+        <SectionTitle id="palette">{t('Palette')}</SectionTitle>
+        <PaletteNote />
+        <PaletteSwatches client:visible colors={details.colors} />
+
+        {details.wallpapers ? (
+          <Fragment>
+            <SectionTitle id="wallpapers">{t('Wallpapers')}</SectionTitle>
+            <Wallpapers
+              client:visible
+              items={wallpaperUrls(details)}
+              bytes={details.wallpapers.bytes}
+            />
+          </Fragment>
+        ) : null}
+
+        {/* With side columns, the details are in one of them instead. */}
+        <div class="lg:hidden">
+          <SectionTitle id="details">{t('Details')}</SectionTitle>
+          <ThemeFacts theme={theme} details={details} />
+        </div>
+
+        {theme.tags.length ? (
+          <Fragment>
+            <SectionTitle id="tags">{t('Tags')}</SectionTitle>
+            <ThemeTags tags={theme.tags} />
+          </Fragment>
+        ) : null}
+
+        {similar.length ? (
+          <Fragment>
+            <SectionTitle id="similar">{t('Similar themes')}</SectionTitle>
+            <ThemeGrid themes={similar} />
+          </Fragment>
+        ) : null}
+      </article>
+    </div>
+    <OnThisPage client:load headings={themeHeadings(data)}>
+      <ThemeSideFacts theme={theme} details={details} />
+    </OnThisPage>
+  </ThemesFrame>
+</Base>

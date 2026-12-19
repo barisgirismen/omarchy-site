@@ -1,0 +1,33 @@
+---
+/*
+ * The theme directory's columns, the manual's (ManualFrame.astro): the
+ * collections at the window's left edge, the themes or a theme's page in
+ * the middle, and on wide screens the filters or the page's sections at
+ * the right edge. Its islands' wrappers are display: contents, so their
+ * columns sit in this grid. The directory itself (`directory`) has a
+ * wider middle column and leaves the right one empty
+ * (DirectoryToolbar.tsx).
+ */
+import { directoryFrameClass } from '@/components/DirectoryToolbar'
+
+interface Props {
+  directory?: boolean
+}
+
+const { directory = false } = Astro.props
+const manualGrid =
+  'side-grid grid gap-12 lg:grid-cols-[var(--manual-toc-w,16rem)_minmax(0,1fr)] lg:gap-x-8 sides:grid-cols-[minmax(var(--manual-toc-w,16rem),1fr)_minmax(0,var(--measure))_minmax(var(--manual-sections-w,16rem),1fr)]'
+---
+<main
+  class="px-4 py-8 sm:px-6 lg:px-[var(--nav-split-right,1.5rem)]"
+>
+  <div class={directory ? directoryFrameClass : manualGrid}>
+    <slot />
+  </div>
+  {/*
+    The navbar splits over the side columns only if the content leaves it
+    room (fitNavToGrid, lib/pixel-grid.ts), which it can only tell once the
+    grid is in: fit it again here, before the page first paints.
+  */}
+  <script is:inline>window.__fitNav && window.__fitNav()</script>
+</main>

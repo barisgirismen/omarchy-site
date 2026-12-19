@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro'
+import ThemesFrame from '@/components/ThemesFrame.astro'
+import { MakerViewFrame } from '@/components/makers/MakerProfile'
+import { headProps } from '../../astro/head'
+import { makerViewSeo } from '../../astro/page-seo'
+---
+<Base {...headProps(makerViewSeo(), '/makers/view/')}>
+  {/*
+    The frame for a maker's page, /makers/<login>/, which has no page of its
+    own. A visit from outside comes here from the not-found page (or from
+    /themes/<login>/ and /plugins/<login>/) as ?login=<login>; before
+    anything paints, this puts the maker's own address back, which the page
+    reads. A link on the site loads this frame in the address's place
+    (src/lib/clean-routes.ts), so it starts on the maker's page, not on the
+    list of makers.
+  */}
+  <script is:inline>
+    (function () {
+      var login = new URLSearchParams(location.search).get('login')
+      if (login)
+        history.replaceState(
+          history.state,
+          '',
+          '/makers/' + encodeURIComponent(login) + '/' + location.hash,
+        )
+    })()
+  </script>
+  <ThemesFrame directory>
+    <MakerViewFrame client:load />
+  </ThemesFrame>
+</Base>

@@ -15,6 +15,7 @@ import { PixelSnap } from '@/components/PixelSnap'
 import { MusicControl } from '@/components/MusicControl'
 import { DEFAULT_THEME, themeInitScript } from '@/lib/theme'
 import { themeColor, themeFaviconHref } from '@/astro/theme-head'
+import { directoryViewScript } from '@/lib/directory-view'
 import { etchInitScript } from '@/lib/etch'
 import { heroIntroInitScript } from '@/lib/hero-intro'
 import { NAV_GRID_STYLE, PIXEL_DPR_STYLE, pixelDprScript } from '@/lib/pixel-grid'
@@ -84,10 +85,21 @@ const fontUrl: Record<string, string> = {
   'jetbrains-mono-vietnamese-wght-normal.woff2': monoVietnamese,
 }
 const fontPreloads = __FONT_FILES__.map((file) => fontUrl[file]).filter(Boolean)
+
+// The manual and the theme and plugin directories have columns down the
+// window's sides. The navbar's groups go out to the window's edges on them
+// at any desktop width, and the columns with them, rather than staying in
+// the centred bar's width with a wide margin outside them (fitNavToGrid, in
+// lib/pixel-grid.ts, reads this before the header first paints). The
+// makers' pages are directories too and keep to the same edges, without
+// the columns.
+const sideColumns = /^\/(manual|themes|plugins|makers)\//.test(
+  Astro.url.pathname,
+)
 ---
 
 <!doctype html>
-<html lang={language} dir={locale.direction ?? 'ltr'} transition:name="root" transition:animate="none">
+<html lang={language} dir={locale.direction ?? 'ltr'} data-side-columns={sideColumns ? '' : undefined} transition:name="root" transition:animate="none">
   <head>
     <ClientRouter fallback="swap" />
     <script is:inline defer data-domain="omarchy.org" src="https://plausible.io/js/script.js" transition:persist="plausible" />
@@ -158,6 +170,7 @@ const fontPreloads = __FONT_FILES__.map((file) => fontUrl[file]).filter(Boolean)
         setTimeout(show, 1500)
       })()
     </script>
+    <script is:inline data-astro-rerun set:html={directoryViewScript} />
   </head>
   <body>
     <Fragment set:html={maskDefs(BRAND_MASKS)} />
@@ -200,12 +213,19 @@ const fontPreloads = __FONT_FILES__.map((file) => fontUrl[file]).filter(Boolean)
       import { watchBrandDownloads } from '@/lib/brand-downloads'
       import { watchManualTocScroll } from '@/lib/manual-toc-scroll'
       import { fitCell, fitHeroToGrid, fitPitch, gridRule } from '@/lib/pixel-grid'
+      import { markDirectoryViews } from '@/lib/directory-view'
+      import { watchCleanRoutes } from '@/lib/clean-routes'
       import { keepTitleSteady } from '@/lib/steady-title'
+      import { watchSideListClicks } from '@/lib/side-list-going'
+      import { releaseClickedLinks } from '@/lib/click-focus'
 
       watchBrandDownloads()
       watchManualTocScroll()
       watchOutbound()
+      watchCleanRoutes()
       keepTitleSteady()
+      watchSideListClicks()
+      releaseClickedLinks()
       // Astro's router puts the reader back where they were on a reload, back
       // or forward with a plain scrollTo, which the page's smooth
       // scroll-behavior would turn into a glide down from the top. So smooth
@@ -225,10 +245,18 @@ const fontPreloads = __FONT_FILES__.map((file) => fontUrl[file]).filter(Boolean)
       // the snapshot animation used for palette changes.
       document.addEventListener('astro:before-swap', (event) => {
         (event as TransitionBeforeSwapEvent).viewTransition.skipTransition()
+        // The incoming page wears the selected palette from the start. The
+        // swap gives <html> the new page's attributes, and until the palette
+        // was put back after it, anything styled in between (the side lists,
+        // as the router restores focus) took the default theme's colours and
+        // then faded into the right ones.
+        ;(event as TransitionBeforeSwapEvent).newDocument.documentElement.dataset.theme =
+          readTheme()
       })
       // Restore the selected palette before the incoming page is painted.
       document.addEventListener('astro:after-swap', () => {
         document.documentElement.dataset.theme = readTheme()
+        markDirectoryViews()
       })
       // Put an incoming hero on the grid in the swap itself. Its inline fit
       // script does this on a full load, but after a client navigation Astro

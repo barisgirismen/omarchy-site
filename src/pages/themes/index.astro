@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro'
+import ThemesFrame from '@/components/ThemesFrame.astro'
+import { ThemesPage } from '@/astro/pages/ThemesPage'
+import { headProps } from '../../astro/head'
+import { themesSeo } from '../../astro/page-seo'
+
+const head = headProps(themesSeo(), '/themes/')
+---
+<Base {...head}>
+  <ThemesFrame directory>
+    <ThemesPage client:load />
+  </ThemesFrame>
+</Base>
