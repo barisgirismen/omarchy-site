@@ -1,0 +1,84 @@
+---
+/*
+ * The manual's columns: the chapter list at the window's left edge, the
+ * chapter, and on wide screens the chapter's sections at the right edge.
+ * The two side columns are always the same width, so the chapter sits in
+ * the middle of the window. Below xl there's no room for the sections, and
+ * the chapter is centred in the space right of the list.
+ *
+ * When the navbar splits out to the window's edges (fitNavToGrid sets
+ * --nav-split-left and --nav-split-right), the side columns line up with
+ * it: the chapter titles start under the logo (each link has 0.5rem of its
+ * own padding, so the column starts that much before it), and the sections
+ * column runs from under the first icon (its labels are inset 0.75rem) to
+ * under Install (--manual-sections-w, in styles.css). Otherwise they keep
+ * the page's usual 1.5rem, and the sections column its usual 16rem.
+ *
+ * The logo and Install aren't the same distance from their edges, so the
+ * page's padding is Install's on both sides, which keeps the chapter on the
+ * window's exact centre (with uneven padding it sat 1px off, and its
+ * wordmark with it, against News and Themes). The chapter list makes up the
+ * difference with a margin of its own.
+ *
+ * The chapter list is its own island, kept across chapter changes
+ * (transition:persist), so its scroll position and scrollbar stay put while
+ * the chapter and its sections are swapped. Astro's island wrappers are
+ * display: contents, so all three still sit in the grid.
+ */
+import { ManualIsland, ManualTocIsland } from '@/astro/ManualIsland'
+import type { chapterHeadings, getManualToc } from '@/astro/data'
+
+interface Props {
+  toc: ReturnType<typeof getManualToc>
+  headings: ReturnType<typeof chapterHeadings>
+  activePath: string
+}
+
+const { toc, headings, activePath } = Astro.props
+---
+<main
+  class="px-4 py-8 sm:px-6 lg:px-[var(--nav-split-right,1.5rem)]"
+>
+  <div
+    class="grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,var(--measure))_minmax(16rem,1fr)]"
+  >
+    <ManualTocIsland
+      client:load
+      transition:persist="manual-toc"
+      toc={toc}
+      activePath={activePath}
+    />
+    {/*
+      Bring the current chapter into view in the list before the page first
+      paints, so the list doesn't open at the top and then jump. It runs
+      as soon as the list is parsed; the rest of the page waits for it.
+      Chapter changes do the same in lib/manual-toc-scroll.ts, so a kept
+      list (data-revealed) is left alone if Astro runs this again.
+    */}
+    <script is:inline>
+      ;(() => {
+        const toc = document.querySelector('[data-manual-toc]')
+        if (!toc || toc.hasAttribute('data-revealed')) return
+        toc.setAttribute('data-revealed', '')
+        const viewport = toc.querySelector('[data-slot="scroll-area-viewport"]')
+        const link = viewport?.querySelector('[aria-current="page"]')
+        if (!link) return
+        // The list opens at its top, so the link can only be below the
+        // view. It lands a row in from the edge, clear of the scroll fade,
+        // as in manual-toc-scroll.
+        const view = viewport.getBoundingClientRect()
+        const rect = link.getBoundingClientRect()
+        const overflow = rect.bottom + rect.height - view.bottom
+        if (overflow > 0) viewport.scrollTop += overflow
+      })()
+    </script>
+    <ManualIsland
+      client:load
+      toc={toc}
+      headings={headings}
+      activePath={activePath}
+    >
+      <slot />
+    </ManualIsland>
+  </div>
+</main>
