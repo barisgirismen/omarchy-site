@@ -69,9 +69,10 @@ test('development serves published files and redirects without exposing source p
   ]) {
     assert.equal((await get(url)).status, 404, url)
   }
-  const redirect = await get('/plugins/', { redirect: 'manual' })
-  assert.equal(redirect.status, 302)
-  assert.equal(redirect.headers.get('location'), 'https://plugins.omarchy.org/')
+  assert.equal((await get('/plugins/', { redirect: 'manual' })).status, 404)
+  const develop = await get('/plugins/develop/', { redirect: 'manual' })
+  assert.equal(develop.status, 302)
+  assert.equal(develop.headers.get('location'), '/plugins/')
   const toc = await get('/manual/toc/', { redirect: 'manual' })
   assert.equal(toc.headers.get('location'), '/manual/')
 })

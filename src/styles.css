@@ -1175,7 +1175,8 @@ h6 {
 /* A section you jump to lands with its title's cap height level with the
    first lines of the manual's side columns, which stick 2rem under the bar.
    An h3's line box is shorter than an h2's, so it lands 2px lower. */
-.manual-chapter [id] {
+.manual-chapter [id],
+.plugin-page [id] {
   scroll-margin-top: calc(var(--nav-h) + 2rem);
 }
 .manual-chapter h3[id] {
