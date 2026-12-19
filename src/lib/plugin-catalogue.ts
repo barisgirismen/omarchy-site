@@ -1,4 +1,5 @@
 import { FEATURED_PLUGIN_IDS } from './featured-plugins.ts'
+import { ownerOf } from './makers.ts'
 
 /**
  * The plugin directory's data and the rules for querying it, shared by the
@@ -226,12 +227,36 @@ export function shardOf(id: string): string {
   return ((hash >>> 0) % SHARDS).toString(16).padStart(2, '0')
 }
 
+/**
+ * Who made a plugin, as its byline names them. Its author is free text,
+ * which often goes on to a handle, an email address, co-makers or whose
+ * work it's based on, so the name is what comes before any of those, or
+ * the login that owns its repository when that leaves no name. The plugin's
+ * details give the author whole.
+ */
+export function makerName(
+  p: Pick<PluginRecord, 'author' | 'repo'>,
+): string | null {
+  if (!p.author) return null
+  const login = ownerOf(p.repo)
+  const name = p.author
+    .split(/[(<;]|, | based on| (?:and|&) (?:\S+ )?contributors/i)[0]
+    .trim()
+  // In a list of makers that includes the owner, the first isn't the owner.
+  const parts = p.author.split(',').map((part) => part.trim().toLowerCase())
+  const listed =
+    login !== null && parts.length > 1 && parts.includes(login.toLowerCase())
+  return name.length >= 2 && name.length <= 40 && !name.includes('@') && !listed
+    ? name
+    : login
+}
+
 export function toEntry(p: PluginRecord): PluginEntry {
   return {
     id: p.id,
     name: p.name,
     description: p.description ?? '',
-    author: p.builtIn ? 'Omarchy' : (p.author ?? null),
+    author: p.builtIn ? 'Omarchy' : makerName(p),
     category: p.category,
     kind: p.kind ?? null,
     tags: p.tags ?? [],

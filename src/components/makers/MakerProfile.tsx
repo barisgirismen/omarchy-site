@@ -154,7 +154,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
                 className="img-outlined size-20 shrink-0 bg-surface-2 object-cover"
               />
               <div className="min-w-0">
-                <h1 className="truncate text-3xl font-semibold tracking-tight text-text">
+                <h1 className="text-3xl font-semibold tracking-tight break-words text-text">
                   {maker.name ?? maker.login}
                 </h1>
                 <p className="mt-2 text-[13px] text-text-secondary">
