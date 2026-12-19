@@ -46,6 +46,7 @@ import {
   MARKETPLACE_REPO,
   categorySlug,
   imageUrl,
+  makerName,
   toEntry,
 } from '@/lib/plugin-catalogue'
 import type { PluginEntry, PluginRecord } from '@/lib/plugin-catalogue'
@@ -101,6 +102,13 @@ export function PluginDetail({
   const collection = listingHref(collectionOf(plugin))
   const installHeading = plugin.builtIn ? t('Turn it on') : t('Install')
   const owner = ownerOf(plugin)
+  // The details give the author's credit whole (co-makers, whose work it's
+  // based on), less any email address in it: the byline and the side fact
+  // name the maker alone.
+  const credit = plugin.author
+    ?.replace(/\s*<[^<>]*@[^<>]*>/g, '')
+    .replace(/\s*\S+@\S+\.\S+/g, '')
+    .trim()
   const hasStats = Boolean(plugin.views || plugin.copies || plugin.hearts)
   // The right column lists the page's sections, then the details and the
   // counts themselves, so those two aren't among the sections it lists.
@@ -182,7 +190,9 @@ export function PluginDetail({
               </DetailFact>
               <DetailFact term={t('Owner')}>
                 {owner ? (
-                  <ExternalLink href={owner.href}>{owner.name}</ExternalLink>
+                  <ExternalLink href={owner.href}>
+                    {(!plugin.builtIn && credit) || owner.name}
+                  </ExternalLink>
                 ) : (
                   (entry.author ?? t('Unknown'))
                 )}
@@ -421,7 +431,7 @@ function ownerOf(plugin: PluginRecord) {
   const login = /^https:\/\/github\.com\/([\w.-]+)/.exec(plugin.repo ?? '')?.[1]
   if (!login) return null
   return {
-    name: plugin.builtIn ? 'Omarchy' : (plugin.author ?? login),
+    name: plugin.builtIn ? 'Omarchy' : (makerName(plugin) ?? login),
     href: `https://github.com/${login}`,
   }
 }
