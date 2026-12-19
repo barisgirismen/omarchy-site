@@ -279,12 +279,14 @@ export function SearchPalette() {
               past the box, they stop where the thin bar starts, so the bar
               sits beside them and never over a row, and the bar shows for
               as long as there's more to scroll. Soft edges, as the manual's
-              sidebar has. */}
+              sidebar has. With the field empty the list is gone, and the
+              bar with it: the scroll area, down to no height, keeps the
+              bar's last size until something scrolls again. */}
           <div ref={list}>
             <ScrollArea
               scrollFade
               overscrollContain
-              className="[&>[data-slot=scroll-area-scrollbar]]:opacity-100 [&>[data-slot=scroll-area-viewport]]:max-h-[round(down,min(30rem,40dvh),1px)] sm:[&>[data-slot=scroll-area-viewport]]:max-h-[round(down,min(30rem,62vh),1px)]"
+              className={`${searched ? '[&>[data-slot=scroll-area-scrollbar]]:opacity-100' : '[&>[data-slot=scroll-area-scrollbar]]:hidden'} [&>[data-slot=scroll-area-viewport]]:max-h-[round(down,min(30rem,40dvh),1px)] sm:[&>[data-slot=scroll-area-viewport]]:max-h-[round(down,min(30rem,62vh),1px)]`}
             >
               <div
                 id="search-results"
