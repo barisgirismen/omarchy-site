@@ -166,6 +166,8 @@ export function MusicControl({ path = '/' }: { path?: string }) {
     const el = card.current
     if (!el) return
     const fit = () => fitMusicCard(el)
+    // For the hero, which fits it again once its rows are known.
+    ;(window as { __fitMusic?: () => void }).__fitMusic = fit
     fit()
     void document.fonts?.ready.then(fit)
     addEventListener('resize', fit)
