@@ -73,7 +73,10 @@ export function SiteFooter({ path }: { path: string }) {
   const currentPath = path
   return (
     <footer
-      className="relative isolate overflow-hidden border-t border-border-subtle"
+      // The top line is drawn over the field rather than as a border: at
+      // 125% or 150% a 1px border isn't a whole number of device px, and
+      // would leave the field's canvas off the device grid, resampled.
+      className="relative isolate overflow-hidden after:pointer-events-none after:absolute after:inset-x-0 after:top-0 after:h-px after:bg-border-subtle"
       style={{
         // The field paints this itself; declared here so the ground is
         // already right for the frame before the canvas warms up.
