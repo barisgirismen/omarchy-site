@@ -615,7 +615,7 @@ export function HomePage({ data }: { data: HomeData }) {
         // The bottom line is drawn over the field rather than as a border,
         // which would leave the field a px short of the window's height and
         // its last row short with it.
-        className="pixel-container relative -mt-(--nav-h) flex min-h-svh flex-col overflow-hidden pt-(--nav-h) select-none [-webkit-touch-callout:none] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle"
+        className="pixel-container relative -mt-(--nav-h) flex min-h-svh flex-col overflow-clip pt-(--nav-h) select-none [-webkit-touch-callout:none] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle"
         style={{ background: 'var(--t-field-bg)' }}
         // pixelFitScript sizes this and the column below before hydration.
         suppressHydrationWarning
