@@ -66,8 +66,8 @@ export function watchManualTocScroll() {
     current = -1
   }
 
-  const initial = document.querySelector(`${tocSelector} ${viewportSelector}`)
-  if (initial) reveal(initial, initial.querySelector('[aria-current="page"]'))
+  // On a full page load, an inline script in ManualFrame.astro has already
+  // brought the current chapter into view, before the first paint.
   document.addEventListener('astro:before-swap', onBeforeSwap)
   document.addEventListener('astro:after-swap', onAfterSwap)
   return () => {
