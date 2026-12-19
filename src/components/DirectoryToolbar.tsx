@@ -243,7 +243,7 @@ export function DirectoryViewToggle({
       aria-pressed={value === view}
       onClick={() => onChange(view)}
       className={cn(
-        'relative flex w-10 items-center justify-center text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-text',
+        'relative flex w-10 items-center justify-center text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-[var(--t-nav-active,var(--t-brand))]',
         pending?.[view],
       )}
     >
@@ -266,18 +266,21 @@ export function DirectoryViewToggle({
  * A directory page's columns: the manual's three (ManualFrame.astro), so
  * its wordmark and title sit where the manual's and the news's do, in the
  * middle of the window. The middle column is wider than a chapter's
- * measure, up to 72rem, for the results; the right one stays empty.
+ * measure, up to 72rem, for the results. The right one stays empty, so
+ * the results take the space it would have where the window is narrow
+ * (.side-grid in styles.css).
  */
 export const directoryFrameClass =
-  'grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,72rem)_minmax(16rem,1fr)]'
+  'side-grid grid gap-12 lg:grid-cols-[var(--manual-toc-w,16rem)_minmax(0,1fr)] lg:gap-x-8 sides:grid-cols-[minmax(var(--manual-toc-w,16rem),1fr)_minmax(0,72rem)_minmax(var(--manual-sections-w,16rem),1fr)]'
 
 /** Where a directory's results sit in that frame: the middle column. */
-export const directoryColumnClass = 'min-w-0 lg:col-start-2'
+export const directoryColumnClass =
+  'side-center min-w-0 [--side-center-max:72rem] lg:col-start-2'
 
-/** The grid view's columns: as many as fit at 15rem or wider, the same in
- *  both directories. */
+/** The grid view's columns: three at most, fewer where a column would be
+ *  narrower than 15rem, the same in both directories. */
 export const directoryGridClass =
-  'grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-6 gap-y-10'
+  'grid grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-3rem)/3)),1fr))] gap-x-6 gap-y-10'
 
 /** Keeps a directory's view across visits, by directory. */
 export function rememberedView(

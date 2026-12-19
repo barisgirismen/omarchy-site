@@ -175,34 +175,45 @@ function PluginAuthor({ plugin }: { plugin: PluginEntry }) {
  */
 export function PluginRow({ plugin }: { plugin: PluginEntry }) {
   return (
-    <article className="group relative flex items-center gap-4 py-3.5 sm:gap-5">
-      <PluginThumb plugin={plugin} className="w-24 shrink-0 sm:w-32" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 className="min-w-0 truncate text-[15px] leading-snug font-medium text-text">
-          <a
-            href={pluginHref(plugin)}
-            className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
-          >
-            <span className="absolute inset-0" aria-hidden="true" />
-            {plugin.name}
-          </a>
-        </h3>
-        {plugin.author ? <PluginAuthor plugin={plugin} /> : null}
-        <p className="line-clamp-2 text-[13px] leading-snug text-text-secondary">
+    <article className="group relative flex gap-4 py-5 sm:gap-6">
+      {/* The row is as tall as its picture: name and maker at the top,
+          the marks level with its bottom edge. */}
+      <PluginThumb
+        plugin={plugin}
+        className="w-32 shrink-0 self-start sm:w-60"
+      />
+      <div className="flex min-w-0 flex-1 flex-col sm:min-h-[135px]">
+        <div className="flex min-w-0 items-baseline gap-4">
+          <h3 className="min-w-0 flex-1 truncate text-base leading-snug font-medium text-text">
+            <a
+              href={pluginHref(plugin)}
+              className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
+            >
+              <span className="absolute inset-0" aria-hidden="true" />
+              {plugin.name}
+            </a>
+          </h3>
+          <PluginStats plugin={plugin} />
+        </div>
+        {plugin.author ? (
+          <div className="mt-1">
+            <PluginAuthor plugin={plugin} />
+          </div>
+        ) : null}
+        <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-text-secondary">
           {plugin.description}
         </p>
-        <div className="flex min-w-0 items-center gap-4">
-          <MetaLine className="flex-1 text-[11px]">
+        {plugin.verified || plugin.installable ? (
+          <MetaLine className="mt-auto pt-3 text-[11px]">
             {plugin.verified ? <VerifiedMark /> : null}
             {plugin.installable ? <InstallMark /> : null}
           </MetaLine>
-          <PluginStats plugin={plugin} />
-        </div>
+        ) : null}
       </div>
       {/* The stretched link's focus ring, drawn around the whole row. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-2 inset-y-0 group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:-outline-offset-2 group-has-[a:focus-visible]:outline-ring"
+        className="pointer-events-none absolute -inset-x-2 inset-y-1 group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:-outline-offset-2 group-has-[a:focus-visible]:outline-ring"
       />
     </article>
   )
