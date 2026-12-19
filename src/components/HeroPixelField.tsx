@@ -678,21 +678,35 @@ export function HeroPixelField({
       rMin = Math.ceil(-wmY / wmCH)
       cols = Math.max(0, Math.ceil((width - wmX) / wmCW - 1e-6) - cMin)
       rows = Math.max(0, Math.floor((height - wmY + 1) / wmCH) - rMin)
-      // The hero is the window's height, rarely whole rows of it, so the
+      // The hero is the window's height, rarely whole rows of it, so some
       // rows below the word take up the difference (stretchFrom, above) and
-      // its bottom row ends on the bottom edge, whole. Only the bar and the
-      // word sit on the rows; the copy and the buttons below are laid out
-      // by the page, so their rows can give a device px each.
+      // its bottom row ends on the bottom edge, whole. The bar, the word,
+      // the callout and the buttons (fitHeroToGrid) sit on the rows, so the
+      // rows that give are the ones below the buttons, where there are
+      // enough of them to share the difference a device px each; otherwise
+      // those below the word, the copy's.
       stretchFrom = Infinity
       if (isHero) {
-        const from = Math.max(rMin, glyph.height)
-        const top = wmY + from * wmCH
-        const count = Math.round((height - top) / wmCH)
-        if (count >= 1) {
+        const cta = sectionEl
+          ?.querySelector<HTMLElement>('[data-hero-cta]')
+          ?.getBoundingClientRect()
+        const starts = [glyph.height]
+        if (cta && cta.height > 0)
+          starts.unshift(
+            Math.ceil(((cta.bottom - box.top) * dpr - wmY) / wmCH - 0.001),
+          )
+        for (const start of starts) {
+          const from = Math.max(rMin, start)
+          const top = wmY + from * wmCH
+          const count = Math.round((height - top) / wmCH)
+          if (count < 1) continue
+          const left = Math.abs(height - top - count * wmCH)
+          if (start !== glyph.height && count < left) continue
           stretchFrom = from
           stretchTop = top
           stretchPitch = (height - top) / count
           rows = from + count - rMin
+          break
         }
       }
 
