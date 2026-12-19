@@ -496,12 +496,19 @@ export function fitNavToGrid() {
   }
   // The icons are three cells square and Install its label plus its 12 px
   // padding and border, rounded up to whole cells, with a cell between
-  // them, all counted back from line `k` at the row's right end.
+  // them, all counted back from line `k` at the row's right end. Install
+  // is no narrower than its min-width (SiteHeader.tsx) either: a short
+  // label (설치, نصب) under it would leave the box wider than its cells,
+  // pushing the icons off their lines and the label off centre.
   const icons = [...row.querySelectorAll('.nav-icons > :is(a, button)')]
   const install = row.querySelector('[data-nav-install]')
-  const installCells = install
-    ? Math.ceil((fit(install, 26 * dpr) * dpr) / cell - 0.001)
+  const installWidth = install
+    ? Math.max(
+        fit(install, 26 * dpr),
+        parseFloat(getComputedStyle(install).minWidth) || 0,
+      )
     : 0
+  const installCells = Math.ceil((installWidth * dpr) / cell - 0.001)
   const rightRow = (k: number) => {
     let css = ''
     let from = k
@@ -615,8 +622,11 @@ export function fitNavToGrid() {
 }
 
 /** fitNavToGrid, inline as the header's last child, so the bar is laid on
- *  the grid before the browser first paints it. */
-export const navFitScript = `try{(${fitNavToGrid})()}catch(e){}`
+ *  the grid before the browser first paints it, and again once the web
+ *  fonts are in: the links and Install are placed by their letters, which
+ *  until then are the fallback's, and the header's own listener for font
+ *  loads isn't there until it hydrates. */
+export const navFitScript = `try{const f=${fitNavToGrid};f();if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(f)}catch(e){}`
 
 /**
  * Puts the music card (MusicControl) on the hero's grid: five rows tall,
