@@ -34,7 +34,8 @@ export function NotFoundHero() {
     <main>
       <section
         data-hero-sentinel
-        className="pixel-container relative -mt-(--nav-h) flex min-h-svh flex-col overflow-hidden border-b border-border-subtle pt-(--nav-h) select-none [-webkit-touch-callout:none]"
+        // The bottom line is over the field, as on the home page's hero.
+        className="pixel-container relative -mt-(--nav-h) flex min-h-svh flex-col overflow-hidden pt-(--nav-h) select-none [-webkit-touch-callout:none] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle"
         style={{ background: 'var(--t-field-bg)' }}
         // pixelFitScript sizes this and the column below before hydration.
         suppressHydrationWarning
