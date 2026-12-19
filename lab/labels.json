@@ -312,5 +312,21 @@
   "654": {
     "area": "Team",
     "text": "Adds HANCORE to the Design team"
+  },
+  "100": {
+    "area": "Home",
+    "text": "A testimonial with a slur removed"
+  },
+  "101": {
+    "area": "Site",
+    "text": "A sitemap and robots.txt"
+  },
+  "102": {
+    "area": "Editions",
+    "text": "Korean and Japanese line breaks"
+  },
+  "103": {
+    "area": "News",
+    "text": "Post media sized, lazy, pausable"
   }
 }

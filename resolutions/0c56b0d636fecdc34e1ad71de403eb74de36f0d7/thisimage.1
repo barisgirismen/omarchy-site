@@ -1,12 +1,7 @@
 import { t } from '@/i18n/site'
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { number } from '@/i18n/format'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Dialog } from '@base-ui/react/dialog'
 import { useNavigate } from '@tanstack/react-router'
 import { SearchIcon } from '@/components/icons'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -64,66 +59,48 @@ export function SearchPalette() {
   const list = useRef<HTMLDivElement>(null)
   // Where the pointer last was: a row picks itself only when it moved there.
   const pointer = useRef({ x: -1, y: -1 })
-  const restore = useRef<HTMLElement | null>(null)
+  const popup = useRef<HTMLDivElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
 
-  // Mounted while it's on screen or fading out; shown while it's open, which
-  // is what the fade and scale transition to and from.
-  const [mounted, setMounted] = useState(false)
-  const [shown, setShown] = useState(false)
-  const leaving = useRef(0)
-  const results = useRef<HTMLDivElement>(null)
-  const [height, setHeight] = useState(0)
+  const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState<SearchEntry[] | null>(null)
   const [active, setActive] = useState(0)
 
   const show = useCallback(() => {
-    window.clearTimeout(leaving.current)
-    restore.current = document.activeElement as HTMLElement | null
-    setMounted(true)
+    // Opened again as it fades out, focus is still in its own field, and
+    // closing should still go back to what first opened it.
+    const from = document.activeElement as HTMLElement | null
+    if (!popup.current?.contains(from)) opener.current = from
+    setOpen(true)
     setQuery('')
     setActive(0)
     void getSearchIndex().then(setIndex)
   }, [])
 
-  const close = useCallback(() => {
-    setShown(false)
-    // Focus goes back where it was, without scrolling there: if that was a
-    // link further up the page, the page would otherwise jump to it.
-    restore.current?.focus({ focusVisible: false, preventScroll: true })
-    // Unmounted once the 150 ms fade out is over.
-    leaving.current = window.setTimeout(() => setMounted(false), 150)
-  }, [])
+  // Esc clears a query first, so a mistyped one costs one key.
+  const onOpenChange = (
+    next: boolean,
+    details: Dialog.Root.ChangeEventDetails,
+  ) => {
+    if (!next && details.reason === 'escape-key' && query) setQuery('')
+    else setOpen(next)
+  }
 
-  // In the frame after mounting, so the closed styles are painted first and
-  // the open ones transition from them.
-  useEffect(() => {
-    if (!mounted) return
-    const frame = requestAnimationFrame(() =>
-      requestAnimationFrame(() => setShown(true)),
-    )
-    return () => cancelAnimationFrame(frame)
-  }, [mounted])
-
-  // The results' own height, up to the area's limit, for the area to ease
-  // to. Capped here, not just by max-height, or a long list would ease far
-  // past the limit and the visible part of the change would be over at once.
-  useLayoutEffect(() => {
-    const box = results.current
-    const area = box?.closest<HTMLElement>('[data-search-area]')
-    if (!box || !area) return
-    const measure = () =>
-      setHeight(
-        Math.min(
-          box.offsetHeight,
-          parseFloat(getComputedStyle(area).maxHeight),
-        ),
-      )
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(box)
-    return () => observer.disconnect()
-  }, [mounted])
+  // Focus goes back where it was, without scrolling there: if that was a
+  // link further up the page, the page would otherwise jump to it. Opened
+  // from the phone menu, that button went with the menu, so it goes to the
+  // button that opens the menu. With a ring only when closed from the keys.
+  const back = (type: string) => {
+    const from = opener.current
+    if (!from || from === document.body) return false
+    const to = from.getClientRects().length
+      ? from
+      : document.querySelector<HTMLElement>('[data-nav-toggle]')
+    if (type === 'keyboard') return to ?? false
+    to?.focus({ focusVisible: false, preventScroll: true })
+    return false
+  }
 
   const groups = useMemo<Group[]>(() => {
     if (!query.trim()) return []
@@ -149,9 +126,13 @@ export function SearchPalette() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (mounted) return
-      if (typing(event.target as HTMLElement)) return
+      if (open) return
+      const target = event.target as HTMLElement
       const command = (event.metaKey || event.ctrlKey) && event.key === 'k'
+      // The field keeps focus while search fades out, so Cmd-K can open it
+      // again from there.
+      if (typing(target) && !(command && popup.current?.contains(target)))
+        return
       // Cmd-K belongs to search everywhere. A bare slash belongs to the page
       // when the page has a field of its own - on the plugin directory it
       // means "filter this list".
@@ -170,12 +151,7 @@ export function SearchPalette() {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener(OPEN_SEARCH_EVENT, onRequest)
     }
-  }, [mounted, show])
-
-  // Focus lands in the field, the dialog's only tab stop.
-  useEffect(() => {
-    if (mounted) input.current?.focus({ preventScroll: true })
-  }, [mounted])
+  }, [open, show])
 
   const viewport = () =>
     list.current?.querySelector<HTMLElement>(
@@ -190,8 +166,6 @@ export function SearchPalette() {
 
   // The arrows move a selection, not focus, so keep the selected row in view
   // by moving the list exactly as far as it's out of it, and nothing else.
-  // Only on the arrows: new results can still be easing to their height, and
-  // measured then, the first row would look out of view.
   useEffect(() => {
     const box = viewport()
     const row = box?.querySelector<HTMLElement>('[aria-selected="true"]')
@@ -203,10 +177,8 @@ export function SearchPalette() {
       box.scrollTop += rect.bottom - view.bottom
   }, [active])
 
-  if (!mounted) return null
-
   const go = (row: Row) => {
-    close()
+    setOpen(false)
     if (row.sort === 'page') {
       const { item } = row
       if (item.href) window.location.href = item.href
@@ -272,12 +244,7 @@ export function SearchPalette() {
   }
 
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      // Esc clears a query first, so a mistyped one costs one key.
-      if (query) setQuery('')
-      else close()
-    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       if (rows.length === 0) return
       event.preventDefault()
       const step = event.key === 'ArrowDown' ? 1 : -1
@@ -295,81 +262,70 @@ export function SearchPalette() {
   let at = -1
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('Search Omarchy')}
-      onKeyDown={onKeyDown}
-      data-open={shown ? '' : undefined}
-      // The overlay and the panel open and close as one: the same duration
-      // and curve, 200 ms in and 150 ms out, and still for reduced motion.
-      className={`group/search fixed inset-0 z-(--z-modal) flex items-center justify-center px-4 ${
-        shown ? '' : 'pointer-events-none'
-      }`}
-    >
-      <div
-        aria-hidden="true"
-        onClick={close}
-        // The theme picker dims the page the same way.
-        className="absolute inset-0 bg-bg/60 opacity-0 transition-opacity duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-open/search:opacity-100 group-data-open/search:duration-200 supports-backdrop-filter:backdrop-blur-xs motion-reduce:transition-none"
-      />
-
-      <div className="relative flex w-full max-w-xl scale-[0.97] flex-col border border-border-strong bg-surface opacity-0 shadow-2xl transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform group-data-open/search:scale-100 group-data-open/search:opacity-100 group-data-open/search:duration-200 motion-reduce:transition-none">
-        <label className="flex h-14 shrink-0 items-center gap-3 px-4">
-          <SearchIcon className="size-4 shrink-0 text-text-muted" />
-          <input
-            ref={input}
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t('Search Omarchy')}
-            aria-label={t('Search Omarchy')}
-            aria-controls="search-results"
-            aria-activedescendant={
-              rows.length ? `search-row-${active}` : undefined
-            }
-            autoComplete="off"
-            spellCheck={false}
-            enterKeyHint="go"
-            className="min-w-0 flex-1 bg-transparent text-[15px] text-text outline-none pointer-coarse:text-base placeholder:text-text-muted [&::-webkit-search-cancel-button]:hidden"
-          />
-          <button
-            type="button"
-            onClick={close}
-            className="shrink-0 border border-border-subtle px-1.5 py-0.5 font-mono text-[11px] text-text-muted transition-colors duration-150 ease-out hover:text-text"
-          >
-            esc
-          </button>
-        </label>
-
-        <div className="sr-only" aria-live="polite">
-          {searched && index
-            ? rows.length === 0
-              ? t('Nothing matches')
-              : `${rows.length} ${rows.length === 1 ? 'result' : 'results'}`
-            : ''}
-        </div>
-
-        {/* Eases to the results' height as they change: 150 ms, so it
-            never trails the typing, and only this box, whose height the
-            dialog's layout is all that depends on. */}
-        <div
-          data-search-area
-          style={{ height }}
-          className="max-h-[min(30rem,62vh)] overflow-hidden transition-[height] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        {/* The overlay and the panel open and close as one: the same
+            duration and curve, 200 ms in and 150 ms out, and still for
+            reduced motion. The theme picker dims the page the same way. */}
+        <Dialog.Backdrop className="fixed inset-0 z-(--z-modal) bg-bg/60 transition-opacity duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] data-closed:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs motion-reduce:transition-none" />
+        {/* Pinned near the top, so the field stays where it is as results
+            come and go. On a phone it's just under the bar, and the results
+            stop at 40% of the screen, rounded down to a whole px so the
+            panel's edge does too: the keyboard covers the lower half and
+            doesn't shrink dvh, so that keeps them all above it. On a
+            desktop it's on the hero's grid: 56 whole columns wide, from a
+            column line, and a whole number of rows down. */}
+        <Dialog.Popup
+          ref={popup}
+          initialFocus={input}
+          finalFocus={back}
+          aria-label={t('Search Omarchy')}
+          onKeyDown={onKeyDown}
+          className="fixed inset-x-4 top-[calc(var(--nav-h)+0.5rem)] z-(--z-modal) mx-auto flex max-w-xl flex-col border border-border-strong bg-surface shadow-2xl outline-none transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform data-closed:pointer-events-none data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-[0.97] data-starting-style:opacity-0 motion-reduce:transition-none sm:top-[max(4rem,14vh)] lg:right-auto lg:left-[round((100%_-_var(--sw))/2,var(--pxc-fit,10px))] lg:top-[round(max(4rem,14vh),var(--pxr-fit,1px))] lg:mx-0 lg:w-(--sw) lg:max-w-none lg:[--sw:calc(var(--pxc-fit,10px)*56)]"
         >
+          <label className="flex h-14 shrink-0 items-center gap-3 px-4">
+            <SearchIcon className="size-4 shrink-0 text-text-muted" />
+            <input
+              ref={input}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t('Search Omarchy')}
+              aria-label={t('Search Omarchy')}
+              aria-controls="search-results"
+              aria-activedescendant={
+                rows.length ? `search-row-${active}` : undefined
+              }
+              autoComplete="off"
+              spellCheck={false}
+              enterKeyHint="go"
+              className="min-w-0 flex-1 bg-transparent text-[15px] text-text outline-none pointer-coarse:text-base placeholder:text-text-muted [&::-webkit-search-cancel-button]:hidden"
+            />
+            <Dialog.Close className="shrink-0 border border-border-subtle px-1.5 py-0.5 font-mono text-[11px] text-text-muted transition-colors duration-150 ease-out hover:text-text">
+              esc
+            </Dialog.Close>
+          </label>
+
+          <div className="sr-only" aria-live="polite">
+            {searched && index
+              ? rows.length === 0
+                ? t('Nothing matches')
+                : `${number(rows.length)} ${rows.length === 1 ? t('result') : t('results')}`
+              : ''}
+          </div>
+
           {/* Scrolls the way the language menu does: when the results run
               past the box, they stop where the thin bar starts, so the bar
               sits beside them and never over a row, and the bar shows for
               as long as there's more to scroll. Soft edges, as the manual's
               sidebar has. */}
-          <div ref={list} className="h-full">
+          <div ref={list}>
             <ScrollArea
               scrollFade
-              className="[&>[data-slot=scroll-area-scrollbar]]:opacity-100"
+              overscrollContain
+              className="[&>[data-slot=scroll-area-scrollbar]]:opacity-100 [&>[data-slot=scroll-area-viewport]]:max-h-[round(down,min(30rem,40dvh),1px)] sm:[&>[data-slot=scroll-area-viewport]]:max-h-[round(down,min(30rem,62vh),1px)]"
             >
               <div
-                ref={results}
                 id="search-results"
                 role="listbox"
                 aria-label={t('Search results')}
@@ -454,9 +410,9 @@ export function SearchPalette() {
               </div>
             </ScrollArea>
           </div>
-        </div>
-      </div>
-    </div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }
 

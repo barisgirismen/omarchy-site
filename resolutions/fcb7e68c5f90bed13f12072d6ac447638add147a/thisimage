@@ -9,6 +9,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { number } from '@/i18n/format'
 import { flag, language, locale, t } from '@/i18n/site'
 import { languageMenuCopy, localeHref } from '@/lib/menu'
 import {
@@ -35,6 +36,7 @@ export function LanguageSwitcher({ path }: { path: string }) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const input = useRef<HTMLInputElement>(null)
+  const popup = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   // The popup hangs from the bar rather than from the globe: its top is the
   // bar's bottom edge (a grid line on desktop), its end edge the globe's.
@@ -172,10 +174,20 @@ export function LanguageSwitcher({ path }: { path: string }) {
               everywhere: room for the longest name, Português (Portugal),
               and the longest search label, Rechercher des langues. */}
           <Popover.Popup
-            initialFocus={input}
+            ref={popup}
+            // On a touch screen the field waits for a tap: focusing it would
+            // raise the keyboard over the list the menu was opened to scroll,
+            // so the popup takes focus instead.
+            initialFocus={() =>
+              matchMedia('(pointer: fine)').matches
+                ? input.current
+                : popup.current
+            }
             dir={locale.direction ?? 'ltr'}
             style={{ fontFamily: 'var(--font-sans), system-ui' }}
-            className="relative flex h-[round(down,min(70svh,var(--available-height,70svh)),calc(var(--lc)*4))] w-[calc(var(--lc)*24)] flex-col border border-border-subtle bg-bg text-text shadow-xl [--lc:11px] lg:[--lc:var(--pxc-fit,10px)]"
+            // Focus only rests on the popup itself on touch screens, where
+            // the field waits for a tap: the field's own ring is the menu's.
+            className="relative flex h-[round(down,min(70svh,var(--available-height,70svh)),calc(var(--lc)*4))] w-[calc(var(--lc)*24)] flex-col border outline-none border-border-subtle bg-bg text-text shadow-xl [--lc:11px] lg:[--lc:var(--pxc-fit,10px)]"
           >
             {/* Points up at the globe across the cell between them, like
                 the tooltips' arrow: a square turned 45°, its centre on the
@@ -207,7 +219,7 @@ export function LanguageSwitcher({ path }: { path: string }) {
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="go"
-                className="min-w-0 flex-1 bg-transparent text-sm text-text outline-none placeholder:text-text-muted [&::-webkit-search-cancel-button]:hidden"
+                className="min-w-0 flex-1 bg-transparent text-sm text-text outline-none pointer-coarse:text-base placeholder:text-text-muted [&::-webkit-search-cancel-button]:hidden"
               />
             </div>
 
@@ -215,7 +227,10 @@ export function LanguageSwitcher({ path }: { path: string }) {
               {query.trim()
                 ? rows.length === 0
                   ? languageMenuCopy.none
-                  : `${rows.length} ${rows.length === 1 ? 'result' : 'results'}`
+                  : (rows.length === 1
+                      ? t('{n} result')
+                      : t('{n} results')
+                    ).replace('{n}', number(rows.length))
                 : ''}
             </div>
 
