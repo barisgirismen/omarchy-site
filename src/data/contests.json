@@ -1,0 +1,131 @@
+{
+  "home": "https://contest.omarchy.org",
+  "contests": [
+    {
+      "title": "Plugin Contest #2",
+      "short": "Contest #2",
+      "season": "Autumn 2026",
+      "url": "https://contest.omarchy.org/plugins-2026-autumn",
+      "announcement": "/news/2026/12/the-second-plugin-competition-winners/",
+      "pool": 10000,
+      "contestants": 100,
+      "votes": 575,
+      "winners": [
+        {
+          "rank": 1,
+          "id": "yakumy.station",
+          "name": "Station",
+          "author": "Yakumy",
+          "prize": 3000,
+          "slug": "station"
+        },
+        {
+          "rank": 2,
+          "id": "io.github.ayandexyz.glance",
+          "name": "Glance Face Unlock",
+          "author": "Ayan De",
+          "prize": 1500,
+          "slug": "glance-face-unlock"
+        },
+        {
+          "rank": 3,
+          "id": "io.github.simonschubert.omalauncher",
+          "name": "Omalauncher",
+          "author": "Simon Schubert",
+          "prize": 1000,
+          "slug": "omalauncher"
+        },
+        {
+          "rank": 4,
+          "id": "typecraft.omacast",
+          "name": "omacast",
+          "author": "typecraft",
+          "prize": 750,
+          "slug": "omacast"
+        },
+        {
+          "rank": 5,
+          "id": "com.omastorm.radar",
+          "name": "Omastorm",
+          "author": "Wes Grimes",
+          "prize": 700,
+          "slug": "omastorm"
+        },
+        {
+          "rank": 6,
+          "id": "io.github.qempexe.plume",
+          "name": "Plume",
+          "author": "qempexe",
+          "prize": 650,
+          "slug": "plume"
+        },
+        {
+          "rank": 7,
+          "id": "nixfred.infomarchy",
+          "name": "Infomarchy",
+          "author": "Fred Nix & Larry",
+          "prize": 650,
+          "slug": "infomarchy"
+        },
+        {
+          "rank": 8,
+          "id": "sero.local-ai",
+          "name": "Local AI",
+          "author": "0xSero",
+          "prize": 600,
+          "slug": "local-ai"
+        },
+        {
+          "rank": 9,
+          "id": "io.github.codesmith28.omalt-tab",
+          "name": "omalt-tab",
+          "author": "Sarthak Siddhpura",
+          "prize": 600,
+          "slug": "omalt-tab"
+        },
+        {
+          "rank": 10,
+          "id": "io.github.sirjul1337.lock-explorer",
+          "name": "Lock Screen Explorer",
+          "author": "SirJul1337",
+          "prize": 550,
+          "slug": "lock-screen-explorer"
+        }
+      ]
+    },
+    {
+      "title": "Plugin Contest #1",
+      "short": "Contest #1",
+      "season": "Summer 2026",
+      "url": "https://contest.omarchy.org/plugins-2026-summer",
+      "announcement": "/news/2026/08/the-first-plugin-competition-winners/",
+      "pool": 4000,
+      "winners": [
+        {
+          "rank": 1,
+          "id": "akshar.radio-atlas",
+          "name": "Radio Atlas",
+          "author": "Akshar Patel",
+          "prize": 2500,
+          "slug": "radio-atlas"
+        },
+        {
+          "rank": 2,
+          "id": "slcode777.omagotchi",
+          "name": "Omagotchi",
+          "author": "SLcode777",
+          "prize": 1000,
+          "slug": "omagotchi"
+        },
+        {
+          "rank": 3,
+          "id": "io.github.thisisgm.omapods",
+          "name": "AirPods",
+          "author": "GM",
+          "prize": 500,
+          "slug": "airpods"
+        }
+      ]
+    }
+  ]
+}
