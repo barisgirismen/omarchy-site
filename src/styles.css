@@ -275,6 +275,13 @@
   --radius-3xl: 0px;
   --radius-4xl: 0px;
 
+  /* Where the manual's and the directories' pages keep a right column:
+     wide enough for both side columns at 16rem, the chapter's 48rem
+     measure and the 2rem gaps between them, with the page's padding. Below
+     it no page has one, so pages in a section never differ by it. Used as
+     the sides: variant; lib/pixel-grid.ts and styles.css repeat it. */
+  --breakpoint-sides: 85.5rem;
+
   /* z-index scale: no arbitrary values anywhere else */
   --z-nav: 100;
   --z-dropdown: 200;
@@ -1577,7 +1584,7 @@ header [data-nav-glyph]:hover {
     body:has([data-manual-toc])
     footer:not(#main footer) {
     margin-left: calc(
-      var(--nav-split-left, 2rem) - 0.5rem + var(--manual-sections-w, 16rem)
+      var(--nav-split-right, 1.5rem) + var(--manual-toc-w, 16rem)
     );
   }
   html:has(header[data-nav-split])
@@ -1611,15 +1618,111 @@ header [data-nav-glyph]:hover {
   }
 }
 
-/* The width of the manual's side columns while the navbar is split out to
-   the window's edges: "On this page" runs from under the bar's first icon
-   (its labels are inset 0.75rem) to under Install, and the chapter list is
-   as wide, so the two columns frame the middle evenly. While the bar's
-   variables are unset this is invalid, and both keep their 16rem fallback. */
+/* The width of the manual's and the directories' side columns, on desktop:
+   the right group of the navbar as you see it, from the search icon's glyph
+   to the window's edge, so "On this page" (its labels inset 0.75rem) starts
+   under the search icon and ends under Install, and the chapter list is as
+   wide, so the two frame the middle evenly (--nav-split-columns, set by
+   lib/pixel-grid.ts on every page with side columns). If the window leaves
+   less room than that beside the chapter's full measure, the columns give
+   way first, down to 16rem, so the chapter keeps its width (as the docs at
+   ui.shadcn.com do: fixed side columns, the text at its own width in
+   between). Below the desktop layout, or before the bar is fitted, this is
+   invalid, and both keep their 16rem fallback. */
 :root {
-  --manual-sections-w: calc(
-    var(--nav-split-icons) - var(--nav-split-right) + 0.75rem
+  --manual-sections-w: min(
+    var(--nav-split-columns),
+    max(
+      16rem,
+      calc((100vw - var(--measure) - 2 * var(--nav-split-right) - 4rem) / 2)
+    )
   );
+}
+/* The chapter list's width the same way, from the end of Themes' s
+   (--nav-split-toc). */
+:root {
+  --manual-toc-w: min(
+    var(--nav-split-toc),
+    max(
+      16rem,
+      calc((100vw - var(--measure) - 2 * var(--nav-split-right) - 4rem) / 2)
+    )
+  );
+}
+
+/* A side list's scrollbar sits in the middle of the space between its rows'
+   hover fill and its divider (the rows' right padding, in ManualLayout.tsx's
+   lists), rather than against the divider with all that space on its other
+   side. The bar is 0.375rem wide. Base UI places it inline, hence !important. */
+.side-list [data-slot='scroll-area-scrollbar'][data-orientation='vertical'] {
+  right: calc(
+    (var(--nav-split-inset, 2rem) - 0.5rem - 0.375rem) / 2
+  ) !important;
+}
+
+/* Below the sides breakpoint (85.5rem, in @theme) the manual's and the
+   directories' pages have no right column: every page in a section has the
+   same two, so its content sits in the same place from page to page. The
+   content, up to its usual width (--side-center-max, the measure unless the
+   page sets it), sits midway between the chapter list's divider and the
+   window's edge, at least the grid's 2rem gap from each. The space it sits
+   in (100%) starts that gap past the divider and ends the page's padding
+   short of the edge. From the breakpoint up, every page keeps the right
+   column, whatever is in it, and the content is in the middle of the
+   window. */
+@media (width >= 64rem) and (width < 85.5rem) {
+  .side-grid:has(.side-list) .side-center {
+    --side-center-room: calc(100% + var(--nav-split-right, 1.5rem) - 2rem);
+    --side-center-w: min(
+      var(--side-center-max, var(--measure)),
+      var(--side-center-room)
+    );
+    width: var(--side-center-w);
+    max-width: none;
+    margin-right: 0;
+    margin-left: calc((var(--side-center-room) - var(--side-center-w)) / 2);
+  }
+}
+
+/* The makers' pages share the directories' grid but have no columns: their
+   content sits in the middle of the window, up to the directories' 72rem,
+   and no wider than from under the logo to as far in from the right edge. */
+@media (width >= 64rem) {
+  .side-grid:not(:has(.side-list)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side-grid:not(:has(.side-list)) .side-center {
+    grid-column: 1 / -1;
+    width: min(
+      var(--side-center-max, var(--measure)),
+      100% - 2 * (var(--nav-split-left, 2rem) - var(--nav-split-right, 1.5rem))
+    );
+    max-width: none;
+    margin-inline: auto;
+  }
+}
+
+/* A page's details from its right column, drawn under the left column's
+   links below the sides breakpoint (PluginDetail, the theme page), take
+   those links' 0.5rem inset rather than the right column's 0.75rem, so
+   they start where the links do. */
+.side-list .pl-3 {
+  padding-left: 0.5rem;
+}
+
+/* A side list's row takes the current row's look the moment it's clicked,
+   and the row that was current lets go of it then too, rather than when the
+   new page is in (lib/side-list-going.ts). The colours are the current
+   row's (sideLinkActiveClass in ManualLayout.tsx). */
+.side-list a[data-going] {
+  background-color: var(--color-surface-2);
+  color: var(--color-text);
+  font-weight: 500;
+}
+.side-list:has(a[data-going]) a:not([data-going]):not(:hover) {
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  font-weight: 400;
 }
 
 /* The manual's chapter list is kept across chapter changes, and a change

@@ -171,38 +171,54 @@ function PluginAuthor({ plugin }: { plugin: PluginEntry }) {
  * One plugin in a listing: its picture, name, author under it, up to two
  * lines of its description, its marks and its counts. The name is the link, and
  * stretches over the whole row, so the row is the hit area while its text
- * stays selectable.
+ * stays selectable. On a phone the counts take a line of their own under the
+ * author, as they'd leave the name no room beside them.
  */
 export function PluginRow({ plugin }: { plugin: PluginEntry }) {
   return (
-    <article className="group relative flex items-center gap-4 py-3.5 sm:gap-5">
-      <PluginThumb plugin={plugin} className="w-24 shrink-0 sm:w-32" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 className="min-w-0 truncate text-[15px] leading-snug font-medium text-text">
-          <a
-            href={pluginHref(plugin)}
-            className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
-          >
-            <span className="absolute inset-0" aria-hidden="true" />
-            {plugin.name}
-          </a>
-        </h3>
-        {plugin.author ? <PluginAuthor plugin={plugin} /> : null}
-        <p className="line-clamp-2 text-[13px] leading-snug text-text-secondary">
+    <article className="group relative flex gap-4 py-5 sm:gap-6">
+      {/* The row is as tall as its picture: name and maker at the top,
+          the marks level with its bottom edge. */}
+      <PluginThumb
+        plugin={plugin}
+        className="w-32 shrink-0 self-start sm:w-60"
+      />
+      <div className="flex min-w-0 flex-1 flex-col sm:min-h-[135px]">
+        <div className="flex min-w-0 items-baseline gap-4">
+          <h3 className="min-w-0 flex-1 text-base leading-snug font-medium text-text wrap-break-word max-sm:line-clamp-2 sm:truncate">
+            <a
+              href={pluginHref(plugin)}
+              className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
+            >
+              <span className="absolute inset-0" aria-hidden="true" />
+              {plugin.name}
+            </a>
+          </h3>
+          <PluginStats plugin={plugin} className="max-sm:hidden" />
+        </div>
+        {plugin.author ? (
+          <div className="mt-1">
+            <PluginAuthor plugin={plugin} />
+          </div>
+        ) : null}
+        <PluginStats
+          plugin={plugin}
+          className="mt-1 flex-wrap gap-y-1 sm:hidden"
+        />
+        <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-text-secondary">
           {plugin.description}
         </p>
-        <div className="flex min-w-0 items-center gap-4">
-          <MetaLine className="flex-1 text-[11px]">
+        {plugin.verified || plugin.installable ? (
+          <MetaLine className="mt-auto pt-3 text-[11px]">
             {plugin.verified ? <VerifiedMark /> : null}
             {plugin.installable ? <InstallMark /> : null}
           </MetaLine>
-          <PluginStats plugin={plugin} />
-        </div>
+        ) : null}
       </div>
       {/* The stretched link's focus ring, drawn around the whole row. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-2 inset-y-0 group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:-outline-offset-2 group-has-[a:focus-visible]:outline-ring"
+        className="pointer-events-none absolute -inset-x-2 inset-y-1 group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:-outline-offset-2 group-has-[a:focus-visible]:outline-ring"
       />
     </article>
   )

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import {
+  dividedClass,
   DetailFact,
   DetailFacts,
   ExternalLink,
@@ -18,7 +20,6 @@ import {
   OnThisPage,
   SideFact,
   SideFacts,
-  sectionsClass,
 } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import {
@@ -32,6 +33,7 @@ import {
   categoryLabel,
   listingHref,
   listingKey,
+  SIDE_EXTRA_EVENT,
 } from '@/components/plugins/PluginsNav'
 import { PluginsPhoneNav } from '@/components/plugins/PluginsPhoneNav'
 import {
@@ -129,6 +131,76 @@ export function PluginDetail({
       : []),
   ]
 
+  // The right column's details, also drawn in the left column on windows
+  // too narrow for the right one.
+  const sideFacts = (
+    <>
+      <SideFacts label={t('Details')}>
+        <SideFact term={t('Version')} mono>
+          {plugin.version ?? '–'}
+        </SideFact>
+        <ShortVerification plugin={plugin} repo={repo ?? ''} />
+        <SideFact term={t('Availability')}>
+          {shortAvailability(plugin)}
+        </SideFact>
+        <SideFact term={t('License')}>
+          {plugin.license ?? t('Not specified')}
+        </SideFact>
+        <SideFact term={t('Maker')}>
+          {maker ? (
+            <MakerLink login={maker} name={entry.author ?? maker} />
+          ) : (
+            (owner?.name ?? entry.author ?? '–')
+          )}
+        </SideFact>
+        <SideFact term={t('Category')}>
+          <a href={collection} className={detailLinkClass}>
+            {plugin.builtIn
+              ? t('Built into Omarchy')
+              : categoryLabel(plugin.category)}
+          </a>
+        </SideFact>
+        {plugin.stars ? (
+          <SideFact term={t('Stars')} mono>
+            {number(plugin.stars)}
+          </SideFact>
+        ) : null}
+        {plugin.updatedAt ? (
+          <SideFact term={t('Last updated')}>
+            {shortDay(plugin.updatedAt)}
+          </SideFact>
+        ) : null}
+        {repo && source ? (
+          <SideFact term={t('Source')}>
+            <ExternalLink href={source}>{t('GitHub')}</ExternalLink>
+          </SideFact>
+        ) : null}
+      </SideFacts>
+      {hasStats ? (
+        <SideFacts label={t('Statistics')}>
+          {STATS.map(([key, label, Icon]) => (
+            <SideFact
+              key={key}
+              mono
+              term={
+                <>
+                  <Icon className="me-1.5 inline size-3.5 -translate-y-px align-middle" />
+                  {label}
+                </>
+              }
+            >
+              {number(plugin[key] ?? 0)}
+            </SideFact>
+          ))}
+          <p className="mt-2 pr-2 pl-3 text-[12px] leading-relaxed text-pretty text-text-muted">
+            {t(
+              'Anonymous counts from the marketplace’s own site: not downloads, installs or votes.',
+            )}
+          </p>
+        </SideFacts>
+      ) : null}
+    </>
+  )
   return (
     <>
       <div className={`${centerClass} plugin-page`}>
@@ -182,8 +254,8 @@ export function PluginDetail({
             />
           ) : null}
 
-          {/* On a wide screen these are in the right column instead. */}
-          <div className="xl:hidden">
+          {/* With side columns, these are in one of them instead. */}
+          <div className="lg:hidden">
             <Heading id="details">{t('Details')}</Heading>
             <DetailFacts>
               <DetailFact term={t('Availability')}>
@@ -318,72 +390,8 @@ export function PluginDetail({
           ) : null}
         </article>
       </div>
-      <OnThisPage headings={headings}>
-        <SideFacts label={t('Details')}>
-          <SideFact term={t('Version')} mono>
-            {plugin.version ?? '–'}
-          </SideFact>
-          <ShortVerification plugin={plugin} repo={repo ?? ''} />
-          <SideFact term={t('Availability')}>
-            {shortAvailability(plugin)}
-          </SideFact>
-          <SideFact term={t('License')}>
-            {plugin.license ?? t('Not specified')}
-          </SideFact>
-          <SideFact term={t('Maker')}>
-            {maker ? (
-              <MakerLink login={maker} name={entry.author ?? maker} />
-            ) : (
-              (owner?.name ?? entry.author ?? '–')
-            )}
-          </SideFact>
-          <SideFact term={t('Category')}>
-            <a href={collection} className={detailLinkClass}>
-              {plugin.builtIn
-                ? t('Built into Omarchy')
-                : categoryLabel(plugin.category)}
-            </a>
-          </SideFact>
-          {plugin.stars ? (
-            <SideFact term={t('Stars')} mono>
-              {number(plugin.stars)}
-            </SideFact>
-          ) : null}
-          {plugin.updatedAt ? (
-            <SideFact term={t('Last updated')}>
-              {shortDay(plugin.updatedAt)}
-            </SideFact>
-          ) : null}
-          {repo && source ? (
-            <SideFact term={t('Source')}>
-              <ExternalLink href={source}>{t('GitHub')}</ExternalLink>
-            </SideFact>
-          ) : null}
-        </SideFacts>
-        {hasStats ? (
-          <SideFacts label={t('Statistics')}>
-            {STATS.map(([key, label, Icon]) => (
-              <SideFact
-                key={key}
-                mono
-                term={
-                  <>
-                    <Icon className="me-1.5 inline size-3.5 -translate-y-px align-middle" />
-                    {label}
-                  </>
-                }
-              >
-                {number(plugin[key] ?? 0)}
-              </SideFact>
-            ))}
-            <p className="mt-2 pr-2 pl-3 text-[12px] leading-relaxed text-pretty text-text-muted">
-              {t(
-                'Anonymous counts from the marketplace’s own site: not downloads, installs or votes.',
-              )}
-            </p>
-          </SideFacts>
-        ) : null}
-      </OnThisPage>
+      <OnThisPage headings={headings}>{sideFacts}</OnThisPage>
+      <IntoNarrowColumn>{sideFacts}</IntoNarrowColumn>
     </>
   )
 }
@@ -629,7 +637,27 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
           </div>
         )}
       </div>
-      <div aria-hidden="true" className={sectionsClass} />
     </>
   )
+}
+
+/** Its children in the left column's place for a right column's details,
+ *  on windows too narrow for that column (PluginsNav's data-side-extra):
+ *  the column is the frame's, kept across pages, so the page puts them in,
+ *  once the column has hydrated. */
+function IntoNarrowColumn({ children }: { children: ReactNode }) {
+  const [slot, setSlot] = useState<Element | null>(null)
+  useEffect(() => {
+    const find = () =>
+      setSlot(document.querySelector('[data-side-extra][data-ready]'))
+    find()
+    window.addEventListener(SIDE_EXTRA_EVENT, find)
+    return () => window.removeEventListener(SIDE_EXTRA_EVENT, find)
+  }, [])
+  return slot
+    ? createPortal(
+        <div className={cn(dividedClass, 'pb-3')}>{children}</div>,
+        slot,
+      )
+    : null
 }

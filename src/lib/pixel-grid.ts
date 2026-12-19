@@ -335,15 +335,15 @@ export const NAV_GRID_STYLE = 'nav-grid'
  *   and border, rounded up to whole cells, and centred on its letters (a
  *   font leaves a little more blank space before some letters than after
  *   others). A longer translation still fits.
- * - The page's content column follows the bar, so the page lines up with
- *   what you see in it: its left edge is the logo's left edge and its
- *   right edge is Install's.
- * - On a window wide enough that the logo and links fit in the space left
- *   of the content, and the icons and Install in the space right of it,
- *   the two groups move out to the window's edges instead. Both or
- *   neither, so the bar never sits half in and half out. Split, it sets
- *   --nav-split-left, --nav-split-right and --nav-split-icons, so layouts
- *   that run to the window's edges can line up with it too.
+ * - The two groups sit at the window's edges on every page, on grid
+ *   lines, so the bar stays put from page to page. The page's content
+ *   column keeps its centred place on the same grid (--page-left and
+ *   --page-right), and pages with side columns (the manual, the
+ *   directories) put those under the groups (--nav-split-left,
+ *   --nav-split-right, --nav-split-columns).
+ * - The bar is one bar from edge to edge, and splits into a panel behind
+ *   each group only where the space beside the page's content fits the
+ *   panel: both or neither, so it never sits half in and half out.
  *
  * Works from the header's own width, so it holds on every page, with or
  * without a hero behind it. Runs before first paint from navFitScript and
@@ -492,7 +492,8 @@ export function fitNavToGrid() {
       start = next
       ink = end + gap
     })
-    return { css, end: start }
+    // `inked`: where the last link's last letter ends.
+    return { css, end: start, inked: ink - gap }
   }
   // The icons are three cells square and Install its label plus its 12 px
   // padding and border, rounded up to whole cells, with a cell between
@@ -559,37 +560,144 @@ export function fitNavToGrid() {
   const narrowRight = rightRow(kRight)
   const leftGroup = at(narrowLeft.end) - at(kLeft)
   const rightGroup = at(kRight) - at(narrowRight.start)
-  // Tested against the unrounded inset, with the most the snapping can add
-  // (the logo's line is at most a cell past the gap to News, the content's
-  // edge at most half a cell inside the inset), so the test only flips once
-  // as the window widens, however the grid's start moves.
-  const wide =
-    gap + cell + leftGroup + cell + cell / 2 <= inset &&
-    edgeRight + rightGroup + cell + cell / 2 <= inset
+  // Pages with columns down the window's sides (data-side-columns, set by
+  // Base.astro) keep the groups at the window's edges at any desktop width,
+  // with the columns under them. The bar splits into its two panels there
+  // only once each column reaches past its group, so a panel never hangs
+  // over the page beside its column; narrower, it's one bar from edge to
+  // edge. A column is at least 16rem wide, or as wide as the window leaves
+  // beside the chapter's measure and the 2rem gaps (--manual-sections-w,
+  // styles.css), and starts at the bar's edge.
+  const sides = document.documentElement.hasAttribute('data-side-columns')
+  const root = getComputedStyle(document.documentElement)
+  const rem = parseFloat(root.fontSize) * dpr
+  const measure = parseFloat(root.getPropertyValue('--measure')) * rem
+  const leftEdgeRow = leftRow(kEdge)
+  const rightEdgeRow = rightRow(kEdgeRight)
+  // Each group's panel, from the window's edge: a cell past the row's end
+  // (the split panels' width, below).
+  const leftNeed = at(leftEdgeRow.end + 1)
+  const rightNeed = across - at(rightEdgeRow.start - 1)
+  // The right column is as wide as the right group as you see it: from
+  // where the first icon's glyph starts to the window's edge, so "On this
+  // page" (its labels inset 0.75rem) starts under the search icon and ends
+  // under Install. The chapter list's divider meets the end of the last
+  // link's last letter, the s of Themes, so the two columns differ a little.
+  // If the window leaves less beside the chapter's measure, each gives way,
+  // down to 16rem (--manual-sections-w and --manual-toc-w, styles.css).
+  // Device px.
+  const firstIcon = icons[0]
+  const iconInside = firstIcon
+    ? (width(firstIcon) - width(firstIcon.querySelector('svg'))) / 2
+    : 0
+  const sideNeed =
+    across - at(rightEdgeRow.start) - iconInside + 0.75 * rem - edgeRight
+  // The list's highlighted row ends where the s of Themes does: past the
+  // last device px its ink touches, so the s's faint edge isn't left
+  // outside the row. Then the space the lists leave before their divider,
+  // the bar's inset less 0.5rem (ManualLayout.tsx, PluginsNav.tsx,
+  // ThemesLayout.tsx), and the divider.
+  const sEnd = Math.ceil(leftEdgeRow.inked - (at(kEdge) - edge) - 0.05)
+  const tocNeed = sEnd + (edge + inside - 0.5 * rem) + dpr - edgeRight
+  const giveWay = Math.max(
+    16 * rem,
+    (across - measure - 4 * rem) / 2 - edgeRight,
+  )
+  const sideWidth = Math.min(sideNeed, giveWay)
+  const tocWidth = Math.min(tocNeed, giveWay)
+  const reach = edgeRight + tocWidth
+  // The bar splits only if the space beside the page's content, on each
+  // side, is as wide as the panel above it. Where the content is depends on
+  // the page (.side-grid in styles.css): from the sides breakpoint (85.5rem)
+  // up, a page with side columns has the middle column between two of them,
+  // in the middle of the window; below it, no right column, and the content
+  // midway between the chapter list's divider and the window's edge. A
+  // page with no columns (the makers') has it in the middle of the window,
+  // under the logo and Install at most. Each up to its usual width
+  // (--side-center-max, the measure unless the page sets it). Read from the
+  // page once its grid is in (the frames call this again then); before, the
+  // measure stands in for the content.
+  const grid = document.querySelector('.side-grid')
+  const center = grid?.querySelector<HTMLElement>('.side-center')
+  const listed = !grid || !!grid.querySelector('.side-list')
+  const most =
+    (center &&
+      parseFloat(
+        getComputedStyle(center).getPropertyValue('--side-center-max'),
+      ) * rem) ||
+    measure
+  let spaceLeft: number
+  let spaceRight: number
+  if (!listed) {
+    const content = Math.min(most, across - 2 * (edge + inside))
+    spaceLeft = spaceRight = (across - content) / 2
+  } else if (across >= 85.5 * rem) {
+    // The middle column up to its width, then the side columns share what's
+    // left, each at least its own width.
+    const content = Math.min(
+      most,
+      across - 2 * edgeRight - tocWidth - sideWidth - 4 * rem,
+    )
+    const left = across - 2 * edgeRight - 4 * rem - content
+    const share = left / 2
+    const tocTrack =
+      share >= tocWidth && share >= sideWidth
+        ? share
+        : tocWidth > share
+          ? tocWidth
+          : left - sideWidth
+    spaceLeft = edgeRight + tocTrack + 2 * rem
+    spaceRight = across - spaceLeft - content
+  } else {
+    const content = Math.min(most, across - reach - 4 * rem)
+    spaceRight = (across - reach - content) / 2
+    spaceLeft = across - spaceRight - content
+  }
+  const sidesSplit = spaceLeft >= leftNeed && spaceRight >= rightNeed
+  // Elsewhere, tested against the unrounded inset, with the most the
+  // snapping can add (the logo's line is at most a cell past the gap to
+  // News, the content's edge at most half a cell inside the inset), so the
+  // test only flips once as the window widens, however the grid's start
+  // moves.
+  const wide = sides
+    ? sidesSplit
+    : gap + cell + leftGroup + cell + cell / 2 <= inset &&
+      edgeRight + rightGroup + cell + cell / 2 <= inset
   // The hero's field reads this: with the bar split it runs right up to
   // the top of the window, dark only over the groups' boxes.
   header.toggleAttribute(
     'data-nav-split',
     wide && window.matchMedia('(width >= 64rem)').matches,
   )
-  const leftLaid = wide ? leftRow(kEdge) : narrowLeft
-  const rightLaid = wide ? rightRow(kEdgeRight) : narrowRight
+  // The groups sit at the window's edges on every page, split or not, so
+  // the bar stays put from page to page; the page's own content keeps its
+  // column (the rule above), and the bar splits over it only where the
+  // space beside it fits the panels.
+  const atEdges = true
+  const leftLaid = atEdges ? leftRow(kEdge) : narrowLeft
+  const rightLaid = atEdges ? rightRow(kEdgeRight) : narrowRight
   rules += leftLaid.css + rightLaid.css
-  const rowLeft = wide ? edge : left
-  const rowRight = wide ? edgeRight : right
-  // How far inside its box the first icon's glyph starts, in device px.
-  const firstIcon = icons[0]
-  const iconInside = firstIcon
-    ? (width(firstIcon) - width(firstIcon.querySelector('svg'))) / 2
-    : 0
+  const rowLeft = atEdges ? edge : left
+  const rowRight = atEdges ? edgeRight : right
+  // On a page with side columns the content (the footer, below them) goes
+  // out to the edges with the bar too. Where the footer sits between the
+  // columns instead (the pinned rules in styles.css), those win.
+  if (sides && link && mark)
+    rules += `.mx-auto.max-w-6xl:not(.nav-row){padding-left:${(rowLeft + inside) / dpr}px;padding-right:${rowRight / dpr}px}`
   if (wide) {
     const header = 'header.pixel-container'
     const bar = `${header}>div:first-child`
     const surface =
       'background-color:color-mix(in srgb,var(--nav-ground,var(--color-bg)) calc(var(--nav-surface,0)*var(--nav-fill,1)*var(--nav-wash)),transparent);backdrop-filter:blur(calc(var(--nav-surface,0)*12px))'
+    // Over a hero the panels are blur only: the hero paints the bar's
+    // colour itself, under them. A page without one has nothing doing
+    // that, so its panels wear the bar's own 90% of the page's colour, or
+    // whatever scrolls under them (a theme's dark screenshot under a light
+    // theme's dark icons) shows through the blur.
+    const hero = document.querySelector('[data-hero-sentinel]')
     rules +=
       `${header}{pointer-events:none}` +
-      `${bar}{--nav-wash:0%;position:relative;isolation:isolate;pointer-events:none;background-color:transparent!important;background-image:none!important;backdrop-filter:none!important}` +
+      `${bar}{--nav-wash:${hero ? '0%' : '90%'};position:relative;isolation:isolate;pointer-events:none;background-color:transparent!important;background-image:none!important;backdrop-filter:none!important}` +
       `${bar}>.nav-row>*{pointer-events:auto}` +
       `${bar}::before,${bar}::after{content:'';position:absolute;top:0;bottom:0;z-index:-1;pointer-events:auto;${surface}}` +
       `${bar}::before{left:0;width:${at(leftLaid.end + 1) / dpr}px}` +
@@ -601,12 +709,17 @@ export function fitNavToGrid() {
       // panel past each is theirs. Tripled to outrank styles.css.
       `.nav-row .nav-mark.nav-mark.nav-mark::after{left:${-edge / dpr}px}` +
       `.nav-row .nav-icons [data-nav-install][data-nav-install]::before{right:${-edgeRight / dpr - 1}px}` +
-      // Only while the bar is split: where the first icon's glyph starts,
-      // from the right edge (for the manual's side columns' width), and
-      // the logo's start again, as the inset its side lists keep from the
-      // column's divider, matching theirs from the window's edge.
-      `:root{--nav-split-icons:${(across - at(rightLaid.start) - iconInside) / dpr}px;--nav-split-inset:${(edge + inside) / dpr}px}`
+      // Only while the bar is split: the logo's start again, as the inset
+      // a side list keeps from its column's divider, matching theirs from
+      // the window's edge.
+      `:root{--nav-split-inset:${(edge + inside) / dpr}px}`
   }
+  // On a page with side columns, split or not: the same inset, and the
+  // width the columns need to reach past the panels. The columns are that
+  // wide whether the bar is split or not (as the window allows), so
+  // splitting never moves the page under it.
+  if (sides)
+    rules += `:root{--nav-split-columns:${sideNeed / dpr}px;--nav-split-toc:${tocNeed / dpr}px;--nav-split-inset:${(edge + inside) / dpr}px}`
   // Layouts line up with the bar through these, split or not: where the
   // logo itself starts (inside its square), and where Install ends, from
   // the right edge. The manual's and the directories' side columns sit
@@ -626,7 +739,9 @@ export function fitNavToGrid() {
  *  fonts are in: the links and Install are placed by their letters, which
  *  until then are the fallback's, and the header's own listener for font
  *  loads isn't there until it hydrates. */
-export const navFitScript = `try{const f=${fitNavToGrid};f();if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(f)}catch(e){}`
+// Kept as window.__fitNav, so a page's frame can fit the bar again once its
+// grid is in, before the page first paints (side columns, above).
+export const navFitScript = `try{(window.__fitNav=${fitNavToGrid})();if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(window.__fitNav)}catch(e){}`
 
 /**
  * Puts the music card (MusicControl) on the hero's grid: five rows tall,
