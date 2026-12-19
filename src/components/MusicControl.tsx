@@ -5,6 +5,7 @@ import { VolumeIcon, VolumeOffIcon } from '@/components/icons'
 import { MUSIC_EVENT, TRACK, loadMusic, music } from '@/lib/music'
 import type { MusicState } from '@/lib/music'
 import { fitMusicCard, musicFitScript } from '@/lib/pixel-grid'
+import { useMediaQuery } from '@/lib/use-media-query'
 
 /** Bars in the little meter, and the pixel steps each can climb. */
 const METER_BARS = 4
@@ -13,6 +14,25 @@ const METER_STEPS = 5
 const clock = (seconds: number) => {
   const s = Math.max(0, Math.floor(seconds))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+/** Calls `tick` every frame while the tab can be seen. Returns the stop. */
+function frameLoop(tick: () => void) {
+  let frame = 0
+  const loop = () => {
+    frame = requestAnimationFrame(loop)
+    tick()
+  }
+  const sync = () => {
+    cancelAnimationFrame(frame)
+    if (!document.hidden) frame = requestAnimationFrame(loop)
+  }
+  sync()
+  document.addEventListener('visibilitychange', sync)
+  return () => {
+    cancelAnimationFrame(frame)
+    document.removeEventListener('visibilitychange', sync)
+  }
 }
 
 /** What the sound is doing, kept in step with the track, and whether this
@@ -55,20 +75,21 @@ export function MusicMenuControl({
     if (!open || !on) return
     const levels = new Float32Array(METER_BARS)
     const shownLevels = new Float32Array(METER_BARS)
-    let frame = 0
-    const tick = () => {
-      frame = requestAnimationFrame(tick)
+    // The levels are smoothed every frame, but a bar is only written when
+    // it lands on another step.
+    const drawn = new Uint8Array(METER_BARS)
+    return frameLoop(() => {
       music.meter(levels)
       for (let i = 0; i < METER_BARS; i++) {
         const rise = levels[i] > shownLevels[i]
         shownLevels[i] += (levels[i] - shownLevels[i]) * (rise ? 0.7 : 0.2)
+        const steps = Math.max(1, Math.round(shownLevels[i] * METER_STEPS))
         const bar = bars.current[i]
-        if (bar)
-          bar.style.height = `${Math.max(1, Math.round(shownLevels[i] * METER_STEPS)) * 2}px`
+        if (!bar || steps === drawn[i]) continue
+        drawn[i] = steps
+        bar.style.height = `${steps * 2}px`
       }
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
+    })
   }, [open, on])
   if (!shown) return null
   const title = TRACK.title.replace(/ \(.*\)$/, '')
@@ -158,6 +179,19 @@ export function MusicControl({ path = '/' }: { path?: string }) {
   const readout = useRef<HTMLSpanElement>(null)
   const bars = useRef<Array<HTMLSpanElement | null>>([])
   const scrubbing = useRef(false)
+  /** The time, shown in the readout ("1:23 / 4:59"); written only when it
+   *  changes. The readout's one text node is rewritten in place: swapping
+   *  it for a new one (textContent) changes the tree, and the page's :has()
+   *  rules then restyle all of it, some 20 ms a second on a wide screen. */
+  const told = useRef('')
+  const tell = (seconds: number) => {
+    const now = `${clock(seconds)} / ${clock(music.duration)}`
+    if (now === told.current) return
+    told.current = now
+    const text = readout.current?.firstChild
+    if (text) text.nodeValue = now
+    else readout.current?.append(now)
+  }
   const card = useRef<HTMLDivElement>(null)
   // The card sits on the hero's pixel grid (fitMusicCard). The server-
   // rendered card is put there before first paint by musicFitScript; this
@@ -173,39 +207,48 @@ export function MusicControl({ path = '/' }: { path?: string }) {
     addEventListener('resize', fit)
     return () => removeEventListener('resize', fit)
   }, [shown, state])
+  // The card is only drawn from `sm` up (`hidden sm:flex`), so below that
+  // there is nothing for the loop to move.
+  const wide = useMediaQuery('(width >= 40rem)')
   useEffect(() => {
-    if (!shown) return
+    if (!shown || !wide) return
     const levels = new Float32Array(METER_BARS)
     const smoothed = new Float32Array(METER_BARS)
-    let frame = 0
-    const tick = () => {
-      frame = requestAnimationFrame(tick)
-      if (!scrubbing.current) {
-        const at = music.progress
-        if (line.current) line.current.style.transform = `scaleX(${at})`
-        if (range.current) range.current.value = String(at * 1000)
-        if (readout.current)
-          readout.current.textContent = `${clock(music.time)} / ${clock(music.duration)}`
+    const drawn = new Uint8Array(METER_BARS)
+    // Progress in thousandths of the track, the range's own scale: the
+    // line is a few hundred pixels long, so a finer step never shows, and
+    // it lands on a new one about every third of a second.
+    let drawnAt = -1
+    return frameLoop(() => {
+      if (scrubbing.current) drawnAt = -1
+      else {
+        const at = Math.round(music.progress * 1000)
+        if (at !== drawnAt) {
+          drawnAt = at
+          if (line.current)
+            line.current.style.transform = `scaleX(${at / 1000})`
+          if (range.current) range.current.value = String(at)
+        }
+        tell(music.time)
       }
       music.meter(levels)
       for (let i = 0; i < METER_BARS; i++) {
         const rise = levels[i] > smoothed[i]
         smoothed[i] += (levels[i] - smoothed[i]) * (rise ? 0.7 : 0.2)
+        const steps = Math.max(1, Math.round(smoothed[i] * METER_STEPS))
         const bar = bars.current[i]
-        if (bar)
-          bar.style.height = `${Math.max(1, Math.round(smoothed[i] * METER_STEPS)) * 2}px`
+        if (!bar || steps === drawn[i]) continue
+        drawn[i] = steps
+        bar.style.height = `${steps * 2}px`
       }
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [shown])
+    })
+  }, [shown, wide])
 
   /** The range moved, by hand or key: show it at once, and go there. */
   const onScrub = (value: number) => {
     const at = value / 1000
     if (line.current) line.current.style.transform = `scaleX(${at})`
-    if (readout.current)
-      readout.current.textContent = `${clock(at * music.duration)} / ${clock(music.duration)}`
+    tell(at * music.duration)
     music.seek(at * music.duration)
   }
 
