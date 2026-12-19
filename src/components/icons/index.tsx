@@ -1,6 +1,8 @@
-// From the Central Icon System's square set, filled, radius 0, stroke 2: each icon
-// below is one of the set's, drawn as the set draws it, with its black as
-// currentColor (the set's name is beside each that's swapped in). The menu
+// From the Central Icon System's square set, radius 0: each icon below is
+// one of the set's, drawn as the set draws it, with its black as
+// currentColor. Filled, stroke 2, except the icons that sit in a line of
+// text (the arrows, copy and console), which are the set's outlined stroke
+// 1.5, so their lines are as heavy as the letters beside them. The menu
 // bars are the set's three bars, drawn as lines so they fold into a cross.
 // All icons: 24x24 viewBox, currentColor. Size via className.
 import type { SVGProps } from 'react'
@@ -20,10 +22,16 @@ export function ArrowRightIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
       <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M14 4.37866L21.6213 12L14 19.6213L11.8787 17.5L15.8787 13.5H3V10.5H15.8787L11.8787 6.49999L14 4.37866Z"
-        fill="currentColor"
+        d="M14 5.75L20.25 12L14 18.25"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="square"
+      />
+      <path
+        d="M19.5 12H3.75"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="square"
       />
     </svg>
   )
@@ -33,10 +41,16 @@ export function ArrowLeftIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
       <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M11.0012 4.37866L3.37988 12L11.0012 19.6213L13.1225 17.5L9.12252 13.5H22.0012V10.5H9.12253L13.1225 6.49999L11.0012 4.37866Z"
-        fill="currentColor"
+        d="M10 5.75L3.75 12L10 18.25"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="square"
+      />
+      <path
+        d="M4.5 12H20.25"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="square"
       />
     </svg>
   )
@@ -46,10 +60,16 @@ export function ArrowUpRightIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
       <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M8.00023 5H19.0002V16H16.0002V10.1213L6.50023 19.6213L4.37891 17.5L13.8789 8H8.00023V5Z"
-        fill="currentColor"
+        d="M18.25 15.25V5.75H8.75"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="square"
+      />
+      <path
+        d="M6 18L17.6002 6.39978"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="square"
       />
     </svg>
   )
@@ -116,10 +136,10 @@ export function CopyIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
       <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M2 2H16V8H22V22H8V16H2V2ZM14 8H8V14H4V4H14V8Z"
-        fill="currentColor"
+        d="M15.25 8.75V2.75H2.75V15.25H8.75M8.75 8.75H21.25V21.25H8.75V8.75Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="square"
       />
     </svg>
   )
@@ -259,10 +279,10 @@ export function ConsoleIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
       <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M3 3H21V21H3V3ZM7.5 6.58579L10.6642 9.75L7.5 12.9142L6.08579 11.5L7.83579 9.75L6.08579 8L7.5 6.58579ZM11 10.5H15V12.5H11V10.5Z"
-        fill="currentColor"
+        d="M7.25 7.75L9 9.5L7.25 11.25M10.75 11.25H12.75M3.75 3.75H20.25V20.25H3.75V3.75Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="square"
       />
     </svg>
   )
