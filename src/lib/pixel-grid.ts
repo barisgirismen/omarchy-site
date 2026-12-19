@@ -94,6 +94,11 @@ export function viewportHeight(dpr: number) {
   return Math.round(document.documentElement.clientHeight * dpr)
 }
 
+/** The window's width in device px, for fitCell and fitPitch. */
+export function viewportWidth(dpr: number) {
+  return Math.round(document.documentElement.clientWidth * dpr)
+}
+
 /**
  * The columns' pitch, in device px, for a field `across` device px wide
  * with `cell` px rows: the width shared out over as many whole columns as
@@ -289,8 +294,7 @@ export function fitHeroToGrid(
   // plus a matching min-height, so the flex spacers don't give it back by
   // moving the content.
   if (box.height * dpr > high + 0.5) {
-    const border = parseFloat(getComputedStyle(section).borderBottomWidth) || 0
-    const below = Math.round((box.bottom - border - word.top - dy) * dpr)
+    const below = Math.round((box.bottom - word.top - dy) * dpr)
     const grow = (ch - (below % ch)) % ch
     if (grow) {
       section.style.paddingBottom = `${grow / dpr}px`
@@ -639,13 +643,12 @@ export function fitMusicCard(el: HTMLElement) {
   el.style.left = `${at(2) / dpr}px`
   // Two rows up from the bottom edge, a cut row of half or more counting
   // as one. A hero the window's height has whole rows down to its bottom
-  // border instead (HeroPixelField keeps its last rows steady for this),
-  // so the card is two of them up from that border.
+  // edge instead (HeroPixelField keeps its last rows steady for this), so
+  // the card is two of them up from that edge.
   const hero = document.querySelector<HTMLElement>('[data-hero-sentinel]')
   const box = hero?.getBoundingClientRect()
   if (hero && box && Math.abs(box.height * dpr - high) < 1) {
-    const border = parseFloat(getComputedStyle(hero).borderBottomWidth) || 0
-    el.style.bottom = `${border + (2 * cell) / dpr}px`
+    el.style.bottom = `${(2 * cell) / dpr}px`
     return
   }
   const cut = high % cell
