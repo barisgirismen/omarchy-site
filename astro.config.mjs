@@ -43,6 +43,9 @@ export default defineConfig({
       ),
       __HOME_THEME__: JSON.stringify(homeTheme),
       __FONT_FILES__: JSON.stringify(fontFiles),
+      // One instant for the server render and the client bundle alike, so a
+      // page that splits meetups into upcoming and past hydrates unchanged.
+      __BUILT_AT__: JSON.stringify(Date.now()),
     },
     plugins: [
       nationalThemeCss(homeTheme?.id),

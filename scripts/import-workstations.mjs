@@ -198,12 +198,22 @@ const ordered = [
   ...entries.filter((entry) => entry.source),
   ...entries.filter((entry) => !entry.source),
 ]
+// Four rows of four fill the first screen on a laptop. Those photos load and
+// decode with the page so they paint with the text; the rest wait until they
+// are scrolled near.
+const FIRST_SCREEN = 16
 const cards = ordered
-  .map((entry) => {
+  .map((entry, index) => {
     const title = escape(entry.title || 'Omarchy workstation')
+    const priority =
+      index === 0
+        ? ' fetchpriority="high"'
+        : index < FIRST_SCREEN
+          ? ''
+          : ' loading="lazy" decoding="async"'
     const media = entry.video
       ? `<video controls preload="none" playsinline poster="/${escape(entry.preview)}" aria-label="${title}" width="${entry.width}" height="${entry.height}"><source src="/${escape(entry.file)}" type="video/webm"></video>`
-      : `<a href="/${escape(entry.file)}" aria-label="View workstation photo: ${title}"><img src="/${escape(entry.preview)}" alt="${title}" width="${entry.width}" height="${entry.height}" loading="lazy" decoding="async"></a>`
+      : `<a href="/${escape(entry.file)}" aria-label="View workstation photo: ${title}"><img src="/${escape(entry.preview)}" alt="${title}" width="${entry.width}" height="${entry.height}"${priority}></a>`
     return `          <figure>\n            ${media}\n          </figure>`
   })
   .join('\n\n')

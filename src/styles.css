@@ -1066,6 +1066,12 @@ html[data-smooth-scroll] {
   }
 }
 
+/* A section that took focus from an in-page link: the scroll already shows
+   where the reader is, and a ring round the whole section is noise. */
+[data-anchor-focus]:focus-visible {
+  outline: none;
+}
+
 /* Inset focus outlines to avoid clipping inside scroll containers. */
 .rail-bare :focus-visible {
   outline-offset: -2px;
@@ -1404,8 +1410,12 @@ h6 {
   transition-duration: 150ms;
   transition-timing-function: ease-out;
 }
+/* A card you can click is outlined in the theme's own colour (Install's
+   fill) while it's pointed at, faintly, over its usual edge. */
 .ring-elevation-hover:hover {
-  box-shadow: var(--t-elevation-hover);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-primary) 55%, transparent),
+    var(--t-elevation-hover);
 }
 
 /* A scroll area (Base UI's) draws its own thin thumb, so the browser's own
@@ -2586,68 +2596,88 @@ h6 {
 /* ----------------------------------------------------------- team clusters */
 
 .team-cluster {
+  /* A face lifts at --team-time and settles back a quarter quicker, so
+     letting go reads as the same motion played out, not a snap. */
   --team-time: 320ms;
+  --team-time-out: 240ms;
   --team-ease: cubic-bezier(0.33, 1, 0.68, 1);
   /* Face and gap: seven faces at their open spacing have to fit the content
      column, since that is the row's layout width even while it is pulled
-     together. 44px faces need 356px; a 360px phone has 328px, a 320px one
-     288px. */
+     together, and the longest row (twelve founding patrons, pulled
+     together) has to fit it too. Pulled together, each face after the
+     first takes its width and gap less 20px: twelve 44px faces need 396px,
+     a 430px phone's column is 398px; twelve 40px ones 326px, a 360px
+     phone's 328px; twelve 36px ones 278px, a 320px phone's 288px. */
   --team-face: 44px;
   --team-gap: 8px;
 }
-@media (max-width: 399px) {
+@media (max-width: 429px) {
   .team-cluster {
     --team-face: 40px;
     --team-gap: 6px;
   }
 }
-@media (max-width: 349px) {
+@media (max-width: 359px) {
   .team-cluster {
     --team-face: 36px;
     --team-gap: 6px;
   }
 }
 .team-faces {
+  --team-pace: var(--team-time-out);
   margin-right: calc((var(--n) - 1) * -20px);
   transition: margin-right var(--team-time) var(--team-ease);
+  /* The row's box runs past its faces, by the room their overlap gives
+     back; only the faces and .team-reach around them take the pointer. */
+  pointer-events: none;
 }
+/* While any face in the row is lifted, the row moves at the lifting pace;
+   once none is, everything settles at the quicker one. */
+.team-faces:has(> [data-lit]) {
+  --team-pace: var(--team-time);
+}
+/* One state lifts a face: data-lit, set from pointer, keyboard focus or a
+   tap. Scale, ring and the parting of its neighbours all follow it. */
 .team-face {
   --shift: 0px;
   z-index: var(--z);
   transform: translateX(calc(var(--i) * -20px + var(--shift)));
-  transition: transform var(--team-time) var(--team-ease);
+  pointer-events: auto;
+  /* Coming down, the face goes back under its neighbour at once: parted,
+     they barely overlap, so the neighbour then slides over it as both
+     settle, instead of snapping over it once they have. */
+  transition: transform var(--team-pace) var(--team-ease);
 }
 .team-face a {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
   transition:
-    scale var(--team-time) var(--team-ease),
-    box-shadow 150ms ease-out,
+    scale var(--team-pace) var(--team-ease),
+    outline-color var(--team-pace) var(--team-ease),
     color 150ms ease-out;
 }
-.team-face[data-picked] {
+.team-face a:focus-visible {
+  outline-color: var(--color-ring);
+  outline-offset: 2px;
+  transition:
+    scale var(--team-pace) var(--team-ease),
+    color 150ms ease-out;
+}
+.team-face[data-lit] {
   z-index: 60;
 }
-.team-face[data-picked] a {
+.team-face[data-lit] a {
   scale: 1.15;
+  color: var(--color-text);
 }
-.team-face[data-picked] ~ .team-face {
+.team-face[data-lit] a:not(:focus-visible) {
+  outline-color: var(--color-brand);
+}
+.team-face[data-lit] ~ .team-face {
   --shift: 14px;
 }
-.team-face:has(~ .team-face[data-picked]) {
+.team-face:has(~ .team-face[data-lit]) {
   --shift: -14px;
-}
-@media (hover: hover) {
-  .team-face:hover {
-    z-index: 60;
-  }
-  .team-face:hover a {
-    scale: 1.15;
-  }
-  .team-face:hover ~ .team-face {
-    --shift: 14px;
-  }
-  .team-face:has(~ .team-face:hover) {
-    --shift: -14px;
-  }
 }
 /* The first face stays put, so the row keeps its left edge. Listed after
    the parting rules, which it has to outrank. */
@@ -2673,7 +2703,46 @@ h6 {
   transform: none;
 }
 .team-named {
-  animation: team-named 200ms ease-out both;
+  animation: team-named 200ms ease-out;
+  transition:
+    opacity 200ms ease-out,
+    translate 200ms ease-out;
+}
+/* Only the faces and the name on show take the pointer, so a face lets go
+   as soon as the pointer is off them: the lines kept free under the faces
+   for a name hold nothing, empty or not. Each face reaches half the gap
+   to its neighbours, and the name up to the faces, so moving from one to
+   the next never crosses a spot that holds nothing. */
+.team-reach,
+.team-reach > p {
+  pointer-events: none;
+}
+.team-face::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--team-gap) / -2) -8px;
+  /* Under the face's link, inside the face's own layer: the face itself
+     still takes the pointer and the click, as a link. */
+  z-index: -1;
+}
+.team-named {
+  pointer-events: auto;
+}
+.team-named::before {
+  content: '';
+  position: absolute;
+  inset: -0.75rem 0 auto;
+  height: 0.75rem;
+}
+.team-named[data-gone] {
+  opacity: 0;
+  translate: 0 2px;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease-out,
+    translate 150ms ease-out,
+    visibility 0s 150ms;
 }
 @keyframes team-named {
   from {
@@ -2684,7 +2753,11 @@ h6 {
 @media (prefers-reduced-motion: reduce) {
   .team-faces,
   .team-face,
-  .team-face a {
+  .team-face[data-lit],
+  .team-face a,
+  .team-face a:focus-visible,
+  .team-named,
+  .team-named[data-gone] {
     transition: none;
   }
   .team-named {
@@ -2724,7 +2797,9 @@ h6 {
 @media (min-width: 640px) {
   .voices {
     --voices-band: 260px;
-    overflow: hidden;
+    /* clip, not hidden: a hidden box can still be scrolled, and tabbing
+       to a card below the fold scrolled the wall inside it and left it there. */
+    overflow: clip;
     /* The clip would take the cards' rings and shadows at the two sides,
        where the first and last columns meet the edge; a few pixels of room
        inside the clip, pulled back so the columns do not move. */
