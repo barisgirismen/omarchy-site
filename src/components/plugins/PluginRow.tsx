@@ -171,7 +171,8 @@ function PluginAuthor({ plugin }: { plugin: PluginEntry }) {
  * One plugin in a listing: its picture, name, author under it, up to two
  * lines of its description, its marks and its counts. The name is the link, and
  * stretches over the whole row, so the row is the hit area while its text
- * stays selectable.
+ * stays selectable. On a phone the counts take a line of their own under the
+ * author, as they'd leave the name no room beside them.
  */
 export function PluginRow({ plugin }: { plugin: PluginEntry }) {
   return (
@@ -184,7 +185,7 @@ export function PluginRow({ plugin }: { plugin: PluginEntry }) {
       />
       <div className="flex min-w-0 flex-1 flex-col sm:min-h-[135px]">
         <div className="flex min-w-0 items-baseline gap-4">
-          <h3 className="min-w-0 flex-1 truncate text-base leading-snug font-medium text-text">
+          <h3 className="min-w-0 flex-1 text-base leading-snug font-medium text-text wrap-break-word max-sm:line-clamp-2 sm:truncate">
             <a
               href={pluginHref(plugin)}
               className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
@@ -193,13 +194,17 @@ export function PluginRow({ plugin }: { plugin: PluginEntry }) {
               {plugin.name}
             </a>
           </h3>
-          <PluginStats plugin={plugin} />
+          <PluginStats plugin={plugin} className="max-sm:hidden" />
         </div>
         {plugin.author ? (
           <div className="mt-1">
             <PluginAuthor plugin={plugin} />
           </div>
         ) : null}
+        <PluginStats
+          plugin={plugin}
+          className="mt-1 flex-wrap gap-y-1 sm:hidden"
+        />
         <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-text-secondary">
           {plugin.description}
         </p>
