@@ -1187,6 +1187,17 @@ h6 {
   box-shadow: var(--t-elevation-hover);
 }
 
+/* A scroll area (Base UI's) draws its own thin thumb, so the browser's own
+   scrollbar mustn't show beside it. Base UI hides it with a style it adds
+   to the page as it runs; Firefox-based browsers (Zen) were still showing
+   theirs, so the site hides it too, from its own stylesheet. */
+[data-slot='scroll-area-viewport'] {
+  scrollbar-width: none;
+}
+[data-slot='scroll-area-viewport']::-webkit-scrollbar {
+  display: none;
+}
+
 .scroll-accent {
   scrollbar-width: thin;
   scrollbar-color: var(--t-brand)
