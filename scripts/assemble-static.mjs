@@ -94,6 +94,94 @@ for (const [from, to] of Object.entries(redirects)) {
   copied.push(`${from} -> ${to} (redirect page)`)
 }
 
+// The sitemap lists every page the build wrote that names itself as its
+// canonical and isn't noindex, which leaves out the redirects, the frames
+// that draw plugins and makers without a page of their own, and the 404.
+// Each page's alternates are the ones its own head names, so the sitemap and
+// the page agree on which editions have it.
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }
+const attributes = (tag) =>
+  Object.fromEntries(
+    [...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, name, value]) => [
+      name,
+      value.replace(/&(amp|lt|gt|quot|#39);/g, (_, entity) => ENTITIES[entity]),
+    ]),
+  )
+const sitemapEntries = []
+const findPages = async (dir) => {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      if (full !== path.join(OUT, '__lab')) await findPages(full)
+      continue
+    }
+    if (!entry.name.endsWith('.html')) continue
+    const rel = path.relative(OUT, full).split(path.sep).join('/')
+    const url = `${SITE_URL}/${rel.replace(/(^|\/)index\.html$/, '$1')}`
+    const head = (await readFile(full, 'utf8')).split('</head>', 1)[0]
+    const tags = (head.match(/<(?:link|meta)\b[^>]*>/g) ?? []).map(attributes)
+    if (tags.some((t) => t.name === 'robots' && /noindex/.test(t.content)))
+      continue
+    if (!tags.some((t) => t.rel === 'canonical' && t.href === url)) continue
+    const alternates = tags
+      .filter((t) => t.rel === 'alternate' && t.hreflang)
+      .map(
+        (t) =>
+          `<xhtml:link rel="alternate" hreflang="${escapeHtml(t.hreflang)}" href="${escapeHtml(t.href)}"/>`,
+      )
+    sitemapEntries.push(
+      `<url><loc>${escapeHtml(url)}</loc>${alternates.join('')}</url>`,
+    )
+  }
+}
+await findPages(OUT)
+sitemapEntries.sort()
+
+// One sitemap holds at most 50,000 URLs and 50 MiB; past either, the pages go
+// in numbered sitemaps and sitemap.xml indexes them. With every edition's
+// alternate on each page, the size runs out first.
+const urlset = (entries) =>
+  `<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${entries.join('\n')}
+</urlset>
+`
+const sitemaps = [[]]
+let sitemapBytes = Buffer.byteLength(urlset([]))
+for (const entry of sitemapEntries) {
+  const bytes = Buffer.byteLength(entry) + 1
+  if (
+    sitemaps.at(-1).length === 50_000 ||
+    sitemapBytes + bytes > 50 * 1024 * 1024
+  ) {
+    sitemaps.push([])
+    sitemapBytes = Buffer.byteLength(urlset([]))
+  }
+  sitemaps.at(-1).push(entry)
+  sitemapBytes += bytes
+}
+if (sitemaps.length === 1) {
+  await writeFile(path.join(OUT, 'sitemap.xml'), urlset(sitemaps[0]))
+} else {
+  for (const [i, entries] of sitemaps.entries())
+    await writeFile(path.join(OUT, `sitemap-${i + 1}.xml`), urlset(entries))
+  await writeFile(
+    path.join(OUT, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="utf-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemaps.map((_, i) => `<sitemap><loc>${SITE_URL}/sitemap-${i + 1}.xml</loc></sitemap>`).join('\n')}
+</sitemapindex>
+`,
+  )
+}
+await writeFile(
+  path.join(OUT, 'robots.txt'),
+  `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+)
+copied.push(
+  `sitemap.xml (${sitemapEntries.length} pages in ${sitemaps.length} sitemap${sitemaps.length === 1 ? '' : 's'}), robots.txt`,
+)
+
 // Required entry points must exist; optional assets may be absent in partial checkouts.
 for (const must of ['index.html', 'install', 'news/rss.xml', 'CNAME']) {
   if (!existsSync(path.join(OUT, must))) {
