@@ -6,6 +6,16 @@ import { cn } from '@/lib/utils'
 /** A theme's desktop screenshot, the same one the picker shows. */
 const previewSrc = (id: string) => `/assets/images/theme-previews/${id}.webp`
 
+/** The worn theme's screenshot and its name in the list, drawn from the
+ *  theme the head script stamps on <html> before paint. The server cannot
+ *  know that theme and React only learns it once the page is live, so CSS
+ *  draws both from the first frame instead of popping in on hydration. */
+const wornStyles = SITE_THEMES.map(
+  ({ id }) =>
+    `:root[data-theme=${id}] [data-showcase-stage]{background-image:url(${previewSrc(id)})}` +
+    `:root[data-theme=${id}] [data-showcase-theme=${id}]{color:var(--t-brand);text-decoration-line:underline}`,
+).join('')
+
 /** The theme the site wears right now, kept current as it changes. Null
  *  until the page is live, since the server cannot know which one the
  *  head script drew. */
@@ -36,7 +46,7 @@ function Preview({ id, name }: { id: string; name: string }) {
         if (img?.complete) setReady(true)
       }}
       className={cn(
-        'img-outlined absolute inset-0 size-full object-cover transition-opacity duration-300 ease-out motion-reduce:transition-none',
+        'img-outlined absolute inset-0 size-full bg-bg-deep object-cover transition-opacity duration-300 ease-out motion-reduce:transition-none',
         ready ? 'opacity-100' : 'opacity-0',
       )}
     />
@@ -56,8 +66,15 @@ export function ThemeShowcase() {
 
   return (
     <div className="mt-6 lg:mt-10">
+      <style dangerouslySetInnerHTML={{ __html: wornStyles }} />
       <figure className="ring-elevation overflow-hidden rounded-xl bg-bg-deep">
         <div className="relative aspect-video bg-bg-deep">
+          {/* What the page paints with; the live screenshots fade in over it. */}
+          <div
+            data-showcase-stage
+            aria-hidden="true"
+            className="img-outlined absolute inset-0 bg-cover bg-center"
+          />
           {shown.map((id) => (
             <Preview
               key={id}
@@ -72,19 +89,15 @@ export function ThemeShowcase() {
         aria-label={t('Choose a theme')}
       >
         {SITE_THEMES.map((theme, index) => {
-          const selected = theme.id === worn
           return (
             <li key={theme.id} className="inline-flex items-baseline gap-2">
+              {/* The worn theme's colour and underline come from wornStyles. */}
               <button
                 type="button"
-                aria-pressed={selected}
+                data-showcase-theme={theme.id}
+                aria-pressed={theme.id === worn}
                 onClick={() => switchTheme(theme.id)}
-                className={cn(
-                  'whitespace-nowrap underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring',
-                  selected
-                    ? 'text-brand underline'
-                    : 'text-text-secondary hover:text-text',
-                )}
+                className="whitespace-nowrap text-text-secondary underline-offset-4 hover:text-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               >
                 {theme.name}
               </button>
