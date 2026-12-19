@@ -43,7 +43,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Refresh the catalogue, the similarity map, the release and the figures
+      - name: Refresh the catalogue, the similarity map, the release, the figures and the meetups map
         # The figures come from GitHub's own API. Unauthenticated, a runner
         # shares an hourly allowance of sixty requests with every other job
         # on its address, and a refused request means the figures quietly
