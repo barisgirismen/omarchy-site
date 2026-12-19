@@ -1,5 +1,7 @@
 import { SITE_DESCRIPTION, excerptFromHtml, seo } from '../lib/seo'
 import type { NewsPost } from '../lib/news'
+import { themePath } from '../lib/theme-directory'
+import type { ThemeCard } from '../lib/theme-directory'
 import type { getManualChapter } from './data'
 
 type ChapterData = Awaited<ReturnType<typeof getManualChapter>>
@@ -68,8 +70,31 @@ export function themesSeo() {
   return seo({
     title: 'Themes - Omarchy',
     description:
-      'Community themes for Omarchy. Install them via Install > Style > Themes in Omarchy.',
+      'Every Omarchy theme: the ones it ships, and the ones its community made, with their palettes, wallpapers and install commands.',
     path: '/themes',
+  })
+}
+
+/** A theme's page. Its name and description are its author's own, so
+ *  they stay as they are; seo() finds no translation for them. */
+export function themeSeo(theme: ThemeCard) {
+  return seo({
+    title: `${theme.name} - Omarchy Themes`,
+    description:
+      theme.description ||
+      (theme.stock
+        ? `${theme.name}, one of the themes that ship with Omarchy.`
+        : `${theme.name}, an Omarchy theme by ${theme.author}.`),
+    path: themePath(theme),
+  })
+}
+
+export function publishThemeSeo() {
+  return seo({
+    title: 'Publish a theme - Omarchy Themes',
+    description:
+      'How to list your Omarchy theme: what it needs, where to submit it, and what happens after.',
+    path: '/themes/publish',
   })
 }
 
