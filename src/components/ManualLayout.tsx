@@ -21,11 +21,13 @@ const chapterPath = (slug: string) =>
  *  directory lists its collections the same way (ThemesLayout.tsx). It
  *  starts half a rem before the logo (its links' own padding) and ends at
  *  --manual-toc-w past the page's padding, under the end of Themes' s
- *  (styles.css). */
+ *  (styles.css). Its rows, like the right column's below, are 18px of
+ *  leading in py-1.5, a whole 30px, so each starts on a whole pixel
+ *  (leading-snug's 17.875px wouldn't). */
 export const sideListClass =
   'side-list hidden w-[calc(var(--manual-toc-w,16rem)+var(--nav-split-right,1.5rem)+0.5rem-var(--nav-split-left,2rem))] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block pinned:fixed pinned:left-[calc(var(--nav-split-left,2rem)-0.5rem)] pinned:ml-0'
 export const sideLinkClass =
-  'block truncate px-2 py-1.5 text-[13px] leading-snug text-text-secondary transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+  'block truncate px-2 py-1.5 text-[13px] leading-[18px] text-text-secondary transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 export const sideLinkActiveClass = 'bg-surface-2 text-text font-medium'
 /** The right column's place in the grid. */
 export const sectionsClass =
@@ -264,7 +266,7 @@ export function OnThisPage({
   const label = (
     <p
       id="on-this-page"
-      className="mb-2 py-1.5 pl-3 font-mono text-[13px] leading-snug text-text-muted"
+      className="mb-2 py-1.5 pl-3 font-mono text-[13px] leading-[18px] text-text-muted"
     >
       {t('On this page')}
     </p>
@@ -281,7 +283,7 @@ export function OnThisPage({
               setActive(heading.id)
               jumpToNextAnchor()
             }}
-            className={`block py-1.5 pr-2 text-[13px] leading-snug transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
+            className={`block py-1.5 pr-2 text-[13px] leading-[18px] transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
               heading.level === 3 ? 'pl-6' : 'pl-3'
             } ${
               heading.id === active
@@ -373,7 +375,7 @@ export function SideFacts({
 }) {
   return (
     <section aria-label={label} className="mt-8 first:mt-0">
-      <p className="mb-2 py-1.5 pl-3 font-mono text-[13px] leading-snug text-text-muted">
+      <p className="mb-2 py-1.5 pl-3 font-mono text-[13px] leading-[18px] text-text-muted">
         {label}
       </p>
       <dl>{children}</dl>
@@ -391,7 +393,7 @@ export function SideFact({
   children: ReactNode
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-1.5 pr-2 pl-3 text-[13px] leading-snug">
+    <div className="flex items-baseline justify-between gap-4 py-1.5 pr-2 pl-3 text-[13px] leading-[18px]">
       <dt className="shrink-0 font-mono text-[12px] text-text-muted">{term}</dt>
       <dd
         className={`min-w-0 text-right break-words text-text ${mono ? 'font-mono text-[12px] tabular-nums' : ''}`}
