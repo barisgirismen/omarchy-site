@@ -74,6 +74,11 @@ export function fitCell(width: number, dpr: number) {
   )
 }
 
+/** The window's width in device px, for fitCell and fitPitch. */
+export function viewportWidth(dpr: number) {
+  return Math.round(document.documentElement.clientWidth * dpr)
+}
+
 /**
  * The columns' pitch, in device px, for a field `across` device px wide
  * with `cell` px rows: the width shared out over as many whole columns as
@@ -266,8 +271,7 @@ export function fitHeroToGrid(
   // moving the content.
   const high = Math.round(document.documentElement.clientHeight * dpr)
   if (box.height * dpr <= high + 0.5) return
-  const border = parseFloat(getComputedStyle(section).borderBottomWidth) || 0
-  const below = Math.round((box.bottom - border - word.top - dy) * dpr)
+  const below = Math.round((box.bottom - word.top - dy) * dpr)
   const grow = (ch - (below % ch)) % ch
   if (grow) {
     section.style.paddingBottom = `${grow / dpr}px`
