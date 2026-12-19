@@ -203,10 +203,12 @@ const fontPreloads = __FONT_FILES__.map((file) => fontUrl[file]).filter(Boolean)
       import { watchManualTocScroll } from '@/lib/manual-toc-scroll'
       import { fitCell, fitHeroToGrid, fitPitch, gridRule } from '@/lib/pixel-grid'
       import { markDirectoryViews } from '@/lib/directory-view'
+      import { watchCleanRoutes } from '@/lib/clean-routes'
 
       watchBrandDownloads()
       watchManualTocScroll()
       watchOutbound()
+      watchCleanRoutes()
       // Astro's router puts the reader back where they were on a reload, back
       // or forward with a plain scrollTo, which the page's smooth
       // scroll-behavior would turn into a glide down from the top. So smooth

@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro'
+import PluginsFrame from '@/components/PluginsFrame.astro'
+import { PublishPage } from '@/components/plugins/PublishPage'
+import { pluginNav } from '../../astro/plugins-data'
+import { headProps } from '../../astro/head'
+import { publishPluginSeo } from '../../astro/page-seo'
+
+const active = { key: 'publish', current: true }
+---
+<Base {...headProps(publishPluginSeo(), '/plugins/publish/')}>
+  <PluginsFrame active={active}>
+    <PublishPage client:load nav={pluginNav()} />
+  </PluginsFrame>
+</Base>
