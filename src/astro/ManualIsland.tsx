@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { LoaderProvider } from './router-shim'
 import { ManualContent, ManualToc } from '../components/ManualLayout'
-import type { getManualToc } from './data'
+import type { chapterHeadings, getManualToc } from './data'
 
 type Toc = ReturnType<typeof getManualToc>
 
@@ -20,19 +20,23 @@ export function ManualTocIsland({
   )
 }
 
-/** The chapter column, swapped with each page. */
+/** The chapter column and its sections, swapped with each page. */
 export function ManualIsland({
   toc,
+  headings,
   activePath,
   children,
 }: {
   toc: Toc
+  headings: ReturnType<typeof chapterHeadings>
   activePath: string
   children: ReactNode
 }) {
   return (
     <LoaderProvider value={null} activePath={activePath}>
-      <ManualContent toc={toc}>{children}</ManualContent>
+      <ManualContent toc={toc} headings={headings}>
+        {children}
+      </ManualContent>
     </LoaderProvider>
   )
 }
