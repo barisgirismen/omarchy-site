@@ -30,6 +30,8 @@ type Meetup = {
 }
 const events: Meetup[] = meetups.events
 
+declare const __BUILT_AT__: number
+
 const CALENDAR_URL = 'https://luma.com/omarchy'
 
 /** The country's name from its code, or the code when it is not one. */
@@ -76,13 +78,20 @@ const inZone = (meetup: Meetup, format: DateFormatName) =>
 function MeetupCard({
   meetup,
   active,
+  ended,
   onActive,
 }: {
   meetup: Meetup
   active: boolean
+  /** Started since the build: it keeps its place, in the past ones' grey. */
+  ended: boolean
   onActive: (id: string | null) => void
 }) {
   const where = whereOf(meetup)
+  const grey =
+    ended &&
+    !active &&
+    'opacity-70 grayscale group-hover:opacity-100 group-hover:grayscale-0'
   return (
     <li
       id={`meetup-${meetup.id}`}
@@ -105,12 +114,18 @@ function MeetupCard({
             loading="lazy"
             decoding="async"
             className={cn(
-              'aspect-square w-full object-cover transition-[outline-color] duration-150 ease-out',
+              'aspect-square w-full object-cover transition-[outline-color,filter,opacity] duration-150 ease-out',
               active && 'outline-2 outline-offset-2 outline-brand',
+              grey,
             )}
           />
         ) : (
-          <div className="aspect-square w-full">
+          <div
+            className={cn(
+              'aspect-square w-full transition-[filter,opacity] duration-150 ease-out',
+              grey,
+            )}
+          >
             <MeetupCover />
           </div>
         )}
@@ -135,17 +150,17 @@ function MeetupCard({
 }
 
 export function MeetupsPage({ rules }: { rules: string }) {
-  // The first render matches the built page, then the visitor's own clock
-  // decides what has passed, the same way the home page's strip does.
-  const [now, setNow] = useState(() =>
-    Date.parse(`${meetups.refreshed}T00:00:00Z`),
-  )
+  // The build decides what is upcoming and what has passed, so hydrating
+  // moves no card. The visitor's own clock then greys out, in place, the
+  // cards and dots of meetups that have started since, the same way the
+  // home page's strip does.
+  const [now, setNow] = useState(__BUILT_AT__)
   useEffect(() => setNow(Date.now()), [])
   const allUpcoming = events
-    .filter((event) => Date.parse(event.start) >= now)
+    .filter((event) => Date.parse(event.start) >= __BUILT_AT__)
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
   const allPast = events
-    .filter((event) => Date.parse(event.start) < now)
+    .filter((event) => Date.parse(event.start) < __BUILT_AT__)
     .sort((a, b) => Date.parse(b.start) - Date.parse(a.start))
 
   // A search narrows everything at once: the upcoming cards, the past ones,
@@ -250,7 +265,7 @@ export function MeetupsPage({ rules }: { rules: string }) {
                     aria-pressed={on}
                     onClick={() => setRegion(r)}
                     className={cn(
-                      'inline-flex min-h-11 items-center gap-2 border px-3 text-sm transition-colors sm:min-h-9 duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                      'inline-flex min-h-11 items-center gap-2 border px-3 text-sm transition-colors sm:min-h-10 duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                       on
                         ? 'border-brand bg-brand-fill text-brand-ink'
                         : 'border-border-strong bg-surface text-text hover:bg-surface-2',
@@ -281,7 +296,7 @@ export function MeetupsPage({ rules }: { rules: string }) {
             onChange={setQuery}
             placeholder={t('Search meetups')}
             label={t('Search the meetups')}
-            inputClassName="h-11 sm:h-9"
+            inputClassName="h-11 sm:h-10"
           />
         </form>
       </div>
@@ -330,6 +345,7 @@ export function MeetupsPage({ rules }: { rules: string }) {
                   key={meetup.id}
                   meetup={meetup}
                   active={active === meetup.id}
+                  ended={Date.parse(meetup.start) < now}
                   onActive={setActive}
                 />
               ))}
