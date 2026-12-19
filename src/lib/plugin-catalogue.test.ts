@@ -5,6 +5,7 @@ import {
   SHARDS,
   decodeList,
   encodeList,
+  makerName,
   pluginHref,
   pluginPaths,
   queryPlugins,
@@ -218,4 +219,30 @@ test('a plugin lives at its owner and its name', () => {
     '/plugins/letsfg/flights/',
   )
   assert.equal(thumbUrl(plugin('x')), null)
+})
+
+test('a byline names its maker without the rest of the credit', () => {
+  const by = (author: string) =>
+    makerName({ author, repo: 'https://github.com/ekollof/omaconnect' })
+  assert.equal(by('Emiel Kollof <emiel@kollof.nl>'), 'Emiel Kollof')
+  assert.equal(by('Emiel Kollof (ekollof)'), 'Emiel Kollof')
+  assert.equal(by('Emiel Kollof; based on Omarchy'), 'Emiel Kollof')
+  assert.equal(by('Emiel Kollof, based on OmaFace'), 'Emiel Kollof')
+  assert.equal(by('Emiel Kollof based on OmaFace'), 'Emiel Kollof')
+  assert.equal(by('Emiel Kollof and contributors'), 'Emiel Kollof')
+  assert.equal(by('Emiel Kollof and Omaconnect contributors'), 'Emiel Kollof')
+  // What leaves no name falls back to the login.
+  assert.equal(by('emiel@kollof.nl'), 'ekollof')
+  assert.equal(by('@ekollof'), 'ekollof')
+  assert.equal(by('m'), 'ekollof')
+  assert.equal(
+    by('Emiel Kollof of the Omaconnect Plugin Working Group'),
+    'ekollof',
+  )
+  assert.equal(by('marcho78, kristofferR, ekollof'), 'ekollof')
+  assert.equal(makerName({ author: 'emiel@kollof.nl' }), null)
+  assert.equal(
+    makerName({ repo: 'https://github.com/ekollof/omaconnect' }),
+    null,
+  )
 })

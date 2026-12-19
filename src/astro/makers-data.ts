@@ -9,8 +9,8 @@ let makers: Map<string, Maker> | null = null
 /**
  * Every maker of a listed theme or a community plugin, by lowercased
  * login. Omarchy's own themes and built-in plugins have no maker here.
- * A maker's name is the one most of their plugins give, if it says more
- * than the login.
+ * A maker's name is the one most of their plugins' bylines give
+ * (makerName), if it says more than the login.
  */
 export function allMakers(): Map<string, Maker> {
   if (makers) return makers
@@ -37,10 +37,10 @@ export function allMakers(): Map<string, Maker> {
     if (!login || !entry) continue
     const found = maker(login)
     found.plugins.push(entry)
-    if (record.author) {
+    if (entry.author) {
       const key = makerKey(login)
       const tally = names.get(key) ?? new Map<string, number>()
-      tally.set(record.author, (tally.get(record.author) ?? 0) + 1)
+      tally.set(entry.author, (tally.get(entry.author) ?? 0) + 1)
       names.set(key, tally)
     }
   }
