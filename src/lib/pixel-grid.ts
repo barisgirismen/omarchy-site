@@ -229,6 +229,59 @@ export function fitHeroToGrid(
   const dy = Math.round(top / dpr) - (word.top - box.top)
   column.style.left = `${dx}px`
   column.style.top = `${dy}px`
+  // The callout above the word and the buttons below it (data-hero-fit,
+  // their height in rows) are whole cells too, as the music card is: as
+  // many whole columns as each needs, then moved onto the nearest lines
+  // (by translate, so the layout keeps its place), the buttons keeping
+  // their two-column gap. On wide windows only, where the hero's spacing
+  // is in cells; narrower, they keep their own sizes.
+  const fits = [...section.querySelectorAll<HTMLElement>('[data-hero-fit]')]
+  for (const el of fits) {
+    for (const prop of [
+      'width',
+      'height',
+      'translate',
+      'paddingLeft',
+      'paddingRight',
+    ] as const)
+      el.style[prop] = ''
+  }
+  if (fits.length && matchMedia('(width >= 64rem)').matches) {
+    const line = (k: number) => Math.round(k * cw)
+    const natural = fits.map((el) => el.getBoundingClientRect().width)
+    const cols = fits.map((el) => {
+      const n = Math.ceil((el.getBoundingClientRect().width * dpr) / cw - 0.01)
+      el.style.height = `${(Number(el.dataset.heroFit) * ch) / dpr}px`
+      el.style.width = `${(n * cw) / dpr}px`
+      return n
+    })
+    // The column each starts on: the nearest line, or for a button after
+    // another, two columns past it.
+    const from: number[] = []
+    fits.forEach((el, i) => {
+      const x = (el.getBoundingClientRect().left - box.left) * dpr
+      const after = i > 0 && fits[i - 1] === el.previousElementSibling
+      from[i] = after ? from[i - 1] + cols[i - 1] + 2 : Math.round(x / cw)
+      el.style.width = `${(line(from[i] + cols[i]) - line(from[i])) / dpr}px`
+    })
+    // What the whole columns add goes half to each side, the odd px to the
+    // text's, so the icon side keeps the padding its own class sets (an
+    // icon's edge reads further out than a letter's, so it has less).
+    fits.forEach((el, i) => {
+      const extra = el.getBoundingClientRect().width - natural[i]
+      const box = getComputedStyle(el)
+      const iconFirst = el.firstElementChild?.tagName.toLowerCase() === 'svg'
+      const half = Math.floor(extra / 2)
+      el.style.paddingLeft = `${parseFloat(box.paddingLeft) + (iconFirst ? half : extra - half)}px`
+      el.style.paddingRight = `${parseFloat(box.paddingRight) + (iconFirst ? extra - half : half)}px`
+    })
+    fits.forEach((el, i) => {
+      const r = el.getBoundingClientRect()
+      const y = (r.top - box.top) * dpr
+      const x = line(from[i]) - (r.left - box.left) * dpr
+      el.style.translate = `${x / dpr}px ${(Math.round(y / ch) * ch - y) / dpr}px`
+    })
+  }
   // A hero the window's height stays that height, and the rows below its
   // word share out what's left (HeroPixelField). One its content makes
   // taller than the window already runs past the fold, so it grows, by
@@ -250,10 +303,11 @@ export function fitHeroToGrid(
 }
 
 /** fitHeroToGrid, inline as the hero section's last child, so the server-
- *  drawn word is placed before the browser first paints it. A client
- *  navigation runs it too late for that, so Base.astro also runs
- *  fitHeroToGrid on astro:after-swap. */
-export const pixelFitScript = `try{(${fitHeroToGrid})(document.currentScript.parentElement,${fitCell},${fitPitch},${gridRule})}catch(e){}`
+ *  drawn word is placed before the browser first paints it, and again once
+ *  the web fonts are in, since the callout's and buttons' widths follow
+ *  their text. A client navigation runs it too late for that, so
+ *  Base.astro also runs fitHeroToGrid on astro:after-swap. */
+export const pixelFitScript = `try{(function(s,f){f();if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(f)})(document.currentScript.parentElement,function(){(${fitHeroToGrid})(document.currentScript?document.currentScript.parentElement:document.querySelector('[data-hero-sentinel]'),${fitCell},${fitPitch},${gridRule})})}catch(e){}`
 
 /** The head <style> fitNavToGrid writes the navbar's grid rules into,
  *  persisted across client navigation like PIXEL_DPR_STYLE. */

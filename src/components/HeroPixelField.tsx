@@ -715,26 +715,42 @@ export function HeroPixelField({
       rMin = Math.ceil(-wmY / wmCH)
       cols = Math.max(0, Math.ceil((width - wmX) / wmCW - 1e-6) - cMin)
       rows = Math.max(0, Math.floor((height - wmY + 1) / wmCH) - rMin)
-      // The hero is the window's height, rarely whole rows of it, so the
+      // The hero is the window's height, rarely whole rows of it, so some
       // rows below the word take up the difference (stretchFrom, above) and
-      // its bottom row ends on the bottom edge, whole. Only the bar, the
-      // word and the music card sit on the rows; the copy and the buttons
-      // are laid out by the page, so their rows can give a device px each.
-      // Too few rows between the word and the card, and the card's rows
+      // its bottom row ends on the bottom edge, whole. The bar, the word,
+      // the callout, the buttons (fitHeroToGrid) and the music card sit on
+      // the rows, so the rows that give are the ones between the buttons
+      // and the card, where there are enough of them to share the
+      // difference a device px each; otherwise those below the word, the
+      // copy's. Too few rows between them and the card, and the card's rows
       // give too.
       stretchFrom = Infinity
       stretchTo = Infinity
       if (isHero) {
-        const from = Math.max(rMin, glyph.height)
-        const top = wmY + from * wmCH
-        const count = Math.round((height - top) / wmCH)
-        const steady = count - STEADY_ROWS >= 4 ? STEADY_ROWS : 0
-        if (count >= 1) {
+        const cta = sectionEl
+          ?.querySelector<HTMLElement>('[data-hero-cta]')
+          ?.getBoundingClientRect()
+        const starts = [glyph.height]
+        if (cta && cta.height > 0)
+          starts.unshift(
+            Math.ceil(((cta.bottom - box.top) * dpr - wmY) / wmCH - 0.001),
+          )
+        for (const start of starts) {
+          const from = Math.max(rMin, start)
+          const top = wmY + from * wmCH
+          const count = Math.round((height - top) / wmCH)
+          if (count < 1) continue
+          const steady = count - STEADY_ROWS >= 4 ? STEADY_ROWS : 0
+          const shared = count - steady
+          const left = Math.abs(height - top - count * wmCH)
+          if (start !== glyph.height && (steady === 0 || shared < left))
+            continue
           stretchFrom = from
-          stretchTo = from + count - steady
+          stretchTo = from + shared
           stretchTop = top
-          stretchPitch = (height - steady * wmCH - top) / (count - steady)
+          stretchPitch = (height - steady * wmCH - top) / shared
           rows = from + count - rMin
+          break
         }
       }
 
