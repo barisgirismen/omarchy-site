@@ -18,7 +18,10 @@ const chapterPath = (slug: string) =>
   slug === 'index' ? '/manual/' : `/manual/${slug}/`
 
 /**
- * The manual's sticky chapter list, the left column on desktop. The manual
+ * The manual's sticky chapter list, the left column on desktop. On windows
+ * wide enough for the footer to sit between the side columns (the pinned
+ * variant, styles.css), it's fixed to the window instead, so it stays put to the very end of the page,
+ * with the footer beside it (see styles.css). The manual
  * pages keep its island across chapter changes (transition:persist in
  * ManualFrame.astro), so the list, where it's scrolled to and its scrollbar
  * stay put, and only the current chapter changes. Rebuilt with every page,
@@ -38,11 +41,17 @@ export function ManualToc({
     <nav
       aria-label="Manual chapters"
       data-manual-toc
-      className="hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block"
+      className="hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block pinned:fixed pinned:left-[calc(var(--nav-split-left,2rem)-0.5rem)] pinned:ml-0"
     >
       {/* The scroll viewport needs a definite height to constrain its contents. */}
-      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-5rem)]" scrollFade>
-        <ol className="flex flex-col pr-6">
+      <ScrollArea
+        className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
+        scrollFade
+      >
+        {/* With the bar split, as far from the column's rule as the column
+            is from the window's left edge, so a marked item sits evenly
+            between the two; narrower, the page's usual 1.5rem. */}
+        <ol className="flex flex-col pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
           {toc.map((entry) => (
             <li key={entry.slug}>
               <Link
@@ -82,7 +91,9 @@ export function ManualContent({
 }) {
   return (
     <>
-      <div className="min-w-0 lg:mx-auto lg:w-full lg:max-w-(--measure)">
+      {/* The side columns can be fixed, out of the grid, so the chapter
+          keeps its own column by name. */}
+      <div className="min-w-0 lg:col-start-2 lg:mx-auto lg:w-full lg:max-w-(--measure)">
         {/* Mobile chapter picker */}
         <details className="mb-8 border border-border-subtle lg:hidden">
           <summary className="cursor-pointer px-4 py-2.5 font-mono text-[13px] text-text-secondary select-none">
@@ -117,7 +128,8 @@ export function ManualContent({
  * reached its scroll-margin line below the bar, or the last one once the
  * page can't scroll further. Clicking a section jumps straight to it, its
  * title level with the side columns' first lines. Chapters with fewer than
- * two sections leave the column empty, so the chapter stays centred.
+ * two sections leave the column empty, so the chapter stays centred. Fixed
+ * to the window from 100rem, like the chapter list.
  */
 function OnThisPage({ headings }: { headings: Headings }) {
   const [active, setActive] = useState<string | null>(null)
@@ -204,7 +216,7 @@ function OnThisPage({ headings }: { headings: Headings }) {
     <nav
       aria-labelledby="on-this-page"
       data-manual-sections
-      className="sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block"
+      className="sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block pinned:fixed pinned:right-[var(--nav-split-right,1.5rem)]"
     >
       <p
         id="on-this-page"
@@ -212,7 +224,10 @@ function OnThisPage({ headings }: { headings: Headings }) {
       >
         {t('On this page')}
       </p>
-      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-7.5rem)]" scrollFade>
+      <ScrollArea
+        className="h-auto max-h-[calc(100dvh-var(--nav-h)-7.5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-7.5rem)]"
+        scrollFade
+      >
         <ol ref={list}>
           {headings.map((heading) => (
             <li key={heading.id}>
