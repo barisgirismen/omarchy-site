@@ -502,12 +502,13 @@ function HeroCallout({ href, html }: { href: string; html: string }) {
         to="/news/$year/$month/$slug/"
         params={{ year: news[1], month: news[2], slug: news[3] }}
         className={className}
+        data-hero-fit="3"
       >
         {inner}
       </Link>
     )
   return (
-    <a href={href} className={className}>
+    <a href={href} className={className} data-hero-fit="3">
       {inner}
     </a>
   )
@@ -724,16 +725,19 @@ export function HomePage({ data }: { data: HomeData }) {
                   drops the fill to 80% and the outline variant is a tinted
                   translucent panel, which lets the field show through the
                   one place on the site with a moving background. Both are
-                  40px tall, the pill above the word 32px: two heights on
-                  one 8px grid, and the pill stays a line, not a third
-                  button. Width follows the label. The padding is set by
-                  eye: 16px on the text side, 12px on the icon side, since
-                  the glyphs leave white space inside their own box and the
-                  eye adds it to the padding. The play triangle also moves a
-                  pixel toward its point. */}
+                  40px tall, the pill above the word 32px; on wide windows
+                  fitHeroToGrid makes them 4 and 3 of the field's rows, and
+                  whole columns wide (data-hero-fit), so their edges are the
+                  field's lines, as the music card's are. Width follows the
+                  label. The padding is set by eye: 16px on the text side,
+                  14px on the icon side (and the callout's arrow side 2px
+                  less than its text side), since an icon's edge reads
+                  further out than a letter's. The play triangle moves 2px
+                  toward its point, where its weight isn't. */}
               <Button
                 size="lg"
-                className="h-10 pr-4 has-data-[icon=inline-start]:pl-3"
+                className="h-10 pr-4 has-data-[icon=inline-start]:pl-3.5"
+                data-hero-fit="4"
                 nativeButton={false}
                 onClick={installLink}
                 render={<Link to="/" hash="install" />}
@@ -744,12 +748,16 @@ export function HomePage({ data }: { data: HomeData }) {
               <Button
                 size="lg"
                 variant="outline"
-                className="h-10 pr-4 has-data-[icon=inline-start]:pl-3"
+                className="h-10 pr-4 has-data-[icon=inline-start]:pl-3.5"
+                data-hero-fit="4"
                 nativeButton={false}
                 onClick={watchLink}
                 render={<Link to="/" hash="watch" />}
               >
-                <PlayIcon data-icon="inline-start" className="mr-0.5" />
+                <PlayIcon
+                  data-icon="inline-start"
+                  className="translate-x-0.5"
+                />
                 {t('See it in action')}
               </Button>
             </div>
