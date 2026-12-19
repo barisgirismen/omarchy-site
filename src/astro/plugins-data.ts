@@ -8,6 +8,7 @@ import {
   categorySlug,
   encodeList,
   hasStaticPage,
+  makerName,
   pluginPaths,
   queryPlugins,
   shardOf,
@@ -113,15 +114,17 @@ export function pluginSimilarShards(): Map<
 
 /**
  * Where /plugins/<owner>/ leads, for every owner: the directory, searched
- * for the name their plugins give, or for Omarchy's own, its built-in
- * plugins. Owners named like the pages under /plugins/ keep those pages.
+ * for the name their plugins' bylines give (makerName), or for Omarchy's
+ * own, its built-in plugins. Owners named like the pages under /plugins/
+ * keep those pages.
  */
 export function pluginOwnerPages(): Array<{ owner: string; to: string }> {
   const names = new Map<string, Map<string, number>>()
   for (const p of records) {
     const owner = p.path!.split('/')[0]
     const tally = names.get(owner) ?? new Map<string, number>()
-    if (p.author) tally.set(p.author, (tally.get(p.author) ?? 0) + 1)
+    const name = makerName(p)
+    if (name) tally.set(name, (tally.get(name) ?? 0) + 1)
     names.set(owner, tally)
   }
   return [...names]
