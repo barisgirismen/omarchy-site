@@ -50,12 +50,21 @@ export type NationalTheme = {
   links?: string
   /** The pixels the cursor and clicks light up, where not the button's. */
   hot?: string
+  /** The favicon in a flag's own field and emblem instead of the flag:
+   *  where the word is white, black or a colour that is not the field's,
+   *  any of which a browser tab of its own colour would swallow or
+   *  misread. One colour, or the field's on the outer frame and the
+   *  emblem's on the inner square. */
+  favicon?: string | [field: string, emblem: string]
   /** The wordmark: bands from the top over its 19 rows, or stripes from
    *  the left over its 81 columns, each a flag colour and a size. */
   word:
     | {
         /** A band of two tones may say how many rows its first takes. */
         bands: [color: string, rows: number, firstTone?: number][]
+        /** The square mark's rows of blocks for each band, out of 15, where
+         *  the word's own share them unevenly. */
+        markRows?: number[]
         /** The tones run the other way: on a light page, light at the
          *  top and deepening down, as the word does on a dark one. */
         turned?: true
@@ -71,6 +80,9 @@ export type NationalTheme = {
           /** Rows set by hand: row, then the column it ends at. */
           ends?: [row: number, column: number][],
         ]
+        /** A colour on the cells just above and below the triangle,
+         *  outside it, as a black border. */
+        edge?: string
         /** A band across the word on a slant instead, bottom left to top
          *  right, as Tanzania's: the colour above it, the colour below,
          *  and the band's own colours, each so many columns wide along a
@@ -146,6 +158,7 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     base: 'blue',
     button: { fill: 'yellow', label: ['blue'] },
     hot: 'white',
+    favicon: ['blue', 'yellow'],
     word: { bands: [['yellow', 19]] },
   },
   {
@@ -156,6 +169,7 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     colors: { green: '#006A4E', red: '#F42A41' },
     base: 'green',
     button: { fill: 'red', label: ['green'] },
+    favicon: ['green', 'red'],
     word: { bands: [['red', 19]] },
   },
   {
@@ -187,6 +201,7 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     },
     base: 'green',
     button: { fill: 'yellow' },
+    favicon: ['green', 'yellow'],
     word: { bands: [['yellow', 19]] },
   },
   {
@@ -197,6 +212,7 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     colors: { red: '#DE2910', yellow: '#FFDE00' },
     base: 'red',
     button: { fill: 'yellow', label: ['red'] },
+    favicon: ['red', 'yellow'],
     word: { bands: [['yellow', 19]] },
   },
   {
@@ -404,6 +420,7 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     colors: { blue: '#0038B8', white: '#FFFFFF' },
     base: 'blue',
     button: { fill: 'blue', label: ['white'] },
+    favicon: 'blue',
     word: { bands: [['blue', 19]], turned: true },
   },
   {
@@ -531,6 +548,7 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     },
     base: 'maroon',
     button: { fill: 'gold', label: ['maroon'] },
+    favicon: ['maroon', 'gold'],
     word: { bands: [['gold', 19]] },
   },
   {
@@ -684,6 +702,7 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     colors: { green: '#01411C', white: '#FFFFFF' },
     base: 'green',
     button: { fill: 'white', label: ['green'] },
+    favicon: ['green', 'white'],
     word: { bands: [['white', 19]] },
   },
   {
@@ -843,6 +862,7 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     base: 'red',
     button: { fill: 'red', label: ['white'] },
     hot: 'white',
+    favicon: ['red', 'white'],
     word: { bands: [['white', 19]] },
   },
   {
@@ -958,6 +978,7 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     colors: { red: '#DA251D', yellow: '#FFFF00' },
     base: 'red',
     button: { fill: 'yellow', label: ['red'] },
+    favicon: ['red', 'yellow'],
     word: { bands: [['yellow', 19]] },
   },
 ]
