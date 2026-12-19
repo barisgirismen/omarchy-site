@@ -268,6 +268,10 @@ const HUSH_REACH = 96
 const CLEAR_CURVE = 3
 /** The whole cells the hero's resting field keeps clear around its word and copy. */
 const HUSH_CELLS = 2
+/** How far, in CSS px, the field thins out around the split bar's groups. */
+const BAR_HUSH_REACH = 200
+/** How much of the field is left right beside them. */
+const BAR_HUSH_FLOOR = 0.45
 
 type Props = {
   /** Fired once the field has painted, so the SSR wordmark can step aside. */
@@ -819,6 +823,22 @@ export function HeroPixelField({
       const split = document
         .querySelector('header.pixel-container')
         ?.hasAttribute('data-nav-split')
+      // Split, the bar's two groups are clear boxes in a full field, so the
+      // field thins towards them, from BAR_HUSH_FLOOR at their edges to
+      // full BAR_HUSH_REACH px out, and the boxes sit in a quieter corner
+      // rather than cut out of a busy one.
+      const hushReach = BAR_HUSH_REACH * dpr
+      const nearBar = (x: number, y: number) => {
+        if (!split || !isHero || barBoxes.length === 0) return 1
+        let nearest = Infinity
+        for (const q of barBoxes) {
+          const dx = Math.max(q.l - x, 0, x - q.r)
+          const dy = Math.max(q.t - y, 0, y - q.b)
+          nearest = Math.min(nearest, Math.sqrt(dx * dx + dy * dy))
+        }
+        if (nearest >= hushReach) return 1
+        return BAR_HUSH_FLOOR + (1 - BAR_HUSH_FLOOR) * (nearest / hushReach)
+      }
       for (let r = 0; r < rows; r++) {
         const y = (rowTop(rMin + r) + rowTop(rMin + r + 1)) / 2
         const ny = (y / height) * 2 - 1
@@ -833,7 +853,7 @@ export function HeroPixelField({
           const rr = Math.sqrt(nx * nx + ny * ny * 0.82)
           const eased = Math.min(1, Math.max(0, (rr - 0.42) / 0.85))
           const shape = isHero ? eased * eased : 1
-          ramp[r * cols + c] = shape * clear * clearOf(x, y)
+          ramp[r * cols + c] = shape * clear * clearOf(x, y) * nearBar(x, y)
         }
       }
       return true
