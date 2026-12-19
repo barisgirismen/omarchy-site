@@ -136,14 +136,13 @@ export function bitmapMask(rows: readonly string[]) {
  * - Across, the content column moves onto that lattice: at most half a
  *   cell at 1x and 2x, a little more where a CSS px is several device px
  *   (see snap).
- * - Down, it moves the same way so the top row is whole, and the hero
- *   grows below the fold, by under a cell, until its bottom row is whole
- *   too.
+ * - Down, it moves the same way so the top row is whole. A hero the
+ *   window's height stays that height (the field fits its bottom rows to
+ *   it); one its content makes taller grows, by under a cell, until its
+ *   bottom row is whole too.
  *
  * Works in device px, rounding the moves to whole CSS px, where engines
- * paint the server-drawn word, so it lands on the canvas's pixels. The
- * growth is padding plus a matching min-height, so the flex spacers don't
- * give it back by moving the content.
+ * paint the server-drawn word, so it lands on the canvas's pixels.
  *
  * Runs before first paint from pixelFitScript, and again whenever the
  * field measures. Self-contained, since pixelFitScript inlines its source;
@@ -204,11 +203,19 @@ export function fitHeroToGrid(
   const dx = Math.round(left / dpr) - (word.left - box.left)
   const top = snap((word.top - box.top) * dpr, 0, ch)
   const dy = Math.round(top / dpr) - (word.top - box.top)
+  column.style.left = `${dx}px`
+  column.style.top = `${dy}px`
+  // A hero the window's height stays that height, and the rows below its
+  // word share out what's left (HeroPixelField). One its content makes
+  // taller than the window already runs past the fold, so it grows, by
+  // under a cell, until its bottom row is whole. The growth is padding
+  // plus a matching min-height, so the flex spacers don't give it back by
+  // moving the content.
+  const high = Math.round(document.documentElement.clientHeight * dpr)
+  if (box.height * dpr <= high + 0.5) return
   const border = parseFloat(getComputedStyle(section).borderBottomWidth) || 0
   const below = Math.round((box.bottom - border - word.top - dy) * dpr)
   const grow = (ch - (below % ch)) % ch
-  column.style.left = `${dx}px`
-  column.style.top = `${dy}px`
   if (grow) {
     section.style.paddingBottom = `${grow / dpr}px`
     section.style.minHeight = `calc(100svh + ${grow / dpr}px)`

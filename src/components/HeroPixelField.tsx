@@ -495,6 +495,20 @@ export function HeroPixelField({
     let wmCH = 10
     let cMin = 0
     let rMin = 0
+    // The rows below the hero's word share out what's left of the hero's
+    // height, as the columns share out its width: from row `stretchFrom`
+    // down, `stretchPitch` px apart from `stretchTop`, each drawn from one
+    // whole device px to the next, so the last row ends on the hero's
+    // bottom edge. The rows the bar and the word sit on keep their size.
+    // Infinity (no hero): every row is wmCH.
+    let stretchFrom = Infinity
+    let stretchTop = 0
+    let stretchPitch = 10
+    /** Where lattice row `k` starts, in device px down the field. */
+    const rowTop = (k: number) =>
+      k < stretchFrom
+        ? wmY + k * wmCH
+        : stretchTop + Math.round((k - stretchFrom) * stretchPitch)
     let ramp = new Float32Array(0)
     let publishedGrid = ''
 
@@ -664,6 +678,23 @@ export function HeroPixelField({
       rMin = Math.ceil(-wmY / wmCH)
       cols = Math.max(0, Math.ceil((width - wmX) / wmCW - 1e-6) - cMin)
       rows = Math.max(0, Math.floor((height - wmY + 1) / wmCH) - rMin)
+      // The hero is the window's height, rarely whole rows of it, so the
+      // rows below the word take up the difference (stretchFrom, above) and
+      // its bottom row ends on the bottom edge, whole. Only the bar and the
+      // word sit on the rows; the copy and the buttons below are laid out
+      // by the page, so their rows can give a device px each.
+      stretchFrom = Infinity
+      if (isHero) {
+        const from = Math.max(rMin, glyph.height)
+        const top = wmY + from * wmCH
+        const count = Math.round((height - top) / wmCH)
+        if (count >= 1) {
+          stretchFrom = from
+          stretchTop = top
+          stretchPitch = (height - top) / count
+          rows = from + count - rMin
+        }
+      }
 
       const quietBoxes = isHero
         ? []
@@ -692,7 +723,7 @@ export function HeroPixelField({
 
       ramp = new Float32Array(cols * rows)
       for (let r = 0; r < rows; r++) {
-        const y = wmY + (rMin + r + 0.5) * wmCH
+        const y = (rowTop(rMin + r) + rowTop(rMin + r + 1)) / 2
         const ny = (y / height) * 2 - 1
         const clear = isHero
           ? Math.min(1, Math.max(0.16, (y / dpr - 24) / 130))
@@ -875,10 +906,11 @@ export function HeroPixelField({
       ctx.globalAlpha = ground
       for (let r = 0; ground > 0.005 && r < rows; r++) {
         const row = rMin + r
-        const yTop = wmY + row * wmCH
+        const yTop = rowTop(row)
+        const yEnd = rowTop(row + 1)
         const y = Math.round(yTop)
-        const cellH = Math.round(yTop + wmCH) - y
-        const cy = yTop + wmCH / 2
+        const cellH = Math.round(yEnd) - y
+        const cy = (yTop + yEnd) / 2
         for (let c = 0; c < cols; c++) {
           const col = cMin + c
           if (
