@@ -138,14 +138,12 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
     </a>
     <div class="flex min-h-dvh flex-col">
       <SiteHeader client:load path={Astro.url.pathname} hero={hero} transition:persist="site-header" />
-      {/* The card is fixed over the hero, so it goes in early: at the end of
-          the body the parser reaches it only after the hero has painted. */}
-      <MusicControl client:load path={Astro.url.pathname} transition:persist="music-control" />
       <div id="main" class="relative z-10 min-h-dvh flex-1 bg-bg"><slot /></div>
       <SiteFooter path={Astro.url.pathname} client:visible={{ rootMargin: "300px" }} />
     </div>
     <ThemePicker client:load />
     <SearchPalette client:load />
+    <MusicControl client:load path={Astro.url.pathname} transition:persist="music-control" />
     <PixelSnap client:load />
     <script>
       import type { TransitionBeforeSwapEvent } from 'astro:transitions/client'

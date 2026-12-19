@@ -1302,9 +1302,9 @@ class OmarchyLab extends HTMLElement {
    * Lays the chip and the compact pane on the hero's pixel grid, as the
    * site's music card is: whole cells tall and wide, their right edge two
    * columns in from the window's right edge, and their foot on the music
-   * card's line: two rows up from the window's bottom edge, where the row
-   * that edge cuts counts as one of the two if it's at least half a cell
-   * (see fitMusicCard). The site publishes the columns' pitch (--pxc-fit,
+   * card's line: two rows up from the hero's bottom border, or elsewhere
+   * from the window's bottom edge, where the row that edge cuts counts as
+   * one of the two if it's at least half a cell (see fitMusicCard). The site publishes the columns' pitch (--pxc-fit,
    * the width shared out, so often a fraction over a whole px) and the
    * rows' height (--pxr-fit); every line is on the whole device px the
    * field draws it on. Without them, or on a phone, they keep their plain
@@ -1328,8 +1328,16 @@ class OmarchyLab extends HTMLElement {
     // edge to edge, so line k from the right is the window less k columns.
     const fromRight = (k) => across - Math.round(across - k * pitch)
     const right = px(fromRight(2))
+    // On a hero the window's height, its rows run whole down to its bottom
+    // border (the site keeps the last ones steady for the music card), so
+    // the foot is two of them up from that border, as the card's is.
+    const hero = document.querySelector('[data-hero-sentinel]')
+    const box = hero?.getBoundingClientRect()
     const cut = high % cell
-    const bottom = px(cut + (cut * 2 >= cell ? 1 : 2) * cell)
+    const bottom =
+      hero && box && Math.abs(box.height * dpr - high) < 1
+        ? `${(parseFloat(getComputedStyle(hero).borderBottomWidth) || 0) + (2 * cell) / dpr}px`
+        : px(cut + (cut * 2 >= cell ? 1 : 2) * cell)
     // As many whole columns as `cssPx` needs, from the second line in.
     const wide = (cssPx, up) => {
       const n = (up ? Math.ceil : Math.floor)((cssPx * dpr) / pitch - (up ? 0.01 : 0))

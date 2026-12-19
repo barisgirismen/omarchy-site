@@ -60,13 +60,14 @@ function NavTooltip({
   )
 }
 
-const navLinks = [
-  { to: '/news/', label: t('News') },
-  { to: '/manual/', label: t('Manual') },
-  // Old /plugins/ addresses redirect to the standalone directory.
-  { href: 'https://plugins.omarchy.org', label: t('Plugins') },
-  { to: '/themes/', label: t('Themes') },
-] as const
+// Each goes to a page of the site (`to`) or, given an `href`, elsewhere.
+const navLinks: Array<{ label: string } & ({ to: string } | { href: string })> =
+  [
+    { to: '/news/', label: t('News') },
+    { to: '/manual/', label: t('Manual') },
+    { to: '/plugins/', label: t('Plugins') },
+    { to: '/themes/', label: t('Themes') },
+  ]
 
 /** Write surface opacity to CSS while scrolling; measure section geometry once per layout. */
 function useNavSurface(
@@ -304,9 +305,14 @@ export function SiteHeader({
     fitNavToGrid()
     window.addEventListener('resize', fitNavToGrid)
     fonts?.addEventListener('loadingdone', fitNavToGrid)
+    // The header is kept across pages, and whether it splits depends on the
+    // page (data-side-columns), so it's fitted again as each page swaps in,
+    // before that page paints.
+    document.addEventListener('astro:after-swap', fitNavToGrid)
     return () => {
       window.removeEventListener('resize', fitNavToGrid)
       fonts?.removeEventListener('loadingdone', fitNavToGrid)
+      document.removeEventListener('astro:after-swap', fitNavToGrid)
     }
   }, [])
   useEffect(() => {

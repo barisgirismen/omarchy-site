@@ -305,6 +305,13 @@ const HUSH_REACH = 96
 const CLEAR_CURVE = 3
 /** The whole cells the hero's resting field keeps clear around its word and copy. */
 const HUSH_CELLS = 2
+/** How far, in CSS px, the field thins out around the split bar's groups. */
+const BAR_HUSH_REACH = 200
+/** How much of the field is left right beside them. */
+const BAR_HUSH_FLOOR = 0.45
+/** The hero's bottom rows that keep their size: the music card's five and
+ *  the two below it (fitMusicCard). */
+const STEADY_ROWS = 7
 
 type Props = {
   /** Fired once the field has painted, so the SSR wordmark can step aside. */
@@ -559,6 +566,35 @@ export function HeroPixelField({
     let wmCH = 10
     let cMin = 0
     let rMin = 0
+    // The rows between the hero's word and its last STEADY_ROWS share out
+    // what's left of the hero's height, as the columns share out its
+    // width: rows `stretchFrom` to `stretchTo`, `stretchPitch` px apart
+    // from `stretchTop`, each drawn from one whole device px to the next,
+    // so the last row ends on the hero's bottom edge. The rows the bar, the
+    // word and the music card sit on keep their size. Infinity (no hero):
+    // every row is wmCH.
+    let stretchFrom = Infinity
+    let stretchTo = Infinity
+    let stretchTop = 0
+    let stretchPitch = 10
+    /** Where lattice row `k` starts, in device px down the field. */
+    const rowTop = (k: number) => {
+      if (k < stretchFrom) return wmY + k * wmCH
+      const stretched = Math.min(k, stretchTo) - stretchFrom
+      return (
+        stretchTop +
+        Math.round(stretched * stretchPitch) +
+        Math.max(0, k - stretchTo) * wmCH
+      )
+    }
+    /** The lattice row, fractional, at `y` device px down the field. */
+    const rowAt = (y: number) => {
+      if (y < stretchTop || stretchFrom === Infinity) return (y - wmY) / wmCH
+      const end = rowTop(stretchTo)
+      return y < end
+        ? stretchFrom + (y - stretchTop) / stretchPitch
+        : stretchTo + (y - end) / wmCH
+    }
     let ramp = new Float32Array(0)
     /** Cells the resting field leaves dark, being near the word or copy. */
     let hushed = new Uint8Array(0)
@@ -740,6 +776,28 @@ export function HeroPixelField({
       rMin = Math.ceil(-wmY / wmCH)
       cols = Math.max(0, Math.ceil((width - wmX) / wmCW - 1e-6) - cMin)
       rows = Math.max(0, Math.floor((height - wmY + 1) / wmCH) - rMin)
+      // The hero is the window's height, rarely whole rows of it, so the
+      // rows below the word take up the difference (stretchFrom, above) and
+      // its bottom row ends on the bottom edge, whole. Only the bar, the
+      // word and the music card sit on the rows; the copy and the buttons
+      // are laid out by the page, so their rows can give a device px each.
+      // Too few rows between the word and the card, and the card's rows
+      // give too.
+      stretchFrom = Infinity
+      stretchTo = Infinity
+      if (isHero) {
+        const from = Math.max(rMin, glyph.height)
+        const top = wmY + from * wmCH
+        const count = Math.round((height - top) / wmCH)
+        const steady = count - STEADY_ROWS >= 4 ? STEADY_ROWS : 0
+        if (count >= 1) {
+          stretchFrom = from
+          stretchTo = from + count - steady
+          stretchTop = top
+          stretchPitch = (height - steady * wmCH - top) / (count - steady)
+          rows = from + count - rMin
+        }
+      }
 
       const quietBoxes = isHero
         ? []
@@ -797,8 +855,8 @@ export function HeroPixelField({
           const b = (rect.bottom - box.top) * dpr + zone
           const c0 = Math.max(0, Math.floor((l - wmX) / wmCW + 0.001) - cMin)
           const c1 = Math.min(cols, Math.ceil((r - wmX) / wmCW - 0.001) - cMin)
-          const r0 = Math.max(0, Math.floor((t - wmY) / wmCH + 0.001) - rMin)
-          const r1 = Math.min(rows, Math.ceil((b - wmY) / wmCH - 0.001) - rMin)
+          const r0 = Math.max(0, Math.floor(rowAt(t) + 0.001) - rMin)
+          const r1 = Math.min(rows, Math.ceil(rowAt(b) - 0.001) - rMin)
           for (let rr = r0; rr < r1; rr++)
             hushed.fill(1, rr * cols + c0, rr * cols + Math.max(c0, c1))
         }
@@ -844,8 +902,24 @@ export function HeroPixelField({
       const split = document
         .querySelector('header.pixel-container')
         ?.hasAttribute('data-nav-split')
+      // Split, the bar's two groups are clear boxes in a full field, so the
+      // field thins towards them, from BAR_HUSH_FLOOR at their edges to
+      // full BAR_HUSH_REACH px out, and the boxes sit in a quieter corner
+      // rather than cut out of a busy one.
+      const hushReach = BAR_HUSH_REACH * dpr
+      const nearBar = (x: number, y: number) => {
+        if (!split || !isHero || barBoxes.length === 0) return 1
+        let nearest = Infinity
+        for (const q of barBoxes) {
+          const dx = Math.max(q.l - x, 0, x - q.r)
+          const dy = Math.max(q.t - y, 0, y - q.b)
+          nearest = Math.min(nearest, Math.sqrt(dx * dx + dy * dy))
+        }
+        if (nearest >= hushReach) return 1
+        return BAR_HUSH_FLOOR + (1 - BAR_HUSH_FLOOR) * (nearest / hushReach)
+      }
       for (let r = 0; r < rows; r++) {
-        const y = wmY + (rMin + r + 0.5) * wmCH
+        const y = (rowTop(rMin + r) + rowTop(rMin + r + 1)) / 2
         const ny = (y / height) * 2 - 1
         const clear = isHero
           ? split
@@ -858,7 +932,7 @@ export function HeroPixelField({
           const rr = Math.sqrt(nx * nx + ny * ny * 0.82)
           const eased = Math.min(1, Math.max(0, (rr - 0.42) / 0.85))
           const shape = isHero ? eased * eased : 1
-          ramp[r * cols + c] = shape * clear * clearOf(x, y)
+          ramp[r * cols + c] = shape * clear * clearOf(x, y) * nearBar(x, y)
         }
       }
       return true
@@ -1052,16 +1126,15 @@ export function HeroPixelField({
       ctx.globalAlpha = ground
       for (let r = 0; ground > 0.005 && r < rows; r++) {
         const row = rMin + r
-        const yTop = wmY + row * wmCH
+        const yTop = rowTop(row)
+        const yEnd = rowTop(row + 1)
         const y = Math.round(yTop)
-        const cellH = Math.round(yTop + wmCH) - y
-        const cy = yTop + wmCH / 2
+        const cellH = Math.round(yEnd) - y
+        const cy = (yTop + yEnd) / 2
         // Down, any row the bar covers at all, not just those whose middle
         // it covers: the bar's bottom falls mid-row, and a cell half under
         // a panel shows through its blur.
-        const nearBar = bar.filter(
-          (group) => yTop < group.b && yTop + wmCH > group.t,
-        )
+        const nearBar = bar.filter((group) => yTop < group.b && yEnd > group.t)
         for (let c = 0; c < cols; c++) {
           const col = cMin + c
           if (
