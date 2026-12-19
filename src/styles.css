@@ -8,80 +8,12 @@
 /* The brand faces are loaded a subset at a time: the browser fetches only the
    files whose unicode-range a page's text touches, so a Danish page costs the
    Latin files and a Russian one the Cyrillic files besides. The ranges are
-   the ones @fontsource-variable ships; Geist has no Greek subset. */
-@font-face {
-  font-family: 'Geist Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2')
-    format('woff2-variations');
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
-    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Geist Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2')
-    format('woff2-variations');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'JetBrains Mono Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 800;
-  src: url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2')
-    format('woff2-variations');
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
-    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'JetBrains Mono Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 800;
-  src: url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
-    format('woff2-variations');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'JetBrains Mono Variable';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 100 800;
-  src: url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-italic.woff2')
-    format('woff2-variations');
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
-    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'JetBrains Mono Variable';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 100 800;
-  src: url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-italic.woff2')
-    format('woff2-variations');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-
+   the ones @fontsource-variable ships; Geist has no Greek subset. Where ranges
+   overlap, the browser tries the face defined last first, so the Latin faces
+   come last: a letter Latin-extended also has, like Romanian's ă, comes from
+   there rather than fetching the Vietnamese file. The Vietnamese site puts
+   its own faces last again (scripts/lang-name-fonts.mjs), as every letter it
+   writes is in the Vietnamese file. */
 @font-face {
   font-family: 'Geist Variable';
   font-style: normal;
@@ -196,6 +128,79 @@
     U+1EA0-1EF9, U+20AB;
 }
 
+@font-face {
+  font-family: 'Geist Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Geist Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-italic.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-italic.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
 @theme inline {
   --font-sans: 'Geist Variable', sans-serif;
   --font-mono: 'JetBrains Mono Variable', monospace;
@@ -294,8 +299,6 @@
   --t-field-hover: #bbdd97;
   --t-field-crest: #daecc6;
   color-scheme: dark;
-  --t-hdr-text: #ced8ff;
-  --t-hdr-text-2: #b7bfea;
   --t-hdr-brand: #acdc7e;
   --t-hdr-ink: #1a1c24;
   --t-hdr-surface-2: #32364f;
@@ -331,8 +334,6 @@
   --t-field-hover: #565656;
   --t-field-crest: #3c3c3c;
   color-scheme: light;
-  --t-hdr-text: #e8e8e8;
-  --t-hdr-text-2: #b0b0b0;
   --t-hdr-brand: #7a7a7a;
   --t-hdr-ink: #000000;
   --t-hdr-surface-2: #000000;
@@ -364,8 +365,6 @@
   --t-field-hover: #accafc;
   --t-field-crest: #d2e2fd;
   color-scheme: dark;
-  --t-hdr-text: #dde6ff;
-  --t-hdr-text-2: #dde6ff;
   --t-hdr-brand: #99c4ff;
   --t-hdr-ink: #1c1e29;
   --t-hdr-surface-2: #41425d;
@@ -397,8 +396,6 @@
   --t-field-hover: #a4c6bf;
   --t-field-crest: #cee0dc;
   color-scheme: dark;
-  --t-hdr-text: #ead4ae;
-  --t-hdr-text-2: #ead4ae;
   --t-hdr-brand: #93c4b9;
   --t-hdr-ink: #222426;
   --t-hdr-surface-2: #524e4c;
@@ -430,8 +427,6 @@
   --t-field-hover: #eeb056;
   --t-field-crest: #f6d4a3;
   color-scheme: dark;
-  --t-hdr-text: #f3f3f3;
-  --t-hdr-text-2: #c7c7c7;
   --t-hdr-brand: #ef9716;
   --t-hdr-ink: #151719;
   --t-hdr-surface-2: #272727;
@@ -448,8 +443,8 @@
   --t-text: #575279;
   --t-text-secondary: #5e587d;
   --t-text-muted: #676284;
-  --t-brand: #56949f;
-  --t-brand-soft: #56949f1f;
+  --t-brand: #3b7984;
+  --t-brand-soft: #3b79841f;
   --t-brand-ink: #ffffff;
   --t-elevation:
     0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 3px oklch(0 0 0 / 0.05),
@@ -467,8 +462,6 @@
   --t-field-hover: #43737c;
   --t-field-crest: #2f5157;
   color-scheme: light;
-  --t-hdr-text: #8a895c;
-  --t-hdr-text-2: #838358;
   --t-hdr-brand: #8b4736;
   --t-hdr-ink: #000000;
   --t-hdr-surface-2: #000000;
@@ -485,8 +478,8 @@
   --t-text: #4c4f69;
   --t-text-secondary: #53556f;
   --t-text-muted: #5c5f77;
-  --t-brand: #1e66f5;
-  --t-brand-soft: #1e66f51f;
+  --t-brand: #1b63f2;
+  --t-brand-soft: #1b63f21f;
   --t-brand-ink: #ffffff;
   --t-elevation:
     0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 3px oklch(0 0 0 / 0.05),
@@ -504,8 +497,6 @@
   --t-field-hover: #1750bf;
   --t-field-crest: #103887;
   color-scheme: light;
-  --t-hdr-text: #8b8973;
-  --t-hdr-text-2: #84836d;
   --t-hdr-brand: #b97200;
   --t-hdr-ink: #000000;
   --t-hdr-surface-2: #000000;
@@ -541,8 +532,6 @@
   --t-field-hover: #a4a8e4;
   --t-field-crest: #ced0f1;
   color-scheme: dark;
-  --t-hdr-text: #ffd4bd;
-  --t-hdr-text-2: #ffd4bd;
   --t-hdr-brand: #8088e9;
   --t-hdr-ink: #0f1420;
   --t-hdr-surface-2: #16204a;
@@ -558,7 +547,7 @@
   --t-border-strong: #475258;
   --t-text: #d3c6aa;
   --t-text-secondary: #d3c6aa;
-  --t-text-muted: #918f84;
+  --t-text-muted: #a4a296;
   --t-brand: #7fbbb3;
   --t-brand-soft: #7fbbb31f;
   --t-brand-ink: #0c0e10;
@@ -574,8 +563,6 @@
   --t-field-hover: #a5cfca;
   --t-field-crest: #cee5e2;
   color-scheme: dark;
-  --t-hdr-text: #ebe3ca;
-  --t-hdr-text-2: #ebe3ca;
   --t-hdr-brand: #97d8d3;
   --t-hdr-ink: #242b30;
   --t-hdr-surface-2: #4c5c64;
@@ -611,8 +598,6 @@
   --t-field-hover: #194981;
   --t-field-crest: #12345b;
   color-scheme: light;
-  --t-hdr-text: #d5d3c9;
-  --t-hdr-text-2: #a09f98;
   --t-hdr-brand: #c58432;
   --t-hdr-ink: #000000;
   --t-hdr-surface-2: #000000;
@@ -648,12 +633,41 @@
   --t-field-hover: #a8fcba;
   --t-field-crest: #d0fdd9;
   color-scheme: dark;
-  --t-hdr-text: #e3fdff;
-  --t-hdr-text-2: #e3fdff;
   --t-hdr-brand: #88ffa8;
   --t-hdr-ink: #12141c;
   --t-hdr-surface-2: #1b1e34;
   --t-hdr-surface: #16182b;
+}
+
+[data-theme='jade-horse'] {
+  --t-bg-deep: #0f1e19;
+  --t-bg: #142620;
+  --t-surface: #1a3129;
+  --t-surface-2: #203b31;
+  --t-border-subtle: #203b31;
+  --t-border-strong: #64887b;
+  --t-text: #f0faf4;
+  --t-text-secondary: #dfede5;
+  --t-text-muted: #91ad9f;
+  --t-brand: #8bcbb1;
+  --t-brand-soft: #8bcbb11f;
+  --t-brand-ink: #0c0e10;
+  --t-elevation: 0 0 0 1px oklch(1 0 0 / 0.07);
+  --t-elevation-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
+  --t-img-outline: rgb(255 255 255 / 0.1);
+  --t-scroll-thumb: rgb(255 255 255 / 0.14);
+  --t-selection: #2b5147;
+  --t-field-bg: #0a1713;
+  --t-field-dim: #314d42;
+  --t-field-mid: #5a8775;
+  --t-field-lit: #8bcbb1;
+  --t-field-hover: #aedbc8;
+  --t-field-crest: #d3ebe1;
+  color-scheme: dark;
+  --t-hdr-brand: #95e2c4;
+  --t-hdr-ink: #162523;
+  --t-hdr-surface-2: #2a5244;
+  --t-hdr-surface: #24483c;
 }
 
 [data-theme='kanagawa'] {
@@ -681,8 +695,6 @@
   --t-field-hover: #e6e3cf;
   --t-field-crest: #f2f0e5;
   color-scheme: dark;
-  --t-hdr-text: #ede8d0;
-  --t-hdr-text-2: #ede8d0;
   --t-hdr-brand: #ede8d0;
   --t-hdr-ink: #1d1f26;
   --t-hdr-surface-2: #33435f;
@@ -694,7 +706,7 @@
   --t-bg: #0c0b0c;
   --t-surface: #0c0b0c;
   --t-surface-2: #0c0b0c;
-  --t-border-subtle: #0c0b0c;
+  --t-border-subtle: #232123;
   --t-border-strong: #584e51;
   --t-text: #fafcfb;
   --t-text-secondary: #e2dddc;
@@ -714,8 +726,6 @@
   --t-field-hover: #cbb6b1;
   --t-field-crest: #e3d7d5;
   color-scheme: dark;
-  --t-hdr-text: #ffffff;
-  --t-hdr-text-2: #e8e3e2;
   --t-hdr-brand: #bb9d96;
   --t-hdr-ink: #121416;
   --t-hdr-surface-2: #121112;
@@ -747,8 +757,6 @@
   --t-field-hover: #aed9f1;
   --t-field-crest: #d3eaf7;
   color-scheme: dark;
-  --t-hdr-text: #fdffff;
-  --t-hdr-text-2: #e1f4ff;
   --t-hdr-brand: #96dbff;
   --t-hdr-ink: #172026;
   --t-hdr-surface-2: #263f56;
@@ -784,8 +792,6 @@
   --t-field-hover: #274eb7;
   --t-field-crest: #1c3781;
   color-scheme: light;
-  --t-hdr-text: #dedede;
-  --t-hdr-text-2: #bdbdbd;
   --t-hdr-brand: #ac7a00;
   --t-hdr-ink: #000000;
   --t-hdr-surface-2: #000000;
@@ -805,9 +811,9 @@
   --t-border-strong: #666666;
   --t-text: #c2c2b0;
   --t-text-secondary: #c2c2b0;
-  --t-text-muted: #8c8c82;
-  --t-brand: #78824b;
-  --t-brand-soft: #78824b1f;
+  --t-text-muted: #8e8e83;
+  --t-brand: #88935b;
+  --t-brand-soft: #88935b1f;
   --t-brand-ink: #0c0e10;
   --t-elevation: 0 0 0 1px oklch(1 0 0 / 0.07);
   --t-elevation-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
@@ -821,8 +827,6 @@
   --t-field-hover: #a0a881;
   --t-field-crest: #ccd0bb;
   color-scheme: dark;
-  --t-hdr-text: #d4d4c2;
-  --t-hdr-text-2: #d4d4c2;
   --t-hdr-brand: #8a945d;
   --t-hdr-ink: #1e2022;
   --t-hdr-surface-2: #3e3e3e;
@@ -839,8 +843,8 @@
   --t-text: #d8dee9;
   --t-text-secondary: #d8dee9;
   --t-text-muted: #9fa7b4;
-  --t-brand: #81a1c1;
-  --t-brand-soft: #81a1c11f;
+  --t-brand: #87a8c8;
+  --t-brand-soft: #87a8c81f;
   --t-brand-ink: #0c0e10;
   --t-elevation: 0 0 0 1px oklch(1 0 0 / 0.07);
   --t-elevation-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
@@ -854,45 +858,10 @@
   --t-field-hover: #a7bdd4;
   --t-field-crest: #cfdbe7;
   color-scheme: dark;
-  --t-hdr-text: #f1faff;
-  --t-hdr-text-2: #f1faff;
   --t-hdr-brand: #9abde4;
   --t-hdr-ink: #252a33;
   --t-hdr-surface-2: #545e75;
   --t-hdr-surface: #4e576c;
-}
-
-[data-theme='osaka-jade'] {
-  --t-bg-deep: #0c1512;
-  --t-bg: #111c18;
-  --t-surface: #1a2a22;
-  --t-surface-2: #23372b;
-  --t-border-subtle: #23372b;
-  --t-border-strong: #53685b;
-  --t-text: #f7e8b2;
-  --t-text-secondary: #c1c497;
-  --t-text-muted: #969978;
-  --t-brand: #509475;
-  --t-brand-soft: #5094751f;
-  --t-brand-ink: #0c0e10;
-  --t-elevation: 0 0 0 1px oklch(1 0 0 / 0.07);
-  --t-elevation-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
-  --t-img-outline: rgb(255 255 255 / 0.1);
-  --t-scroll-thumb: rgb(255 255 255 / 0.14);
-  --t-selection: #32473b;
-  --t-field-bg: #090f0d;
-  --t-field-dim: #1e372c;
-  --t-field-mid: #35614d;
-  --t-field-lit: #509475;
-  --t-field-hover: #84b49e;
-  --t-field-crest: #bcd6cb;
-  color-scheme: dark;
-  --t-hdr-text: #fff7bf;
-  --t-hdr-text-2: #cad3a4;
-  --t-hdr-brand: #59a382;
-  --t-hdr-ink: #151d1d;
-  --t-hdr-surface-2: #2c4638;
-  --t-hdr-surface: #23382e;
 }
 
 [data-theme='retro-82'] {
@@ -920,8 +889,6 @@
   --t-field-hover: #fcc395;
   --t-field-crest: #fddec6;
   color-scheme: dark;
-  --t-hdr-text: #f8e8c3;
-  --t-hdr-text-2: #f8e8c3;
   --t-hdr-brand: #fcb57f;
   --t-hdr-ink: #0e1a27;
   --t-hdr-surface-2: #0c3157;
@@ -953,8 +920,6 @@
   --t-field-hover: #f7af9b;
   --t-field-crest: #fad4c9;
   color-scheme: dark;
-  --t-hdr-text: #feedef;
-  --t-hdr-text-2: #feedef;
   --t-hdr-brand: #ffa184;
   --t-hdr-ink: #242224;
   --t-hdr-surface-2: #55433e;
@@ -966,7 +931,7 @@
   --t-bg: #101315;
   --t-surface: #101315;
   --t-surface-2: #101315;
-  --t-border-subtle: #101315;
+  --t-border-subtle: #26292b;
   --t-border-strong: #4b4e55;
   --t-text: #cacccc;
   --t-text-secondary: #a5aeb4;
@@ -986,12 +951,41 @@
   --t-field-hover: #a1a7aa;
   --t-field-crest: #cccfd1;
   color-scheme: dark;
-  --t-hdr-text: #d2d6d7;
-  --t-hdr-text-2: #adb8bf;
   --t-hdr-brand: #818b91;
   --t-hdr-ink: #14181b;
   --t-hdr-surface-2: #181d20;
   --t-hdr-surface: #181d20;
+}
+
+[data-theme='starship'] {
+  --t-bg-deep: #161618;
+  --t-bg: #1c1c1e;
+  --t-surface: #242426;
+  --t-surface-2: #2c2c2e;
+  --t-border-subtle: #2c2c2e;
+  --t-border-strong: #8e8e93;
+  --t-text: #ffffff;
+  --t-text-secondary: #f5f5f7;
+  --t-text-muted: #98989d;
+  --t-brand: #ff9f0a;
+  --t-brand-soft: #ff9f0a1f;
+  --t-brand-ink: #0c0e10;
+  --t-elevation: 0 0 0 1px oklch(1 0 0 / 0.07);
+  --t-elevation-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
+  --t-img-outline: rgb(255 255 255 / 0.1);
+  --t-scroll-thumb: rgb(255 255 255 / 0.14);
+  --t-selection: #3a3a3c;
+  --t-field-bg: #0e0e10;
+  --t-field-dim: #563a0e;
+  --t-field-mid: #a3680c;
+  --t-field-lit: #ff9f0a;
+  --t-field-hover: #ffbc54;
+  --t-field-crest: #ffdba2;
+  color-scheme: dark;
+  --t-hdr-brand: #ffad1a;
+  --t-hdr-ink: #1a1c20;
+  --t-hdr-surface-2: #3a3a3e;
+  --t-hdr-surface: #323236;
 }
 
 [data-theme='vantablack'] {
@@ -1019,8 +1013,6 @@
   --t-field-hover: #afafaf;
   --t-field-crest: #d4d4d4;
   color-scheme: dark;
-  --t-hdr-text: #ffffff;
-  --t-hdr-text-2: #ffffff;
   --t-hdr-brand: #949494;
   --t-hdr-ink: #131517;
   --t-hdr-surface-2: #212121;
@@ -1054,11 +1046,14 @@
   box-sizing: border-box;
 }
 
-html {
+/* Smooth only once the page is in place (Base.astro sets the attribute
+   after each load and swap), so putting a reader back where they were on a
+   reload, back or forward is a jump rather than a glide down from the top. */
+html[data-smooth-scroll] {
   scroll-behavior: smooth;
 }
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html[data-smooth-scroll] {
     scroll-behavior: auto;
   }
 }
@@ -1083,9 +1078,18 @@ body,
   font-family: var(--font-mono);
 }
 
-/* Shared height for the sticky bar, hero offset, and mobile menu. */
+/* Shared height for the sticky bar, hero offset, and mobile menu. On a
+   desktop the bar is 5 rows of the pixel grid (.nav-row below); --pxr-fit
+   is the grid's row, set before first paint. */
 :root {
   --nav-h: calc(3.5rem + env(safe-area-inset-top, 0px));
+}
+@media (width >= 64rem) {
+  :root {
+    --nav-h: calc(
+      var(--pxr-fit, var(--pxc-fit, 0.7rem)) * 5 + env(safe-area-inset-top, 0px)
+    );
+  }
 }
 
 /* Home sections alternate their ground by position, so adding, removing, or
@@ -1098,6 +1102,19 @@ body,
 }
 .home > section:nth-of-type(odd) {
   --ground: var(--color-bg-deep);
+}
+
+/* The install cards, an ARM visitor's own ISO first and the other ARM ISO
+   next, from the first paint: data-iso-arch comes from isoArchInitScript in
+   <head>. The home page sorts the cards' DOM the same way once it hydrates,
+   which these orders leave where they are. */
+:root[data-iso-arch='aarch64'] [data-iso='aarch64'],
+:root[data-iso-arch='snapdragon'] [data-iso='snapdragon'] {
+  order: -2;
+}
+:root[data-iso-arch='aarch64'] [data-iso='snapdragon'],
+:root[data-iso-arch='snapdragon'] [data-iso='aarch64'] {
+  order: -1;
 }
 
 body {
@@ -1114,19 +1131,203 @@ body {
 }
 
 /* Sticky stacking contexts prevent blending with the hero; labels blend inside the hero instead. */
-/* The hero field's cell size, derived in pure CSS: the wordmark slot is
-   88% of the padded container capped at 896px, split into 81 columns,
-   which is exactly the lattice the canvas draws. Elements sized with
-   --pxc multiples fit the grid with no runtime measurement at all. The
-   header and the hero section are both containers of the same width, so
-   the value agrees across them. */
+/* The hero field's cell size: the wordmark slot, 88% of the padded
+   container capped at 896px, split into 81 columns, as a whole, square
+   number of device pixels. --pxc-fit, set on the root before first paint
+   (fitCell in lib/pixel-grid.ts), carries it for browsers without CSS
+   round(); the CSS below works it out the same way. With the script,
+   columns are the window's width shared out over whole cells (--pxc,
+   fitPitch) and rows are the whole cell (--pxr). Elements sized with
+   --pxc and --pxr multiples fit the grid. The header and the hero section are both
+   containers of the same width, so the value agrees across them. */
 .pixel-container {
   container-type: inline-size;
 }
 .pixel-container > * {
-  --pxc: calc(min((100cqw - 48px) * 0.88, 896px) / 81);
-  /* Rows are 50/51 of a column: the wordmark's units are 51x50. */
-  --pxr: calc(var(--pxc) * 50 / 51);
+  --pxc: var(--pxc-fit, calc(min((100cqw - 48px) * 0.88, 896px) / 81));
+  /* Without the script, rows are 50/51 of a column, the wordmark's 51x50
+     units; with it, every cell is square. */
+  --pxr: var(--pxr-fit, calc(var(--pxc) * 50 / 51));
+}
+/* Each cell a whole number of device pixels, so every pixel of the field
+   is the same size. A fractional cell can't be drawn: the canvas would
+   round its edges to a mix of narrower and wider pixels. --dpr comes from
+   pixelDprScript in the head. */
+@supports (width: round(1px, 1px)) {
+  .pixel-container > * {
+    --pxc: var(
+      --pxc-fit,
+      calc(
+        round(min((100cqw - 48px) * 0.88, 896px) * var(--dpr, 1) / 81, 1px) /
+          var(--dpr, 1)
+      )
+    );
+    /* Square, or as near as the window's width allows: the word is drawn
+       through a bitmap mask that stretches to its cells, so it no longer
+       needs the 51x50 units. */
+    --pxr: var(--pxr-fit, var(--pxc));
+  }
+}
+
+/* The desktop navbar on the hero's pixel grid. Everything is whole cells:
+   the bar is 5 rows tall, its items the 3 rows in the middle, with one
+   above and one below, so its bottom edge is a grid line too. The icons
+   are 3x3 squares that touch, and the gaps are one cell. The row's
+   ends and the widths of the text links and Install depend on the window
+   and the labels, so fitNavToGrid (lib/pixel-grid.ts) writes those before
+   first paint; until then the row keeps the centred container's edges. */
+/* The bar's colour and blur over the hero, painted by the hero itself on
+   a sticky strip (HeroNavGhost in SiteHeader), so they end at the hero's
+   border as its edge rises through the bar. The hero's own colour, at the
+   bar's 90%. On wide windows, with the bar split to the edges,
+   fitNavToGrid narrows it to each group's box, blur only (the ground
+   behind is the colour), and the field keeps those cells dark itself. */
+[data-nav-under]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--t-field-bg) 90%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+@media (width >= 64rem) {
+  .nav-row {
+    max-width: none;
+    padding-inline: max(24px, (100% - 1104px) / 2);
+    align-items: flex-start;
+    height: calc(var(--pxr) * 5);
+    padding-top: var(--pxr);
+    column-gap: var(--pxc);
+  }
+  .nav-row [data-nav-cells] > * {
+    display: inline-flex;
+    height: calc(var(--pxr) * 3);
+    align-items: center;
+    justify-content: center;
+    padding-block: 0;
+    /* At least half a cell either side; fitNavToGrid rounds the width up
+       to whole cells and the label stays centred in it. */
+    padding-inline: calc(var(--pxc) / 2);
+  }
+  .nav-row .nav-icons {
+    gap: 0;
+  }
+  /* The bar's icons and Install sit on the pixel grid, so a press doesn't
+     shrink them as it does buttons elsewhere: at 96% an icon moved most of
+     a pixel while held, and read as the bar shifting. */
+  .nav-row .nav-icons :is(a, button):active {
+    scale: none;
+  }
+  .nav-row .nav-install {
+    margin-left: var(--pxc);
+  }
+  /* The logo's link is exactly as wide as the mark, two cells, so the
+     mark's left and right edges are grid lines, and it's three rows tall
+     like the links, with the mark centred in it. It has no hover fill, so
+     the box itself never shows. The row's one-cell gap separates it from
+     the links, as the same gap separates the icons from Install. */
+  .nav-row .nav-mark {
+    width: calc(var(--pxc) * 2);
+    height: calc(var(--pxr) * 3);
+    flex-shrink: 0;
+    justify-content: center;
+  }
+  .nav-row .nav-mark > :first-child {
+    width: calc(var(--pxc) * 2);
+    height: calc(var(--pxr) * 2);
+  }
+  /* Bigger targets. The logo and the links also answer in the empty cells
+     around them, so they're easier to hit, while their hover fill stays
+     their own box: a cell above and below each, a cell left of the logo
+     and right of Themes, and the cell between the logo and News split
+     half each. */
+  .nav-row :is(.nav-mark, [data-nav-cells] > a) {
+    position: relative;
+  }
+  .nav-row :is(.nav-mark, [data-nav-cells] > a)::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--pxr) * -1) 0;
+  }
+  /* Doubled to outrank the shared rule above, which counts as the link
+     selector's weight. */
+  .nav-row .nav-mark.nav-mark::after {
+    left: calc(var(--pxc) * -1);
+    right: calc(var(--pxc) / -2);
+  }
+  /* The logo's focus ring is a square as tall as the links' boxes, centred
+     on the mark, so the mark has the same room on every side, as each
+     link's label has across its box. Drawn on its own layer, so the link
+     keeps its width and nothing in the row moves. */
+  .nav-row .nav-mark:focus-visible {
+    outline: none;
+  }
+  .nav-row .nav-mark:focus-visible::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc((var(--pxc) * 2 - var(--pxr) * 3) / 2);
+    outline: 2px solid var(--t-brand);
+    outline-offset: 2px;
+    pointer-events: none;
+  }
+  .nav-row [data-nav-cells] > a:first-child::after {
+    left: calc(var(--pxc) / -2);
+  }
+  .nav-row [data-nav-cells] > a:last-child::after {
+    right: calc(var(--pxc) * -1);
+  }
+  /* The same on the right. The icons and Install already answer a few
+     pixels past their boxes (their ::before); here that becomes a cell
+     above and below each, a cell left of the first icon and right of
+     Install, and the cell between X and Install split half each. Each
+     ::before starts inside the button's 1px border, hence the extra 1px. */
+  .nav-row .nav-icons > :is(a, button)::before,
+  .nav-row [data-nav-install]::before {
+    inset: calc(var(--pxr) * -1 - 1px) -1px;
+  }
+  .nav-row .nav-icons > :first-child::before {
+    left: calc(var(--pxc) * -1 - 1px);
+  }
+  .nav-row .nav-icons > :has(+ .nav-install)::before {
+    right: calc(var(--pxc) / -2 - 1px);
+  }
+  .nav-row .nav-icons [data-nav-install]::before {
+    left: calc(var(--pxc) / -2 - 1px);
+    right: calc(var(--pxc) * -1 - 1px);
+  }
+  /* The icons inside their 3x3 squares. Screens draw them on whole pixels,
+     so a 2-cell icon in a 3-cell square (22 in 33) can't sit dead centre:
+     it lands 6 px from one side and 5 from the other. Taking a pixel off
+     when the cell is odd leaves an even split: 21 in 33, 6 px every side. */
+  .nav-row .nav-icons svg {
+    width: calc(var(--pxr) * 2 - mod(var(--pxr), 2px));
+    height: calc(var(--pxr) * 2 - mod(var(--pxr), 2px));
+  }
+  /* Buttons carry a 1px transparent border and clip their background
+     inside it, so a hover square or Install's fill stopped a pixel short
+     of the cell lines, and the field showed through as a 1px ring. */
+  .nav-row .nav-icons :is(a, button),
+  .nav-row [data-nav-install] {
+    background-clip: border-box;
+  }
+}
+
+/* The 404 word is wider than the home wordmark (--cols cells), too wide
+   for --pxc below desktop widths, where its cells shrink to fit. */
+.not-found-cells {
+  --nfc: min(var(--pxc), (100cqw - 48px) / var(--cols));
+  --nfr: calc(var(--nfc) * 50 / 51);
+}
+@supports (width: round(1px, 1px)) {
+  .not-found-cells {
+    --nfc: min(
+      var(--pxc),
+      round(down, (100cqw - 48px) * var(--dpr, 1) / var(--cols), 1px) /
+        var(--dpr, 1)
+    );
+    --nfr: var(--nfc);
+  }
 }
 
 /* No 300ms double-tap-zoom wait on anything you can press */
@@ -1164,6 +1365,26 @@ h6 {
   scroll-margin-top: calc(var(--nav-h) + 3rem);
 }
 
+/* Over a dark hero the navbar's blended copy adds its light to what is
+   behind it (plus-lighter) rather than taking the difference: the labels
+   read in their usual colour over the dark field and only get brighter
+   over a lit cell, a stamp or the word, where a difference turned them
+   dark. Adding light can't draw dark text on a light hero, so light themes
+   keep the difference, with its colours compensated for it. */
+[data-nav-ghost][data-scheme='dark'] {
+  mix-blend-mode: plus-lighter;
+  --t-hdr-text-2: var(--t-text-secondary);
+}
+
+/* The hero's headline and the two lines under it blend the same way, so a
+   stamp that bursts under them lights them up instead of covering them.
+   They sit straight on the field, so they have no copy to swap in: the
+   ghost's data-scheme says which way the theme leans, and a light theme
+   leaves them as they are. */
+#home:has([data-nav-ghost][data-scheme='dark']) [data-hero-blend] {
+  mix-blend-mode: plus-lighter;
+}
+
 /* Theme switches must not animate: every color would tween independently */
 .no-transitions,
 .no-transitions * {
@@ -1185,6 +1406,17 @@ h6 {
 }
 .ring-elevation-hover:hover {
   box-shadow: var(--t-elevation-hover);
+}
+
+/* A scroll area (Base UI's) draws its own thin thumb, so the browser's own
+   scrollbar mustn't show beside it. Base UI hides it with a style it adds
+   to the page as it runs; Firefox-based browsers (Zen) were still showing
+   theirs, so the site hides it too, from its own stylesheet. */
+[data-slot='scroll-area-viewport'] {
+  scrollbar-width: none;
+}
+[data-slot='scroll-area-viewport']::-webkit-scrollbar {
+  display: none;
 }
 
 .scroll-accent {
@@ -1256,26 +1488,17 @@ h6 {
       );
     }
   }
-}
 
-/* Hide real labels while the blended copy is visible to avoid double painting. */
-[data-nav-blend] [data-nav-links] a,
-[data-nav-blend] [data-nav-glyph],
-[data-nav-blend] [data-nav-toggle] {
-  color: transparent;
-}
-
-/* No active or hover chip while labels are blended. The ghost's colour is compensated
-   against the field behind the bar; a chip is not the field, so a label
-   painted through one comes out near enough black. Hovering hands the labels
-   back to the real layer anyway - this is only here so that the two can never
-   be seen in the same frame. */
-[data-nav-blend] [data-nav-links] a,
-[data-nav-blend] [data-nav-glyph]:hover,
-[data-nav-blend] [data-nav-glyph][aria-expanded='true'],
-[data-nav-blend] [data-nav-toggle]:hover {
-  background-color: transparent;
-  transition: none;
+  /* On desktop the page's content column follows the navbar onto the pixel
+     grid (fitNavToGrid, lib/pixel-grid.ts), a few px off the centred 69rem,
+     so the rails keep to the same two lines it does, or their first slide
+     sat a few px off the section's title. */
+  @media (width >= 64rem) {
+    .rail-column {
+      padding-inline: var(--page-left, 1.5rem) var(--page-right, 1.5rem);
+      scroll-padding-inline: var(--page-left, 1.5rem) var(--page-right, 1.5rem);
+    }
+  }
 }
 
 /* A full-bleed rail's own scrollbar would run the whole window width. These
@@ -2202,8 +2425,10 @@ h6 {
     opacity: 0.3;
   }
 }
+/* Three pulses to say "start here", then it rests lit: a ring that pulses
+   for as long as the page is open stops reading as a hint. */
 .music-ring {
-  animation: music-ring 1.8s ease-in-out infinite;
+  animation: music-ring 1.8s ease-in-out 3;
 }
 @media (prefers-reduced-motion: reduce) {
   .music-ring {
@@ -2287,8 +2512,25 @@ h6 {
 
 /* ---------------------------------------------------------------- nav mark */
 
+/* The mark un-draws itself in the reverse of its drawing order, then draws
+   back in, as one motion. OmarchyMarkDrawn sets data-drawing only once the
+   pointer has rested on the link, so a pass-through hover changes nothing,
+   and it clears the attribute only when every stroke is full again. Each
+   path runs mark-draw twice: reversed (with its easing mirrored) to empty,
+   holding empty until the forward run of the same keyframes takes over. */
 .mark-draw path {
   stroke-dasharray: 1;
+  --mark-ease: cubic-bezier(0.45, 0, 0.25, 1);
+}
+/* A national theme's flag, block by block (--t-mark), shows through the
+   mark's strokes in place of the stock bands (--t-mark-bands). */
+.mark-draw .mark-bands {
+  stroke: var(--t-mark-bands, url(#mark-bands));
+}
+.mark-draw .mark-blocks div {
+  width: 100%;
+  height: 100%;
+  background: var(--t-mark, none) 0 0 / 100% 100%;
 }
 @keyframes mark-draw {
   from {
@@ -2306,27 +2548,34 @@ h6 {
     stroke-dashoffset: 0;
   }
 }
-.mark-draw-trigger:is(:hover, :focus-visible) .mark-draw path {
-  animation: mark-draw 650ms cubic-bezier(0.45, 0, 0.25, 1) both;
+/* The outer square: last out, first back. */
+.mark-draw[data-drawing] path {
+  animation:
+    mark-draw 390ms var(--mark-ease) 110ms reverse forwards,
+    mark-draw 520ms var(--mark-ease) 500ms forwards;
 }
-.mark-draw-trigger:is(:hover, :focus-visible) .mark-draw path:nth-of-type(2) {
-  animation-duration: 110ms;
-  animation-delay: 250ms;
-  animation-timing-function: ease-out;
+/* The tick at the top. */
+.mark-draw[data-drawing] path:nth-of-type(2) {
+  animation:
+    mark-draw 65ms ease-out 285ms reverse forwards,
+    mark-draw 90ms ease-out 700ms forwards;
 }
-.mark-draw-trigger:is(:hover, :focus-visible) .mark-draw path:nth-of-type(3) {
-  animation-duration: 470ms;
-  animation-delay: 360ms;
+/* The inner square: first out, last back. */
+.mark-draw[data-drawing] path:nth-of-type(3) {
+  animation:
+    mark-draw 280ms var(--mark-ease) 0ms reverse forwards,
+    mark-draw 375ms var(--mark-ease) 790ms forwards;
 }
-.mark-draw-trigger:is(:hover, :focus-visible) .mark-draw path:nth-of-type(4) {
-  animation-name: mark-draw-back;
-  animation-duration: 70ms;
-  animation-delay: 540ms;
+/* The ticks at the bottom and the left, drawn from their far ends. */
+.mark-draw[data-drawing] path:nth-of-type(4) {
+  animation:
+    mark-draw-back 40ms var(--mark-ease) 135ms reverse forwards,
+    mark-draw-back 55ms var(--mark-ease) 930ms forwards;
 }
-.mark-draw-trigger:is(:hover, :focus-visible) .mark-draw path:nth-of-type(5) {
-  animation-name: mark-draw-back;
-  animation-duration: 70ms;
-  animation-delay: 600ms;
+.mark-draw[data-drawing] path:nth-of-type(5) {
+  animation:
+    mark-draw-back 40ms var(--mark-ease) 100ms reverse forwards,
+    mark-draw-back 55ms var(--mark-ease) 980ms forwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .mark-draw path {
@@ -2448,7 +2697,7 @@ h6 {
 @keyframes hero-rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -2456,8 +2705,8 @@ h6 {
   }
 }
 .hero-intro [data-hero-stagger] {
-  animation: hero-rise 550ms cubic-bezier(0.21, 0.47, 0.32, 0.98) both;
-  animation-delay: calc(var(--stagger, 0) * 90ms);
+  animation: hero-rise 400ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--stagger, 0) * 60ms);
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-intro [data-hero-stagger] {
@@ -2509,8 +2758,8 @@ h6 {
   width: 100%;
   background: linear-gradient(
     to bottom,
-    var(--t-field-crest) 0 26.316%,
-    var(--t-field-hover) 26.316% 36.842%,
+    var(--t-field-crest) 0 21.053%,
+    var(--t-field-hover) 21.053% 36.842%,
     var(--t-field-lit) 36.842% 57.895%,
     var(--t-field-mid) 57.895% 73.684%,
     var(--t-field-dim) 73.684% 100%
@@ -2518,19 +2767,34 @@ h6 {
   mask: var(--brand-mask) no-repeat center / 100% 100%;
   -webkit-mask: var(--brand-mask) no-repeat center / 100% 100%;
 }
+/* The shapes come from the layout (src/lib/page-masks.ts), in the page, so
+   they paint with the text; the files are only the fallback. */
 .brand__preview--wordmark {
   aspect-ratio: 4131 / 950;
-  --brand-mask: url('/brand/omarchy-wordmark.svg');
+  --brand-mask: var(--omarchy-wordmark, url('/brand/omarchy-wordmark.svg'));
 }
 .brand__preview--logo {
   aspect-ratio: 1;
   max-width: 20rem;
-  --brand-mask: url('/brand/omarchy-logo.svg');
+  --brand-mask: var(--omarchy-logo, url('/brand/omarchy-logo.svg'));
 }
 .brand__preview--oma {
   aspect-ratio: 722 / 300;
   max-width: 30rem;
-  --brand-mask: url('/brand/oma-logo-mask.svg');
+  --brand-mask: var(--oma-logo, url('/brand/oma-logo-mask.svg'));
+}
+
+/* The square logo is 15 cells tall, so its bands split 4·2·3·2·4 along
+   them; the wordmark and OMA above keep 4·3·4·3·5. */
+.brand__preview--logo {
+  background: linear-gradient(
+    to bottom,
+    var(--t-field-crest) 0 26.667%,
+    var(--t-field-hover) 26.667% 40%,
+    var(--t-field-lit) 40% 60%,
+    var(--t-field-mid) 60% 73.333%,
+    var(--t-field-dim) 73.333% 100%
+  );
 }
 
 /* Compact, permanently linked headings for pages presented as principles. */

@@ -1,6 +1,6 @@
 import { t, language, locale, scriptGroups } from '@/i18n/site'
 import { Link } from '@tanstack/react-router'
-import { OmarchyWordmark } from '@/components/Brand'
+import { OmarchyWordmark, WORDMARK_BANDS } from '@/components/Brand'
 import { PixelBackdrop } from '@/components/HeroShader'
 import {
   CloudflareMark,
@@ -68,17 +68,28 @@ const ideographic = ['Hans', 'Hant', 'Jpan'].includes(locale.script)
 /** The footer's language list, every reachable edition by script. */
 const languageGroups = scriptGroups()
 
+/** Every name in its own script would make every site fetch whole font
+ *  files for a few words, so the names are set in the brand mono cut down to
+ *  their letters (scripts/lang-name-fonts.mjs). */
+const nameFont = { fontFamily: "'JetBrains Mono Names', var(--font-mono)" }
+
 export function SiteFooter({ path }: { path: string }) {
   const homeLink = useTopLink()
   const currentPath = path
   return (
     <footer
-      className="relative isolate overflow-hidden border-t border-border-subtle"
+      // The top line is drawn over the field rather than as a border: at
+      // 125% or 150% a 1px border isn't a whole number of device px, and
+      // would leave the field's canvas off the device grid, resampled.
+      className="relative isolate overflow-hidden after:pointer-events-none after:absolute after:inset-x-0 after:top-0 after:h-px after:bg-border-subtle"
       style={{
         // The field paints this itself; declared here so the ground is
         // already right for the frame before the canvas warms up.
         background: 'var(--t-field-bg)',
-        paddingBottom: 'env(safe-area-inset-bottom)',
+        // The field grows the footer by under a cell (--field-grow), so its
+        // bottom row of cells is whole.
+        paddingBottom:
+          'calc(env(safe-area-inset-bottom) + var(--field-grow, 0px))',
       }}
     >
       <PixelBackdrop className="footer-rise" />
@@ -93,7 +104,10 @@ export function SiteFooter({ path }: { path: string }) {
               data-quiet
               className={`group block ${focusRing}`}
             >
-              <OmarchyWordmark className="h-6 w-auto text-brand transition-colors duration-150 ease-out group-hover:text-(--t-field-hover)" />
+              <OmarchyWordmark
+                className="h-6 w-auto text-[color:var(--t-field-lit)] transition-[filter] duration-150 ease-out group-hover:brightness-125"
+                background={WORDMARK_BANDS}
+              />
             </Link>
             <p
               data-quiet
@@ -223,6 +237,7 @@ export function SiteFooter({ path }: { path: string }) {
                         hrefLang={code}
                         lang={code}
                         dir="auto"
+                        style={nameFont}
                         aria-current={language === code ? 'page' : undefined}
                         className={`inline-block max-w-full break-words aria-[current=page]:text-brand aria-[current=page]:decoration-current ${footerLink}`}
                       >

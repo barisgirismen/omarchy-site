@@ -1,3 +1,4 @@
+import { inlineJson } from '@/lib/inline-json'
 import { DEFAULT_THEME, THEME_EVENT } from '@/lib/theme'
 
 function downloadName(link: HTMLAnchorElement) {
@@ -38,7 +39,10 @@ async function themedAsset(link: HTMLAnchorElement, preview: HTMLElement) {
   gradient.setAttribute('x2', String(x))
   gradient.setAttribute('y1', String(y))
   gradient.setAttribute('y2', String(y + height))
-  const boundaries = [0, 26.316, 36.842, 57.895, 73.684, 100]
+  // The wordmark and OMA split 4·3·4·3·5, the square logo's 15 cells 4·2·3·2·4.
+  const boundaries = link.pathname.startsWith('/brand/omarchy-logo.')
+    ? [0, 26.667, 40, 60, 73.333, 100]
+    : [0, 21.053, 36.842, 57.895, 73.684, 100]
   colors.forEach((color, index) => {
     for (const offset of [boundaries[index], boundaries[index + 1]]) {
       const stop = document.createElementNS(SVG_NS, 'stop')
@@ -82,6 +86,13 @@ async function themedAsset(link: HTMLAnchorElement, preview: HTMLElement) {
     URL.revokeObjectURL(url)
   }
 }
+
+/**
+ * The same renaming as watchBrandDownloads, for /brand to run inline right
+ * after its links, so they paint with the theme's file names. Left to the
+ * module script, they painted as omarchy-wordmark.svg and then changed.
+ */
+export const brandLabelsScript = `(function(){var t=document.documentElement.dataset.theme||${inlineJson(DEFAULT_THEME)};document.querySelectorAll('.brand__files a[download]').forEach(function(a){var n=a.pathname.split('/').pop().replace(/\\.(svg|png)$/,'-'+t+'.$1');a.textContent=n;a.download=n})})()`
 
 export function watchBrandDownloads() {
   const updateLabels = () => {

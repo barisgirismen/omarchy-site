@@ -3,15 +3,29 @@ import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
+import { readFileSync } from 'node:fs'
 import { devPassthrough } from './scripts/dev-passthrough.mjs'
+import { langNameFonts } from './scripts/lang-name-fonts.mjs'
 import { nationalThemeCss } from './scripts/national-theme-css.mjs'
 import { nationalThemeOf } from './src/lib/national-sites.ts'
 import { intlData } from './src/i18n/intl-data.ts'
+import { fontFilesFor } from './src/lib/font-subsets.ts'
 
 const language = process.env.PUBLIC_SITE_LOCALE || 'en'
 if (!Object.hasOwn(locales, language))
   throw new Error(`Unknown site language: ${language}`)
 const homeTheme = nationalThemeOf(language)
+const catalogue = `./src/i18n/messages/${locales[language].contentLocale ?? language}.json`
+const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8')
+
+// The brand-face files this edition's own text is drawn from, picked off the
+// stylesheet's unicode ranges for the letters of its catalogue, plus Latin:
+// digits, commands and URLs are Latin on every page. The layout preloads them.
+const fontFiles = fontFilesFor(
+  read('./src/styles.css'),
+  `${Object.values(JSON.parse(read(catalogue))).join('')}Omarchy 0.`,
+  ['Geist Variable', 'JetBrains Mono Variable'],
+)
 
 // The static assembler and deployment workflows share dist/client.
 export default defineConfig({
@@ -28,17 +42,21 @@ export default defineConfig({
         intlData(locales[language].formatLocale),
       ),
       __HOME_THEME__: JSON.stringify(homeTheme),
+      __FONT_FILES__: JSON.stringify(fontFiles),
     },
-    plugins: [nationalThemeCss(homeTheme?.id), tailwindcss(), devPassthrough()],
+    plugins: [
+      nationalThemeCss(homeTheme?.id),
+      langNameFonts(language),
+      tailwindcss(),
+      devPassthrough(),
+    ],
     optimizeDeps: { entries: ['!src/parked/**'] },
     resolve: {
       // Array form: exact entries first, so the shims win over the prefixes.
       alias: [
         {
           find: './current-messages.ts',
-          replacement: path.resolve(
-            `./src/i18n/messages/${locales[language].contentLocale ?? language}.json`,
-          ),
+          replacement: path.resolve(catalogue),
         },
         {
           find: '@/lib/content',

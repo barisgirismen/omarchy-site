@@ -1,6 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { PICKER_STATE_EVENT, THEME_EVENT } from '@/lib/theme'
-import { GRID_CLEAR_EVENT, GRID_EVENT } from '@/lib/pixel-grid'
+import {
+  GRID_CLEAR_EVENT,
+  GRID_EVENT,
+  fitCell,
+  fitHeroToGrid,
+  fitPitch,
+  gridRule,
+  viewportHeight,
+  viewportWidth,
+} from '@/lib/pixel-grid'
 import {
   WORDMARK_HEIGHT,
   WORDMARK_ROWS,
@@ -13,6 +22,8 @@ import {
   startEtch,
 } from '@/lib/etch'
 import { BANDS, loadMusic, music } from '@/lib/music'
+import { bandsForRows } from '@/lib/brand-bands'
+import { mixOklab } from '@/lib/oklab'
 import type { Etch } from '@/lib/etch'
 
 export type FieldGlyph = {
@@ -53,7 +64,26 @@ function readPalette() {
     crest: token('--t-field-crest', '#daecc6'),
     /** A national theme's flag on the word, cell by cell. */
     word: wordGrid(style.getPropertyValue('--t-word-grid').trim()),
+    /** A national theme's flag on the square mark, block by block, as the
+     *  navbar's mark and the favicon wear it: a click's stamp wears it too. */
+    mark: markBlocks(style.getPropertyValue('--t-mark')),
   }
+}
+
+/** Reads `--t-mark` (scripts/lib/national-mark.mjs): an SVG of the mark's
+ *  15 by 15 blocks, its rects laid out as a grid of colours. */
+function markBlocks(value: string) {
+  const svg = /^url\("data:image\/svg\+xml,(.*)"\)$/.exec(value.trim())?.[1]
+  if (!svg) return null
+  const grid: string[][] = Array.from({ length: LOGO_SIZE }, () =>
+    Array<string>(LOGO_SIZE).fill(''),
+  )
+  for (const [, x, y, w, h, fill] of decodeURIComponent(svg).matchAll(
+    /<rect x='(\d+)' y='(\d+)' width='(\d+)' height='(\d+)' fill='(#[0-9a-f]+)'/gi,
+  ))
+    for (let row = +y; row < +y + +h; row++)
+      for (let col = +x; col < +x + +w; col++) grid[row][col] = sixDigit(fill)
+  return grid
 }
 
 /** Reads `--t-word-grid` (scripts/lib/national-palette.mjs): its colours,
@@ -65,6 +95,40 @@ function wordGrid(value: string) {
   const inks = colours.map(sixDigit)
   const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
   return rows.map((row) => [...row].map((l) => inks[LETTERS.indexOf(l)]))
+}
+
+type Lab = readonly [l: number, a: number, b: number]
+
+/** sRGB bytes to OKLab, so one ink can turn into another without passing
+ *  through the muddy middle a straight RGB mix gives two hues. */
+function toLab([r, g, b]: readonly [number, number, number]): Lab {
+  const linear = (v: number) => {
+    const c = v / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  const [lr, lg, lb] = [linear(r), linear(g), linear(b)]
+  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb)
+  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb)
+  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb)
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ]
+}
+
+/** OKLab back to a CSS colour, clipped into sRGB. */
+function fromLab([L, A, B]: Lab) {
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3
+  const byte = (v: number) => {
+    const c = Math.min(1, Math.max(0, v))
+    return Math.round(
+      255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055),
+    )
+  }
+  return `rgb(${byte(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)},${byte(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)},${byte(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)})`
 }
 
 /** Classic 8x8 ordered dither matrix, 0..63. */
@@ -117,7 +181,7 @@ const LASER_BANDS = [
   'crest',
   'crest',
   'crest',
-  'crest',
+  'hover',
   'hover',
   'hover',
   'lit',
@@ -164,6 +228,14 @@ const LOGO_ROWS = [
   '100000010000001',
   '111111110111111',
 ]
+
+/** The band each logo row wears, as the navbar mark's gradient falls on it. */
+const LOGO_ROW_BANDS = bandsForRows(LOGO_SIZE)
+/** A stamp wears its bands in full down to this strength, then steps to
+ * the field's dim by this one, where the dither has all but taken it. */
+const STAMP_FULL = 0.34
+const STAMP_GONE = 0.1
+const STAMP_FADE_STEPS = 8
 
 const CHARGE_TIME = 1.1
 const CHARGE_FROM = 0.45
@@ -255,13 +327,18 @@ function sample(field: Float32Array, x: number, y: number) {
 
 const FIELD_DENSITY = 0.3
 
-/* Match the hero slot width when rendering a field without a wordmark. */
-const SLOT_INSET = 48
-const SLOT_FRACTION = 0.88
-const SLOT_MAX = 896
 const CLEAR_REACH = 150
 const HUSH_REACH = 96
 const CLEAR_CURVE = 3
+/** The whole cells the hero's resting field keeps clear around its word and copy. */
+const HUSH_CELLS = 2
+/** How far, in CSS px, the field thins out around the split bar's groups. */
+const BAR_HUSH_REACH = 200
+/** How much of the field is left right beside them. */
+const BAR_HUSH_FLOOR = 0.45
+/** The hero's bottom rows that keep their size: the music card's five and
+ *  the two below it (fitMusicCard). */
+const STEADY_ROWS = 7
 
 type Props = {
   /** Fired once the field has painted, so the SSR wordmark can step aside. */
@@ -329,6 +406,18 @@ export function HeroPixelField({
     }
     const luma = ([r, g, b]: [number, number, number]) =>
       (r * 299 + g * 587 + b * 114) / 255000
+    /** Each ink of the theme in OKLab, filled as the theme's inks are
+     *  built, so a blend reads them rather than parsing them every frame. */
+    const labs = new Map<string, Lab | null>()
+    const labOf = (css: string) => {
+      let lab = labs.get(css)
+      if (lab === undefined) {
+        const rgb = parse(css)
+        lab = rgb ? toLab(rgb) : null
+        labs.set(css, lab)
+      }
+      return lab
+    }
     // The theme's inks for the word, sorted by brightness, so any colour
     // an effect paints - its own blues, oranges, whites - lands on the
     // nearest ink of the theme instead. Rebuilt when the theme changes.
@@ -344,7 +433,9 @@ export function HeroPixelField({
       ]) {
         const rgb = parse(css)
         if (rgb) inks.push({ css, rgb, l: luma(rgb) })
+        labOf(css)
       }
+      labOf(palette.bg)
       inks.sort((a, b) => a.l - b.l)
     }
     buildRamp()
@@ -375,14 +466,51 @@ export function HeroPixelField({
           ),
         )
       }
+      for (const line of restInks) for (const ink of line) labOf(ink)
     }
     buildRestInks()
+    /** The logo's inks row by row, at each step of its fade: the bands in
+     *  full, then mixed toward the field's dim in OKLab, so each step
+     *  looks as far from the last. Built per theme, never per cell. */
+    let stampInks: string[][] = []
+    const buildStampInks = () => {
+      const dim = parse(palette.dim)
+      stampInks = Array.from({ length: STAMP_FADE_STEPS + 1 }, (_, step) =>
+        LOGO_ROW_BANDS.map((band) => {
+          const ink = palette[band]
+          const rgb = parse(ink)
+          if (step === 0 || !rgb || !dim) return ink
+          const [r, g, b] = mixOklab(rgb, dim, step / STAMP_FADE_STEPS)
+          return `rgb(${r},${g},${b})`
+        }),
+      )
+    }
+    buildStampInks()
+    /** The ink of a logo row at a stamp's strength. */
+    const stampInk = (amp: number, row: number) => {
+      const gone = (STAMP_FULL - amp) / (STAMP_FULL - STAMP_GONE)
+      const step = Math.round(Math.max(0, Math.min(1, gone)) * STAMP_FADE_STEPS)
+      return stampInks[step][row]
+    }
     /** The resting ink at a device-px point within the word. */
     const restInkAt = (cx: number, cy: number) => {
       const clamp = (n: number, length: number) =>
         Math.max(0, Math.min(length - 1, n))
       const line = restInks[clamp(Math.floor((cy - wmY) / wmCH), glyph.height)]
       return line[clamp(Math.floor((cx - wmX) / wmCW), glyph.width)]
+    }
+    /** A colour part way from one ink of the theme to another, in OKLab. */
+    const blend = (from: string, to: string, t: number) => {
+      if (t <= 0) return from
+      if (t >= 1) return to
+      const a = labOf(from)
+      const b = labOf(to)
+      if (!a || !b) return t < 0.5 ? from : to
+      return fromLab([
+        a[0] + (b[0] - a[0]) * t,
+        a[1] + (b[1] - a[1]) * t,
+        a[2] + (b[2] - a[2]) * t,
+      ])
     }
     /** A colour part way from one CSS colour to another. */
     const mix = (from: string, to: string, t: number) => {
@@ -450,8 +578,10 @@ export function HeroPixelField({
 
     const onTheme = () => {
       palette = readPalette()
+      labs.clear()
       buildRamp()
       buildRestInks()
+      buildStampInks()
       if (reducedMotion) draw(lastDraw)
       else if (isHero) {
         if (pickerOpen) etchPending = true
@@ -481,7 +611,7 @@ export function HeroPixelField({
     let cols = 0
     let rows = 0
     // One grid for everything, anchored on the wordmark: the slot rect in
-    // device px, divided into fractional cells. Field cells are the same
+    // device px, divided into whole-pixel cells. Field cells are the same
     // cells as logo pixels, addressed by the same indices, with the
     // wordmark occupying columns 0..80 and rows 0..18; the rest of the
     // field runs into negative and larger indices. Every drawn edge rounds
@@ -492,7 +622,44 @@ export function HeroPixelField({
     let wmCH = 10
     let cMin = 0
     let rMin = 0
+    // The rows between the hero's word and its last STEADY_ROWS share out
+    // what's left of the hero's height, as the columns share out its
+    // width: rows `stretchFrom` to `stretchTo`, `stretchPitch` px apart
+    // from `stretchTop`, each drawn from one whole device px to the next,
+    // so the last row ends on the hero's bottom edge. The rows the bar, the
+    // word and the music card sit on keep their size. Infinity (no hero):
+    // every row is wmCH.
+    let stretchFrom = Infinity
+    let stretchTo = Infinity
+    let stretchTop = 0
+    let stretchPitch = 10
+    /** Where lattice row `k` starts, in device px down the field. */
+    const rowTop = (k: number) => {
+      if (k < stretchFrom) return wmY + k * wmCH
+      const stretched = Math.min(k, stretchTo) - stretchFrom
+      return (
+        stretchTop +
+        Math.round(stretched * stretchPitch) +
+        Math.max(0, k - stretchTo) * wmCH
+      )
+    }
+    /** The lattice row, fractional, at `y` device px down the field. */
+    const rowAt = (y: number) => {
+      if (y < stretchTop || stretchFrom === Infinity) return (y - wmY) / wmCH
+      const end = rowTop(stretchTo)
+      return y < end
+        ? stretchFrom + (y - stretchTop) / stretchPitch
+        : stretchTo + (y - end) / wmCH
+    }
     let ramp = new Float32Array(0)
+    /** Cells the resting field leaves dark, being near the word or copy. */
+    let hushed = new Uint8Array(0)
+    /** The bar's two groups, each from its first item to its last and the
+     *  bar's height, out to the window's edges and a cell into the middle, in device px down and across the hero with the page at
+     *  the top. The bar stays at the top of the window, so the cells it
+     *  clears move down the hero as the page scrolls: draw() shifts these by
+     *  the scroll each frame. */
+    let barBoxes: { l: number; t: number; r: number; b: number }[] = []
     let publishedGrid = ''
 
     // The quiet block's own box is much taller and wider than the words in
@@ -512,6 +679,9 @@ export function HeroPixelField({
 
     const clearReachCss = CLEAR_REACH
     const sectionEl = host.closest<HTMLElement>('section, main')
+    // The block a wordless field fills, which it grows to whole rows
+    // through --field-grow.
+    const ground = isHero ? null : host.parentElement
     const pointer = { x: -1e4, y: -1e4 }
     /** The sprite: where it is and how brightly it glows this frame. */
     const sprite = { x: -1e4, y: -1e4, strength: 0 }
@@ -570,12 +740,51 @@ export function HeroPixelField({
       lo + Math.random() * (hi - lo)
 
     const measure = () => {
+      // Place the hero's content on the grid first: it can change the
+      // hero's height, and it decides where the lattice falls.
+      if (isHero && sectionEl)
+        fitHeroToGrid(sectionEl, fitCell, fitPitch, gridRule)
+      // A field with no word grows its block instead, by under a cell, so
+      // its rows end on the bottom edge. Its text rarely makes it a whole
+      // number of device px tall, so the growth takes the fraction too and
+      // the block is whole rows exactly. Under half a device px past a row
+      // counts as that row; the canvas, its bitmap's size, leaves that
+      // sliver to the block's clip.
+      if (ground) {
+        ground.style.setProperty('--field-grow', '0px')
+        const base = host.getBoundingClientRect()
+        const ratio = window.devicePixelRatio || 1
+        const cell = fitCell(viewportWidth(ratio), ratio, viewportHeight(ratio))
+        const tall = base.height * ratio
+        const grow = Math.ceil((tall - 0.5) / cell) * cell - tall
+        if (grow > 0)
+          ground.style.setProperty('--field-grow', `${grow / ratio}px`)
+      }
       const box = host.getBoundingClientRect()
       if (box.width < 1 || box.height < 1) return false
 
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const nextWidth = Math.round(box.width * dpr)
-      const nextHeight = Math.round(box.height * dpr)
+      // The screen's own ratio, uncapped: a canvas drawn at less than the
+      // screen's pixels is stretched to fit, and that blurs or unevens the
+      // cell edges.
+      dpr = window.devicePixelRatio || 1
+      // The canvas is drawn at its bitmap's size, but a box is laid out in
+      // 64ths of a CSS px, so at 150% or 300% a bitmap of whole device px
+      // often isn't a size a box can be: the box rounds off it, and the
+      // bitmap is stretched by the difference. A wordless field's bitmap
+      // runs on instead, a few device px past its last row and under the
+      // block's clip, to a size that is. The hero is the window's size,
+      // which always is. At a zoom like 110% none near it is, and the
+      // bitmap stays the box's size.
+      const fit = (css: number) => {
+        const px = Math.round(css * dpr)
+        for (let more = 0; ground && more < 8; more++) {
+          const units = ((px + more) * 64) / dpr
+          if (Math.abs(units - Math.round(units)) < 0.001) return px + more
+        }
+        return px
+      }
+      const nextWidth = fit(box.width)
+      const nextHeight = fit(box.height)
       // Assigning canvas.width wipes the buffer, so only do it when the size
       // has actually changed. A drag-resize fires this observer continuously
       // and every needless reset shows up as a flash of empty background.
@@ -585,25 +794,36 @@ export function HeroPixelField({
         canvas.width = width
         canvas.height = height
       }
-      canvas.style.width = `${box.width}px`
-      canvas.style.height = `${box.height}px`
+      // Its bitmap's size exactly, so the browser never resamples it to fit
+      // a box a fraction of a device px off that.
+      canvas.style.width = `${width / dpr}px`
+      canvas.style.height = `${height / dpr}px`
 
       // Scope slot measurements to this hero so the footer cannot use its geometry.
       const slot = isHero
         ? document.querySelector<HTMLElement>('[data-hero-wordmark]')
         : null
       const slotBox = slot?.getBoundingClientRect()
-      const slotWidth =
-        (slotBox?.width ??
-          Math.min(SLOT_FRACTION * (box.width - SLOT_INSET), SLOT_MAX)) * dpr
-      // Align the slotless field to the hero lattice horizontally.
-      wmX = slotBox ? (slotBox.left - box.left) * dpr : (width - slotWidth) / 2
-      wmY = ((slotBox?.top ?? box.top) - box.top) * dpr
-      wmCW = (slotBox ? slotBox.width * dpr : slotWidth) / glyph.width
-      wmCH =
-        (slotBox
-          ? slotBox.height * dpr
-          : (slotWidth * glyph.height) / glyph.width) / glyph.height
+      // Rows are whole device pixels. Columns share the width out from the
+      // left edge to the right one (fitPitch), each drawn from one whole
+      // device px to the next. The slot is sized in cells already (--pxc,
+      // --pxr in styles.css); the word sits on the lattice line nearest it,
+      // which fitHeroToGrid put it on to within a px.
+      if (slotBox) {
+        wmCW = (slotBox.width * dpr) / glyph.width
+        wmCH = Math.max(1, Math.round((slotBox.height * dpr) / glyph.height))
+        wmX = Math.round(((slotBox.left - box.left) * dpr) / wmCW) * wmCW
+        wmY = Math.round((slotBox.top - box.top) * dpr)
+      } else {
+        // No word to place: the hero's cell size, rows from the top edge (the
+        // block was grown to fit them, above), and whole columns from the
+        // block's left edge to its right one, so a block between two side
+        // columns ends in whole cells at both, not slivers of the window's.
+        wmCH = fitCell(viewportWidth(dpr), dpr, viewportHeight(dpr))
+        wmCW = fitPitch(Math.round(box.width * dpr), wmCH)
+        wmX = 0
+        wmY = 0
+      }
 
       // Publish the lattice so DOM controls over the hero (the CTAs, the
       // floating navbar) can snap themselves onto the same grid. Publishing
@@ -614,8 +834,8 @@ export function HeroPixelField({
         window.dispatchEvent(
           new CustomEvent(GRID_EVENT, {
             detail: {
-              x: slotBox?.left ?? 0,
-              y: slotBox?.top ?? 0,
+              x: box.left + wmX / dpr,
+              y: box.top + wmY / dpr,
               cw: wmCW / dpr,
               ch: wmCH / dpr,
             },
@@ -623,10 +843,55 @@ export function HeroPixelField({
         )
       }
 
-      cMin = -Math.ceil(wmX / wmCW) - 1
-      rMin = -Math.ceil(wmY / wmCH) - 1
-      cols = Math.ceil((width - wmX) / wmCW) - cMin + 1
-      rows = Math.ceil((height - wmY) / wmCH) - rMin + 1
+      // Down, whole cells fill the block exactly; across, the columns run
+      // edge to edge. Should a column still fall across an edge (the word's
+      // own cells set the lattice, and a browser without CSS round() can
+      // size those freely), it's drawn cut rather than left out as a strip
+      // that doesn't read as part of the field. At a fractional ratio the
+      // grown block can come out a device px short of its last row, which
+      // keeps the row rather than leaving a strip.
+      cMin = Math.floor(-wmX / wmCW + 1e-6)
+      rMin = Math.ceil(-wmY / wmCH)
+      cols = Math.max(0, Math.ceil((width - wmX) / wmCW - 1e-6) - cMin)
+      rows = Math.max(0, Math.floor((height - wmY + 1) / wmCH) - rMin)
+      // The hero is the window's height, rarely whole rows of it, so some
+      // rows below the word take up the difference (stretchFrom, above) and
+      // its bottom row ends on the bottom edge, whole. The bar, the word,
+      // the callout, the buttons (fitHeroToGrid) and the music card sit on
+      // the rows, so the rows that give are the ones between the buttons
+      // and the card, where there are enough of them to share the
+      // difference a device px each; otherwise those below the word, the
+      // copy's. Too few rows between them and the card, and the card's rows
+      // give too.
+      stretchFrom = Infinity
+      stretchTo = Infinity
+      if (isHero) {
+        const cta = sectionEl
+          ?.querySelector<HTMLElement>('[data-hero-cta]')
+          ?.getBoundingClientRect()
+        const starts = [glyph.height]
+        if (cta && cta.height > 0)
+          starts.unshift(
+            Math.ceil(((cta.bottom - box.top) * dpr - wmY) / wmCH - 0.001),
+          )
+        for (const start of starts) {
+          const from = Math.max(rMin, start)
+          const top = wmY + from * wmCH
+          const count = Math.round((height - top) / wmCH)
+          if (count < 1) continue
+          const steady = count - STEADY_ROWS >= 4 ? STEADY_ROWS : 0
+          const shared = count - steady
+          const left = Math.abs(height - top - count * wmCH)
+          if (start !== glyph.height && (steady === 0 || shared < left))
+            continue
+          stretchFrom = from
+          stretchTo = from + shared
+          stretchTop = top
+          stretchPitch = (height - steady * wmCH - top) / shared
+          rows = from + count - rMin
+          break
+        }
+      }
 
       const quietBoxes = isHero
         ? []
@@ -653,12 +918,107 @@ export function HeroPixelField({
         return (nearest / clearReach) ** CLEAR_CURVE
       }
 
+      // On the hero, the resting field stays dark within HUSH_CELLS of the
+      // word's box (its counters included), a line of copy or a control in
+      // the bar: the ramp only thins it near them, so a cell could still
+      // flicker on beside a letter. What a visitor sets off (a click's
+      // stamp, the word breaking apart, the cursor's glow) still crosses it.
+      // A cell this far off or more stays free, so the clear space is whole
+      // cells.
+      hushed = new Uint8Array(cols * rows)
+      if (isHero) {
+        const word = document
+          .querySelector<HTMLElement>('[data-hero-wordmark]')
+          ?.getBoundingClientRect()
+        const zone = HUSH_CELLS * wmCW
+        // The hero's own copy and the wordmark, not every quiet element:
+        // the music card floating over the corner is one too, and the field
+        // runs right up to it.
+        const near = [
+          ...[
+            ...(sectionEl?.querySelectorAll<HTMLElement>('[data-hero-quiet]') ??
+              []),
+          ].flatMap((el) => [...el.children] as HTMLElement[]),
+        ].map((el) => el.getBoundingClientRect())
+        if (word) near.push(word)
+        for (const rect of near) {
+          if (rect.width < 1 || rect.height < 1) continue
+          const l = (rect.left - box.left) * dpr - zone
+          const t = (rect.top - box.top) * dpr - zone
+          const r = (rect.right - box.left) * dpr + zone
+          const b = (rect.bottom - box.top) * dpr + zone
+          const c0 = Math.max(0, Math.floor((l - wmX) / wmCW + 0.001) - cMin)
+          const c1 = Math.min(cols, Math.ceil((r - wmX) / wmCW - 0.001) - cMin)
+          const r0 = Math.max(0, Math.floor(rowAt(t) + 0.001) - rMin)
+          const r1 = Math.min(rows, Math.ceil(rowAt(b) - 0.001) - rMin)
+          for (let rr = r0; rr < r1; rr++)
+            hushed.fill(1, rr * cols + c0, rr * cols + Math.max(c0, c1))
+        }
+        // The bar's groups, where they sit with the page at the top (taken
+        // from wherever the bar has stuck now, less the scroll): the logo
+        // and the links from the window's left edge to a cell past Themes,
+        // then the icons and Install from a cell before the first icon to
+        // the window's right edge. The same boxes as the split bar's
+        // panels, and the cells the logo, Themes, the first icon and
+        // Install answer in.
+        barBoxes = []
+        for (const row of document.querySelectorAll<HTMLElement>(
+          'header .nav-row',
+        )) {
+          const bar = row.getBoundingClientRect()
+          if (bar.width < 1 || bar.height < 1) continue
+          const spans = [Infinity, -Infinity, Infinity, -Infinity]
+          for (const el of row.querySelectorAll<HTMLElement>('a, button')) {
+            const rect = el.getBoundingClientRect()
+            if (rect.width < 1 || rect.height < 1) continue
+            const at = el.closest('.nav-icons, [data-nav-install]') ? 2 : 0
+            spans[at] = Math.min(spans[at], rect.left)
+            spans[at + 1] = Math.max(spans[at + 1], rect.right)
+          }
+          for (const at of [0, 2]) {
+            if (spans[at] > spans[at + 1]) continue
+            barBoxes.push({
+              l: at ? (spans[at] - box.left) * dpr - wmCW : -box.left * dpr,
+              r: at
+                ? (window.innerWidth - box.left) * dpr
+                : (spans[at + 1] - box.left) * dpr + wmCW,
+              t: (bar.top - box.top - window.scrollY) * dpr,
+              b: (bar.bottom - box.top - window.scrollY) * dpr,
+            })
+          }
+        }
+      }
+
       ramp = new Float32Array(cols * rows)
+      // On the hero the field thins out towards the top, under a bar that
+      // spans the window. Split, the bar is only its two groups, which
+      // clear their own boxes, so the field runs up to the window's top.
+      const split = document
+        .querySelector('header.pixel-container')
+        ?.hasAttribute('data-nav-split')
+      // Split, the bar's two groups are clear boxes in a full field, so the
+      // field thins towards them, from BAR_HUSH_FLOOR at their edges to
+      // full BAR_HUSH_REACH px out, and the boxes sit in a quieter corner
+      // rather than cut out of a busy one.
+      const hushReach = BAR_HUSH_REACH * dpr
+      const nearBar = (x: number, y: number) => {
+        if (!split || !isHero || barBoxes.length === 0) return 1
+        let nearest = Infinity
+        for (const q of barBoxes) {
+          const dx = Math.max(q.l - x, 0, x - q.r)
+          const dy = Math.max(q.t - y, 0, y - q.b)
+          nearest = Math.min(nearest, Math.sqrt(dx * dx + dy * dy))
+        }
+        if (nearest >= hushReach) return 1
+        return BAR_HUSH_FLOOR + (1 - BAR_HUSH_FLOOR) * (nearest / hushReach)
+      }
       for (let r = 0; r < rows; r++) {
-        const y = wmY + (rMin + r + 0.5) * wmCH
+        const y = (rowTop(rMin + r) + rowTop(rMin + r + 1)) / 2
         const ny = (y / height) * 2 - 1
         const clear = isHero
-          ? Math.min(1, Math.max(0.16, (y / dpr - 24) / 130))
+          ? split
+            ? 1
+            : Math.min(1, Math.max(0.16, (y / dpr - 24) / 130))
           : FIELD_DENSITY
         for (let c = 0; c < cols; c++) {
           const x = wmX + (cMin + c + 0.5) * wmCW
@@ -666,10 +1026,31 @@ export function HeroPixelField({
           const rr = Math.sqrt(nx * nx + ny * ny * 0.82)
           const eased = Math.min(1, Math.max(0, (rr - 0.42) / 0.85))
           const shape = isHero ? eased * eased : 1
-          ramp[r * cols + c] = shape * clear * clearOf(x, y)
+          ramp[r * cols + c] = shape * clear * clearOf(x, y) * nearBar(x, y)
         }
       }
       return true
+    }
+
+    /**
+     * How much of the field's ground shows as the hero scrolls away: all of
+     * it at the top, 40% halfway, none once only the navbar's height and
+     * 2rem of hero are left, so no cells crowd the bar. The word is drawn
+     * at full strength over it whatever this is: it's the hero's subject,
+     * not its ground.
+     */
+    const recede = () => {
+      if (!isHero) return 1
+      const bottom = host.getBoundingClientRect().bottom
+      const bar = document.querySelector('header')?.getBoundingClientRect()
+      const rem = parseFloat(
+        getComputedStyle(document.documentElement).fontSize,
+      )
+      const end = (bar ? bar.bottom : 0) + 2 * (rem || 16)
+      const span = innerHeight - end
+      if (span <= 0) return 1
+      const e = Math.min(1, Math.max(0, (innerHeight - bottom) / span))
+      return e <= 0.5 ? 1 - 1.2 * e : 0.8 * (1 - e)
     }
 
     const draw = (time: number) => {
@@ -799,6 +1180,8 @@ export function HeroPixelField({
       }
       const etching = etch !== null || awaitingFirstEtch
 
+      /** The block of the mark the last stampAt found a point in. */
+      let stampBlock = { row: 0, col: 0 }
       /** The strongest live stamp covering a device-px point, if any. */
       const stampAt = (cx: number, cy: number) => {
         let amp = 0
@@ -806,17 +1189,37 @@ export function HeroPixelField({
           const lx = Math.floor((cx - stamp.x) / stamp.cellPx + LOGO_SIZE / 2)
           const ly = Math.floor((cy - stamp.y) / stamp.cellPx + LOGO_SIZE / 2)
           if (lx < 0 || ly < 0 || lx >= LOGO_SIZE || ly >= LOGO_SIZE) continue
-          if (LOGO_ROWS[ly][lx] === '1' && stamp.amp > amp) amp = stamp.amp
+          if (LOGO_ROWS[ly][lx] === '1' && stamp.amp > amp) {
+            amp = stamp.amp
+            stampBlock = { row: ly, col: lx }
+          }
         }
         return amp
       }
 
-      for (let r = 0; r < rows; r++) {
+      // Where the bar's two groups sit with the page at the top, the field
+      // stays dark: nothing lights it, the resting cells, the glow, the
+      // sprite, the music and a stamp alike, as it stays clear around the
+      // headline. Just the groups' boxes, so right past them it lights as
+      // anywhere else. They stay put on the hero, so as it scrolls the
+      // cells below rise behind the bar and show through its blur.
+      const bar = barBoxes
+
+      // The ground's cells fade into the ground colour as the hero leaves;
+      // gone, they aren't drawn at all.
+      const ground = recede()
+      ctx.globalAlpha = ground
+      for (let r = 0; ground > 0.005 && r < rows; r++) {
         const row = rMin + r
-        const yTop = wmY + row * wmCH
+        const yTop = rowTop(row)
+        const yEnd = rowTop(row + 1)
         const y = Math.round(yTop)
-        const cellH = Math.round(yTop + wmCH) - y
-        const cy = yTop + wmCH / 2
+        const cellH = Math.round(yEnd) - y
+        const cy = (yTop + yEnd) / 2
+        // Down, any row the bar covers at all, not just those whose middle
+        // it covers: the bar's bottom falls mid-row, and a cell half under
+        // a panel shows through its blur.
+        const nearBar = bar.filter((group) => yTop < group.b && yEnd > group.t)
         for (let c = 0; c < cols; c++) {
           const col = cMin + c
           if (
@@ -830,7 +1233,15 @@ export function HeroPixelField({
             continue
           }
 
-          const shade = ramp[r * cols + c]
+          // Across, a group's sides are on grid lines, so a cell is under
+          // it by its middle; any wider and the bar looks a cell wider.
+          const mid = wmX + (col + 0.5) * wmCW
+          const underBar = nearBar.some(
+            (group) => mid > group.l && mid < group.r,
+          )
+          if (underBar) continue
+          const shade =
+            underBar || hushed[r * cols + c] ? 0 : ramp[r * cols + c]
           let lum = 0
 
           if (shade > 0.002) {
@@ -852,7 +1263,7 @@ export function HeroPixelField({
           const cx = xLeft + wmCW / 2
 
           let glowAmount = 0
-          for (const glow of glows) {
+          for (const glow of underBar ? [] : glows) {
             const dx = cx - glow.x
             const dy = cy - glow.y
             const dist = Math.sqrt(dx * dx + dy * dy)
@@ -905,12 +1316,31 @@ export function HeroPixelField({
             waveAmount,
             specAmount * SPECTRUM_HEAT,
           )
-          ctx.fillStyle =
-            heat > 0.34 ? palette.lit : heat > 0.1 ? palette.mid : palette.dim
+          // A click's stamp on a national theme is its flag, each block in
+          // its own colour, fading into the field's dim as it dies. On any
+          // other theme it wears the logo's band for its row, as the navbar
+          // mark does. Anything else takes the field's inks.
+          const block =
+            palette.mark && waveAmount >= heat
+              ? palette.mark[stampBlock.row][stampBlock.col]
+              : ''
+          ctx.fillStyle = block
+            ? heat >= 0.85
+              ? block
+              : mix(palette.dim, block, heat / 0.85)
+            : waveAmount > 0 && waveAmount === heat
+              ? stampInk(waveAmount, stampBlock.row)
+              : heat > 0.34
+                ? palette.lit
+                : heat > 0.1
+                  ? palette.mid
+                  : palette.dim
           const x = Math.round(xLeft)
           ctx.fillRect(x, y, Math.round(xLeft + wmCW) - x, cellH)
         }
       }
+
+      ctx.globalAlpha = 1
 
       const glowsOnWordmark = isHero
         ? glows.filter(
@@ -997,13 +1427,17 @@ export function HeroPixelField({
         }
       }
 
-      // The effect's frame on the lattice. A block is a whole cell in the
-      // word's own ink, answering the pointer like the resting word. A line
-      // is drawn thin, corner to corner so rows join. Any other character is
-      // a smaller square, sized by the ink the character carries. Colours
-      // for everything but blocks are the effect's, built from the theme's
-      // inks. Marks land on the field around the word too; those cells are
-      // simply painted over.
+      // The effect's frame on the lattice. A block is a whole cell, answering
+      // the pointer like the resting word: a pixel of the word wears the
+      // word's own ink for where it stands, the same ink the word rests in,
+      // and a block in a colour of the effect's own (a beam's glow, a hot
+      // edge, an ember) wears the theme ink nearest it, turning into the
+      // word's ink as the effect turns it into the word. A line is drawn
+      // thin, corner to corner so rows join. Any other character is a
+      // smaller square, sized by the ink the character carries. Colours for
+      // everything but blocks are the effect's, built from the theme's inks.
+      // Marks land on the field around the word too; those cells are simply
+      // painted over.
       if (etch) {
         const stroke = Math.max(1, Math.round(wmCW / 5))
         const settle = etch.settle()
@@ -1015,15 +1449,18 @@ export function HeroPixelField({
           const y = Math.round(yTop)
           const cw = Math.round(xLeft + wmCW) - x
           const ch = Math.round(yTop + wmCH) - y
-          const rest = restInkAt(xLeft + wmCW / 2, yTop + wmCH / 2)
-          const resting = wordmarkInk(xLeft + wmCW / 2, yTop + wmCH / 2)
-          const effectInk = themeInk(cell.rgb)
-          const ink =
-            cell.kind === 'block' && resting !== rest
-              ? resting
-              : mix(effectInk, cell.kind === 'block' ? rest : effectInk, settle)
+          const ink = themeInk(cell.rgb)
           if (cell.kind === 'block') {
-            ctx.fillStyle = ink
+            const rest = restInkAt(xLeft + wmCW / 2, yTop + wmCH / 2)
+            const resting = wordmarkInk(xLeft + wmCW / 2, yTop + wmCH / 2)
+            ctx.fillStyle =
+              resting !== rest
+                ? resting
+                : mix(
+                    blend(palette.bg, blend(ink, rest, cell.word), cell.bright),
+                    rest,
+                    settle,
+                  )
             ctx.fillRect(x, y, cw, ch)
             continue
           }
@@ -1220,6 +1657,19 @@ export function HeroPixelField({
     if (finePointer) {
       window.addEventListener('pointermove', onPointerMove, { passive: true })
     }
+    // The cells the bar clears move with the scroll, so a scroll redraws at
+    // once rather than on the loop's next tick, and a still field (reduced
+    // motion) is redrawn at all.
+    const onScroll = () => {
+      if (!visible || !isHero) return
+      if (reducedMotion) {
+        draw(0)
+        return
+      }
+      lastDraw = performance.now()
+      draw(lastDraw)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
     // Always attached: the wordmark click must work on touch and under
     // reduced motion too. Stamps gate themselves inside the handlers.
     window.addEventListener('pointerdown', onPointerDown, { passive: true })
@@ -1252,6 +1702,7 @@ export function HeroPixelField({
       window.removeEventListener(ETCH_EVENT, onEtch)
       window.removeEventListener(PICKER_STATE_EVENT, onPickerState)
       window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('pointerup', onPointerUp)
       window.removeEventListener('pointercancel', onPointerCancel)
@@ -1264,7 +1715,11 @@ export function HeroPixelField({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="hero-canvas-in absolute inset-0 h-full w-full select-none"
+      // Held by its top left corner: a wordless field's bitmap can run on
+      // past the block (measure, above), and held by both sides a canvas in
+      // a right-to-left page would run on leftwards instead, its columns
+      // off the window's lines.
+      className="hero-canvas-in absolute top-0 left-0 h-full w-full select-none"
     />
   )
 }

@@ -4,6 +4,12 @@ import { GlobeIcon } from '@/components/icons/GlobeIcon'
 import { SearchIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
+import { number } from '@/i18n/format'
 import { flag, language, locale, t } from '@/i18n/site'
 import { languageMenuCopy, localeHref } from '@/lib/menu'
 import {
@@ -20,12 +26,39 @@ import {
  * arrows move a cursor down the rows while typing continues, and Enter goes
  * where the cursor is; the rows are still real links for Tab and the pointer.
  */
+/** The names in Geist cut down to their letters, so opening the menu does
+ *  not fetch whole font files for a few words (scripts/lang-name-fonts.mjs). */
+const nameFont = { fontFamily: "'Geist Names', var(--font-sans), system-ui" }
+
 export function LanguageSwitcher({ path }: { path: string }) {
   const [open, setOpen] = useState(false)
   const [suffix, setSuffix] = useState('')
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const input = useRef<HTMLInputElement>(null)
+  const popup = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  // The popup hangs from the bar rather than from the globe: its top is the
+  // bar's bottom edge (a grid line on desktop), its end edge the globe's.
+  const anchor = useMemo(
+    () => ({
+      get contextElement() {
+        return trigger.current ?? undefined
+      },
+      getBoundingClientRect() {
+        const globe = trigger.current!.getBoundingClientRect()
+        const bar =
+          trigger.current!.closest('header')?.getBoundingClientRect() ?? globe
+        return DOMRect.fromRect({
+          x: globe.x,
+          y: bar.y,
+          width: globe.width,
+          height: bar.height,
+        })
+      },
+    }),
+    [],
+  )
   const id = useId()
   const listId = `${id}-list`
   const optionId = (code: string) => `${id}-${code}`
@@ -86,24 +119,45 @@ export function LanguageSwitcher({ path }: { path: string }) {
         setOpen(next)
       }}
     >
-      <Popover.Trigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={`${t('Language')}: ${locale.name}`}
-            data-nav-glyph
-            className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
-          />
-        }
-      >
-        <GlobeIcon className="size-5" />
-      </Popover.Trigger>
+      {/* The same hover tooltip as the other icons in the bar. The tooltip
+          trigger renders the popover trigger, so one button does both. */}
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Popover.Trigger
+              ref={trigger}
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`${t('Language')}: ${locale.name}`}
+                  data-nav-glyph
+                  className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+                />
+              }
+            />
+          }
+        >
+          <GlobeIcon className="size-5" />
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={10}>
+          {t('Change website language')}
+        </TooltipContent>
+      </Tooltip>
       <Popover.Portal>
         <Popover.Positioner
+          anchor={anchor}
           side="bottom"
           align="end"
-          sideOffset={10}
+          collisionPadding={16}
+          // Pinned to the window, as the bar it hangs from is. Placed in the
+          // page, it scrolled with the page for a frame or more before being
+          // put back under the bar, so an open menu stuttered on a scroll.
+          positionMethod="fixed"
+          // Placed in the header's own direction, which is always ltr, so on
+          // right-to-left editions the popup still ends at the globe's
+          // right edge; its content reads in the edition's direction.
+          dir="ltr"
           className="z-[100]"
         >
           {/* The list scrolls inside the same ScrollArea the manual's chapter
@@ -114,15 +168,37 @@ export function LanguageSwitcher({ path }: { path: string }) {
               to nothing before the variable is set. The popup reads in the
               sans stack, so a name in a script the brand faces do not carry
               falls to a proportional system face rather than the generic
-              monospace one. */}
+              monospace one. Its measures are in --lc: on desktop the hero's
+              grid cell, so the popup's edges and rows sit on the grid lines
+              the bar is built on; below that, 11px. It's 24 cells wide
+              everywhere: room for the longest name, Português (Portugal),
+              and the longest search label, Rechercher des langues. */}
           <Popover.Popup
-            initialFocus={input}
+            ref={popup}
+            // On a touch screen the field waits for a tap: focusing it would
+            // raise the keyboard over the list the menu was opened to scroll,
+            // so the popup takes focus instead.
+            initialFocus={() =>
+              matchMedia('(pointer: fine)').matches
+                ? input.current
+                : popup.current
+            }
+            dir={locale.direction ?? 'ltr'}
             style={{ fontFamily: 'var(--font-sans), system-ui' }}
-            className="flex h-[min(70svh,var(--available-height,70svh))] w-80 max-w-[calc(100vw-2rem)] flex-col border border-border-subtle bg-bg text-text shadow-xl"
+            // Focus only rests on the popup itself on touch screens, where
+            // the field waits for a tap: the field's own ring is the menu's.
+            className="relative flex h-[round(down,min(70svh,var(--available-height,70svh)),calc(var(--lc)*4))] w-[calc(var(--lc)*24)] flex-col border outline-none border-border-subtle bg-bg text-text shadow-xl [--lc:11px] lg:[--lc:var(--pxc-fit,10px)]"
           >
+            {/* Points up at the globe across the cell between them, like
+                the tooltips' arrow: a square turned 45°, its centre on the
+                popup's top border, wearing that border on its two upper
+                sides and the popup's ground below, so it reads as one shape. */}
+            <Popover.Arrow className="-top-[6px] size-2.5 rotate-45 border-t border-l border-border-subtle bg-bg" />
             <Popover.Title className="sr-only">{t('Language')}</Popover.Title>
-            <div className="flex h-11 shrink-0 items-center gap-2.5 border-b border-border-subtle px-4">
-              <SearchIcon className="size-4 shrink-0 text-text-muted" />
+            <div className="flex h-[calc(var(--lc)*4)] shrink-0 items-center gap-(--lc) border-b border-border-subtle px-(--lc)">
+              <span className="flex size-[calc(var(--lc)*2)] shrink-0 items-center justify-center">
+                <SearchIcon className="size-[calc(var(--lc)*1.6)] text-text-muted" />
+              </span>
               <input
                 ref={input}
                 type="search"
@@ -143,7 +219,7 @@ export function LanguageSwitcher({ path }: { path: string }) {
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="go"
-                className="min-w-0 flex-1 bg-transparent text-sm text-text outline-none placeholder:text-text-muted [&::-webkit-search-cancel-button]:hidden"
+                className="min-w-0 flex-1 bg-transparent text-sm text-text outline-none pointer-coarse:text-base placeholder:text-text-muted [&::-webkit-search-cancel-button]:hidden"
               />
             </div>
 
@@ -151,16 +227,23 @@ export function LanguageSwitcher({ path }: { path: string }) {
               {query.trim()
                 ? rows.length === 0
                   ? languageMenuCopy.none
-                  : `${rows.length} ${rows.length === 1 ? 'result' : 'results'}`
+                  : (rows.length === 1
+                      ? t('{n} result')
+                      : t('{n} results')
+                    ).replace('{n}', number(rows.length))
                 : ''}
             </div>
 
-            {/* A gutter for the bar, so the rows end before it rather than
-                running underneath it. */}
-            <ScrollArea scrollbarGutter>
+            {/* When the list scrolls, the rows stop where its bar starts, so
+                the bar sits right beside them and never passes over a row.
+                The bar shows for as long as the popup is open, and the
+                popup's height is whole rows of four cells: under the search
+                row and the two headings (4 + 3 + 4 + 3 cells), that leaves
+                the last row in view cut in half, so the list plainly goes on. */}
+            <ScrollArea className="[&>[data-slot=scroll-area-scrollbar]]:opacity-100">
               <nav aria-label={t('Language')}>
                 {rows.length === 0 ? (
-                  <p className="px-4 py-6 text-sm text-text-muted">
+                  <p className="ps-[calc(var(--lc)*4)] pe-(--lc) py-[calc(var(--lc)*2)] text-sm text-text-muted">
                     {languageMenuCopy.none}
                   </p>
                 ) : (
@@ -168,7 +251,7 @@ export function LanguageSwitcher({ path }: { path: string }) {
                     id={listId}
                     role="listbox"
                     aria-label={t('Language')}
-                    className="py-1"
+                    className="[[data-has-overflow-y]_&]:me-1.5"
                   >
                     {sections.map((section) => {
                       const heading =
@@ -182,7 +265,7 @@ export function LanguageSwitcher({ path }: { path: string }) {
                           {heading ? (
                             <li
                               role="presentation"
-                              className="px-4 pt-3 pb-1 text-[11px] text-text-muted"
+                              className="flex h-[calc(var(--lc)*3)] items-end ps-[calc(var(--lc)*4)] pe-(--lc) pb-1 text-[11px] text-text-muted"
                             >
                               {heading}
                             </li>
@@ -209,15 +292,19 @@ export function LanguageSwitcher({ path }: { path: string }) {
                                   aria-current={
                                     code === language ? 'true' : undefined
                                   }
-                                  className="flex items-center gap-3 px-4 py-2.5 text-sm focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring aria-current:bg-surface-2"
+                                  className="flex h-[calc(var(--lc)*4)] items-center gap-(--lc) px-(--lc) text-sm focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring aria-current:bg-surface-2"
                                 >
                                   <span
                                     aria-hidden="true"
-                                    className="w-6 shrink-0 text-center text-xl leading-none"
+                                    className="flex size-[calc(var(--lc)*2)] shrink-0 items-center justify-center overflow-hidden text-[calc(var(--lc)*1.7)] leading-none"
                                   >
                                     {flag(entry.domain, entry.flag)}
                                   </span>
-                                  <span dir="auto" className="min-w-0 flex-1">
+                                  <span
+                                    dir="auto"
+                                    style={nameFont}
+                                    className="min-w-0 flex-1 truncate"
+                                  >
                                     {entry.name}
                                   </span>
                                 </a>

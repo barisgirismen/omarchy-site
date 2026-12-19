@@ -1,4 +1,10 @@
-import { NOT_FOUND_HEIGHT, NOT_FOUND_WIDTH } from '@/data/not-found-bitmap'
+import { useEffect, useRef } from 'react'
+import {
+  NOT_FOUND_HEIGHT,
+  NOT_FOUND_ROWS,
+  NOT_FOUND_WIDTH,
+} from '@/data/not-found-bitmap'
+import { bitmapSvg, maskCss, maskElements } from '@/lib/page-masks'
 import { cn } from '@/lib/utils'
 
 /** The square-spiral glyph from public/brand/omarchy-logo.svg, inlined. The
@@ -24,37 +30,139 @@ export function OmarchyMark({ className }: { className?: string }) {
   )
 }
 
-/** Brand gradient bands as wordmark pixel rows, shared by wordmark and mark. */
-const BRAND_BANDS: [color: string, rows: number][] = [
-  ['var(--t-field-crest)', 5],
-  ['var(--t-field-hover)', 2],
+type Bands = [color: string, rows: number][]
+
+/** The wordmark's gradient bands, in its 19 pixel rows. */
+const BRAND_BANDS: Bands = [
+  ['var(--t-field-crest)', 4],
+  ['var(--t-field-hover)', 3],
   ['var(--t-field-lit)', 4],
   ['var(--t-field-mid)', 3],
   ['var(--t-field-dim)', 5],
 ]
-const BAND_ROWS = BRAND_BANDS.reduce((sum, [, rows]) => sum + rows, 0)
+
+/** The square logo's bands, in its 15 cells: the same five shades, split
+ *  to its own grid. */
+const MARK_BANDS: Bands = [
+  ['var(--t-field-crest)', 4],
+  ['var(--t-field-hover)', 2],
+  ['var(--t-field-lit)', 3],
+  ['var(--t-field-mid)', 2],
+  ['var(--t-field-dim)', 4],
+]
 
 /** Band edges in percent of the height. */
-const BAND_STOPS = BRAND_BANDS.reduce<{
-  stops: [string, number, number][]
-  rows: number
-}>(
-  ({ stops, rows }, [color, band]) => {
-    const pct = (n: number) => Math.round((n / BAND_ROWS) * 100000) / 1000
-    return {
-      stops: [...stops, [color, pct(rows), pct(rows + band)]],
-      rows: rows + band,
-    }
-  },
-  { stops: [], rows: 0 },
-).stops
+function bandStops(bands: Bands) {
+  const total = bands.reduce((sum, [, rows]) => sum + rows, 0)
+  const pct = (n: number) => Math.round((n / total) * 100000) / 1000
+  let rows = 0
+  return bands.map(([color, band]): [string, number, number] => {
+    const from = rows
+    rows += band
+    return [color, pct(from), pct(rows)]
+  })
+}
+const BAND_STOPS = bandStops(BRAND_BANDS)
+/** The square mark's band edges, shared with the favicon (src/lib/favicon.ts). */
+export const MARK_STOPS = bandStops(MARK_BANDS)
 
+/** The drawn mark's strokes, in the order they draw. */
+const MARK_STROKES = [
+  'M640 1160H40V40H1160V1160H720',
+  'M600 40V200',
+  'M640 200H200V1000H1000V200H880',
+  'M600 1160V1040',
+  'M40 600H200',
+]
+
+/** How long the pointer has to rest on the mark's link before it redraws. */
+const MARK_HOVER_INTENT_MS = 300
+
+/**
+ * Plays the mark's un-draw and redraw (see .mark-draw in styles.css) once a
+ * mouse has rested on the surrounding .mark-draw-trigger link. Leaving while
+ * the strokes are still going out plays them back in from where they are;
+ * leaving once they are coming back lets them finish. Either way the mark
+ * ends whole, and the attribute comes off only then.
+ */
+function useMarkRedraw() {
+  const ref = useRef<SVGSVGElement>(null)
+  useEffect(() => {
+    const svg = ref.current
+    const trigger = svg?.closest<HTMLElement>('.mark-draw-trigger')
+    if (!svg || !trigger) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let timer = 0
+
+    // The attribute comes off once every stroke is whole again. A run cut
+    // short is waited out too: the header is carried from page to page,
+    // and following the logo home mid-draw moves it, which cancels the
+    // strokes and starts them over. Waiting only on the first run, the
+    // attribute stayed on for good, and the mark never redrew again.
+    const settle = () => {
+      Promise.all(
+        svg.getAnimations({ subtree: true }).map((a) => a.finished),
+      ).then(
+        () => svg.removeAttribute('data-drawing'),
+        () => {
+          if (svg.hasAttribute('data-drawing')) settle()
+        },
+      )
+    }
+    const play = () => {
+      svg.setAttribute('data-drawing', '')
+      settle()
+    }
+    const enter = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || still.matches) return
+      if (svg.hasAttribute('data-drawing')) {
+        // Still drawing: let it finish. Nothing running means the mark is
+        // whole and the attribute was left behind; take it off and go on.
+        const running = svg
+          .getAnimations({ subtree: true })
+          .some((a) => a.playState === 'running')
+        if (running) return
+        svg.removeAttribute('data-drawing')
+      }
+      timer = window.setTimeout(play, MARK_HOVER_INTENT_MS)
+    }
+    const leave = () => {
+      window.clearTimeout(timer)
+      const animations = svg.getAnimations({ subtree: true })
+      // The second run on each path is the redraw; until one has begun,
+      // the strokes are only going out, so send them straight back (once).
+      const returning = animations.some(
+        (a) =>
+          a.playbackRate < 0 ||
+          (a.effect?.getTiming().direction !== 'reverse' &&
+            a.effect?.getComputedTiming().progress != null),
+      )
+      if (!returning) animations.forEach((a) => a.reverse())
+    }
+    trigger.addEventListener('pointerenter', enter)
+    trigger.addEventListener('pointerleave', leave)
+    return () => {
+      window.clearTimeout(timer)
+      trigger.removeEventListener('pointerenter', enter)
+      trigger.removeEventListener('pointerleave', leave)
+    }
+  }, [])
+  return ref
+}
+
+/**
+ * The mark drawn in strokes, in the stock bands, or where a theme gives
+ * one (a national theme's flag, as `--t-mark`), in its own blocks: they
+ * show through the same strokes, so the mark draws itself the same way.
+ */
 export function OmarchyMarkDrawn({ className }: { className?: string }) {
+  const ref = useMarkRedraw()
+  const strokes = MARK_STROKES.map((d) => <path key={d} pathLength={1} d={d} />)
   return (
     <svg
+      ref={ref}
       viewBox="0 0 1200 1200"
       fill="none"
-      stroke="url(#mark-bands)"
       strokeWidth="80"
       aria-hidden="true"
       className={cn('mark-draw', className)}
@@ -68,7 +176,7 @@ export function OmarchyMarkDrawn({ className }: { className?: string }) {
           x2="0"
           y2="1200"
         >
-          {BAND_STOPS.flatMap(([color, from, to]) => [
+          {MARK_STOPS.flatMap(([color, from, to]) => [
             <stop
               key={`${color}-from`}
               offset={`${from}%`}
@@ -77,12 +185,28 @@ export function OmarchyMarkDrawn({ className }: { className?: string }) {
             <stop key={`${color}-to`} offset={`${to}%`} stopColor={color} />,
           ])}
         </linearGradient>
+        <mask
+          id="mark-strokes"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width="1200"
+          height="1200"
+        >
+          <g stroke="#fff">{strokes}</g>
+        </mask>
       </defs>
-      <path pathLength={1} d="M640 1160H40V40H1160V1160H720" />
-      <path pathLength={1} d="M600 40V200" />
-      <path pathLength={1} d="M640 200H200V1000H1000V200H880" />
-      <path pathLength={1} d="M600 1160V1040" />
-      <path pathLength={1} d="M40 600H200" />
+      <g className="mark-bands">{strokes}</g>
+      <foreignObject
+        x="0"
+        y="0"
+        width="1200"
+        height="1200"
+        mask="url(#mark-strokes)"
+        className="mark-blocks"
+      >
+        <div />
+      </foreignObject>
     </svg>
   )
 }
@@ -101,18 +225,23 @@ type WordmarkProps = {
   label?: string
   /** A CSS background-image to wear instead of the flat currentColor. */
   background?: string
+  /** A CSS mask image to draw the word through instead of the brand SVG. */
+  mask?: string
   'data-hero-wordmark'?: boolean
+  /** The word's size in cells, "columns rows", for fitHeroToGrid. */
+  'data-hero-cells'?: string
 }
 
 /**
- * The pixel wordmark as a mask over currentColor. Masking the shipped SVG
- * keeps one source of truth for the 211 rects while letting the fill be a
- * theme token.
+ * The pixel wordmark as a mask over currentColor, so the fill can be a theme
+ * token. The shape is the layout's --omarchy-wordmark (see page-masks.ts).
  */
 export function OmarchyWordmark({
   className,
   label,
   background,
+  // The file is the fallback for a page without the layout's copy.
+  mask = 'var(--omarchy-wordmark, url(/brand/omarchy-wordmark.svg))',
   ...rest
 }: WordmarkProps) {
   return (
@@ -125,10 +254,10 @@ export function OmarchyWordmark({
         aspectRatio: '4131 / 950',
         backgroundColor: 'currentColor',
         backgroundImage: background,
-        maskImage: 'url(/brand/omarchy-wordmark.svg)',
+        maskImage: mask,
         maskRepeat: 'no-repeat',
         maskSize: '100% 100%',
-        WebkitMaskImage: 'url(/brand/omarchy-wordmark.svg)',
+        WebkitMaskImage: mask,
         WebkitMaskRepeat: 'no-repeat',
         WebkitMaskSize: '100% 100%',
       }}
@@ -137,24 +266,50 @@ export function OmarchyWordmark({
   )
 }
 
-export function NotFoundWordmark({ className, label, ...rest }: WordmarkProps) {
+/** The 404 page's word, in the page like the wordmark but only on that
+ *  page, so it can't blink in after the text either. */
+const NOT_FOUND_MASK = [
+  {
+    name: 'not-found-wordmark',
+    svg: bitmapSvg(NOT_FOUND_ROWS, NOT_FOUND_WIDTH),
+  },
+]
+const NOT_FOUND_CSS = maskCss(NOT_FOUND_MASK)
+const NOT_FOUND_DEFS = maskElements(NOT_FOUND_MASK)
+
+export function NotFoundWordmark({
+  className,
+  label,
+  mask = 'var(--not-found-wordmark)',
+  ...rest
+}: WordmarkProps) {
   return (
-    <div
-      role={label ? 'img' : undefined}
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
-      className={className}
-      style={{
-        aspectRatio: `${NOT_FOUND_WIDTH * 51} / ${NOT_FOUND_HEIGHT * 50}`,
-        backgroundColor: 'currentColor',
-        maskImage: 'url(/brand/not-found-wordmark.svg)',
-        maskRepeat: 'no-repeat',
-        maskSize: '100% 100%',
-        WebkitMaskImage: 'url(/brand/not-found-wordmark.svg)',
-        WebkitMaskRepeat: 'no-repeat',
-        WebkitMaskSize: '100% 100%',
-      }}
-      {...rest}
-    />
+    <>
+      <style dangerouslySetInnerHTML={{ __html: NOT_FOUND_CSS }} />
+      <svg
+        aria-hidden="true"
+        width="0"
+        height="0"
+        style={{ position: 'absolute' }}
+        dangerouslySetInnerHTML={{ __html: NOT_FOUND_DEFS }}
+      />
+      <div
+        role={label ? 'img' : undefined}
+        aria-label={label}
+        aria-hidden={label ? undefined : true}
+        className={className}
+        style={{
+          aspectRatio: `${NOT_FOUND_WIDTH * 51} / ${NOT_FOUND_HEIGHT * 50}`,
+          backgroundColor: 'currentColor',
+          maskImage: mask,
+          maskRepeat: 'no-repeat',
+          maskSize: '100% 100%',
+          WebkitMaskImage: mask,
+          WebkitMaskRepeat: 'no-repeat',
+          WebkitMaskSize: '100% 100%',
+        }}
+        {...rest}
+      />
+    </>
   )
 }

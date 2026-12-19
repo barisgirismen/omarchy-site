@@ -2,7 +2,6 @@ import { t } from '@/i18n/site'
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { HeroShader } from '@/components/HeroShader'
-import { HeroNavGhost } from '@/components/SiteHeader'
 import { NotFoundWordmark } from '@/components/Brand'
 import { ArrowLeftIcon } from '@/components/icons'
 import {
@@ -13,6 +12,7 @@ import {
 import { WORDMARK_HEIGHT } from '@/data/wordmark-bitmap'
 import { Button } from '@/components/ui/button'
 import { useTopLink } from '@/lib/hash-scroll'
+import { bitmapMask, pixelFitScript } from '@/lib/pixel-grid'
 
 const GLYPH = {
   rows: NOT_FOUND_ROWS,
@@ -20,18 +20,23 @@ const GLYPH = {
   height: NOT_FOUND_HEIGHT,
 }
 
+/** The server-drawn word, cell for cell what the canvas paints over it. */
+const NOT_FOUND_MASK = bitmapMask(NOT_FOUND_ROWS)
+
 export function NotFoundHero() {
   const navigate = useNavigate()
   const [painted, setPainted] = useState(false)
   const home = useTopLink()
 
   return (
-    // The header watches this hero sentinel and paints its blended labels here.
     <main>
       <section
         data-hero-sentinel
-        className="pixel-container relative -mt-(--nav-h) flex min-h-svh flex-col overflow-hidden border-b border-border-subtle pt-(--nav-h) select-none [-webkit-touch-callout:none]"
+        // The bottom line is over the field, as on the home page's hero.
+        className="pixel-container relative -mt-(--nav-h) flex min-h-svh flex-col overflow-clip pt-(--nav-h) select-none [-webkit-touch-callout:none] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle"
         style={{ background: 'var(--t-field-bg)' }}
+        // pixelFitScript sizes this and the column below before hydration.
+        suppressHydrationWarning
       >
         <HeroShader
           glyph={GLYPH}
@@ -39,24 +44,41 @@ export function NotFoundHero() {
           onGlyphPress={() => void navigate({ to: '/' })}
         />
 
-        <HeroNavGhost />
+        {/* The bar's ground over the hero (see HeroNavGhost in SiteHeader). */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] hidden md:block"
+        >
+          <div data-nav-under className="sticky top-0 h-(--nav-h)" />
+        </div>
 
-        <div className="pointer-events-none relative flex flex-1 flex-col items-center px-6">
+        <div
+          data-pixel-column
+          suppressHydrationWarning
+          className="pointer-events-none relative flex flex-1 flex-col items-center px-6"
+        >
           <div className="flex-[0.5]" />
           <div
             className="flex w-full items-center justify-center"
             style={{ height: `calc(var(--pxr) * ${WORDMARK_HEIGHT})` }}
           >
             <div
-              style={{
-                width: `min(calc(var(--pxc) * ${NOT_FOUND_WIDTH}), 100%)`,
-              }}
+              className="not-found-cells shrink-0"
+              style={
+                {
+                  '--cols': NOT_FOUND_WIDTH,
+                  width: `calc(var(--nfc) * ${NOT_FOUND_WIDTH})`,
+                  height: `calc(var(--nfr) * ${NOT_FOUND_HEIGHT})`,
+                } as React.CSSProperties
+              }
             >
               <NotFoundWordmark
                 data-hero-wordmark
+                data-hero-cells={`${NOT_FOUND_WIDTH} ${NOT_FOUND_HEIGHT}`}
                 label={t('Not found')}
+                mask={NOT_FOUND_MASK}
                 className={
-                  'w-full text-[color:var(--t-field-lit)]' +
+                  'size-full text-[color:var(--t-field-lit)]' +
                   (painted ? ' invisible' : '')
                 }
               />
@@ -93,13 +115,21 @@ export function NotFoundHero() {
                 onClick={home}
                 render={<Link to="/" />}
               >
-                <ArrowLeftIcon data-icon="inline-start" className="rtl:-scale-x-100" />
+                <ArrowLeftIcon
+                  data-icon="inline-start"
+                  className="rtl:-scale-x-100"
+                />
                 {t('Back to Omarchy')}
               </Button>
             </div>
           </div>
           <div className="flex-1" />
         </div>
+        {/* Places the column on the grid before first paint. */}
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: pixelFitScript }}
+        />
       </section>
     </main>
   )
