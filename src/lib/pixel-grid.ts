@@ -379,15 +379,27 @@ export function fitNavToGrid() {
   const links = [...row.querySelectorAll('[data-nav-cells] > *')]
   // The links are placed by their letters, so the space from the logo to
   // News's first letter and from each link's last letter to the next one's
-  // first is the same everywhere: two cells. Centring each label in a box
-  // of whole cells instead left every gap a different size, since a label
-  // is rarely whole cells wide (a mono letter is 0.6em, 8.4 px at 14 px,
-  // against a 10 or 11 px cell). Each link's box, its hover fill, still
-  // runs from grid line to grid line: the line nearest the middle of the
-  // gap on either side, so the label sits at most half a cell off centre
-  // in it. The logo is two cells from line `k`, then the row's one-cell
-  // gap, then the links.
-  const gap = 2 * cell
+  // first is the same everywhere: the logo's own inset (below). Centring each
+  // label in a box of whole cells instead left every gap a different size,
+  // since a label is rarely whole cells wide (a mono letter is 0.6em, 8.4 px
+  // at 14 px, against a 10 or 11 px cell). Each link's box, its hover fill,
+  // still runs from grid line to grid line: the line nearest the middle of the
+  // gap on either side, so the label sits at most half a cell off centre in
+  // it. The logo is two cells from line `k`, then the row's one-cell gap, then
+  // the links.
+  // The logo's square is as far in from the window's left edge as it is
+  // down from its top: a row and a half, centred on the row, in whole
+  // device px. Half a row of an odd number of px (11) isn't whole, so the
+  // mark is set that far down rather than centred by the flexbox, which put
+  // it on the half px (16.5 down, 16 in).
+  const rowPx = Math.round(
+    parseFloat(getComputedStyle(row).getPropertyValue('--pxr')) * dpr,
+  )
+  const edge = Math.round(rowPx * 1.5)
+  rules += `.nav-row .nav-mark.nav-mark{align-items:flex-start;justify-content:flex-start}.nav-row .nav-mark.nav-mark>:first-child{margin-top:${(edge - rowPx) / dpr}px}`
+  // The gaps are that same space, so the logo's inset from the corner, the
+  // space to News and the space between links are one size.
+  const gap = edge
   const measured = links.map((item) => ({
     item,
     ...letters(item),
@@ -442,7 +454,9 @@ export function fitNavToGrid() {
   // itself starts and ends where Install ends. Measured from the logo's
   // link, whose width doesn't depend on these rules.
   const mark = link?.firstElementChild
-  const inside = link && mark ? (width(link) - width(mark)) / 2 : 0
+  // The mark sits at its link's left edge (above), not centred in it, so
+  // the logo itself starts where its link does.
+  const inside = 0
   const kLeft = Math.round(inset / cell)
   const kRight = Math.round((across - inset) / cell)
   const left = at(kLeft)
@@ -457,9 +471,8 @@ export function fitNavToGrid() {
   // left group, with the cell of its background past it (below), fits in
   // the space left of the content, and the right group in the space right
   // of it. Both move or neither does, and the content column stays put.
-  const kEdge = Math.max(1, Math.round(gap / cell))
+  const kEdge = 2
   const kEdgeRight = columns - 1
-  const edge = at(kEdge)
   const edgeRight = across - at(kEdgeRight)
   const narrowLeft = leftRow(kLeft)
   const narrowRight = rightRow(kRight)
