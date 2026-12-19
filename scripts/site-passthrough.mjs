@@ -1,4 +1,5 @@
 import { assetId } from './lib/asset-id.mjs'
+import { pluginPaths } from '../src/lib/plugin-catalogue.ts'
 
 /**
  * The files omarchy.org serves that the app does not render: the parts of
@@ -29,9 +30,6 @@ export const WHOLE = [
 export const ASSETS_ONLY = ['news', 'manual', 'omakub', 'brand']
 
 /** Static redirect pages for supported alternate URLs. */
-/** The standalone plugin directory. */
-export const PLUGINS_SITE = 'https://plugins.omarchy.org'
-
 export const REDIRECTS = {
   '/mac/setup/':
     'https://raw.githubusercontent.com/omarchy-mac/omarchy-mac/quattro/bin/omarchy-mac-setup',
@@ -50,19 +48,29 @@ export function isPassthrough(pathname) {
   )
 }
 
-/** The same redirects in development and in the assembled static site. */
+/**
+ * The same redirects in development and in the assembled static site.
+ *
+ * Every plugin used to be at /plugins/<id>/ or /plugins/view/?id=<id>. Its
+ * page is now at /plugins/<owner>/<name>/ (src/lib/plugin-catalogue.ts,
+ * pluginPaths), built or drawn in the browser, and the old addresses with
+ * an id in them go there. The old explore map and development tutorial
+ * aren't part of the site; their addresses go to the directory.
+ */
 export function createRedirects(plugins) {
+  const paths = pluginPaths(plugins)
   return {
     ...REDIRECTS,
-    '/plugins/': `${PLUGINS_SITE}/`,
-    '/plugins/explore/': `${PLUGINS_SITE}/explore.html`,
-    '/plugins/develop/': `${PLUGINS_SITE}/develop.html`,
-    '/plugins/publish/': `${PLUGINS_SITE}/publish.html`,
+    '/plugins/explore/': '/plugins/',
+    '/plugins/develop/': '/plugins/',
     ...Object.fromEntries(
-      plugins.map((p) => [
-        `/plugins/${assetId(p.id)}/`,
-        `${PLUGINS_SITE}/plugin.html?id=${encodeURIComponent(p.id)}`,
-      ]),
+      plugins
+        // An id without a dot could be an owner's /plugins/<owner>/.
+        .filter((p) => p.id.includes('.') && paths.has(p.id))
+        .map((p) => [
+          `/plugins/${assetId(p.id)}/`,
+          `/plugins/${paths.get(p.id)}/`,
+        ]),
     ),
   }
 }

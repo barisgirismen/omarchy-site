@@ -7,5 +7,29 @@ import { notFoundSeo } from '../astro/page-seo'
 const head = headProps(notFoundSeo(), '/404/')
 ---
 <Base {...head}>
+  {/*
+    Clean addresses with no page built for them reach this page: most
+    plugins, at /plugins/<owner>/<name>/, and every maker, at
+    /makers/<login>/. Before anything shows, not even the tab's title, it
+    sends the visit to the frame that draws them, which puts the address
+    back (src/lib/clean-routes.ts). A link on the site never comes here:
+    it loads the frame directly.
+  */}
+  <script is:inline>
+    (function () {
+      var routes = [
+        [/^\/plugins\/([^/]+\/[^/]+)\/?$/, '/plugins/view/?path='],
+        [/^\/makers\/([^/]+)\/?$/, '/makers/view/?login='],
+      ]
+      for (var i = 0; i < routes.length; i++) {
+        var at = routes[i][0].exec(location.pathname)
+        if (!at) continue
+        document.title = 'Omarchy'
+        document.documentElement.style.visibility = 'hidden'
+        location.replace(routes[i][1] + at[1] + location.hash)
+        return
+      }
+    })()
+  </script>
   <NotFoundHero client:load />
 </Base>

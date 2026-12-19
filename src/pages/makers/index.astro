@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro'
+import ThemesFrame from '@/components/ThemesFrame.astro'
+import { MakersPage } from '@/components/makers/MakersPage'
+import { makerList } from '../../astro/makers-data'
+import { headProps } from '../../astro/head'
+import { makersSeo } from '../../astro/page-seo'
+
+const makers = makerList()
+---
+<Base {...headProps(makersSeo(), '/makers/')}>
+  {/*
+    An older link to a maker, /makers/?login=<login>, goes on to the maker
+    frame, which puts their own address back.
+  */}
+  <script is:inline>
+    (function () {
+      var login = new URLSearchParams(location.search).get('login')
+      if (login)
+        location.replace(
+          '/makers/view/?login=' + encodeURIComponent(login) + location.hash,
+        )
+    })()
+  </script>
+  <ThemesFrame directory>
+    <MakersPage client:load top={makers.slice(0, 48)} total={makers.length} />
+  </ThemesFrame>
+</Base>

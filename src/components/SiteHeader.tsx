@@ -52,13 +52,14 @@ function NavTooltip({
   )
 }
 
-const navLinks = [
-  { to: '/news/', label: t('News') },
-  { to: '/manual/', label: t('Manual') },
-  // Old /plugins/ addresses redirect to the standalone directory.
-  { href: 'https://plugins.omarchy.org', label: t('Plugins') },
-  { to: '/themes/', label: t('Themes') },
-] as const
+// Each goes to a page of the site (`to`) or, given an `href`, elsewhere.
+const navLinks: Array<{ label: string } & ({ to: string } | { href: string })> =
+  [
+    { to: '/news/', label: t('News') },
+    { to: '/manual/', label: t('Manual') },
+    { to: '/plugins/', label: t('Plugins') },
+    { to: '/themes/', label: t('Themes') },
+  ]
 
 /** Observe the live hero sentinel; the header and blended labels share this state. */
 /** Choose the visible label layer before paint to prevent a navigation flash. */
