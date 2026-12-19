@@ -12,6 +12,9 @@ import {
 } from '@/components/DirectoryToolbar'
 import { ManualHeading, SideFact, SideFacts } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
+import { MakerAvatar, MakerLink } from '@/components/makers/MakerAvatar'
+import { cn } from '@/lib/utils'
+import { makerHref } from '@/lib/makers'
 import { ThemeTile } from '@/components/ThemeTile'
 import { hueLabel, modeLabel } from '@/components/ThemesLayout'
 import { HUE_SWATCHES, directoryHref, previewUrl } from '@/lib/theme-directory'
@@ -77,9 +80,10 @@ export function ThemeIntro({
           <span>
             {t('by')}&nbsp;
             <a
-              href={directoryHref({ author: theme.author })}
-              className={detailLinkClass}
+              href={makerHref(theme.author)}
+              className={cn(detailLinkClass, 'inline-flex items-center')}
             >
+              <MakerAvatar login={theme.author} size={16} className="me-1.5" />
               {theme.author}
             </a>
           </span>
@@ -160,6 +164,15 @@ export function ThemeFacts({
   const updated = day(details.updated)
   return (
     <DetailFacts>
+      <DetailFact term={t('Maker')}>
+        {theme.stock ? (
+          'Omarchy'
+        ) : theme.author ? (
+          <MakerLink login={theme.author} name={theme.author} />
+        ) : (
+          '–'
+        )}
+      </DetailFact>
       <DetailFact term={t('Mode')}>
         <a
           href={directoryHref({ mode: theme.mode })}
@@ -217,16 +230,11 @@ export function ThemeSideFacts({
     : 0
   return (
     <SideFacts label={t('Details')}>
-      <SideFact term={t('Author')}>
+      <SideFact term={t('Maker')}>
         {theme.stock ? (
           'Omarchy'
         ) : theme.author ? (
-          <a
-            href={directoryHref({ author: theme.author })}
-            className={detailLinkClass}
-          >
-            {theme.author}
-          </a>
+          <MakerLink login={theme.author} name={theme.author} />
         ) : (
           '–'
         )}

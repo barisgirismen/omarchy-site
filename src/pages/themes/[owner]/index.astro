@@ -3,8 +3,8 @@ import { themes } from '../../../astro/themes-data'
 import { directoryHref } from '../../../lib/theme-directory'
 
 // /themes/<owner>/, the address with a theme's name taken off, leads to
-// that owner's themes rather than to nothing: the directory filtered to
-// their themes, or Omarchy's own. A page each, just big enough to send the
+// that owner's themes rather than to nothing: the themes on their maker's
+// page, or Omarchy's own. A page each, just big enough to send the
 // visit on. /themes/publish/ is a page of its own.
 export function getStaticPaths() {
   const owners = new Map<string, string>()
@@ -15,7 +15,7 @@ export function getStaticPaths() {
       owner,
       owner === 'omarchy'
         ? directoryHref({ collection: 'stock' })
-        : directoryHref({ author: theme.author ?? owner }),
+        : `/makers/${encodeURIComponent(owner)}/#themes`,
     )
   }
   return [...owners].map(([owner, to]) => ({
@@ -33,6 +33,10 @@ const { to } = Astro.props as { to: string }
     <meta name="robots" content="noindex" />
     <meta http-equiv="refresh" content={`0; url=${to}`} />
     <link rel="canonical" href={to} />
-    <script is:inline define:vars={{ to }}>location.replace(to)</script>
+    {/* A maker's address has no page of its own: straight to the frame
+        that draws it, rather than through the not-found page. */}
+    <script is:inline define:vars={{ to }}>
+      location.replace(to.replace(/^\/makers\/([^/]+)\/(#.*)?$/, '/makers/view/?login=$1$2'))
+    </script>
   </head>
 </html>
