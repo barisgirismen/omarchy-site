@@ -106,6 +106,13 @@ export function PluginDetail({
   const owner = ownerOf(plugin)
   // The byline leads to everything its maker has made here.
   const maker = plugin.builtIn ? null : repoOwner(plugin.repo)
+  // The details give the author's credit whole (co-makers, whose work it's
+  // based on), less any email address in it: the side fact above names the
+  // maker alone.
+  const credit = plugin.author
+    ?.replace(/\s*<[^<>]*@[^<>]*>/g, '')
+    .replace(/\s*\S+@\S+\.\S+/g, '')
+    .trim()
   const hasStats = Boolean(plugin.views || plugin.copies || plugin.hearts)
   // The right column lists the page's sections, then the details and the
   // counts themselves, so those two aren't among the sections it lists.
@@ -193,7 +200,7 @@ export function PluginDetail({
               </DetailFact>
               <DetailFact term={t('Maker')}>
                 {maker ? (
-                  <MakerLink login={maker} name={entry.author ?? maker} />
+                  <MakerLink login={maker} name={credit || maker} />
                 ) : (
                   (owner?.name ?? entry.author ?? t('Unknown'))
                 )}
