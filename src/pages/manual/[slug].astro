@@ -14,7 +14,7 @@ export function getStaticPaths() {
 }
 
 const { slug } = Astro.params
-const data = getManualChapter(slug ?? '')
+const data = await getManualChapter(slug ?? '')
 if (!data.chapter) throw new Error(`Manual chapter not found: ${slug}`)
 const head = headProps(chapterSeo(data, slug ?? ''), `/manual/${slug}/`)
 if (!locale.manual) return Astro.redirect(locales.en.domain + Astro.url.pathname, 302)
