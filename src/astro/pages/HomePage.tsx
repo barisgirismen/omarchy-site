@@ -670,9 +670,8 @@ export function HomePage({ data }: { data: HomeData }) {
         <HeroShader onPainted={() => setPainted(true)} />
         {etchAsked ? <EtchPicker /> : null}
 
-        {/* The bar's labels, blended against the canvas. They have to live in
-            here to reach it: the real header is sticky, and a sticky element
-            isolates everything inside it from the page behind. */}
+        {/* The bar's ground over the hero. It has to live in here to end at
+            the hero's edge as that edge rises through the bar. */}
         <HeroNavGhost />
 
         <div

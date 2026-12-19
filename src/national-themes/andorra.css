@@ -33,5 +33,4 @@ html[data-theme='andorra'],
   --t-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='5' height='4' fill='%233e65f0'/%3E%3Crect x='5' y='0' width='5' height='4' fill='%23fedf00'/%3E%3Crect x='10' y='0' width='5' height='4' fill='%23ed3a51'/%3E%3Crect x='0' y='4' width='5' height='2' fill='%233457e2'/%3E%3Crect x='5' y='4' width='5' height='2' fill='%23f0d200'/%3E%3Crect x='10' y='4' width='5' height='2' fill='%23df2845'/%3E%3Crect x='0' y='6' width='5' height='3' fill='%232a4ad4'/%3E%3Crect x='5' y='6' width='5' height='3' fill='%23e1c600'/%3E%3Crect x='10' y='6' width='5' height='3' fill='%23d0103a'/%3E%3Crect x='0' y='9' width='5' height='2' fill='%23213cc6'/%3E%3Crect x='5' y='9' width='5' height='2' fill='%23d3b900'/%3E%3Crect x='10' y='9' width='5' height='2' fill='%23bf0032'/%3E%3Crect x='0' y='11' width='5' height='4' fill='%23192eb8'/%3E%3Crect x='5' y='11' width='5' height='4' fill='%23c5ad00'/%3E%3Crect x='10' y='11' width='5' height='4' fill='%23ac002c'/%3E%3C/svg%3E");
   --t-mark-bands: transparent;
   color-scheme: dark;
-  --t-hdr-text-2: #d1dbff;
 }

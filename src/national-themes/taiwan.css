@@ -33,5 +33,4 @@ html[data-theme='taiwan'],
   --t-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='5' height='4' fill='%23265adf'/%3E%3Crect x='5' y='0' width='10' height='4' fill='%23fe0000'/%3E%3Crect x='0' y='4' width='5' height='2' fill='%231b4dd1'/%3E%3Crect x='5' y='4' width='10' height='2' fill='%23ea0000'/%3E%3Crect x='0' y='6' width='5' height='3' fill='%23103fc3'/%3E%3Crect x='5' y='6' width='10' height='3' fill='%23d70000'/%3E%3Crect x='0' y='9' width='15' height='2' fill='%23c40000'/%3E%3Crect x='0' y='11' width='15' height='4' fill='%23b10000'/%3E%3C/svg%3E");
   --t-mark-bands: transparent;
   color-scheme: dark;
-  --t-hdr-text-2: #fdd1ce;
 }

@@ -1,11 +1,10 @@
 import { t } from '@/i18n/site'
 import { Link, useLocation } from '@tanstack/react-router'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactElement, RefObject } from 'react'
 import {
   DownloadIcon,
   GithubIcon,
-  MENU_BARS_FOLD_MS,
   MenuBarsIcon,
   PaletteIcon,
   RssIcon,
@@ -13,7 +12,6 @@ import {
   XIcon,
 } from '@/components/icons'
 import { OmarchyMarkDrawn, OmarchyWordmark } from '@/components/Brand'
-import { GlobeIcon } from '@/components/icons/GlobeIcon'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { MusicMenuControl } from '@/components/MusicControl'
 import { Button } from '@/components/ui/button'
@@ -62,44 +60,16 @@ const navLinks: Array<{ label: string } & ({ to: string } | { href: string })> =
     { to: '/themes/', label: t('Themes') },
   ]
 
-/** Choose the visible label layer before paint to prevent a navigation flash. */
-const useBeforePaint =
-  typeof document === 'undefined' ? useEffect : useLayoutEffect
-
 /** Write surface opacity to CSS while scrolling; measure section geometry once per layout. */
 function useNavSurface(
   sheetOpen: boolean,
-  /** React's view of whether the hero is under the bar. The swap itself is
-   *  decided on every scroll in paint(); this only holds the real labels
-   *  while the menu toggle finishes closing over the hero. */
-  blended: boolean,
   bar: RefObject<HTMLElement | null>,
   /** Re-surveyed on arrival at a new page, whose sections are its own. */
   pathname: string,
 ) {
-  const wasOpen = useRef(sheetOpen)
-  // Before paint: React flips data-nav-blend on the
-  // bar in its commit, and this effect moves the ghost to match. Run after
-  // paint, the two land a frame apart, and that frame shows the real labels
-  // hidden with the ghost not yet up (nothing in the bar), or both at once
-  // (the ghost's difference blend cancels the labels to near black) - a
-  // blink every time the hero edge crosses the bar.
-  useBeforePaint(() => {
+  useEffect(() => {
     const el = bar.current
     if (!el) return
-    const justClosed = wasOpen.current && !sheetOpen
-    wasOpen.current = sheetOpen
-    // Keep real labels visible until the menu toggle finishes its closing animation.
-    let holding = blended && justClosed
-
-    const solid = (on: boolean) => {
-      // Render the label state as an attribute so it also applies before hydration.
-      if (!on && holding) return
-      if (on) el.removeAttribute('data-nav-blend')
-      else el.setAttribute('data-nav-blend', '')
-      const ghost = document.querySelector<HTMLElement>('[data-nav-ghost]')
-      if (ghost) ghost.style.opacity = on ? '0' : '1'
-    }
 
     type Ground = {
       top: number
@@ -116,9 +86,6 @@ function useNavSurface(
      *  page's; comparing identities is how the swap is noticed. */
     let surveyed: Element | null = null
     let heroUp = false
-    // Read hover state immediately on navigation; only mouse pointers have persistent hover.
-    let hovering =
-      window.matchMedia('(hover: hover)').matches && el.matches(':hover')
 
     const survey = () => {
       // Keep the size watcher pointed at whichever <main> is actually
@@ -234,35 +201,6 @@ function useNavSurface(
         'data-nav-past-hero',
         !heroUp || (phone.matches ? y + height : y) >= heroBottom,
       )
-      // The ghost holds the labels for as long as the hero is under the bar,
-      // and hovering hands them over early: it sits under the bar and cannot
-      // answer a pointer. "Under the bar" is the observer's question in
-      // useHeroInView - is the hero's bottom edge below the bar's - answered
-      // here from the scroll that moved it. The observer's answer reaches the
-      // bar through React a few frames later (Firefox, on a fast wheel, over
-      // 100ms), and until it did the bar stayed blended over the next section,
-      // where the ghost's colours, matched to the hero's field, all but vanish:
-      // the links and icons went blank, then came back.
-      const overHero = heroUp && heroBottom - y > height
-      solid(sheetOpen || !overHero || hovering)
-    }
-
-    const hold = holding
-      ? window.setTimeout(() => {
-          holding = false
-          paint()
-        }, MENU_BARS_FOLD_MS)
-      : 0
-
-    const onEnter = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return
-      hovering = true
-      paint()
-    }
-    const onLeave = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return
-      hovering = false
-      paint()
     }
 
     const relayout = () => {
@@ -301,8 +239,6 @@ function useNavSurface(
       subtree: true,
     })
 
-    el.addEventListener('pointerenter', onEnter)
-    el.addEventListener('pointerleave', onLeave)
     phone.addEventListener('change', paint)
     window.addEventListener('scroll', paint, { passive: true })
     window.addEventListener('resize', relayout)
@@ -312,11 +248,8 @@ function useNavSurface(
     return () => {
       cancelAnimationFrame(probe)
       window.clearTimeout(settle)
-      window.clearTimeout(hold)
       arrivals.disconnect()
       sizes.disconnect()
-      el.removeEventListener('pointerenter', onEnter)
-      el.removeEventListener('pointerleave', onLeave)
       phone.removeEventListener('change', paint)
       el.style.backgroundImage = ''
       el.style.removeProperty('--nav-fill')
@@ -324,7 +257,7 @@ function useNavSurface(
       window.removeEventListener('resize', relayout)
       window.removeEventListener(THEME_EVENT, relayout)
     }
-  }, [sheetOpen, blended, bar, pathname])
+  }, [sheetOpen, bar, pathname])
 }
 
 export function SiteHeader({
@@ -354,10 +287,6 @@ export function SiteHeader({
   const [menuOpen, setMenuOpen] = useState(false)
   const installLink = useHashLink('install')
   const homeLink = useTopLink()
-  // The bar wears its surface over the hero too, so the labels are always
-  // the real ones: the blended copy over the hero only reads through a
-  // bare bar.
-  const transparent = false
 
   useEffect(() => setMenuOpen(false), [pathname])
   // Keep the desktop bar on the pixel grid as the window, zoom or fonts
@@ -393,7 +322,7 @@ export function SiteHeader({
   }, [menuOpen])
   const bar = useRef<HTMLDivElement>(null)
   // Continue tracking section colors after the hero leaves the viewport.
-  useNavSurface(menuOpen, transparent, bar, pathname)
+  useNavSurface(menuOpen, bar, pathname)
 
   const glyph = (
     <Link
@@ -469,7 +398,6 @@ export function SiteHeader({
         // keeps it from reporting the difference.
         suppressHydrationWarning
         ref={bar}
-        data-nav-blend={transparent ? '' : undefined}
         data-nav-past-hero={hero ? undefined : ''}
         // With the sheet down, the bar is the top of the sheet and wears its
         // ground rather than the section's: taking a colour from the page
@@ -738,11 +666,11 @@ export function SiteHeader({
   )
 }
 
-/** Render inside the hero stacking context so labels can blend with its canvas. */
+/** The bar's ground over the hero, rendered inside it so it ends at the hero's edge. */
 export function HeroNavGhost() {
-  // Whether the theme is light or dark decides how the copy blends
-  // (styles.css). A theme only says so in its color-scheme, which a
-  // selector can't read, so it's copied onto the node as each theme lands.
+  // Whether the theme is light or dark decides how the hero's headline
+  // blends (styles.css). A theme only says so in its color-scheme, which a
+  // selector can't read, so it's copied onto a node as each theme lands.
   const ghost = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const read = () =>
@@ -757,7 +685,6 @@ export function HeroNavGhost() {
     return () => window.removeEventListener(THEME_EVENT, read)
   }, [])
 
-  // Use the header's shared hero state to keep both label layers synchronized.
   return (
     <>
       {/* The bar's colour and blur over the hero, on a desktop. A strip the
@@ -774,81 +701,9 @@ export function HeroNavGhost() {
       >
         <div data-nav-under className="sticky top-0 h-(--nav-h)" />
       </div>
-      <div
-        ref={ghost}
-        aria-hidden="true"
-        dir="ltr"
-        data-nav-ghost
-        className="pointer-events-none fixed inset-x-0 top-0 z-(--z-nav) mix-blend-difference"
-        // The header hydrates before the hero does, and its effect writes this
-        // node's opacity in between - 1 with the hero up, 0 with the page
-        // reloaded further down, or the pointer already resting on the bar, or
-        // on a phone. React then hydrates this node against whichever value it
-        // found. Declaring the property keeps React from reporting an inline
-        // style it never rendered; suppressing the warning covers the loads
-        // where the effect's answer was 0. React does not patch attributes on
-        // a mismatch, so the effect's value, the right one, is what stays.
-        style={{ paddingTop: 'env(safe-area-inset-top)', opacity: 0 }}
-        suppressHydrationWarning
-      >
-        <div className="nav-row mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
-          <span className="nav-mark flex items-center">
-            <span className="block size-[22px] shrink-0 lg:size-[calc(var(--pxc)*2)]" />
-          </span>
-
-          <span data-nav-cells className="hidden items-center md:flex">
-            {navLinks.map((link) => (
-              <span
-                key={link.label}
-                className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3"
-                style={{ color: 'var(--t-hdr-text-2)' }}
-              >
-                {link.label}
-              </span>
-            ))}
-          </span>
-
-          <span className="ml-auto flex items-center gap-2.5">
-            <span
-              className="nav-icons hidden items-center gap-1 md:flex"
-              style={{ color: 'var(--t-hdr-text-2)' }}
-            >
-              <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
-                <SearchIcon className="size-5" />
-              </span>
-              <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
-                <PaletteIcon className="size-5" />
-              </span>
-              <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
-                <GlobeIcon className="size-5" />
-              </span>
-              <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
-                <RssIcon className="size-5" />
-              </span>
-              <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
-                <GithubIcon className="size-5" />
-              </span>
-              <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
-                <XIcon className="size-5" />
-              </span>
-              {/* Install holds its own colours, so the ghost only holds its
-                place - same box, same type metrics, nothing painted. The
-                border is part of the box: the real button wears a 1px
-                transparent one, and without it here the ghost's icons sat
-                2px to the right of the real ones, so every swap between
-                the two layers read as a wiggle. */}
-              <span
-                aria-hidden="true"
-                data-nav-install
-                className="nav-install ml-2 inline-flex h-8 min-w-22 items-center justify-center border border-transparent px-3 text-sm font-medium lg:h-[calc(var(--pxr)*3)]"
-                style={{ color: 'transparent' }}
-              >
-                {t('Install')}
-              </span>
-            </span>
-          </span>
-        </div>
-      </div>
+      {/* Carries the theme's lean for the hero's own blending (styles.css);
+          paints nothing. */}
+      <div ref={ghost} hidden data-nav-ghost />
     </>
   )
 }

@@ -2,7 +2,6 @@ import { t } from '@/i18n/site'
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { HeroShader } from '@/components/HeroShader'
-import { HeroNavGhost } from '@/components/SiteHeader'
 import { NotFoundWordmark } from '@/components/Brand'
 import { ArrowLeftIcon } from '@/components/icons'
 import {
@@ -30,7 +29,6 @@ export function NotFoundHero() {
   const home = useTopLink()
 
   return (
-    // The header watches this hero sentinel and paints its blended labels here.
     <main>
       <section
         data-hero-sentinel
@@ -46,7 +44,13 @@ export function NotFoundHero() {
           onGlyphPress={() => void navigate({ to: '/' })}
         />
 
-        <HeroNavGhost />
+        {/* The bar's ground over the hero (see HeroNavGhost in SiteHeader). */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] hidden md:block"
+        >
+          <div data-nav-under className="sticky top-0 h-(--nav-h)" />
+        </div>
 
         <div
           data-pixel-column

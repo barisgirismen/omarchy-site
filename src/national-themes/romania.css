@@ -33,5 +33,4 @@ html[data-theme='romania'],
   --t-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='5' height='4' fill='%233f6ec8'/%3E%3Crect x='5' y='0' width='5' height='4' fill='%23fcd116'/%3E%3Crect x='10' y='0' width='5' height='4' fill='%23eb3a3f'/%3E%3Crect x='0' y='4' width='5' height='2' fill='%233462bb'/%3E%3Crect x='5' y='4' width='5' height='2' fill='%23eec400'/%3E%3Crect x='10' y='4' width='5' height='2' fill='%23dd2933'/%3E%3Crect x='0' y='6' width='5' height='3' fill='%232956ae'/%3E%3Crect x='5' y='6' width='5' height='3' fill='%23dfb800'/%3E%3Crect x='10' y='6' width='5' height='3' fill='%23ce1126'/%3E%3Crect x='0' y='9' width='5' height='2' fill='%231e4aa1'/%3E%3Crect x='5' y='9' width='5' height='2' fill='%23d0ac00'/%3E%3Crect x='10' y='9' width='5' height='2' fill='%23bd001e'/%3E%3Crect x='0' y='11' width='5' height='4' fill='%23133e94'/%3E%3Crect x='5' y='11' width='5' height='4' fill='%23c2a000'/%3E%3Crect x='10' y='11' width='5' height='4' fill='%23aa001a'/%3E%3C/svg%3E");
   --t-mark-bands: transparent;
   color-scheme: dark;
-  --t-hdr-text-2: #cfdefe;
 }
