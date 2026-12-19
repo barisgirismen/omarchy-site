@@ -8,6 +8,7 @@ import {
   fitPitch,
   gridRule,
   viewportHeight,
+  viewportWidth,
 } from '@/lib/pixel-grid'
 import {
   WORDMARK_HEIGHT,
@@ -628,18 +629,20 @@ export function HeroPixelField({
       if (isHero && sectionEl)
         fitHeroToGrid(sectionEl, fitCell, fitPitch, gridRule)
       // A field with no word grows its block instead, by under a cell, so
-      // its rows end on the bottom edge.
+      // its rows end on the bottom edge. Its text rarely makes it a whole
+      // number of device px tall, so the growth takes the fraction too and
+      // the block is whole rows exactly. Under half a device px past a row
+      // counts as that row; the canvas, its bitmap's size, leaves that
+      // sliver to the block's clip.
       if (ground) {
         ground.style.setProperty('--field-grow', '0px')
         const base = host.getBoundingClientRect()
         const ratio = window.devicePixelRatio || 1
-        const cell = fitCell(
-          Math.round(base.width * ratio),
-          ratio,
-          viewportHeight(ratio),
-        )
-        const grow = (cell - (Math.round(base.height * ratio) % cell)) % cell
-        if (grow) ground.style.setProperty('--field-grow', `${grow / ratio}px`)
+        const cell = fitCell(viewportWidth(ratio), ratio, viewportHeight(ratio))
+        const tall = base.height * ratio
+        const grow = Math.ceil((tall - 0.5) / cell) * cell - tall
+        if (grow > 0)
+          ground.style.setProperty('--field-grow', `${grow / ratio}px`)
       }
       const box = host.getBoundingClientRect()
       if (box.width < 1 || box.height < 1) return false
@@ -648,8 +651,24 @@ export function HeroPixelField({
       // screen's pixels is stretched to fit, and that blurs or unevens the
       // cell edges.
       dpr = window.devicePixelRatio || 1
-      const nextWidth = Math.round(box.width * dpr)
-      const nextHeight = Math.round(box.height * dpr)
+      // The canvas is drawn at its bitmap's size, but a box is laid out in
+      // 64ths of a CSS px, so at 150% or 300% a bitmap of whole device px
+      // often isn't a size a box can be: the box rounds off it, and the
+      // bitmap is stretched by the difference. A wordless field's bitmap
+      // runs on instead, a few device px past its last row and under the
+      // block's clip, to a size that is. The hero is the window's size,
+      // which always is. At a zoom like 110% none near it is, and the
+      // bitmap stays the box's size.
+      const fit = (css: number) => {
+        const px = Math.round(css * dpr)
+        for (let more = 0; ground && more < 8; more++) {
+          const units = ((px + more) * 64) / dpr
+          if (Math.abs(units - Math.round(units)) < 0.001) return px + more
+        }
+        return px
+      }
+      const nextWidth = fit(box.width)
+      const nextHeight = fit(box.height)
       // Assigning canvas.width wipes the buffer, so only do it when the size
       // has actually changed. A drag-resize fires this observer continuously
       // and every needless reset shows up as a flash of empty background.
@@ -659,8 +678,10 @@ export function HeroPixelField({
         canvas.width = width
         canvas.height = height
       }
-      canvas.style.width = `${box.width}px`
-      canvas.style.height = `${box.height}px`
+      // Its bitmap's size exactly, so the browser never resamples it to fit
+      // a box a fraction of a device px off that.
+      canvas.style.width = `${width / dpr}px`
+      canvas.style.height = `${height / dpr}px`
 
       // Scope slot measurements to this hero so the footer cannot use its geometry.
       const slot = isHero
@@ -678,10 +699,12 @@ export function HeroPixelField({
         wmX = Math.round(((slotBox.left - box.left) * dpr) / wmCW) * wmCW
         wmY = Math.round((slotBox.top - box.top) * dpr)
       } else {
-        // No word to place: the hero's lattice, rows from the top edge (the
-        // block was grown to fit them, above), columns edge to edge.
-        wmCH = fitCell(width, dpr, viewportHeight(dpr))
-        wmCW = fitPitch(width, wmCH)
+        // No word to place: the hero's cell size, rows from the top edge (the
+        // block was grown to fit them, above), and whole columns from the
+        // block's left edge to its right one, so a block between two side
+        // columns ends in whole cells at both, not slivers of the window's.
+        wmCH = fitCell(viewportWidth(dpr), dpr, viewportHeight(dpr))
+        wmCW = fitPitch(Math.round(box.width * dpr), wmCH)
         wmX = 0
         wmY = 0
       }
@@ -1550,7 +1573,11 @@ export function HeroPixelField({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="hero-canvas-in absolute inset-0 h-full w-full select-none"
+      // Held by its top left corner: a wordless field's bitmap can run on
+      // past the block (measure, above), and held by both sides a canvas in
+      // a right-to-left page would run on leftwards instead, its columns
+      // off the window's lines.
+      className="hero-canvas-in absolute top-0 left-0 h-full w-full select-none"
     />
   )
 }
