@@ -523,7 +523,13 @@ export function fitNavToGrid() {
     : 0
   const sideNeed =
     across - at(rightEdgeRow.start) - iconInside + 0.75 * rem - edgeRight
-  const tocNeed = leftEdgeRow.inked + dpr - edgeRight
+  // The list's highlighted row ends where the s of Themes does: past the
+  // last device px its ink touches, so the s's faint edge isn't left
+  // outside the row. Then the space the lists leave before their divider,
+  // the bar's inset less 0.5rem (ManualLayout.tsx, PluginsNav.tsx,
+  // ThemesLayout.tsx), and the divider.
+  const sEnd = Math.ceil(leftEdgeRow.inked - (at(kEdge) - edge) - 0.05)
+  const tocNeed = sEnd + (edge + inside - 0.5 * rem) + dpr - edgeRight
   const giveWay = Math.max(
     16 * rem,
     (across - measure - 4 * rem) / 2 - edgeRight,
