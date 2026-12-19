@@ -14,7 +14,12 @@ import { cn } from '@/lib/utils'
  */
 export function FiltersColumn({ children }: { children: ReactNode }) {
   return (
-    <aside className={cn(sectionsClass, 'col-start-3 row-start-1')}>
+    <aside
+      // The same mark as "On this page": on wide windows the footer ends
+      // where this column starts rather than running on under it (styles.css).
+      data-manual-sections
+      className={cn(sectionsClass, 'col-start-3 row-start-1')}
+    >
       <ScrollArea
         className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
         scrollFade
