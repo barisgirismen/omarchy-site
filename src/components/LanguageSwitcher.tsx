@@ -9,6 +9,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { number } from '@/i18n/format'
 import { flag, language, locale, t } from '@/i18n/site'
 import { languageMenuCopy, localeHref } from '@/lib/menu'
 import {
@@ -159,7 +160,7 @@ export function LanguageSwitcher({ path }: { path: string }) {
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="go"
-                className="min-w-0 flex-1 bg-transparent text-sm text-text outline-none placeholder:text-text-muted [&::-webkit-search-cancel-button]:hidden"
+                className="min-w-0 flex-1 bg-transparent text-sm text-text outline-none pointer-coarse:text-base placeholder:text-text-muted [&::-webkit-search-cancel-button]:hidden"
               />
             </div>
 
@@ -167,7 +168,10 @@ export function LanguageSwitcher({ path }: { path: string }) {
               {query.trim()
                 ? rows.length === 0
                   ? languageMenuCopy.none
-                  : `${rows.length} ${rows.length === 1 ? 'result' : 'results'}`
+                  : (rows.length === 1
+                      ? t('{n} result')
+                      : t('{n} results')
+                    ).replace('{n}', number(rows.length))
                 : ''}
             </div>
 
