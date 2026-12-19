@@ -272,6 +272,9 @@ const HUSH_CELLS = 2
 const BAR_HUSH_REACH = 200
 /** How much of the field is left right beside them. */
 const BAR_HUSH_FLOOR = 0.45
+/** The hero's bottom rows that keep their size: the music card's five and
+ *  the two below it (fitMusicCard). */
+const STEADY_ROWS = 7
 
 type Props = {
   /** Fired once the field has painted, so the SSR wordmark can step aside. */
@@ -502,25 +505,35 @@ export function HeroPixelField({
     let wmCH = 10
     let cMin = 0
     let rMin = 0
-    // The rows below the hero's word share out what's left of the hero's
-    // height, as the columns share out its width: from row `stretchFrom`
-    // down, `stretchPitch` px apart from `stretchTop`, each drawn from one
-    // whole device px to the next, so the last row ends on the hero's
-    // bottom edge. The rows the bar and the word sit on keep their size.
-    // Infinity (no hero): every row is wmCH.
+    // The rows between the hero's word and its last STEADY_ROWS share out
+    // what's left of the hero's height, as the columns share out its
+    // width: rows `stretchFrom` to `stretchTo`, `stretchPitch` px apart
+    // from `stretchTop`, each drawn from one whole device px to the next,
+    // so the last row ends on the hero's bottom edge. The rows the bar, the
+    // word and the music card sit on keep their size. Infinity (no hero):
+    // every row is wmCH.
     let stretchFrom = Infinity
+    let stretchTo = Infinity
     let stretchTop = 0
     let stretchPitch = 10
     /** Where lattice row `k` starts, in device px down the field. */
-    const rowTop = (k: number) =>
-      k < stretchFrom
-        ? wmY + k * wmCH
-        : stretchTop + Math.round((k - stretchFrom) * stretchPitch)
+    const rowTop = (k: number) => {
+      if (k < stretchFrom) return wmY + k * wmCH
+      const stretched = Math.min(k, stretchTo) - stretchFrom
+      return (
+        stretchTop +
+        Math.round(stretched * stretchPitch) +
+        Math.max(0, k - stretchTo) * wmCH
+      )
+    }
     /** The lattice row, fractional, at `y` device px down the field. */
-    const rowAt = (y: number) =>
-      y < stretchTop || stretchFrom === Infinity
-        ? (y - wmY) / wmCH
-        : stretchFrom + (y - stretchTop) / stretchPitch
+    const rowAt = (y: number) => {
+      if (y < stretchTop || stretchFrom === Infinity) return (y - wmY) / wmCH
+      const end = rowTop(stretchTo)
+      return y < end
+        ? stretchFrom + (y - stretchTop) / stretchPitch
+        : stretchTo + (y - end) / wmCH
+    }
     let ramp = new Float32Array(0)
     /** Cells the resting field leaves dark, being near the word or copy. */
     let hushed = new Uint8Array(0)
@@ -704,18 +717,23 @@ export function HeroPixelField({
       rows = Math.max(0, Math.floor((height - wmY + 1) / wmCH) - rMin)
       // The hero is the window's height, rarely whole rows of it, so the
       // rows below the word take up the difference (stretchFrom, above) and
-      // its bottom row ends on the bottom edge, whole. Only the bar and the
-      // word sit on the rows; the copy and the buttons below are laid out
-      // by the page, so their rows can give a device px each.
+      // its bottom row ends on the bottom edge, whole. Only the bar, the
+      // word and the music card sit on the rows; the copy and the buttons
+      // are laid out by the page, so their rows can give a device px each.
+      // Too few rows between the word and the card, and the card's rows
+      // give too.
       stretchFrom = Infinity
+      stretchTo = Infinity
       if (isHero) {
         const from = Math.max(rMin, glyph.height)
         const top = wmY + from * wmCH
         const count = Math.round((height - top) / wmCH)
+        const steady = count - STEADY_ROWS >= 4 ? STEADY_ROWS : 0
         if (count >= 1) {
           stretchFrom = from
+          stretchTo = from + count - steady
           stretchTop = top
-          stretchPitch = (height - top) / count
+          stretchPitch = (height - steady * wmCH - top) / (count - steady)
           rows = from + count - rMin
         }
       }

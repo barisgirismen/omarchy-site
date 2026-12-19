@@ -235,14 +235,18 @@ export function fitHeroToGrid(
   // under a cell, until its bottom row is whole. The growth is padding
   // plus a matching min-height, so the flex spacers don't give it back by
   // moving the content.
-  if (box.height * dpr <= high + 0.5) return
-  const border = parseFloat(getComputedStyle(section).borderBottomWidth) || 0
-  const below = Math.round((box.bottom - border - word.top - dy) * dpr)
-  const grow = (ch - (below % ch)) % ch
-  if (grow) {
-    section.style.paddingBottom = `${grow / dpr}px`
-    section.style.minHeight = `calc(100svh + ${grow / dpr}px)`
+  if (box.height * dpr > high + 0.5) {
+    const border = parseFloat(getComputedStyle(section).borderBottomWidth) || 0
+    const below = Math.round((box.bottom - border - word.top - dy) * dpr)
+    const grow = (ch - (below % ch)) % ch
+    if (grow) {
+      section.style.paddingBottom = `${grow / dpr}px`
+      section.style.minHeight = `calc(100svh + ${grow / dpr}px)`
+    }
   }
+  // The music card sits on these rows, and its inline script ran before
+  // the hero was on the page (musicFitScript).
+  ;(window as { __fitMusic?: () => void }).__fitMusic?.()
 }
 
 /** fitHeroToGrid, inline as the hero section's last child, so the server-
@@ -597,7 +601,16 @@ export function fitMusicCard(el: HTMLElement) {
   el.style.width = `${(at(2 + cols) - at(2)) / dpr}px`
   el.style.left = `${at(2) / dpr}px`
   // Two rows up from the bottom edge, a cut row of half or more counting
-  // as one.
+  // as one. A hero the window's height has whole rows down to its bottom
+  // border instead (HeroPixelField keeps its last rows steady for this),
+  // so the card is two of them up from that border.
+  const hero = document.querySelector<HTMLElement>('[data-hero-sentinel]')
+  const box = hero?.getBoundingClientRect()
+  if (hero && box && Math.abs(box.height * dpr - high) < 1) {
+    const border = parseFloat(getComputedStyle(hero).borderBottomWidth) || 0
+    el.style.bottom = `${border + (2 * cell) / dpr}px`
+    return
+  }
   const cut = high % cell
   el.style.bottom = `${(cut + (cut * 2 >= cell ? 1 : 2) * cell) / dpr}px`
 }
@@ -608,4 +621,4 @@ export function fitMusicCard(el: HTMLElement) {
  * the island hydrates. Its width follows its text, so if the web fonts
  * aren't in yet the card waits for them hidden, and appears at its size.
  */
-export const musicFitScript = `try{(function(c){var f=${fitMusicCard},d=document.fonts;f(c);if(d&&d.status!=='loaded'){c.style.visibility='hidden';d.ready.then(function(){f(c);c.style.visibility=''})}})(document.currentScript.previousElementSibling)}catch(e){}`
+export const musicFitScript = `try{(function(c){var f=${fitMusicCard},d=document.fonts;window.__fitMusic=function(){f(c)};f(c);if(d&&d.status!=='loaded'){c.style.visibility='hidden';d.ready.then(function(){f(c);c.style.visibility=''})}})(document.currentScript.previousElementSibling)}catch(e){}`
