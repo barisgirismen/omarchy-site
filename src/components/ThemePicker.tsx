@@ -1,3 +1,5 @@
+import { Dialog } from '@base-ui/react/dialog'
+import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -38,13 +40,12 @@ const isTyping = (target: EventTarget | null) => {
 export function ThemePicker() {
   const portrait = useIsNarrow()
   const [open, setOpen] = useState(false)
-  // Mounted while it's on screen or fading out; shown while it's open, which
-  // the fade and scale transition to and from - the way search opens.
-  const [mounted, setMounted] = useState(false)
-  const [shown, setShown] = useState(false)
-  const leaving = useRef(0)
+  /** Base UI's handle on the dialog, to take it down at once for the wipe. */
+  const actions = useRef<Dialog.Root.Actions>(null)
   const [index, setIndex] = useState(0)
   const dialogRef = useRef<HTMLDivElement>(null)
+  /** The theme's name under the deck, which takes it; focused on opening. */
+  const nameButton = useRef<HTMLButtonElement>(null)
   const restoreFocus = useRef<HTMLElement | null>(null)
   /** Whether the trigger was wearing a focus ring when it opened the picker. */
   const restoreRing = useRef(false)
@@ -57,27 +58,17 @@ export function ThemePicker() {
     indexRef.current = i
     setIndex(i)
     const trigger = document.activeElement as HTMLElement | null
-    restoreFocus.current = trigger
-    restoreRing.current = trigger?.matches(':focus-visible') ?? false
-    window.clearTimeout(leaving.current)
-    setMounted(true)
+    // Reopened while still fading out, focus is yet to leave the picker, and
+    // the trigger it goes back to is still the one that opened it first.
+    if (!dialogRef.current?.contains(trigger)) {
+      restoreFocus.current = trigger
+      restoreRing.current = trigger?.matches(':focus-visible') ?? false
+    }
     setOpen(true)
   }, [])
 
-  /** Close, fading out; or at once, for the theme wipe (see choose). */
-  const close = useCallback((now = false) => {
-    setOpen(false)
-    setShown(false)
-    window.clearTimeout(leaving.current)
-    if (now) setMounted(false)
-    // Unmounted once the 150 ms fade out is over.
-    else leaving.current = window.setTimeout(() => setMounted(false), 150)
-    // Restore focus and the trigger's original focus-visible state.
-    restoreFocus.current?.focus({
-      focusVisible: restoreRing.current,
-      preventScroll: true,
-    })
-  }, [])
+  /** Close, fading out; choose takes it down at once for the theme wipe. */
+  const close = useCallback(() => setOpen(false), [])
 
   /** Where a finger went down, and how far it has travelled since. */
   const swipe = useRef({ id: -1, from: 0, moved: 0 })
@@ -99,9 +90,17 @@ export function ThemePicker() {
     // The picker has a name in the wipe (see theme-transition.css), so it
     // has to be gone before the browser takes its second snapshot: a named
     // element that disappears mid-transition makes the browser drop the
-    // whole wipe. Hence the flush, rather than letting React close it on
-    // its own schedule a frame later.
-    switchTheme(next.id, () => flushSync(() => close(true)), { frosted: true })
+    // whole wipe. Hence the flushes, rather than letting React close it on
+    // its own schedule a frame later and fade it out: closed first, so the
+    // dialog knows it is closing, and only then unmounted without the fade.
+    switchTheme(
+      next.id,
+      () => {
+        flushSync(close)
+        flushSync(() => actions.current?.unmount())
+      },
+      { frosted: true },
+    )
   }, [close])
 
   // The entry point is T. Omarchy's own chord still works for anyone not on
@@ -190,7 +189,6 @@ export function ThemePicker() {
 
   useEffect(() => {
     if (!open) return
-    dialogRef.current?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
       // IE/embedded WebViews deliver the legacy names, so accept both.
       if (event.key === 'ArrowLeft' || event.key === 'Left') {
@@ -200,236 +198,264 @@ export function ThemePicker() {
         event.preventDefault()
         step(1)
       } else if (event.key === 'Enter') {
+        // The arrows either side of the deck are buttons of their own.
+        if ((event.target as Element).closest?.('[data-step]')) return
         event.preventDefault()
         choose()
-      } else if (event.key === 'Escape') {
-        event.preventDefault()
-        close()
       }
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, step, close, choose])
-
-  // In the frame after mounting, so the closed styles are painted first and
-  // the open ones transition from them.
-  useEffect(() => {
-    if (!mounted) return
-    const frame = requestAnimationFrame(() =>
-      requestAnimationFrame(() => setShown(true)),
-    )
-    return () => cancelAnimationFrame(frame)
-  }, [mounted])
-
-  if (!mounted) return null
+    // Caught on the way down: the dialog stops the arrow keys bubbling out
+    // of it, so they would never reach the window otherwise.
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [open, step, choose])
 
   return (
-    <>
-      {/* The dimmer and the deck open and close as one, as search does:
-          the same curve, 200 ms in and 150 ms out, and still for reduced
-          motion. */}
-      <div
-        aria-hidden="true"
-        data-open={shown ? '' : undefined}
-        className="fixed inset-0 z-(--z-modal) isolate bg-black/55 opacity-0 transition-opacity duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] supports-backdrop-filter:backdrop-blur-xs data-open:opacity-100 data-open:duration-200 motion-reduce:transition-none"
-      />
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('Theme picker')}
-        tabIndex={-1}
-        // Swipe walks the deck. Touch only: a mouse drag across the dimmer is
-        // how someone closes this, and stepping the cards instead would be a
-        // surprise. A swipe that has travelled is not a tap, so the click it
-        // ends with is swallowed rather than allowed to take a theme and close.
-        onPointerDown={(event) => {
-          if (event.pointerType !== 'touch') return
-          swipe.current = { id: event.pointerId, from: event.clientX, moved: 0 }
-        }}
-        onPointerMove={(event) => {
-          const drag = swipe.current
-          if (event.pointerId !== drag.id) return
-          drag.moved = event.clientX - drag.from
-        }}
-        onPointerUp={(event) => {
-          const drag = swipe.current
-          if (event.pointerId !== drag.id) return
-          swipe.current = { ...drag, id: -1 }
-          if (Math.abs(drag.moved) > 44) step(drag.moved < 0 ? 1 : -1)
-        }}
-        onClickCapture={(event) => {
-          if (Math.abs(swipe.current.moved) <= 44) return
-          swipe.current.moved = 0
-          event.preventDefault()
-          event.stopPropagation()
-        }}
-        // Disable native panning so it cannot cancel the deck's pointer gesture.
-        data-open={shown ? '' : undefined}
-        className={cn(
-          'fixed inset-0 z-(--z-modal) flex touch-none flex-col items-center justify-center opacity-0 outline-none scale-[0.97] transition-[opacity,scale] duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] data-open:scale-100 data-open:opacity-100 data-open:duration-200 motion-reduce:transition-none',
-          !shown && 'pointer-events-none',
-        )}
-        // Its own layer in the theme wipe (see theme-transition.css): kept out
-        // of the page's snapshot so the page can be frosted as it is on
-        // screen while the cards stay sharp, and both open along the slit.
-        style={{ viewTransitionName: 'theme-picker' }}
-      >
-        {/* A click on the dimmer closes the picker. The dimmer itself is
-          drawn above, outside the dialog; this is only its click target. */}
-        <div
-          aria-hidden="true"
-          onClick={() => close()}
-          className="absolute inset-0"
-        />
-
-        <div
-          className={cn(
-            'pointer-events-none relative flex w-full items-center justify-center',
-          )}
+    <Dialog.Root
+      open={open}
+      actionsRef={actions}
+      onOpenChange={(next) => {
+        if (!next) close()
+      }}
+    >
+      <Dialog.Portal>
+        {/* The dimmer and the deck open and close as one, as search does:
+            the same curve, 200 ms in and 150 ms out, and still for reduced
+            motion. Closing, neither takes a click meant for the page. */}
+        <Dialog.Backdrop className="fixed inset-0 z-(--z-modal) isolate bg-black/55 transition-opacity duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] supports-backdrop-filter:backdrop-blur-xs data-closed:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:opacity-0 motion-reduce:transition-none" />
+        <Dialog.Popup
+          ref={dialogRef}
+          aria-label={t('Theme picker')}
+          initialFocus={nameButton}
+          // Back to the trigger, wearing a focus ring only if it was before.
+          finalFocus={() => {
+            restoreFocus.current?.focus({
+              focusVisible: restoreRing.current,
+              preventScroll: true,
+            })
+            return false
+          }}
+          // Swipe walks the deck. Touch only: a mouse drag across the dimmer is
+          // how someone closes this, and stepping the cards instead would be a
+          // surprise. A swipe that has travelled is not a tap, so the click it
+          // ends with is swallowed rather than allowed to take a theme and close.
+          onPointerDown={(event) => {
+            if (event.pointerType !== 'touch') return
+            swipe.current = {
+              id: event.pointerId,
+              from: event.clientX,
+              moved: 0,
+            }
+          }}
+          onPointerMove={(event) => {
+            const drag = swipe.current
+            if (event.pointerId !== drag.id) return
+            drag.moved = event.clientX - drag.from
+          }}
+          onPointerUp={(event) => {
+            const drag = swipe.current
+            if (event.pointerId !== drag.id) return
+            swipe.current = { ...drag, id: -1 }
+            if (Math.abs(drag.moved) > 44) step(drag.moved < 0 ? 1 : -1)
+          }}
+          onClickCapture={(event) => {
+            if (Math.abs(swipe.current.moved) <= 44) return
+            swipe.current.moved = 0
+            event.preventDefault()
+            event.stopPropagation()
+          }}
+          // Disable native panning so it cannot cancel the deck's pointer gesture.
+          className="fixed inset-0 z-(--z-modal) flex touch-none flex-col items-center justify-center outline-none transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] data-closed:pointer-events-none data-closed:**:pointer-events-none data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-[0.97] data-starting-style:opacity-0 motion-reduce:transition-none"
+          // Its own layer in the theme wipe (see theme-transition.css): kept out
+          // of the page's snapshot so the page can be frosted as it is on
+          // screen while the cards stay sharp, and both open along the slit.
+          style={{ viewTransitionName: 'theme-picker' }}
         >
-          {SITE_THEMES.map((theme, i) => {
-            // Signed distance from the front card, wrapped so the fan is
-            // symmetric around the front of the deck.
-            const raw = i - index
-            const half = SITE_THEMES.length / 2
-            const offset =
-              raw > half
-                ? raw - SITE_THEMES.length
-                : raw < -half
-                  ? raw + SITE_THEMES.length
-                  : raw
-            const depth = Math.abs(offset)
-            if (depth > 2) return null
-            // Neighbours tuck in close behind the front card and stay solid,
-            // just darkened, the way the OS stacks its deck. The first term
-            // compensates for the front card being scale 1 against the sides'
-            // 0.88, so every card's visible sliver comes out the same width;
-            // a flat step per depth did not, the outer gaps ran wider.
-            const shift =
-              offset === 0 ? 0 : Math.sign(offset) * (6 + depth * 12)
-            return (
-              <div
-                key={theme.id}
-                aria-hidden={offset !== 0}
-                className="absolute w-[min(68vw,46rem)] sm:w-[min(72vw,46rem)]"
-                style={{
-                  transform: `translateX(${shift}%) scale(${depth === 0 ? 1 : 0.88})`,
-                  zIndex: 10 - depth,
-                }}
-              >
-                <button
-                  type="button"
-                  tabIndex={-1}
+          {/* A click on the dimmer closes the picker. The dimmer itself is
+          drawn above, outside the dialog; this is only its click target. */}
+          <div
+            aria-hidden="true"
+            onClick={() => close()}
+            className="absolute inset-0"
+          />
+
+          <div
+            className={cn(
+              'pointer-events-none relative flex w-full items-center justify-center',
+            )}
+          >
+            {SITE_THEMES.map((theme, i) => {
+              // Signed distance from the front card, wrapped so the fan is
+              // symmetric around the front of the deck.
+              const raw = i - index
+              const half = SITE_THEMES.length / 2
+              const offset =
+                raw > half
+                  ? raw - SITE_THEMES.length
+                  : raw < -half
+                    ? raw + SITE_THEMES.length
+                    : raw
+              const depth = Math.abs(offset)
+              if (depth > 2) return null
+              // Neighbours tuck in close behind the front card and stay solid,
+              // just darkened, the way the OS stacks its deck. The first term
+              // compensates for the front card being scale 1 against the sides'
+              // 0.88, so every card's visible sliver comes out the same width;
+              // a flat step per depth did not, the outer gaps ran wider.
+              const shift =
+                offset === 0 ? 0 : Math.sign(offset) * (6 + depth * 12)
+              return (
+                <div
+                  key={theme.id}
                   aria-hidden={offset !== 0}
-                  aria-label={
-                    offset === 0 ? `Use ${theme.name}` : `Show ${theme.name}`
-                  }
-                  onClick={() => (offset === 0 ? choose() : step(offset))}
-                  className="pointer-events-auto block w-full cursor-pointer [--card-dim:0.55] hover:[--card-dim:0.78]"
+                  className="absolute w-[min(68vw,46rem)] sm:w-[min(72vw,46rem)]"
+                  style={{
+                    transform: `translateX(${shift}%) scale(${depth === 0 ? 1 : 0.88})`,
+                    zIndex: 10 - depth,
+                  }}
                 >
-                  <div
-                    className={
-                      'shadow-2xl ' + (depth === 0 ? 'bg-brand' : 'bg-zinc-500')
-                    }
-                    style={{ clipPath: PARALLELOGRAM }}
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-hidden={offset !== 0}
+                    aria-label={(offset === 0
+                      ? t('Use {theme}')
+                      : t('Show {theme}')
+                    ).replace('{theme}', theme.name)}
+                    onClick={() => (offset === 0 ? choose() : step(offset))}
+                    className="pointer-events-auto block w-full cursor-pointer [--card-dim:0.55] hover:[--card-dim:0.78]"
                   >
                     <div
-                      className="bg-black"
-                      style={{
-                        clipPath: parallelogramInset(
-                          depth === 0 ? '3px' : '1px',
-                        ),
-                      }}
+                      className={
+                        'shadow-2xl ' +
+                        (depth === 0 ? 'bg-brand' : 'bg-zinc-500')
+                      }
+                      style={{ clipPath: PARALLELOGRAM }}
                     >
-                      <img
-                        src={previewSrc(theme.id)}
-                        alt={`${theme.name} theme preview`}
-                        width={1800}
-                        height={1012}
-                        draggable={false}
-                        // Retry an image failure once with a cache-buster.
-                        onError={(event) => {
-                          const img = event.currentTarget
-                          if (img.dataset.retried) return
-                          img.dataset.retried = ''
-                          window.setTimeout(() => {
-                            img.src = `${previewSrc(theme.id)}?retry`
-                          }, 1000)
-                        }}
-                        className="w-full select-none object-cover"
+                      <div
+                        className="bg-black"
                         style={{
-                          aspectRatio: portrait ? '4 / 5' : '1800 / 1012',
-                          filter:
-                            depth === 0
-                              ? undefined
-                              : 'brightness(var(--card-dim))',
+                          clipPath: parallelogramInset(
+                            depth === 0 ? '3px' : '1px',
+                          ),
                         }}
-                      />
+                      >
+                        <img
+                          src={previewSrc(theme.id)}
+                          alt={t('{theme} theme preview').replace(
+                            '{theme}',
+                            theme.name,
+                          )}
+                          width={1800}
+                          height={1012}
+                          draggable={false}
+                          // Retry an image failure once with a cache-buster.
+                          onError={(event) => {
+                            const img = event.currentTarget
+                            if (img.dataset.retried) return
+                            img.dataset.retried = ''
+                            window.setTimeout(() => {
+                              img.src = `${previewSrc(theme.id)}?retry`
+                            }, 1000)
+                          }}
+                          className="w-full select-none object-cover"
+                          style={{
+                            aspectRatio: portrait ? '4 / 5' : '1800 / 1012',
+                            filter:
+                              depth === 0
+                                ? undefined
+                                : 'brightness(var(--card-dim))',
+                          }}
+                        />
+                      </div>
                     </div>
-                  </div>
-                </button>
-              </div>
-            )
-          })}
-          {/* Spacer that gives the absolute stack its height */}
-          <div
-            className="invisible w-[min(68vw,46rem)] sm:w-[min(72vw,46rem)]"
-            style={{ aspectRatio: portrait ? '4 / 5' : '1800 / 1012' }}
-          />
-        </div>
+                  </button>
+                </div>
+              )
+            })}
+            {/* Spacer that gives the absolute stack its height */}
+            <div
+              className="invisible w-[min(68vw,46rem)] sm:w-[min(72vw,46rem)]"
+              style={{ aspectRatio: portrait ? '4 / 5' : '1800 / 1012' }}
+            />
+          </div>
 
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={`Use ${SITE_THEMES[index].name}`}
-          onClick={choose}
-          className={cn(
-            'relative mt-1.5 cursor-pointer px-4 py-3.5 text-center transition-[filter] duration-150 ease-out hover:brightness-125',
-          )}
-        >
-          <span
-            data-theme={SITE_THEMES[index].id}
-            className="block font-sans text-2xl font-semibold tracking-tight"
-            style={{
-              color: SITE_THEMES[index].light ? 'var(--t-bg)' : 'var(--t-text)',
-              WebkitTextStroke: SITE_THEMES[index].light
-                ? '2px var(--t-text)'
-                : '2px var(--t-bg)',
-              paintOrder: 'stroke fill',
-            }}
+          <button
+            ref={nameButton}
+            type="button"
+            aria-label={t('Use {theme}').replace(
+              '{theme}',
+              SITE_THEMES[index].name,
+            )}
+            onClick={choose}
+            // Its ring, there whenever the keys open the picker, is drawn
+            // inside it so it stays clear of the card's outline above.
+            className={cn(
+              'relative mt-1.5 cursor-pointer px-4 py-3.5 text-center transition-[filter] duration-150 ease-out hover:brightness-125 focus-visible:-outline-offset-2',
+            )}
           >
-            {SITE_THEMES[index].name}
-          </span>
-        </button>
+            <span
+              data-theme={SITE_THEMES[index].id}
+              className="block font-sans text-2xl font-semibold tracking-tight"
+              style={{
+                color: SITE_THEMES[index].light
+                  ? 'var(--t-bg)'
+                  : 'var(--t-text)',
+                WebkitTextStroke: SITE_THEMES[index].light
+                  ? '2px var(--t-text)'
+                  : '2px var(--t-bg)',
+                paintOrder: 'stroke fill',
+              }}
+            >
+              {SITE_THEMES[index].name}
+            </span>
+          </button>
 
-        <button
-          type="button"
-          aria-label={t('Previous theme')}
-          onClick={(e) => {
-            e.stopPropagation()
-            step(-1)
-          }}
-          className={cn(
-            'absolute left-3 top-1/2 flex size-11 cursor-pointer -translate-y-1/2 items-center justify-center border border-border-subtle bg-bg text-text transition-colors duration-150 ease-out hover:bg-surface-2 sm:left-6',
-          )}
-        >
-          <ChevronLeftIcon className="size-5" />
-        </button>
-        <button
-          type="button"
-          aria-label={t('Next theme')}
-          onClick={(e) => {
-            e.stopPropagation()
-            step(1)
-          }}
-          className={cn(
-            'absolute right-3 top-1/2 flex size-11 cursor-pointer -translate-y-1/2 items-center justify-center border border-border-subtle bg-bg text-text transition-colors duration-150 ease-out hover:bg-surface-2 sm:right-6',
-          )}
-        >
-          <ChevronRightIcon className="size-5" />
-        </button>
-      </div>
-    </>
+          <button
+            type="button"
+            data-step
+            aria-label={t('Previous theme')}
+            onClick={(e) => {
+              e.stopPropagation()
+              step(-1)
+            }}
+            className={cn(
+              'absolute left-3 top-1/2 flex size-11 cursor-pointer -translate-y-1/2 items-center justify-center border border-border-subtle bg-bg text-text transition-colors duration-150 ease-out hover:bg-surface-2 sm:left-6',
+            )}
+          >
+            <ChevronLeftIcon className="size-5" />
+          </button>
+          <button
+            type="button"
+            data-step
+            aria-label={t('Next theme')}
+            onClick={(e) => {
+              e.stopPropagation()
+              step(1)
+            }}
+            className={cn(
+              'absolute right-3 top-1/2 flex size-11 cursor-pointer -translate-y-1/2 items-center justify-center border border-border-subtle bg-bg text-text transition-colors duration-150 ease-out hover:bg-surface-2 sm:right-6',
+            )}
+          >
+            <ChevronRightIcon className="size-5" />
+          </button>
+
+          {/* For screen readers: the keys, the theme the arrows brought
+            forward, and a way out on touch, where there is no Escape. */}
+          <Dialog.Description className="sr-only">
+            {t('Left and right arrows browse, Enter applies, Escape closes')}
+          </Dialog.Description>
+          <p aria-live="polite" className="sr-only">
+            {t('{name}, {n} of {total}')
+              .replace('{name}', SITE_THEMES[index].name)
+              .replace('{n}', number(index + 1))
+              .replace('{total}', number(SITE_THEMES.length))}
+          </p>
+          <Dialog.Close tabIndex={-1} className="sr-only">
+            {t('Close')}
+          </Dialog.Close>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }
