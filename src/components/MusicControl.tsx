@@ -4,6 +4,7 @@ import { useLocation } from '@tanstack/react-router'
 import { VolumeIcon, VolumeOffIcon } from '@/components/icons'
 import { MUSIC_EVENT, TRACK, loadMusic, music } from '@/lib/music'
 import type { MusicState } from '@/lib/music'
+import { useMediaQuery } from '@/lib/use-media-query'
 
 /** Bars in the little meter, and the pixel steps each can climb. */
 const METER_BARS = 4
@@ -12,7 +13,8 @@ const METER_STEPS = 5
 /**
  * The meter's bars are drawn at their full height and scaled down to their
  * level, so the meter moves by transform alone. With reduced motion asked
- * for, they hold one still shape instead of dancing.
+ * for, they hold one still shape instead of dancing. The levels are smoothed
+ * every frame, but a bar is only written when it lands on another step.
  */
 const STILL_STEPS = [3, 5, 4, 2]
 const stillMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -20,6 +22,7 @@ function drawBars(
   bars: Array<HTMLSpanElement | null>,
   levels: Float32Array,
   smoothed: Float32Array,
+  drawn: Uint8Array,
 ) {
   const still = stillMotion()
   for (let i = 0; i < METER_BARS; i++) {
@@ -29,7 +32,28 @@ function drawBars(
       ? STILL_STEPS[i % STILL_STEPS.length]
       : Math.max(1, Math.round(smoothed[i] * METER_STEPS))
     const bar = bars[i]
-    if (bar) bar.style.transform = `scaleY(${steps / METER_STEPS})`
+    if (!bar || steps === drawn[i]) continue
+    drawn[i] = steps
+    bar.style.transform = `scaleY(${steps / METER_STEPS})`
+  }
+}
+
+/** Calls `tick` every frame while the tab can be seen. Returns the stop. */
+function frameLoop(tick: () => void) {
+  let frame = 0
+  const loop = () => {
+    frame = requestAnimationFrame(loop)
+    tick()
+  }
+  const sync = () => {
+    cancelAnimationFrame(frame)
+    if (!document.hidden) frame = requestAnimationFrame(loop)
+  }
+  sync()
+  document.addEventListener('visibilitychange', sync)
+  return () => {
+    cancelAnimationFrame(frame)
+    document.removeEventListener('visibilitychange', sync)
   }
 }
 
@@ -78,14 +102,11 @@ export function MusicMenuControl({
     if (!open || !on) return
     const levels = new Float32Array(METER_BARS)
     const shownLevels = new Float32Array(METER_BARS)
-    let frame = 0
-    const tick = () => {
-      frame = requestAnimationFrame(tick)
+    const drawn = new Uint8Array(METER_BARS)
+    return frameLoop(() => {
       music.meter(levels)
-      drawBars(bars.current, levels, shownLevels)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
+      drawBars(bars.current, levels, shownLevels, drawn)
+    })
   }, [open, on])
   if (!shown) return null
   const title = TRACK.title.replace(/ \(.*\)$/, '')
@@ -178,35 +199,49 @@ export function MusicControl({ path = '/' }: { path?: string }) {
   const bars = useRef<Array<HTMLSpanElement | null>>([])
   const scrubbing = useRef(false)
   /** The time, shown in the readout and said by the range ("1:23 / 4:59", not
-   *  "277 of 1000"); written only when it changes. */
+   *  "277 of 1000"); written only when it changes. The readout's one text
+   *  node is rewritten in place: swapping it for a new one (textContent)
+   *  changes the tree, and the page's :has() rules then restyle all of it,
+   *  some 20 ms a second on a wide screen. */
   const told = useRef('')
   const tell = (seconds: number) => {
     const now = clock(seconds)
     const total = clock(music.duration)
     if (now + total === told.current) return
     told.current = now + total
-    if (readout.current) readout.current.textContent = `${now} / ${total}`
+    const text = readout.current?.firstChild
+    if (text) text.nodeValue = `${now} / ${total}`
+    else readout.current?.append(`${now} / ${total}`)
     range.current?.setAttribute('aria-valuetext', `${now} / ${total}`)
   }
+  // The card is only drawn from `sm` up (`hidden sm:flex`), so below that
+  // there is nothing for the loop to move.
+  const wide = useMediaQuery('(width >= 40rem)')
   useEffect(() => {
-    if (!shown) return
+    if (!shown || !wide) return
     const levels = new Float32Array(METER_BARS)
     const smoothed = new Float32Array(METER_BARS)
-    let frame = 0
-    const tick = () => {
-      frame = requestAnimationFrame(tick)
-      if (!scrubbing.current) {
-        const at = music.progress
-        if (line.current) line.current.style.transform = `scaleX(${at})`
-        if (range.current) range.current.value = String(at * 1000)
+    const drawn = new Uint8Array(METER_BARS)
+    // Progress in thousandths of the track, the range's own scale: the
+    // line is a few hundred pixels long, so a finer step never shows, and
+    // it lands on a new one about every third of a second.
+    let drawnAt = -1
+    return frameLoop(() => {
+      if (scrubbing.current) drawnAt = -1
+      else {
+        const at = Math.round(music.progress * 1000)
+        if (at !== drawnAt) {
+          drawnAt = at
+          if (line.current)
+            line.current.style.transform = `scaleX(${at / 1000})`
+          if (range.current) range.current.value = String(at)
+        }
         tell(music.time)
       }
       music.meter(levels)
-      drawBars(bars.current, levels, smoothed)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [shown])
+      drawBars(bars.current, levels, smoothed, drawn)
+    })
+  }, [shown, wide])
 
   /** The range moved, by hand or key: show it at once, and go there. */
   const onScrub = (value: number) => {
