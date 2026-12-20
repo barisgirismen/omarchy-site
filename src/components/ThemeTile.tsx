@@ -12,17 +12,22 @@ import type { ThemeCard } from '@/lib/theme-directory'
  *  foreground, then the six terminal colors. */
 export function Swatches({
   colors,
+  ribbon = false,
   className,
 }: {
   colors: string[]
+  ribbon?: boolean
   className?: string
 }) {
   return (
-    <span aria-hidden="true" className={`flex gap-1 ${className ?? ''}`}>
+    <span
+      aria-hidden="true"
+      className={ribbon ? 'flex h-2' : `flex gap-1 ${className ?? ''}`}
+    >
       {colors.map((color, i) => (
         <span
           key={i}
-          className="img-outlined size-3"
+          className={ribbon ? 'flex-1' : 'img-outlined size-3'}
           style={{ background: color }}
         />
       ))}
@@ -32,7 +37,7 @@ export function Swatches({
 
 function Stars({ stars }: { stars: number }) {
   return (
-    <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-text-muted tabular-nums">
+    <span className="flex shrink-0 items-center gap-1 font-mono text-xs text-text-secondary tabular-nums">
       <StarIcon className="size-3.5" aria-hidden="true" />
       <span className="sr-only">{t('Stars')}</span>
       {number(stars)}
@@ -47,7 +52,7 @@ function Author({ theme }: { theme: ThemeCard }) {
     return <span className="text-text-muted">{t('Ships with Omarchy')}</span>
   return (
     <a href={makerHref(theme.author)} className={makerLinkClass}>
-      <MakerAvatar login={theme.author} size={14} />
+      <MakerAvatar login={theme.author} size={16} />
       <span className="truncate">{theme.author}</span>
     </a>
   )
@@ -61,7 +66,7 @@ function Author({ theme }: { theme: ThemeCard }) {
  */
 export function ThemeTile({ theme }: { theme: ThemeCard }) {
   return (
-    <article className="group relative">
+    <article className="group relative flex h-full flex-col bg-surface ring-1 ring-text/15 hover:ring-brand">
       <div
         className="aspect-video overflow-hidden bg-bg-deep"
         style={theme.ground ? { background: theme.ground } : undefined}
@@ -76,8 +81,9 @@ export function ThemeTile({ theme }: { theme: ThemeCard }) {
           className="img-outlined size-full object-cover"
         />
       </div>
-      <div className="mt-3 flex items-baseline justify-between gap-3">
-        <h3 className="min-w-0 truncate text-[15px] leading-snug font-medium text-text">
+      <Swatches colors={theme.strip} ribbon />
+      <div className="flex items-baseline justify-between gap-2 px-4 pt-3.5">
+        <h3 className="min-w-0 truncate text-[17px] leading-[22px] font-[560] text-text">
           <a
             href={themePath(theme)}
             className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
@@ -88,10 +94,9 @@ export function ThemeTile({ theme }: { theme: ThemeCard }) {
         </h3>
         {theme.stars > 0 ? <Stars stars={theme.stars} /> : null}
       </div>
-      <p className="mt-1 flex min-w-0 font-mono text-[11px] leading-snug">
+      <p className="mx-4 mt-1 mb-4 flex min-w-0 font-mono text-xs leading-snug">
         <Author theme={theme} />
       </p>
-      <Swatches colors={theme.strip} className="mt-2.5" />
       {/* The stretched link's focus ring, drawn around the whole tile. */}
       <span
         aria-hidden="true"

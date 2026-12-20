@@ -6,7 +6,7 @@ import {
   directoryColumnClass,
   SearchClear,
 } from '@/components/DirectoryToolbar'
-import { PageHeading } from '@/components/PageHeading'
+import { ListingHeading } from '@/components/ListingHeading'
 import { SearchField } from '@/components/SearchField'
 import { MakerAvatar } from '@/components/makers/MakerAvatar'
 import { number } from '@/i18n/format'
@@ -84,14 +84,14 @@ function MakerRow({ maker }: { maker: MakerSummary }) {
   return (
     <a
       href={makerHref(maker.login)}
-      className="group flex min-w-0 items-center gap-3 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="group flex min-w-0 items-center gap-3.5 py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
-      <MakerAvatar login={maker.login} size={40} />
+      <MakerAvatar login={maker.login} size={44} />
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-[15px] leading-snug font-medium text-text decoration-border-strong underline-offset-3 group-hover:underline">
+        <span className="truncate font-sans text-base leading-[22px] font-[550] text-text decoration-border-strong underline-offset-3 group-hover:underline">
           {maker.name ?? maker.login}
         </span>
-        <span className="truncate font-mono text-[11px] leading-snug text-text-muted">
+        <span className="truncate font-mono text-xs leading-snug text-text-secondary">
           {maker.name ? `@${maker.login} · ` : ''}
           {made.join(' · ')}
         </span>
@@ -152,12 +152,10 @@ function MakersIndex({
   return (
     <>
       <div className={directoryColumnClass}>
-        <PageHeading title={t('Makers')} to="/makers/">
-          <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
-            {t('Everyone who has made a theme or a plugin for Omarchy.')}
-          </p>
-        </PageHeading>
-        <div className="border-b border-border-subtle pb-4">
+        <ListingHeading title={t('Makers')} to="/makers/">
+          <p>{t('Everyone who has made a theme or a plugin for Omarchy.')}</p>
+        </ListingHeading>
+        <div>
           <DirectoryToolbar
             search={
               <SearchField
@@ -188,9 +186,9 @@ function MakersIndex({
           />
         </div>
         {visible.length ? (
-          <ul className="mt-4 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-7 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((maker) => (
-              <li key={maker.login} className="min-w-0">
+              <li key={maker.login} className="min-w-0 border-b border-text/15">
                 <MakerRow maker={maker} />
               </li>
             ))}

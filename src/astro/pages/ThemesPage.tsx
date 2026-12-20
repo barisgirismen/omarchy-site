@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { SVGProps } from 'react'
 import { t } from '@/i18n/site'
 import { number } from '@/i18n/format'
-import { PageHeading } from '@/components/PageHeading'
+import { ListingHeading } from '@/components/ListingHeading'
 import { SearchField } from '@/components/SearchField'
 import { CrossIcon } from '@/components/icons'
 import {
@@ -228,12 +228,12 @@ export function ThemesPage() {
       {/* The themes, in the middle column, under a title where the
           manual's is (DirectoryToolbar.tsx). */}
       <div className={directoryColumnClass}>
-        <PageHeading title={t('Themes')} to="/themes/">
+        <ListingHeading title={t('Themes')} to="/themes/">
           {/* The same as the plugin directory's line under its title. */}
-          <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
+          <p>
             {t('The themes Omarchy ships, and the ones its community made.')}
           </p>
-        </PageHeading>
+        </ListingHeading>
 
         <div>
           <DirectoryToolbar
@@ -338,7 +338,7 @@ export function ThemesPage() {
             aria-label={t('Themes')}
             className={cn(
               directoryGridClass,
-              'mt-6',
+              'mt-5',
               !settled && pendingView.themes.grid,
             )}
           >
