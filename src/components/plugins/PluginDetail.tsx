@@ -210,7 +210,7 @@ export function PluginDetail({
         />
         <PageHeading title={t('Plugins')} as="p" to="/plugins/" />
         <article>
-          <h1 className="text-3xl font-semibold tracking-tight text-balance text-text">
+          <h1 className="text-[32px] leading-tight font-semibold tracking-tight text-balance text-text">
             {plugin.name}
           </h1>
           <MetaLine className="mt-3 text-[12px]">
@@ -240,9 +240,6 @@ export function PluginDetail({
             </div>
           ) : null}
 
-          <Heading id="install">{installHeading}</Heading>
-          <Install plugin={plugin} />
-
           {image ? (
             <img
               src={image}
@@ -250,9 +247,12 @@ export function PluginDetail({
               width={plugin.imageW ?? 1600}
               height={plugin.imageH ?? 900}
               decoding="async"
-              className="img-outlined mt-8 h-auto max-h-[30rem] w-full bg-bg-deep object-contain"
+              className="img-outlined mt-5 h-auto max-h-[370px] w-full bg-bg-deep object-contain"
             />
           ) : null}
+
+          <Heading id="install">{installHeading}</Heading>
+          <Install plugin={plugin} />
 
           {/* With side columns, these are in one of them instead. */}
           <div className="lg:hidden">

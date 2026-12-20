@@ -24,8 +24,8 @@ import type { ThemePageData } from '@/astro/themes-data'
 /** The sections of a theme's page, for its "On this page" list. */
 export function themeHeadings({ theme, details, similar }: ThemePageData) {
   const sections: [string, string, boolean][] = [
-    ['install', t('Install'), true],
     ['preview', t('Preview'), true],
+    ['install', t('Install'), true],
     ['palette', t('Palette'), true],
     ['wallpapers', t('Wallpapers'), Boolean(details.wallpapers)],
     // Details are in the right column itself (ThemeSideFacts), so the
@@ -68,7 +68,7 @@ export function ThemeIntro({
   return (
     <header>
       <PageHeading title={t('Themes')} as="p" to="/themes/" />
-      <h1 className="text-3xl font-semibold tracking-tight text-balance text-text">
+      <h1 className="text-[32px] leading-tight font-semibold tracking-tight text-balance text-text">
         {theme.name}
       </h1>
       <MetaLine className="mt-3 text-[12px]">
@@ -89,7 +89,11 @@ export function ThemeIntro({
           </span>
         )}
       </MetaLine>
-      {theme.description ? (
+      {theme.description &&
+      theme.description
+        .trim()
+        .replace(/[.!]+$/, '')
+        .toLowerCase() !== `welcome to ${theme.name.toLowerCase()}` ? (
         <p className="mt-4 text-[15px] leading-relaxed text-pretty text-text-secondary">
           {theme.description}
         </p>
@@ -120,7 +124,10 @@ export function InstallNote({ theme }: { theme: ThemeCard }) {
 export function ThemePreview({ theme }: { theme: ThemeCard }) {
   return (
     <div
-      className="aspect-video bg-bg-deep"
+      id="preview"
+      aria-label={t('Preview')}
+      role="region"
+      className="mt-5 aspect-video scroll-mt-[calc(var(--nav-h)+1rem)] bg-bg-deep"
       style={theme.ground ? { background: theme.ground } : undefined}
     >
       <img
@@ -298,7 +305,7 @@ export function ThemeTags({ tags }: { tags: string[] }) {
 
 export function ThemeGrid({ themes }: { themes: ThemeCard[] }) {
   return (
-    <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2">
+    <ul className="grid gap-5 sm:grid-cols-2">
       {themes.map((theme) => (
         <li key={theme.slug}>
           <ThemeTile theme={theme} />

@@ -45,7 +45,7 @@ export function DirectoryToolbar({
   return (
     <>
       <div className="flex gap-2">
-        <div className="min-w-0 flex-1">{search}</div>
+        <div className="min-w-0 flex-1 max-sm:[&_input]:h-11">{search}</div>
         <div className="hidden gap-2 sm:flex">
           {sort}
           {view}
@@ -56,17 +56,17 @@ export function DirectoryToolbar({
           own below them, where it has the width to say what's showing. */}
       <div
         ref={countRef}
-        className="mt-3 flex flex-wrap items-center gap-2 border-b border-border-subtle pb-3 sm:min-h-10"
+        className="mt-2 flex flex-wrap items-center gap-2 border-b border-border-subtle pb-2.5 sm:mt-3 sm:min-h-10 sm:pb-3"
       >
         <div className="order-last min-w-0 basis-full sm:order-none sm:me-auto sm:basis-auto">
           {count}
         </div>
-        <div className="flex gap-2 sm:hidden">
+        <div className="flex min-w-0 flex-1 gap-2 sm:hidden">
           {sort}
           {view}
         </div>
         {filters ? (
-          <div className="ms-auto flex lg:hidden">{filters}</div>
+          <div className="ms-auto flex max-w-[42%] lg:hidden">{filters}</div>
         ) : null}
       </div>
     </>
@@ -74,7 +74,10 @@ export function DirectoryToolbar({
 }
 
 /** A control in the search field's box. */
-export const directoryControlClass = cn(fieldClass, 'flex shrink-0 font-mono')
+export const directoryControlClass = cn(
+  fieldClass,
+  'flex shrink-0 font-mono max-sm:h-11',
+)
 
 /**
  * How many results there are, and in which group when one is picked:
@@ -136,7 +139,7 @@ export function DirectorySort<T extends string>({
         aria-label={t('Sort by')}
         className={cn(
           directoryControlClass,
-          'relative min-w-51 cursor-pointer items-center ps-3 pe-9 text-start select-none hover:bg-surface-2 data-popup-open:bg-surface-2',
+          'relative min-w-0 flex-1 cursor-pointer items-center ps-2.5 pe-6 text-start max-sm:text-sm max-[350px]:ps-1.5 max-[350px]:pe-5 max-[350px]:text-[13px] sm:min-w-51 sm:flex-none sm:ps-3 sm:pe-9 select-none hover:bg-surface-2 data-popup-open:bg-surface-2',
         )}
       >
         {/* Every order's name in the same cell, all but the one in use
@@ -153,14 +156,14 @@ export function DirectorySort<T extends string>({
               <span
                 key={label}
                 aria-hidden="true"
-                className="invisible col-start-1 row-start-1 whitespace-nowrap"
+                className="invisible col-start-1 row-start-1 hidden whitespace-nowrap sm:block"
               >
                 {label}
               </span>
             ),
           )}
         </span>
-        <ChevronDownIcon className="pointer-events-none absolute end-2.5 top-1/2 size-5 -translate-y-1/2 text-text-muted" />
+        <ChevronDownIcon className="pointer-events-none absolute end-1 top-1/2 size-4 sm:end-2.5 sm:size-5 -translate-y-1/2 text-text-muted" />
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner
@@ -176,7 +179,7 @@ export function DirectorySort<T extends string>({
                 <Select.Item
                   key={option.value}
                   value={option.value}
-                  className="flex h-10 cursor-pointer items-center gap-3 ps-3 pe-3 whitespace-nowrap outline-none select-none data-highlighted:bg-surface-2"
+                  className="flex h-11 cursor-pointer items-center gap-3 sm:h-10 ps-3 pe-3 whitespace-nowrap outline-none select-none data-highlighted:bg-surface-2"
                 >
                   <Select.ItemText className="flex-1">
                     {option.label}
@@ -243,7 +246,7 @@ export function DirectoryViewToggle({
       aria-pressed={value === view}
       onClick={() => onChange(view)}
       className={cn(
-        'relative flex w-10 items-center justify-center text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-[var(--t-nav-active,var(--t-brand))]',
+        'relative flex w-11 items-center justify-center sm:w-10 text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-[var(--t-nav-active,var(--t-brand))]',
         pending?.[view],
       )}
     >
@@ -280,7 +283,7 @@ export const directoryColumnClass =
 /** The grid view's columns: three at most, fewer where a column would be
  *  narrower than 15rem, the same in both directories. */
 export const directoryGridClass =
-  'grid grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-3rem)/3)),1fr))] gap-x-6 gap-y-10'
+  'grid grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-2.5rem)/3)),1fr))] gap-5'
 
 /** Keeps a directory's view across visits, by directory. */
 export function rememberedView(
@@ -373,11 +376,11 @@ export function DirectoryFilters({
       <Dialog.Trigger
         className={cn(
           directoryControlClass,
-          'items-center gap-2 px-3 transition-[border-color,scale] duration-150 ease-out active:scale-[0.96]',
+          'max-w-full items-center gap-2 px-3 max-[370px]:gap-1 max-[370px]:px-2 max-[370px]:text-sm transition-[border-color,scale] duration-150 ease-out active:scale-[0.96]',
           refined > 0 && 'border-text',
         )}
       >
-        {t('Filters')}
+        <span className="truncate">{t('Filters')}</span>
         {refined > 0 ? (
           <span className="text-brand tabular-nums">{number(refined)}</span>
         ) : null}

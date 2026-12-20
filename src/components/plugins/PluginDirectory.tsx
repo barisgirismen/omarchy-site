@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { PageHeading } from '@/components/PageHeading'
+import { ListingHeading } from '@/components/ListingHeading'
 import { SearchField } from '@/components/SearchField'
 import {
   DirectoryCount,
@@ -244,13 +244,13 @@ export function PluginDirectory({
       {/* The results, in the middle column, under a title where the
           manual's is (DirectoryToolbar.tsx). */}
       <div className={directoryColumnClass}>
-        <PageHeading title={t('Plugins')} to="/plugins/">
-          <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
+        <ListingHeading title={t('Plugins')} to="/plugins/">
+          <p>
             {t(
               'Community plugins for Omarchy’s shell, from the plugin marketplace.',
             )}
           </p>
-        </PageHeading>
+        </ListingHeading>
 
         <DirectoryToolbar
           countRef={results}
@@ -343,7 +343,7 @@ export function PluginDirectory({
                 aria-hidden="true"
                 className={cn(
                   directoryGridClass,
-                  'pt-6',
+                  'pt-5',
                   pendingView.plugins.grid,
                 )}
               >
@@ -364,7 +364,7 @@ export function PluginDirectory({
                       pendingView.plugins.list,
                     )
                   : view === 'grid'
-                    ? cn(directoryGridClass, 'pt-6')
+                    ? cn(directoryGridClass, 'pt-5')
                     : 'divide-y divide-border-subtle'
               }
             >
