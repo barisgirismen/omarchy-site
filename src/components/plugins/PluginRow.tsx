@@ -6,7 +6,7 @@ import { t } from '@/i18n/site'
 import { pluginHref } from '@/lib/plugin-catalogue'
 import type { PluginEntry } from '@/lib/plugin-catalogue'
 import { MakerAvatar, makerLinkClass } from '@/components/makers/MakerAvatar'
-import { makerHref, pluginMaker } from '@/lib/makers'
+import { makerHref, makerKey, pluginMaker, type Maker } from '@/lib/makers'
 import { cn } from '@/lib/utils'
 
 /** The marketplace's accent names, in the theme's own colours. */
@@ -165,12 +165,25 @@ export function PluginStats({
   )
 }
 
+type PluginProps = { plugin: PluginEntry; profile?: Maker }
+
 /** Who made a plugin, with their GitHub picture, a link to their maker's
  *  page. A built-in plugin's is Omarchy, with no page. */
-function PluginAuthor({ plugin }: { plugin: PluginEntry }) {
+function PluginAuthor({ plugin, profile }: PluginProps) {
+  // Keep distinct credits (including collaborators) without linking a
+  // maker back to the profile the reader is already on.
+  if (!plugin.author) return null
+  if (profile) {
+    const author = makerKey(plugin.author.trim())
+    if (
+      author === makerKey(profile.login) ||
+      author === makerKey(profile.name ?? '')
+    )
+      return null
+  }
   return (
     <p className="flex min-w-0 font-mono text-xs leading-snug text-text-muted">
-      {pluginMaker(plugin) ? (
+      {!profile && pluginMaker(plugin) ? (
         <a href={makerHref(pluginMaker(plugin)!)} className={makerLinkClass}>
           <MakerAvatar login={pluginMaker(plugin)!} size={16} />
           <span className="truncate">{plugin.author}</span>
@@ -188,7 +201,7 @@ function PluginAuthor({ plugin }: { plugin: PluginEntry }) {
  * stretches over the whole row, so the row is the hit area while its text
  * stays selectable. On a phone the description and counts span the row.
  */
-export function PluginRow({ plugin }: { plugin: PluginEntry }) {
+export function PluginRow({ plugin, profile }: PluginProps) {
   return (
     <article className="group relative grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-2 py-4 sm:flex sm:gap-6 sm:py-5">
       {/* The row is as tall as its picture: name and maker at the top,
@@ -198,7 +211,7 @@ export function PluginRow({ plugin }: { plugin: PluginEntry }) {
         className="w-full shrink-0 self-start sm:w-60"
       />
       <div className="contents sm:flex sm:min-h-[135px] sm:min-w-0 sm:flex-1 sm:flex-col">
-        <div className="min-w-0 self-center sm:self-stretch">
+        <div className="min-w-0 self-center space-y-1 sm:self-stretch">
           <div className="flex min-w-0 items-baseline gap-4">
             <h3 className="min-w-0 flex-1 text-base leading-snug font-medium text-text wrap-break-word max-sm:line-clamp-2 sm:truncate">
               <a
@@ -211,11 +224,7 @@ export function PluginRow({ plugin }: { plugin: PluginEntry }) {
             </h3>
             <PluginStats plugin={plugin} className="max-sm:hidden" />
           </div>
-          {plugin.author ? (
-            <div className="mt-1">
-              <PluginAuthor plugin={plugin} />
-            </div>
-          ) : null}
+          <PluginAuthor plugin={plugin} profile={profile} />
         </div>
         <p className="col-span-full my-0.5 line-clamp-2 font-sans text-sm leading-5 text-text-secondary sm:mt-2.5 sm:mb-0 sm:font-mono sm:text-[13px] sm:leading-relaxed">
           {plugin.description}
@@ -241,12 +250,22 @@ export function PluginRow({ plugin }: { plugin: PluginEntry }) {
  * marks. The name is the link and stretches over the whole card, as
  * in the row.
  */
-export function PluginTile({ plugin }: { plugin: PluginEntry }) {
+export function PluginTile({ plugin, profile }: PluginProps) {
   return (
     <article className="group relative flex h-full flex-col bg-surface ring-1 ring-text/15 hover:ring-brand">
       <PluginThumb plugin={plugin} className="w-full" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-3.5 pt-3.5 pb-3">
-        <h3 className="min-w-0 truncate text-[17px] leading-[22px] font-[560] text-text">
+      <div
+        className={cn(
+          'flex min-w-0 flex-1 flex-col gap-1.5 px-3.5 pt-3.5 pb-3',
+          profile && 'max-sm:p-2.5',
+        )}
+      >
+        <h3
+          className={cn(
+            'min-w-0 text-[17px] leading-[22px] font-[560] text-text',
+            profile ? 'wrap-anywhere max-sm:text-sm' : 'truncate',
+          )}
+        >
           <a
             href={pluginHref(plugin)}
             className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
@@ -255,7 +274,7 @@ export function PluginTile({ plugin }: { plugin: PluginEntry }) {
             {plugin.name}
           </a>
         </h3>
-        {plugin.author ? <PluginAuthor plugin={plugin} /> : null}
+        <PluginAuthor plugin={plugin} profile={profile} />
         {/* Two lines of description, kept two lines tall, so the counts
             below line up across a row of cards. */}
         <p className="mt-1 mb-1.5 line-clamp-2 min-h-10 font-sans text-sm leading-5 text-text-secondary">

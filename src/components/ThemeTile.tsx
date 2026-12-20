@@ -1,4 +1,5 @@
 import { t } from '@/i18n/site'
+import { cn } from '@/lib/utils'
 import { number } from '@/i18n/format'
 import { StarIcon } from '@/components/icons'
 import { MetaLine } from '@/components/DirectoryToolbar'
@@ -58,15 +59,17 @@ function Author({ theme }: { theme: ThemeCard }) {
   )
 }
 
+type ThemeProps = { theme: ThemeCard; showAuthor?: boolean }
+
 /**
  * A theme in a grid: its preview, name, author and colors. The name is the
  * link to its page, stretched over the tile, so the preview is a target
  * too but a screen reader hears only the name. The author sits above that,
  * a link of its own to their maker's page.
  */
-export function ThemeTile({ theme }: { theme: ThemeCard }) {
+export function ThemeTile({ theme, showAuthor = true }: ThemeProps) {
   return (
-    <article className="group relative flex h-full flex-col bg-surface ring-1 ring-text/15 hover:ring-brand">
+    <article className="group relative flex h-full flex-col bg-surface pb-4 ring-1 ring-text/15 hover:ring-brand">
       <div
         className="aspect-video overflow-hidden bg-bg-deep"
         style={theme.ground ? { background: theme.ground } : undefined}
@@ -82,8 +85,19 @@ export function ThemeTile({ theme }: { theme: ThemeCard }) {
         />
       </div>
       <Swatches colors={theme.strip} ribbon />
-      <div className="flex items-baseline justify-between gap-2 px-4 pt-3.5">
-        <h3 className="min-w-0 truncate text-[17px] leading-[22px] font-[560] text-text">
+      <div
+        className={cn(
+          'flex items-baseline justify-between gap-2 px-4 pt-3.5',
+          !showAuthor &&
+            'max-sm:flex-col max-sm:gap-1 max-sm:px-2.5 max-sm:pt-2.5',
+        )}
+      >
+        <h3
+          className={cn(
+            'min-w-0 text-[17px] leading-[22px] font-[560] text-text',
+            showAuthor ? 'truncate' : 'wrap-anywhere max-sm:text-sm',
+          )}
+        >
           <a
             href={themePath(theme)}
             className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
@@ -94,9 +108,11 @@ export function ThemeTile({ theme }: { theme: ThemeCard }) {
         </h3>
         {theme.stars > 0 ? <Stars stars={theme.stars} /> : null}
       </div>
-      <p className="mx-4 mt-1 mb-4 flex min-w-0 font-mono text-xs leading-snug">
-        <Author theme={theme} />
-      </p>
+      {showAuthor && (
+        <p className="mx-4 mt-1 flex min-w-0 font-mono text-xs leading-snug">
+          <Author theme={theme} />
+        </p>
+      )}
       {/* The stretched link's focus ring, drawn around the whole tile. */}
       <span
         aria-hidden="true"
@@ -121,14 +137,17 @@ const telling = (theme: ThemeCard) =>
  * stars. The name's link is stretched over the whole row; the author
  * keeps a link of its own above it, to their maker's page, as on a tile.
  */
-export function ThemeRow({ theme }: { theme: ThemeCard }) {
+export function ThemeRow({ theme, showAuthor = true }: ThemeProps) {
   const description = telling(theme)
   return (
     <article className="group relative flex gap-4 py-5 sm:gap-6">
       {/* The row is as tall as its picture: name and maker at the top,
           the colors and tags level with its bottom edge. */}
       <div
-        className="aspect-video w-32 shrink-0 self-start overflow-hidden bg-bg-deep sm:w-60"
+        className={cn(
+          'aspect-video w-32 shrink-0 self-start overflow-hidden bg-bg-deep sm:w-60',
+          !showAuthor && 'max-sm:w-24',
+        )}
         style={theme.ground ? { background: theme.ground } : undefined}
       >
         <img
@@ -154,9 +173,11 @@ export function ThemeRow({ theme }: { theme: ThemeCard }) {
           </h3>
           {theme.stars > 0 ? <Stars stars={theme.stars} /> : null}
         </div>
-        <p className="mt-1 flex min-w-0 font-mono text-[11px] leading-snug">
-          <Author theme={theme} />
-        </p>
+        {showAuthor && (
+          <p className="mt-1 flex min-w-0 font-mono text-[11px] leading-snug">
+            <Author theme={theme} />
+          </p>
+        )}
         {description ? (
           <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-text-secondary">
             {description}

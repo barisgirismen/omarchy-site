@@ -5,7 +5,6 @@ import { PageHeading } from '@/components/PageHeading'
 import {
   DirectorySort,
   DirectoryViewToggle,
-  MetaLine,
   detailLinkClass,
   directoryColumnClass,
   directoryGridClass,
@@ -87,27 +86,37 @@ const PLUGIN_ORDERS: Record<ProfileSort, PluginOrder> = {
   name: byName,
 }
 
-/** A part of a maker's page, titled and linked as a manual chapter's
- *  sections are, but flush with the wide column the themes and plugins
- *  fill: the prose styles center a heading in a column wider than a line
- *  of text. */
-function PartTitle({ id, children }: { id: string; children: string }) {
+function PartTitle({
+  id,
+  count,
+  children,
+}: {
+  id: string
+  count: number
+  children: string
+}) {
   return (
-    <div className="prose [&>h2]:mx-0! [&>h2]:max-w-none!">
-      <ManualHeading id={id}>{children}</ManualHeading>
+    <div className="prose mt-7 mb-4 border-b border-border-subtle pb-2 [&>h2]:m-0! [&>h2]:max-w-none!">
+      <ManualHeading id={id}>
+        {children}{' '}
+        <span className="ms-1 font-mono text-sm font-normal tracking-normal text-text-muted tabular-nums">
+          {number(count)}
+        </span>
+      </ManualHeading>
     </div>
   )
 }
 
-/** "3 themes", "1 plugin": a count and what it counts. */
-function counted(n: number, one: string, many: string) {
-  return `${number(n)} ${n === 1 ? one : many}`
-}
+const profileHeaderClass =
+  'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'
+const identityClass = 'flex min-w-0 items-center gap-3.5 sm:gap-5'
+const profileGridClass = cn(
+  directoryGridClass,
+  'max-sm:grid-cols-2 max-sm:gap-3',
+)
+const controlsClass = 'flex gap-2 sm:shrink-0'
+const avatarClass = 'size-14 shrink-0 sm:size-20'
 
-/**
- * A maker's page: their GitHub picture and name, what they've made in
- * all, then their themes and their plugins, as the directories show them.
- */
 export function MakerProfile({ maker }: { maker: Maker }) {
   // List or grid, as on the directories, and kept across visits.
   const [view, setView] = useState<DirectoryView>(() =>
@@ -126,10 +135,6 @@ export function MakerProfile({ maker }: { maker: Maker }) {
     if (!location.hash) return
     document.getElementById(location.hash.slice(1))?.scrollIntoView()
   }, [])
-  const stars =
-    maker.themes.reduce((sum, theme) => sum + theme.stars, 0) +
-    maker.plugins.reduce((sum, plugin) => sum + plugin.stars, 0)
-  const hearts = maker.plugins.reduce((sum, plugin) => sum + plugin.hearts, 0)
   const headings = [
     maker.themes.length
       ? { id: 'themes', text: t('Themes'), level: 2 as const }
@@ -144,57 +149,45 @@ export function MakerProfile({ maker }: { maker: Maker }) {
         <article className="manual-chapter">
           <header>
             <PageHeading title={t('Makers')} as="p" to="/makers/" />
-            <div className="flex items-center gap-5">
-              <img
-                src={avatarUrl(maker.login, 160)}
-                alt=""
-                width={80}
-                height={80}
-                decoding="async"
-                className="img-outlined size-20 shrink-0 bg-surface-2 object-cover"
-              />
-              <div className="min-w-0">
-                <h1 className="text-3xl font-semibold tracking-tight break-words text-text">
-                  {maker.name ?? maker.login}
-                </h1>
-                <p className="mt-2 text-[13px] text-text-secondary">
-                  <a
-                    href={githubUrl(maker.login)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={cn(detailLinkClass, 'inline-flex items-center')}
-                  >
-                    <GithubIcon className="me-1.5 size-4 shrink-0" />
-                    {maker.name ? `@${maker.login}` : maker.login}
-                    <span className="sr-only">
-                      {' '}
-                      {t('on GitHub (opens in a new tab)')}
-                    </span>
-                  </a>
-                  <ArrowUpRightIcon className="ms-1 inline size-3.5 -translate-y-px align-middle text-text-muted rtl:-scale-x-100" />
-                </p>
+            <div className={profileHeaderClass}>
+              <div className={identityClass}>
+                <img
+                  src={avatarUrl(maker.login, 160)}
+                  alt=""
+                  width={80}
+                  height={80}
+                  decoding="async"
+                  className={cn(
+                    avatarClass,
+                    'img-outlined bg-surface-2 object-cover',
+                  )}
+                />
+                <div className="min-w-0">
+                  <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere text-text sm:text-3xl">
+                    {maker.name ?? maker.login}
+                  </h1>
+                  <p className="mt-1 text-[13px] text-text-secondary sm:mt-2">
+                    <a
+                      href={githubUrl(maker.login)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={cn(
+                        detailLinkClass,
+                        'inline-flex max-w-full items-center wrap-anywhere',
+                      )}
+                    >
+                      <GithubIcon className="me-1.5 size-4 shrink-0" />
+                      {maker.name ? `@${maker.login}` : maker.login}
+                      <span className="sr-only">
+                        {' '}
+                        {t('on GitHub (opens in a new tab)')}
+                      </span>
+                    </a>
+                    <ArrowUpRightIcon className="ms-1 inline size-3.5 -translate-y-px align-middle text-text-muted rtl:-scale-x-100" />
+                  </p>
+                </div>
               </div>
-            </div>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-4">
-              <MetaLine className="text-[12px] tabular-nums">
-                {maker.themes.length ? (
-                  <span>
-                    {counted(maker.themes.length, t('theme'), t('themes'))}
-                  </span>
-                ) : null}
-                {maker.plugins.length ? (
-                  <span>
-                    {counted(maker.plugins.length, t('plugin'), t('plugins'))}
-                  </span>
-                ) : null}
-                {stars ? (
-                  <span>{counted(stars, t('star'), t('stars'))}</span>
-                ) : null}
-                {hearts ? (
-                  <span>{counted(hearts, t('heart'), t('hearts'))}</span>
-                ) : null}
-              </MetaLine>
-              <div className="flex shrink-0 gap-2">
+              <div className={controlsClass}>
                 <DirectorySort
                   value={sort}
                   options={PROFILE_SORTS.map((value) => ({
@@ -210,12 +203,14 @@ export function MakerProfile({ maker }: { maker: Maker }) {
 
           {maker.themes.length ? (
             <>
-              <PartTitle id="themes">{t('Themes')}</PartTitle>
+              <PartTitle id="themes" count={themes.length}>
+                {t('Themes')}
+              </PartTitle>
               {view === 'grid' ? (
-                <ol aria-label={t('Themes')} className={directoryGridClass}>
+                <ol aria-label={t('Themes')} className={profileGridClass}>
                   {themes.map((theme) => (
                     <li key={theme.slug}>
-                      <ThemeTile theme={theme} />
+                      <ThemeTile theme={theme} showAuthor={false} />
                     </li>
                   ))}
                 </ol>
@@ -226,7 +221,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
                 >
                   {themes.map((theme) => (
                     <li key={theme.slug}>
-                      <ThemeRow theme={theme} />
+                      <ThemeRow theme={theme} showAuthor={false} />
                     </li>
                   ))}
                 </ol>
@@ -236,12 +231,14 @@ export function MakerProfile({ maker }: { maker: Maker }) {
 
           {maker.plugins.length ? (
             <>
-              <PartTitle id="plugins">{t('Plugins')}</PartTitle>
+              <PartTitle id="plugins" count={plugins.length}>
+                {t('Plugins')}
+              </PartTitle>
               {view === 'grid' ? (
-                <ol aria-label={t('Plugins')} className={directoryGridClass}>
+                <ol aria-label={t('Plugins')} className={profileGridClass}>
                   {plugins.map((plugin) => (
                     <li key={plugin.id}>
-                      <PluginTile plugin={plugin} />
+                      <PluginTile plugin={plugin} profile={maker} />
                     </li>
                   ))}
                 </ol>
@@ -252,7 +249,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
                 >
                   {plugins.map((plugin) => (
                     <li key={plugin.id}>
-                      <PluginRow plugin={plugin} />
+                      <PluginRow plugin={plugin} profile={maker} />
                     </li>
                   ))}
                 </ol>
@@ -308,18 +305,24 @@ export function MakerView({ login }: { login: string | null }) {
         <PageHeading title={t('Makers')} as="p" to="/makers/" />
         {state.kind === 'loading' ? (
           <div aria-busy="true" aria-label={t('Loading the maker…')}>
-            <div className="flex items-center gap-5">
-              <Skeleton className="size-20 shrink-0" />
-              <div className="flex-1">
-                <Skeleton className="h-9 w-1/2" />
-                <Skeleton className="mt-3 h-4 w-1/4" />
+            <div className={profileHeaderClass}>
+              <div className={identityClass}>
+                <Skeleton className={avatarClass} />
+                <div className="w-40 max-w-full">
+                  <Skeleton className="h-8 w-full" />
+                  <Skeleton className="mt-2 h-4 w-2/3" />
+                </div>
+              </div>
+              <div className={controlsClass}>
+                <Skeleton className="h-11 flex-1 sm:h-10 sm:w-51 sm:flex-none" />
+                <Skeleton className="h-11 w-22 sm:h-10 sm:w-20" />
               </div>
             </div>
-            <Skeleton className="mt-6 h-4 w-1/3" />
-            <Skeleton className="mt-12 h-6 w-24" />
-            <div className="mt-5 grid gap-x-5 gap-y-10 sm:grid-cols-2">
-              <Skeleton className="aspect-video w-full" />
-              <Skeleton className="aspect-video w-full" />
+            <Skeleton className="mt-7 mb-4 h-10 w-24" />
+            <div className={profileGridClass}>
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} className="aspect-video w-full" />
+              ))}
             </div>
           </div>
         ) : (
