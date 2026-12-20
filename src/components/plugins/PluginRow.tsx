@@ -1,5 +1,5 @@
 import type { SVGProps } from 'react'
-import { MetaLine } from '@/components/DirectoryToolbar'
+import { PixelLabel } from '@/components/PixelLabel'
 import { ConsoleIcon, CopyIcon, VerifiedIcon } from '@/components/icons'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
@@ -27,6 +27,9 @@ export function PluginThumb({
   plugin: Pick<PluginEntry, 'thumb' | 'accent' | 'initials' | 'name'>
   className?: string
 }) {
+  const initials =
+    plugin.initials ||
+    Array.from(plugin.name).slice(0, 2).join('').toUpperCase()
   return (
     <div
       className={cn(
@@ -48,11 +51,18 @@ export function PluginThumb({
         <div
           aria-hidden="true"
           className={cn(
-            'img-outlined flex size-full items-center justify-center font-mono text-lg font-semibold',
+            'img-outlined flex size-full items-center justify-center bg-[linear-gradient(90deg,var(--grid-ink)_1px,transparent_1px),linear-gradient(var(--grid-ink)_1px,transparent_1px)] bg-size-[12px_12px] bg-center font-mono text-lg font-semibold [--grid-ink:color-mix(in_srgb,var(--t-text)_4%,transparent)]',
             accentText[plugin.accent ?? ''] ?? 'text-text-muted',
           )}
         >
-          {plugin.initials ?? plugin.name.slice(0, 2).toUpperCase()}
+          {/^[A-Z0-9]{1,3}$/i.test(initials) ? (
+            <PixelLabel
+              text={initials}
+              className="h-[30%] w-auto [mask-image:linear-gradient(black_20%,rgb(0_0_0/40%))]"
+            />
+          ) : (
+            initials
+          )}
         </div>
       )}
     </div>
@@ -73,11 +83,16 @@ export function VerifiedMark() {
   )
 }
 
-export function InstallMark() {
+export function InstallMark({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="flex items-center text-text-secondary">
-      <ConsoleIcon className="me-1 size-3.5 shrink-0" />
-      {t('One-command install')}
+    <span
+      className="flex items-center text-text-secondary"
+      title={compact ? t('One-command install') : undefined}
+    >
+      <ConsoleIcon
+        className={cn('me-1 size-3.5 shrink-0', compact && 'text-brand')}
+      />
+      {compact ? t('1 command') : t('One-command install')}
     </span>
   )
 }
@@ -135,7 +150,7 @@ export function PluginStats({
   return (
     <span
       className={cn(
-        'flex shrink-0 items-center gap-3 font-mono text-[11px] leading-snug text-text-muted tabular-nums',
+        'flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] leading-snug text-text-secondary tabular-nums sm:gap-x-3',
         className,
       )}
     >
@@ -154,10 +169,10 @@ export function PluginStats({
  *  page. A built-in plugin's is Omarchy, with no page. */
 function PluginAuthor({ plugin }: { plugin: PluginEntry }) {
   return (
-    <p className="flex min-w-0 font-mono text-[11px] leading-snug text-text-muted">
+    <p className="flex min-w-0 font-mono text-xs leading-snug text-text-muted">
       {pluginMaker(plugin) ? (
         <a href={makerHref(pluginMaker(plugin)!)} className={makerLinkClass}>
-          <MakerAvatar login={pluginMaker(plugin)!} size={14} />
+          <MakerAvatar login={pluginMaker(plugin)!} size={16} />
           <span className="truncate">{plugin.author}</span>
         </a>
       ) : (
@@ -171,49 +186,45 @@ function PluginAuthor({ plugin }: { plugin: PluginEntry }) {
  * One plugin in a listing: its picture, name, author under it, up to two
  * lines of its description, its marks and its counts. The name is the link, and
  * stretches over the whole row, so the row is the hit area while its text
- * stays selectable. On a phone the counts take a line of their own under the
- * author, as they'd leave the name no room beside them.
+ * stays selectable. On a phone the description and counts span the row.
  */
 export function PluginRow({ plugin }: { plugin: PluginEntry }) {
   return (
-    <article className="group relative flex gap-4 py-5 sm:gap-6">
+    <article className="group relative grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-2 py-4 sm:flex sm:gap-6 sm:py-5">
       {/* The row is as tall as its picture: name and maker at the top,
           the marks level with its bottom edge. */}
       <PluginThumb
         plugin={plugin}
-        className="w-32 shrink-0 self-start sm:w-60"
+        className="w-full shrink-0 self-start sm:w-60"
       />
-      <div className="flex min-w-0 flex-1 flex-col sm:min-h-[135px]">
-        <div className="flex min-w-0 items-baseline gap-4">
-          <h3 className="min-w-0 flex-1 text-base leading-snug font-medium text-text wrap-break-word max-sm:line-clamp-2 sm:truncate">
-            <a
-              href={pluginHref(plugin)}
-              className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
-            >
-              <span className="absolute inset-0" aria-hidden="true" />
-              {plugin.name}
-            </a>
-          </h3>
-          <PluginStats plugin={plugin} className="max-sm:hidden" />
-        </div>
-        {plugin.author ? (
-          <div className="mt-1">
-            <PluginAuthor plugin={plugin} />
+      <div className="contents sm:flex sm:min-h-[135px] sm:min-w-0 sm:flex-1 sm:flex-col">
+        <div className="min-w-0 self-center sm:self-stretch">
+          <div className="flex min-w-0 items-baseline gap-4">
+            <h3 className="min-w-0 flex-1 text-base leading-snug font-medium text-text wrap-break-word max-sm:line-clamp-2 sm:truncate">
+              <a
+                href={pluginHref(plugin)}
+                className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
+              >
+                <span className="absolute inset-0" aria-hidden="true" />
+                {plugin.name}
+              </a>
+            </h3>
+            <PluginStats plugin={plugin} className="max-sm:hidden" />
           </div>
-        ) : null}
-        <PluginStats
-          plugin={plugin}
-          className="mt-1 flex-wrap gap-y-1 sm:hidden"
-        />
-        <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-text-secondary">
+          {plugin.author ? (
+            <div className="mt-1">
+              <PluginAuthor plugin={plugin} />
+            </div>
+          ) : null}
+        </div>
+        <p className="col-span-full my-0.5 line-clamp-2 font-sans text-sm leading-5 text-text-secondary sm:mt-2.5 sm:mb-0 sm:font-mono sm:text-[13px] sm:leading-relaxed">
           {plugin.description}
         </p>
-        {plugin.verified || plugin.installable ? (
-          <MetaLine className="mt-auto pt-3 text-[11px]">
-            {plugin.verified ? <VerifiedMark /> : null}
-            {plugin.installable ? <InstallMark /> : null}
-          </MetaLine>
-        ) : null}
+        <div className="col-span-full flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] sm:mt-auto sm:pt-3">
+          <PluginStats plugin={plugin} className="me-auto sm:hidden" />
+          {plugin.verified ? <VerifiedMark /> : null}
+          {plugin.installable ? <InstallMark /> : null}
+        </div>
       </div>
       {/* The stretched link's focus ring, drawn around the whole row. */}
       <div
@@ -226,16 +237,16 @@ export function PluginRow({ plugin }: { plugin: PluginEntry }) {
 
 /**
  * One plugin in the grid view: its picture on top, then the row's name on
- * one line, author, two lines of description, counts and marks, in the
- * row's sizes. The name is the link and stretches over the whole card, as
+ * one line, author, two lines of description and a footer for counts and
+ * marks. The name is the link and stretches over the whole card, as
  * in the row.
  */
 export function PluginTile({ plugin }: { plugin: PluginEntry }) {
   return (
-    <article className="group relative flex flex-col gap-3">
+    <article className="group relative flex h-full flex-col bg-surface ring-1 ring-text/15 hover:ring-brand">
       <PluginThumb plugin={plugin} className="w-full" />
-      <div className="flex min-w-0 flex-col gap-1">
-        <h3 className="min-w-0 truncate text-[15px] leading-snug font-medium text-text">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-3.5 pt-3.5 pb-3">
+        <h3 className="min-w-0 truncate text-[17px] leading-[22px] font-[560] text-text">
           <a
             href={pluginHref(plugin)}
             className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
@@ -247,16 +258,19 @@ export function PluginTile({ plugin }: { plugin: PluginEntry }) {
         {plugin.author ? <PluginAuthor plugin={plugin} /> : null}
         {/* Two lines of description, kept two lines tall, so the counts
             below line up across a row of cards. */}
-        <p className="line-clamp-2 min-h-[2lh] text-[13px] leading-snug text-text-secondary">
+        <p className="mt-1 mb-1.5 line-clamp-2 min-h-10 font-sans text-sm leading-5 text-text-secondary">
           {plugin.description}
         </p>
-        <PluginStats plugin={plugin} className="mt-1" />
-        {plugin.verified || plugin.installable ? (
-          <MetaLine className="text-[11px]">
-            {plugin.verified ? <VerifiedMark /> : null}
-            {plugin.installable ? <InstallMark /> : null}
-          </MetaLine>
-        ) : null}
+        <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-text/15 pt-3 font-mono text-[11px] leading-snug">
+          <PluginStats plugin={plugin} className="me-auto sm:gap-x-2.5" />
+          {plugin.verified ? (
+            <span title={t('Verified')} className="text-brand">
+              <VerifiedIcon className="size-3.5" />
+              <span className="sr-only">{t('Verified')}</span>
+            </span>
+          ) : null}
+          {plugin.installable ? <InstallMark compact /> : null}
+        </div>
       </div>
       {/* The stretched link's focus ring, drawn around the whole card. */}
       <div
