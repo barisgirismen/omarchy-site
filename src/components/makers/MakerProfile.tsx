@@ -98,8 +98,8 @@ function PartTitle({
   return (
     <div className="prose mt-7 mb-4 border-b border-border-subtle pb-2 [&>h2]:m-0! [&>h2]:max-w-none!">
       <ManualHeading id={id}>
-        {children}{' '}
-        <span className="ms-1 font-mono text-sm font-normal tracking-normal text-text-muted tabular-nums">
+        {children}
+        <span className="ms-2 inline-block font-mono text-sm font-normal tracking-normal text-text-muted tabular-nums">
           {number(count)}
         </span>
       </ManualHeading>
