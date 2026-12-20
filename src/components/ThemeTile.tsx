@@ -2,7 +2,7 @@ import { t } from '@/i18n/site'
 import { cn } from '@/lib/utils'
 import { number } from '@/i18n/format'
 import { StarIcon } from '@/components/icons'
-import { MetaLine } from '@/components/DirectoryToolbar'
+import { MetaLine, tileTitleClass } from '@/components/DirectoryToolbar'
 import { modeLabel } from '@/components/ThemesLayout'
 import { MakerAvatar, makerLinkClass } from '@/components/makers/MakerAvatar'
 import { makerHref } from '@/lib/makers'
@@ -69,7 +69,12 @@ type ThemeProps = { theme: ThemeCard; showAuthor?: boolean }
  */
 export function ThemeTile({ theme, showAuthor = true }: ThemeProps) {
   return (
-    <article className="group relative flex h-full flex-col bg-surface pb-4 ring-1 ring-text/15 hover:ring-brand">
+    <article
+      className={cn(
+        'group relative flex h-full flex-col bg-surface pb-3 ring-1 ring-text/15 hover:ring-brand',
+        !showAuthor && 'max-sm:pb-2.5',
+      )}
+    >
       <div
         className="aspect-video overflow-hidden bg-bg-deep"
         style={theme.ground ? { background: theme.ground } : undefined}
@@ -87,17 +92,12 @@ export function ThemeTile({ theme, showAuthor = true }: ThemeProps) {
       <Swatches colors={theme.strip} ribbon />
       <div
         className={cn(
-          'flex items-baseline justify-between gap-2 px-4 pt-3.5',
+          'flex items-center justify-between gap-2 px-4 pt-3.5',
           !showAuthor &&
-            'max-sm:flex-col max-sm:gap-1 max-sm:px-2.5 max-sm:pt-2.5',
+            'flex-1 max-sm:flex-col max-sm:items-start max-sm:justify-center max-sm:gap-1 max-sm:px-3 max-sm:pt-2',
         )}
       >
-        <h3
-          className={cn(
-            'min-w-0 text-[17px] leading-[22px] font-[560] text-text',
-            showAuthor ? 'truncate' : 'wrap-anywhere max-sm:text-sm',
-          )}
-        >
+        <h3 className={tileTitleClass(!showAuthor)}>
           <a
             href={themePath(theme)}
             className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
