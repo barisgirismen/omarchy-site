@@ -246,7 +246,7 @@ export function DirectoryViewToggle({
       aria-pressed={value === view}
       onClick={() => onChange(view)}
       className={cn(
-        'relative flex w-11 items-center justify-center sm:w-10 text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-[var(--t-nav-active,var(--t-brand))]',
+        'relative flex w-11 items-center justify-center border-border-strong max-sm:border-y sm:w-10 text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-[var(--t-nav-active,var(--t-brand))]',
         pending?.[view],
       )}
     >
@@ -257,7 +257,10 @@ export function DirectoryViewToggle({
     <div
       role="group"
       aria-label={t('View')}
-      className={cn(directoryControlClass, 'divide-x divide-border-strong')}
+      className={cn(
+        directoryControlClass,
+        'divide-x divide-border-strong max-sm:border-y-0',
+      )}
     >
       {option('list', t('List'), <ListIcon className="size-5" />)}
       {option('grid', t('Grid'), <GridIcon className="size-5" />)}
