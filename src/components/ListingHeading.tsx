@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { cn } from '@/lib/utils'
 import { PageWordmark } from '@/components/PageWordmark'
 
 /** The phone navbar already carries the wordmark. Keep the title beside
@@ -17,7 +18,14 @@ export function ListingHeading({
       <div className="hidden sm:block">
         <PageWordmark />
       </div>
-      <h1 className="w-fit font-sans text-[26px] leading-8 font-semibold tracking-[-0.03em] text-text group-hover:underline group-hover:underline-offset-4 sm:mx-auto sm:font-mono sm:text-sm sm:leading-5 sm:font-medium sm:tracking-[0.18em] sm:text-brand sm:uppercase">
+      <h1
+        className={cn(
+          'w-fit text-[26px] leading-8 font-semibold tracking-[-0.03em] text-text group-hover:underline group-hover:underline-offset-4 sm:mx-auto sm:text-sm sm:leading-5 sm:font-medium sm:tracking-[0.18em] sm:text-brand sm:uppercase',
+          // Linked directory labels use the same face as PageHeading
+          // while the wordmark is visible.
+          to && 'page-subtitle max-sm:font-sans!',
+        )}
+      >
         {title}
       </h1>
     </>
