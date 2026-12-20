@@ -288,6 +288,17 @@ export const directoryColumnClass =
 export const directoryGridClass =
   'grid grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-2.5rem)/3)),1fr))] gap-5'
 
+/** Allow for the space above and below the glyphs when aligning the
+ *  title with the 16px inset shared by both kinds of tile. */
+export function tileTitleClass(onProfile: boolean) {
+  return cn(
+    'min-w-0 text-[17px] leading-5 font-[560] text-text',
+    onProfile
+      ? 'wrap-anywhere max-sm:text-sm max-sm:leading-[18px]'
+      : 'truncate',
+  )
+}
+
 /** Keeps a directory's view across visits, by directory. */
 export function rememberedView(
   directory: string,

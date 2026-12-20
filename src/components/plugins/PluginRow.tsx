@@ -1,4 +1,5 @@
 import type { SVGProps } from 'react'
+import { tileTitleClass } from '@/components/DirectoryToolbar'
 import { PixelLabel } from '@/components/PixelLabel'
 import { ConsoleIcon, CopyIcon, VerifiedIcon } from '@/components/icons'
 import { number } from '@/i18n/format'
@@ -256,16 +257,11 @@ export function PluginTile({ plugin, profile }: PluginProps) {
       <PluginThumb plugin={plugin} className="w-full" />
       <div
         className={cn(
-          'flex min-w-0 flex-1 flex-col gap-1.5 px-3.5 pt-3.5 pb-3',
-          profile && 'max-sm:p-2.5',
+          'flex min-w-0 flex-1 flex-col gap-1.5 px-4 py-3.5',
+          profile && 'max-sm:px-3 max-sm:pt-2 max-sm:pb-2.5',
         )}
       >
-        <h3
-          className={cn(
-            'min-w-0 text-[17px] leading-[22px] font-[560] text-text',
-            profile ? 'wrap-anywhere max-sm:text-sm' : 'truncate',
-          )}
-        >
+        <h3 className={tileTitleClass(!!profile)}>
           <a
             href={pluginHref(plugin)}
             className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
@@ -280,8 +276,14 @@ export function PluginTile({ plugin, profile }: PluginProps) {
         <p className="mt-1 mb-1.5 line-clamp-2 min-h-10 font-sans text-sm leading-5 text-text-secondary">
           {plugin.description}
         </p>
-        <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-text/15 pt-3 font-mono text-[11px] leading-snug">
-          <PluginStats plugin={plugin} className="me-auto sm:gap-x-2.5" />
+        <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-text/15 pt-3.5 font-mono text-[11px] leading-4">
+          <PluginStats
+            plugin={plugin}
+            className={cn(
+              'me-auto gap-x-2 leading-4',
+              profile && 'max-sm:gap-x-1.5 max-sm:[&>span]:gap-0.5',
+            )}
+          />
           {plugin.verified ? (
             <span title={t('Verified')} className="text-brand">
               <VerifiedIcon className="size-3.5" />
