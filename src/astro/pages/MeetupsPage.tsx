@@ -1,6 +1,6 @@
 import { t } from '@/i18n/site'
 import { date, region, type DateFormatName } from '@/i18n/format'
-import { PageHeading } from '@/components/PageHeading'
+import { ListingHeading } from '@/components/ListingHeading'
 import { useEffect, useState } from 'react'
 import { MeetupCover } from '@/components/MeetupCover'
 import { MeetupMap, PIN_AT, WHOLE_MAP, boxAround } from '@/components/MeetupMap'
@@ -101,7 +101,7 @@ function MeetupCard({
       <a
         href={meetup.url}
         className={cn(
-          'group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring',
+          'group grid grid-cols-[84px_minmax(0,1fr)] items-center gap-x-3.5 border-t border-border-subtle py-3.5 sm:block sm:border-0 sm:py-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring',
           active && '[&_h3]:text-brand',
         )}
       >
@@ -114,7 +114,7 @@ function MeetupCard({
             loading="lazy"
             decoding="async"
             className={cn(
-              'aspect-square w-full object-cover transition-[outline-color,filter,opacity] duration-150 ease-out',
+              'row-span-3 aspect-square w-full object-cover transition-[outline-color,filter,opacity] duration-150 ease-out',
               active && 'outline-2 outline-offset-2 outline-brand',
               grey,
             )}
@@ -122,25 +122,25 @@ function MeetupCard({
         ) : (
           <div
             className={cn(
-              'aspect-square w-full transition-[filter,opacity] duration-150 ease-out',
+              'row-span-3 aspect-square w-full transition-[filter,opacity] duration-150 ease-out',
               grey,
             )}
           >
             <MeetupCover />
           </div>
         )}
-        <p className="mt-3 font-mono text-xs text-text-muted">
+        <p className="font-mono text-xs text-brand sm:mt-3 sm:text-text-muted">
           <time dateTime={meetup.start}>
             {inZone(meetup, 'weekdayMonthDay')}
             {' · '}
             {inZone(meetup, 'time')}
           </time>
         </p>
-        <h3 className="mt-1 line-clamp-2 text-lg font-medium text-text group-hover:text-brand">
+        <h3 className="my-1 text-[15px] leading-5 font-medium wrap-break-word text-text group-hover:text-brand sm:mb-0 sm:line-clamp-2 sm:text-lg">
           {meetup.title}
         </h3>
         {where ? (
-          <p className="mt-1 truncate font-mono text-xs text-text-muted">
+          <p className="font-mono text-xs text-text-muted sm:mt-1 sm:truncate">
             {where}
           </p>
         ) : null}
@@ -234,16 +234,14 @@ export function MeetupsPage({ rules }: { rules: string }) {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <PageHeading title={t('Meetups')}>
-        <div className="mx-auto mt-3 max-w-2xl text-center">
-          <p className="text-[15px] leading-relaxed text-text-secondary [text-wrap:pretty]">
-            {t(
-              'Omarchy meetups are popping up around the world. Find one near you, or start one. They all live on the Omarchy calendar on Luma.',
-            )}
-          </p>
-          <div className="mt-3 hidden sm:block">{calendar}</div>
-        </div>
-      </PageHeading>
+      <ListingHeading title={t('Meetups')}>
+        <p className="sm:text-[15px]">
+          {t(
+            'Omarchy meetups are popping up around the world. Find one near you, or start one. They all live on the Omarchy calendar on Luma.',
+          )}
+        </p>
+        <div className="mt-3 hidden sm:block">{calendar}</div>
+      </ListingHeading>
 
       {/* Search holds the row's end. The region filters wrap in the space
           left of it, so it stays put however many regions have a meetup. */}
@@ -252,7 +250,7 @@ export function MeetupsPage({ rules }: { rules: string }) {
           aria-label={t('Filter the meetups by region')}
           className="min-w-0 flex-1"
         >
-          <ul className="flex flex-wrap gap-2">
+          <ul className="flex flex-wrap gap-1 max-sm:[&>li]:grow min-[349px]:gap-1.5 sm:gap-2">
             {[null, ...regions].map((r) => {
               const on = region === r
               const count = r
@@ -265,7 +263,7 @@ export function MeetupsPage({ rules }: { rules: string }) {
                     aria-pressed={on}
                     onClick={() => setRegion(r)}
                     className={cn(
-                      'inline-flex min-h-11 items-center gap-2 border px-3 text-sm transition-colors sm:min-h-10 duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                      'inline-flex min-h-11 w-full items-center justify-center gap-1 border px-1 text-xs transition-colors min-[349px]:gap-1.5 min-[349px]:px-1.5 min-[349px]:text-[13px] sm:min-h-10 sm:gap-2 sm:px-3 sm:text-sm duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                       on
                         ? 'border-brand bg-brand-fill text-brand-ink'
                         : 'border-border-strong bg-surface text-text hover:bg-surface-2',
@@ -326,7 +324,7 @@ export function MeetupsPage({ rules }: { rules: string }) {
           <section
             key={month.id}
             aria-labelledby={`month-${month.id}`}
-            className="mt-12 first-of-type:mt-10"
+            className="mt-6 sm:mt-12 sm:first-of-type:mt-10"
           >
             <div className="flex items-baseline gap-3">
               <h2
@@ -339,7 +337,7 @@ export function MeetupsPage({ rules }: { rules: string }) {
                 {month.meetups.length}
               </span>
             </div>
-            <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+            <ul className="mt-2 sm:mt-5 sm:grid sm:grid-cols-3 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-4">
               {month.meetups.map((meetup) => (
                 <MeetupCard
                   key={meetup.id}
