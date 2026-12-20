@@ -83,7 +83,7 @@ export function VerifiedMark() {
   )
 }
 
-export function InstallMark({ compact = false }: { compact?: boolean } = {}) {
+export function InstallMark({ compact = false }: { compact?: boolean }) {
   return (
     <span
       className="flex items-center text-text-secondary"
