@@ -1437,6 +1437,13 @@ h6 {
    too tight for the footer's desktop layout, and the page scrolls the
    columns away as before. */
 @media (width >= 100rem) {
+  /* The maker grid is one column. Keep its sticky section menu next
+     to the profile in the space below the split navbar. */
+  html:has(header[data-nav-split])
+    .side-grid:not(:has(.side-list))
+    :is(.side-center, [data-manual-sections]) {
+    grid-area: 1 / 1;
+  }
   html:has(header[data-nav-split])
     body:has([data-manual-toc])
     footer:not(#main footer) {
