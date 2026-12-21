@@ -1,7 +1,7 @@
 import { Popover } from '@base-ui/react/popover'
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { GlobeIcon } from '@/components/icons/GlobeIcon'
-import { SearchIcon } from '@/components/icons'
+import { ChevronUpIcon, SearchIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { number } from '@/i18n/format'
@@ -15,7 +15,7 @@ import {
 } from '@/lib/language-switcher'
 
 /**
- * The globe in the header: a popup that lists every edition by its own name,
+ * The header and footer share a popup that lists every edition by its own name,
  * with a field on top that finds one among a hundred by that name, its
  * English name or its code. The field is a combobox over the list, so the
  * arrows move a cursor down the rows while typing continues, and Enter goes
@@ -25,7 +25,13 @@ import {
  *  not fetch whole font files for a few words (scripts/lang-name-fonts.mjs). */
 const nameFont = { fontFamily: "'Geist Names', var(--font-sans), system-ui" }
 
-export function LanguageSwitcher({ path }: { path: string }) {
+export function LanguageSwitcher({
+  path,
+  footer = false,
+}: {
+  path: string
+  footer?: boolean
+}) {
   const [open, setOpen] = useState(false)
   const [suffix, setSuffix] = useState('')
   const [query, setQuery] = useState('')
@@ -114,25 +120,38 @@ export function LanguageSwitcher({ path }: { path: string }) {
         setOpen(next)
       }}
     >
-      <Popover.Trigger
-        ref={trigger}
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={`${t('Language')}: ${locale.name}`}
-            data-nav-glyph
-            className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
-          />
-        }
-      >
-        <GlobeIcon className="size-5" />
-      </Popover.Trigger>
+      {footer ? (
+        <Popover.Trigger
+          data-footer-language={language}
+          aria-label={`${t('Change website language')}: ${locale.name}`}
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-text-secondary hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <GlobeIcon className="size-4" />
+          <bdi lang={language}>{locale.name}</bdi>
+          <ChevronUpIcon className="size-3.5" />
+        </Popover.Trigger>
+      ) : (
+        <Popover.Trigger
+          ref={trigger}
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`${t('Language')}: ${locale.name}`}
+              data-nav-glyph
+              className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+            />
+          }
+        >
+          <GlobeIcon className="size-5" />
+        </Popover.Trigger>
+      )}
       <Popover.Portal>
         <Popover.Positioner
-          anchor={anchor}
-          side="bottom"
-          align="end"
+          anchor={footer ? undefined : anchor}
+          side={footer ? 'top' : 'bottom'}
+          sideOffset={footer ? 8 : 0}
+          align={footer ? 'start' : 'end'}
           collisionPadding={16}
           // Pinned to the window, as the bar it hangs from is. Placed in the
           // page, it scrolled with the page for a frame or more before being
@@ -141,8 +160,8 @@ export function LanguageSwitcher({ path }: { path: string }) {
           // Placed in the header's own direction, which is always ltr, so on
           // right-to-left editions the popup still ends at the globe's
           // right edge; its content reads in the edition's direction.
-          dir="ltr"
-          className="z-[100]"
+          dir={footer ? (locale.direction ?? 'ltr') : 'ltr'}
+          className={footer ? 'z-(--z-dropdown)' : 'z-[100]'}
         >
           {/* The list scrolls inside the same ScrollArea the manual's chapter
               list uses, so the bar is the site's thin one rather than the
@@ -177,7 +196,9 @@ export function LanguageSwitcher({ path }: { path: string }) {
                 the tooltips' arrow: a square turned 45°, its centre on the
                 popup's top border, wearing that border on its two upper
                 sides and the popup's ground below, so it reads as one shape. */}
-            <Popover.Arrow className="-top-[6px] size-2.5 rotate-45 border-t border-l border-border-subtle bg-bg" />
+            {!footer && (
+              <Popover.Arrow className="-top-[6px] size-2.5 rotate-45 border-t border-l border-border-subtle bg-bg" />
+            )}
             <Popover.Title className="sr-only">{t('Language')}</Popover.Title>
             <div className="flex h-[calc(var(--lc)*4)] shrink-0 items-center gap-(--lc) border-b border-border-subtle px-(--lc)">
               <span className="flex size-[calc(var(--lc)*2)] shrink-0 items-center justify-center">
