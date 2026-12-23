@@ -1,0 +1,64 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { makerLinks, makerLocation } from './maker-links.mjs'
+
+test('include only the links supplied on a maker profile', () => {
+  assert.deepEqual(makerLinks({}), {})
+  assert.deepEqual(
+    makerLinks({
+      twitterUsername: 'name_x',
+      websiteUrl: ' me.example/about/ ',
+    }),
+    { x: 'name_x', website: 'https://me.example/about/' },
+  )
+  assert.deepEqual(makerLinks({ twitterUsername: 'name_x' }), { x: 'name_x' })
+  assert.deepEqual(makerLinks({ websiteUrl: 'https://me.example' }), {
+    website: 'https://me.example/',
+  })
+})
+
+test('avoid duplicate accounts and prefer the explicit X handle', () => {
+  assert.deepEqual(makerLinks({ websiteUrl: 'https://github.com/user' }), {})
+  assert.deepEqual(
+    makerLinks({ websiteUrl: 'https://www.linkedin.com/in/maker' }),
+    {},
+  )
+  assert.deepEqual(makerLinks({ websiteUrl: 'https://youtube.com/@maker' }), {})
+  assert.deepEqual(makerLinks({ websiteUrl: 'twitter.com/maker/' }), {
+    x: 'maker',
+  })
+  assert.deepEqual(
+    makerLinks({ twitterUsername: 'maker', websiteUrl: 'https://x.com/other' }),
+    { x: 'maker' },
+  )
+  assert.deepEqual(makerLinks({ websiteUrl: 'https://x.com/intent/tweet' }), {})
+})
+
+test('exclude malformed handles and unsafe website fields', () => {
+  for (const websiteUrl of [
+    'javascript:alert(1)',
+    'data:text/html,hi',
+    'https://me.example@phishing.example',
+    'ftp://foo.example',
+    'just text',
+    'https://',
+    'mailto:a@b.example',
+  ]) {
+    assert.deepEqual(makerLinks({ websiteUrl, twitterUsername: 'bad/url' }), {})
+  }
+})
+
+test('keep a location as given, but never a street address or a key', () => {
+  assert.equal(makerLocation({ location: ' St. Louis, MO ' }), 'St. Louis, MO')
+  assert.equal(makerLocation({ location: '127.0.0.1' }), '127.0.0.1')
+  assert.equal(
+    makerLocation({ location: '12 Example Road, London' }),
+    undefined,
+  )
+  assert.equal(
+    makerLocation({ location: `nostr:${'a'.repeat(60)}` }),
+    undefined,
+  )
+  assert.equal(makerLocation({ location: ' ' }), undefined)
+  assert.equal(makerLocation({}), undefined)
+})

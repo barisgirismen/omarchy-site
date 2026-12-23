@@ -11,6 +11,11 @@ export type Maker = {
   login: string
   /** The name their plugins give, when it isn't just the login. */
   name: string | null
+  /** Public GitHub bio or organization description, if provided. */
+  bio?: string
+  /** Where they are, as their GitHub profile says it. */
+  location?: string
+  links?: { x?: string; website?: string }
   themes: Array<ThemeCard>
   plugins: Array<PluginEntry>
 }
