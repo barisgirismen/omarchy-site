@@ -8,6 +8,7 @@ import {
 } from '@/components/DirectoryToolbar'
 import { ListingHeading } from '@/components/ListingHeading'
 import { SearchField } from '@/components/SearchField'
+import { StarIcon } from '@/components/icons'
 import { MakerAvatar } from '@/components/makers/MakerAvatar'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
@@ -46,7 +47,7 @@ const ORDERS: Record<MakerSort, (a: MakerSummary, b: MakerSummary) => number> =
     made: byMade,
     themes: (a, b) => b.themes - a.themes || byMade(a, b),
     plugins: (a, b) => b.plugins - a.plugins || byMade(a, b),
-    stars: (a, b) => b.stars + b.hearts - (a.stars + a.hearts) || byMade(a, b),
+    stars: (a, b) => b.stars - a.stars || b.hearts - a.hearts || byMade(a, b),
     name: (a, b) =>
       (a.name ?? a.login).localeCompare(b.name ?? b.login, undefined, {
         sensitivity: 'base',
@@ -74,8 +75,8 @@ function counted(n: number, one: string, many: string) {
   return `${number(n)} ${n === 1 ? one : many}`
 }
 
-/** One maker in the list: their picture, name, login and what they've
- *  made, the whole row a link to their page. */
+/** One maker in the list: their picture, name, login, what they've made and
+ *  its stars in all, the whole row a link to their page. */
 function MakerRow({ maker }: { maker: MakerSummary }) {
   const made = [
     maker.themes ? counted(maker.themes, t('theme'), t('themes')) : null,
@@ -96,6 +97,13 @@ function MakerRow({ maker }: { maker: MakerSummary }) {
           {made.join(' · ')}
         </span>
       </span>
+      {maker.stars ? (
+        <span className="ms-auto flex shrink-0 items-center gap-1 self-start font-mono text-xs leading-[22px] text-text-secondary tabular-nums">
+          <StarIcon className="size-3.5" aria-hidden="true" />
+          <span className="sr-only">{t('Stars')}</span>
+          {number(maker.stars)}
+        </span>
+      ) : null}
     </a>
   )
 }
