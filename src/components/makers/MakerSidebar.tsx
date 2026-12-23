@@ -193,7 +193,7 @@ const bioClass =
 /** Where they say they are, in their own words. */
 function Location({ children }: { children: string }) {
   return (
-    <p className="mt-1.5 flex items-start gap-1.5 font-mono text-[13px] leading-[18px] text-text-muted">
+    <p className="mt-1.5 flex items-start gap-2 font-mono text-[13px] leading-[18px] text-text-muted">
       <MapPinIcon className="mt-px size-4 shrink-0" />
       <span dir="auto" className="min-w-0 wrap-anywhere">
         {children}
