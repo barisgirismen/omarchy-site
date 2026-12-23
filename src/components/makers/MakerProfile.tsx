@@ -1,7 +1,13 @@
+import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
-import { ArrowUpRightIcon, GithubIcon } from '@/components/icons'
-import { ManualHeading, OnThisPage } from '@/components/ManualLayout'
+import { ManualHeading } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
+import {
+  MakerHeader,
+  MakerHeaderSkeleton,
+  MakerSidebar,
+  MakerSidebarSkeleton,
+} from '@/components/makers/MakerSidebar'
 import {
   DirectorySort,
   DirectoryViewToggle,
@@ -17,7 +23,7 @@ import { PluginRow, PluginTile } from '@/components/plugins/PluginRow'
 import { Skeleton } from '@/components/ui/skeleton'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
-import { avatarUrl, githubUrl, makerKey, makerLoginAt } from '@/lib/makers'
+import { makerKey, makerLoginAt } from '@/lib/makers'
 import type { Maker } from '@/lib/makers'
 import { shardOf } from '@/lib/plugin-catalogue'
 import { cn } from '@/lib/utils'
@@ -86,36 +92,37 @@ const PLUGIN_ORDERS: Record<ProfileSort, PluginOrder> = {
   name: byName,
 }
 
+/** A section's heading, with how many it holds. The first one also has the
+ *  controls, which order and lay out both. */
 function PartTitle({
   id,
   count,
+  controls,
   children,
 }: {
   id: string
   count: number
+  controls?: ReactNode
   children: string
 }) {
   return (
-    <div className="prose mt-7 mb-4 border-b border-border-subtle pb-2 [&>h2]:m-0! [&>h2]:max-w-none!">
+    <div className="prose mb-4 flex items-center justify-between gap-3 border-b border-border-subtle pb-2 not-first:mt-10 max-sm:flex-col-reverse max-sm:items-stretch [&>h2]:m-0! [&>h2]:max-w-none!">
       <ManualHeading id={id}>
         {children}
         <span className="ms-2 inline-block font-mono text-sm font-normal tracking-normal text-text-muted tabular-nums">
           {number(count)}
         </span>
       </ManualHeading>
+      {controls}
     </div>
   )
 }
 
-const profileHeaderClass =
-  'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'
-const identityClass = 'flex min-w-0 items-center gap-3.5 sm:gap-5'
 const profileGridClass = cn(
   directoryGridClass,
   'max-sm:grid-cols-2 max-sm:gap-3',
 )
 const controlsClass = 'flex gap-2 sm:shrink-0'
-const avatarClass = 'size-14 shrink-0 sm:size-20'
 
 export function MakerProfile({ maker }: { maker: Maker }) {
   // List or grid, as on the directories, and kept across visits.
@@ -135,130 +142,70 @@ export function MakerProfile({ maker }: { maker: Maker }) {
     if (!location.hash) return
     document.getElementById(location.hash.slice(1))?.scrollIntoView()
   }, [])
-  const headings = [
-    maker.themes.length
-      ? { id: 'themes', text: t('Themes'), level: 2 as const }
-      : null,
-    maker.plugins.length
-      ? { id: 'plugins', text: t('Plugins'), level: 2 as const }
-      : null,
-  ].filter((heading) => heading !== null)
+  const controls = (
+    <div className={controlsClass}>
+      <DirectorySort
+        value={sort}
+        options={PROFILE_SORTS.map((value) => ({
+          value,
+          label: profileSortLabel(value),
+        }))}
+        onChange={setSort}
+      />
+      <DirectoryViewToggle value={view} onChange={pickView} />
+    </div>
+  )
+  const listClass =
+    view === 'grid' ? profileGridClass : 'divide-y divide-border-subtle'
   return (
     <>
-      <div className={directoryColumnClass}>
-        <article className="manual-chapter">
-          <header>
-            <PageHeading title={t('Makers')} as="p" to="/makers/" />
-            <div className={profileHeaderClass}>
-              <div className={identityClass}>
-                <img
-                  src={avatarUrl(maker.login, 160)}
-                  alt=""
-                  width={80}
-                  height={80}
-                  decoding="async"
-                  className={cn(
-                    avatarClass,
-                    'img-outlined bg-surface-2 object-cover',
-                  )}
-                />
-                <div className="min-w-0">
-                  <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere text-text sm:text-3xl">
-                    {maker.name ?? maker.login}
-                  </h1>
-                  <p className="mt-1 text-[13px] text-text-secondary sm:mt-2">
-                    <a
-                      href={githubUrl(maker.login)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={cn(
-                        detailLinkClass,
-                        'inline-flex max-w-full items-center wrap-anywhere',
-                      )}
-                    >
-                      <GithubIcon className="me-1.5 size-4 shrink-0" />
-                      {maker.name ? `@${maker.login}` : maker.login}
-                      <span className="sr-only">
-                        {' '}
-                        {t('on GitHub (opens in a new tab)')}
-                      </span>
-                    </a>
-                    <ArrowUpRightIcon className="ms-1 inline size-3.5 -translate-y-px align-middle text-text-muted rtl:-scale-x-100" />
-                  </p>
-                </div>
-              </div>
-              <div className={controlsClass}>
-                <DirectorySort
-                  value={sort}
-                  options={PROFILE_SORTS.map((value) => ({
-                    value,
-                    label: profileSortLabel(value),
-                  }))}
-                  onChange={setSort}
-                />
-                <DirectoryViewToggle value={view} onChange={pickView} />
-              </div>
-            </div>
-          </header>
-
-          {maker.themes.length ? (
+      <MakerSidebar maker={maker} />
+      <article className={cn('manual-chapter', directoryColumnClass)}>
+        <PageHeading title={t('Makers')} as="p" to="/makers/" />
+        <MakerHeader maker={maker} />
+        <div>
+          {themes.length ? (
             <>
-              <PartTitle id="themes" count={themes.length}>
+              <PartTitle id="themes" count={themes.length} controls={controls}>
                 {t('Themes')}
               </PartTitle>
-              {view === 'grid' ? (
-                <ol aria-label={t('Themes')} className={profileGridClass}>
-                  {themes.map((theme) => (
-                    <li key={theme.slug}>
+              <ol aria-label={t('Themes')} className={listClass}>
+                {themes.map((theme) => (
+                  <li key={theme.slug}>
+                    {view === 'grid' ? (
                       <ThemeTile theme={theme} showAuthor={false} />
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <ol
-                  aria-label={t('Themes')}
-                  className="divide-y divide-border-subtle"
-                >
-                  {themes.map((theme) => (
-                    <li key={theme.slug}>
+                    ) : (
                       <ThemeRow theme={theme} showAuthor={false} />
-                    </li>
-                  ))}
-                </ol>
-              )}
+                    )}
+                  </li>
+                ))}
+              </ol>
             </>
           ) : null}
-
-          {maker.plugins.length ? (
+          {plugins.length ? (
             <>
-              <PartTitle id="plugins" count={plugins.length}>
+              <PartTitle
+                id="plugins"
+                count={plugins.length}
+                controls={themes.length ? undefined : controls}
+              >
                 {t('Plugins')}
               </PartTitle>
-              {view === 'grid' ? (
-                <ol aria-label={t('Plugins')} className={profileGridClass}>
-                  {plugins.map((plugin) => (
-                    <li key={plugin.id}>
+              <ol aria-label={t('Plugins')} className={listClass}>
+                {plugins.map((plugin) => (
+                  <li key={plugin.id}>
+                    {view === 'grid' ? (
                       <PluginTile plugin={plugin} profile={maker} />
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <ol
-                  aria-label={t('Plugins')}
-                  className="divide-y divide-border-subtle"
-                >
-                  {plugins.map((plugin) => (
-                    <li key={plugin.id}>
+                    ) : (
                       <PluginRow plugin={plugin} profile={maker} />
-                    </li>
-                  ))}
-                </ol>
-              )}
+                    )}
+                  </li>
+                ))}
+              </ol>
             </>
           ) : null}
-        </article>
-      </div>
-      <OnThisPage headings={headings} />
+        </div>
+      </article>
     </>
   )
 }
@@ -301,24 +248,19 @@ export function MakerView({ login }: { login: string | null }) {
 
   return (
     <>
+      {state.kind === 'loading' ? <MakerSidebarSkeleton /> : null}
       <div className={directoryColumnClass}>
         <PageHeading title={t('Makers')} as="p" to="/makers/" />
         {state.kind === 'loading' ? (
           <div aria-busy="true" aria-label={t('Loading the maker…')}>
-            <div className={profileHeaderClass}>
-              <div className={identityClass}>
-                <Skeleton className={avatarClass} />
-                <div className="w-40 max-w-full">
-                  <Skeleton className="h-8 w-full" />
-                  <Skeleton className="mt-2 h-4 w-2/3" />
-                </div>
-              </div>
+            <MakerHeaderSkeleton />
+            <div className="mb-4 flex items-center justify-between gap-3 border-b border-border-subtle pb-2 max-sm:flex-col-reverse max-sm:items-stretch">
+              <Skeleton className="h-8 w-28" />
               <div className={controlsClass}>
                 <Skeleton className="h-11 flex-1 sm:h-10 sm:w-51 sm:flex-none" />
                 <Skeleton className="h-11 w-22 sm:h-10 sm:w-20" />
               </div>
             </div>
-            <Skeleton className="mt-7 mb-4 h-10 w-24" />
             <div className={profileGridClass}>
               {[0, 1, 2].map((i) => (
                 <Skeleton key={i} className="aspect-video w-full" />

@@ -1,8 +1,15 @@
+import biosJson from '../data/maker-bios.json'
+import linksJson from '../data/maker-links.json'
+import locationsJson from '../data/maker-locations.json'
 import { pluginEntries, pluginRecords } from './plugins-data'
 import { themes } from './themes-data'
 import { shardOf } from '../lib/plugin-catalogue'
 import { makerKey, ownerOf } from '../lib/makers'
 import type { Maker, MakerSummary } from '../lib/makers'
+
+const bios: Record<string, string> = biosJson
+const locations: Record<string, string> = locationsJson
+const profileLinks: Record<string, Maker['links']> = linksJson
 
 let makers: Map<string, Maker> | null = null
 
@@ -19,7 +26,15 @@ export function allMakers(): Map<string, Maker> {
     const key = makerKey(login)
     let found = makers!.get(key)
     if (!found) {
-      found = { login, name: null, themes: [], plugins: [] }
+      found = {
+        login,
+        name: null,
+        bio: Object.hasOwn(bios, key) ? bios[key] : undefined,
+        location: Object.hasOwn(locations, key) ? locations[key] : undefined,
+        links: Object.hasOwn(profileLinks, key) ? profileLinks[key] : undefined,
+        themes: [],
+        plugins: [],
+      }
       makers!.set(key, found)
     }
     return found
