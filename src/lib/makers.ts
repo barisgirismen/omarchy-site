@@ -1,5 +1,6 @@
+// By its file, as scripts/assemble-static.mjs loads this without Vite.
+import { THEMES_CDN } from './theme-directory.ts'
 import type { PluginEntry } from '@/lib/plugin-catalogue'
-import { THEMES_CDN } from '@/lib/theme-directory'
 import type { ThemeCard } from '@/lib/theme-directory'
 
 /**

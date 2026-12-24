@@ -257,26 +257,44 @@ export function PluginTile({ plugin, profile }: PluginProps) {
       <PluginThumb plugin={plugin} className="w-full" />
       <div
         className={cn(
-          'flex min-w-0 flex-1 flex-col gap-1.5 px-4 py-3.5',
-          profile && 'max-sm:px-3 max-sm:pt-2 max-sm:pb-2.5',
+          'flex min-w-0 flex-1 flex-col gap-1.5 px-4',
+          profile ? 'max-sm:px-3 max-sm:pt-2 max-sm:pb-2.5 sm:gap-0' : 'py-3.5',
         )}
       >
-        <h3 className={tileTitleClass(!!profile)}>
-          <a
-            href={pluginHref(plugin)}
-            className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
-          >
-            <span className="absolute inset-0" aria-hidden="true" />
-            {plugin.name}
-          </a>
-        </h3>
-        <PluginAuthor plugin={plugin} profile={profile} />
+        <div
+          className={
+            profile
+              ? 'flex min-w-0 flex-col justify-center gap-0.5 sm:min-h-(--nav-h) sm:py-1'
+              : 'contents'
+          }
+        >
+          <h3 className={tileTitleClass(!!profile)}>
+            <a
+              href={pluginHref(plugin)}
+              className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
+            >
+              <span className="absolute inset-0" aria-hidden="true" />
+              {plugin.name}
+            </a>
+          </h3>
+          <PluginAuthor plugin={plugin} profile={profile} />
+        </div>
         {/* Two lines of description, kept two lines tall, so the counts
             below line up across a row of cards. */}
-        <p className="mt-1 mb-1.5 line-clamp-2 min-h-10 font-sans text-sm leading-5 text-text-secondary">
+        <p
+          className={cn(
+            'mt-1 mb-1.5 line-clamp-2 min-h-10 font-sans text-sm leading-5 text-text-secondary',
+            profile && 'sm:mt-0 sm:mb-3',
+          )}
+        >
           {plugin.description}
         </p>
-        <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-text/15 pt-3.5 font-mono text-[11px] leading-4">
+        <div
+          className={cn(
+            'mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-text/15 pt-3.5 font-mono text-[11px] leading-4',
+            profile && 'sm:min-h-(--nav-h) sm:py-1',
+          )}
+        >
           <PluginStats
             plugin={plugin}
             className={cn(
