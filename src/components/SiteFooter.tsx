@@ -164,23 +164,24 @@ export function SiteFooter({ path }: { path: string }) {
                 <h2 className="font-sans text-xs tracking-widest text-text-muted uppercase">
                   {col.title}
                 </h2>
-                <ul className="mt-3.5 flex flex-col gap-2.5">
+                {/* 26px a row, a little more on a phone, for thumbs. */}
+                <ul className="mt-3.5 flex flex-col gap-1.5 text-sm max-sm:gap-3.5">
                   {col.links.map((link) => (
                     <li key={link.label}>
                       {'splat' in link ? (
                         <Link
                           to="/$/"
                           params={{ _splat: link.splat }}
-                          className={`text-sm ${footerLink}`}
+                          className={footerLink}
                         >
                           {link.label}
                         </Link>
                       ) : 'to' in link ? (
-                        <Link to={link.to} className={`text-sm ${footerLink}`}>
+                        <Link to={link.to} className={footerLink}>
                           {link.label}
                         </Link>
                       ) : (
-                        <a href={link.href} className={`text-sm ${footerLink}`}>
+                        <a href={link.href} className={footerLink}>
                           {link.label}
                         </a>
                       )}
