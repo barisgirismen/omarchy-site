@@ -1,5 +1,4 @@
-import { detailLinkClass } from '@/components/DirectoryToolbar'
-import { avatarUrl, makerHref } from '@/lib/makers'
+import { avatarUrl } from '@/lib/makers'
 import { cn } from '@/lib/utils'
 
 /**
@@ -41,17 +40,3 @@ export function MakerAvatar({
  *  enough the letters to be inside the name's box, which cuts long ones off. */
 export const makerLinkClass =
   'maker-link relative flex min-w-0 items-center gap-1.5 text-text-muted decoration-border-strong underline-offset-2 transition-colors duration-150 ease-out hover:text-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-
-/** A maker in a page's details: their picture and name, one link to their
- *  maker's page, as in the byline. */
-export function MakerLink({ login, name }: { login: string; name: string }) {
-  return (
-    <a
-      href={makerHref(login)}
-      className={cn(detailLinkClass, 'inline-flex items-center')}
-    >
-      <MakerAvatar login={login} size={16} className="me-1.5" />
-      {name}
-    </a>
-  )
-}

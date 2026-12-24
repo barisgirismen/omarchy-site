@@ -14,6 +14,7 @@ import { themeInitScript } from '@/lib/theme'
 import { etchInitScript } from '@/lib/etch'
 import { NAV_GRID_STYLE, PIXEL_DPR_STYLE, pixelDprScript } from '@/lib/pixel-grid'
 import { socialImage, SITE_DESCRIPTION, SITE_URL } from '@/lib/seo'
+import { keptHeightScript } from '@/lib/kept-height'
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
 import geistCyrillic from '@fontsource-variable/geist/files/geist-cyrillic-wght-normal.woff2?url'
 import geistVietnamese from '@fontsource-variable/geist/files/geist-vietnamese-wght-normal.woff2?url'
@@ -135,6 +136,8 @@ const sideColumns = /^\/(manual|themes|plugins|makers)\//.test(
     <SearchPalette client:load />
     <MusicControl client:load path={Astro.url.pathname} transition:persist="music-control" />
     <PixelSnap client:load />
+    {/* Before the router puts a reader back on a reload. */}
+    <script is:inline set:html={keptHeightScript} />
     <script>
       import type { TransitionBeforeSwapEvent } from 'astro:transitions/client'
       import { readTheme } from '@/lib/theme'
@@ -143,6 +146,7 @@ const sideColumns = /^\/(manual|themes|plugins|makers)\//.test(
       import { watchManualTocScroll } from '@/lib/manual-toc-scroll'
       import { fitCell, fitHeroToGrid, fitPitch, gridRule } from '@/lib/pixel-grid'
       import { watchCleanRoutes } from '@/lib/clean-routes'
+      import { watchHeights } from '@/lib/kept-height'
       import { watchSideListClicks } from '@/lib/side-list-going'
       import { releaseClickedLinks } from '@/lib/click-focus'
 
@@ -150,6 +154,7 @@ const sideColumns = /^\/(manual|themes|plugins|makers)\//.test(
       watchManualTocScroll()
       watchOutbound()
       watchCleanRoutes()
+      watchHeights()
       watchSideListClicks()
       releaseClickedLinks()
       // Navigation should paint live text, not briefly rasterize it through
