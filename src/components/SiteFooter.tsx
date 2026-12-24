@@ -103,11 +103,11 @@ export function SiteFooter({ path }: { path: string }) {
             </Link>
             <p
               data-quiet
-              // Beside the columns, the lines here take their links' rows, 26px
+              // Beside the columns, the lines here take their links' rows, 24px
               // each: this under the titles' row, a row between, the hosts, then
               // the language a row below them. A longer translation wraps onto
               // the next row, not between two.
-              className="mt-4 text-sm leading-relaxed text-text-muted [text-wrap:pretty] lg:mt-[7px] lg:leading-[26px]"
+              className="mt-4 text-sm leading-relaxed text-text-muted [text-wrap:pretty] lg:mt-[11px] lg:leading-6"
             >
               <span className="block">
                 {ideographic ? (
@@ -134,7 +134,7 @@ export function SiteFooter({ path }: { path: string }) {
               </span>
             </p>
 
-            <div className="mt-4 flex flex-col text-sm leading-relaxed text-text-muted [text-wrap:pretty] lg:mt-[26px] lg:leading-[26px]">
+            <div className="mt-4 flex flex-col text-sm leading-relaxed text-text-muted [text-wrap:pretty] lg:mt-6 lg:leading-6">
               <p data-quiet>
                 {t('Incubated at')}{' '}
                 {/* Keep the link inline to preserve the paragraph baseline. */}
@@ -158,7 +158,7 @@ export function SiteFooter({ path }: { path: string }) {
                 </a>
               </p>
             </div>
-            <div className="mt-4 self-start lg:mt-[17px]" data-quiet>
+            <div className="mt-4 self-start lg:mt-3.5" data-quiet>
               <LanguageSwitcher path={pathname} footer />
             </div>
           </div>
@@ -169,8 +169,9 @@ export function SiteFooter({ path }: { path: string }) {
                 <h2 className="font-sans text-xs tracking-widest text-text-muted uppercase">
                   {col.title}
                 </h2>
-                {/* 26px a row, a little more on a phone, for thumbs. */}
-                <ul className="mt-3.5 flex flex-col gap-1.5 text-sm max-sm:gap-3.5">
+                {/* 24px a row, more on a phone, for thumbs; the first is 36px
+                    under the title. */}
+                <ul className="mt-[17px] flex flex-col gap-1 text-sm max-sm:gap-3.5">
                   {col.links.map((link) => (
                     <li key={link.label}>
                       {'splat' in link ? (
