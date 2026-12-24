@@ -69,7 +69,7 @@ const STATUS_LABELS: Record<string, string> = {
 /** A section's heading, as a manual chapter renders it and spaces it. */
 function Heading({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <div className="prose">
+    <div className="prose [&>h2]:mx-0! [&>h2]:max-w-none!">
       <ManualHeading id={id}>{children}</ManualHeading>
     </div>
   )

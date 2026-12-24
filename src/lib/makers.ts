@@ -17,7 +17,16 @@ export type Maker = {
   bio?: string
   /** Where they are, as their GitHub profile says it. */
   location?: string
-  links?: { x?: string; website?: string }
+  /** Where they work, as their GitHub profile says it. */
+  company?: string
+  links?: {
+    x?: string
+    /** Their page's path: "in/name", or "company/name". */
+    linkedin?: string
+    website?: string
+    /** Whether they take sponsors on GitHub. */
+    sponsor?: boolean
+  }
   themes: Array<ThemeCard>
   plugins: Array<PluginEntry>
 }

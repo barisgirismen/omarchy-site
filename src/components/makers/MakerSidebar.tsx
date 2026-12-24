@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   ArrowLeftIcon,
+  BriefcaseIcon,
   GithubIcon,
+  HeartFilledIcon,
+  LinkedinIcon,
   MapPinIcon,
   XIcon,
 } from '@/components/icons'
@@ -153,19 +156,34 @@ function siteName(website: string) {
   return SHARED_SITES.test(host) ? host + pathname.replace(/\/$/, '') : host
 }
 
-/** Where they are, in their own words, and where to find them: GitHub, then X
- *  and their website if they give them there. */
+/** Something they say of themselves, in their own words, set as the links
+ *  under it are. */
+function Fact({ icon, children }: { icon: ReactNode; children: string }) {
+  return (
+    <li className="flex min-w-0 items-start gap-2 px-2 py-1.5 text-[13px] leading-[18px] text-text-secondary max-lg:min-h-11 max-lg:items-center max-lg:px-0">
+      {icon}
+      <span dir="auto" className="min-w-0 wrap-anywhere">
+        {children}
+      </span>
+    </li>
+  )
+}
+
+/** Where they are and work, where to find them (GitHub, then what else they
+ *  give there), and where to sponsor them if they take it. */
 function OutsideLinks({ maker }: { maker: Maker }) {
-  const { x, website } = maker.links ?? {}
+  const { x, linkedin, website, sponsor } = maker.links ?? {}
   return (
     <ul className="max-lg:flex max-lg:flex-wrap max-lg:gap-x-5">
       {maker.location ? (
-        <li className="flex min-w-0 items-start gap-2 px-2 py-1.5 text-[13px] leading-[18px] text-text-secondary max-lg:min-h-11 max-lg:items-center max-lg:px-0">
-          <MapPinIcon className="size-4 shrink-0 lg:mt-px" />
-          <span dir="auto" className="min-w-0 wrap-anywhere">
-            {maker.location}
-          </span>
-        </li>
+        <Fact icon={<MapPinIcon className="size-4 shrink-0 lg:mt-px" />}>
+          {maker.location}
+        </Fact>
+      ) : null}
+      {maker.company ? (
+        <Fact icon={<BriefcaseIcon className="size-4 shrink-0 lg:mt-px" />}>
+          {maker.company.replace(/^@(?=[\w-]+$)/, '')}
+        </Fact>
       ) : null}
       <OutsideLink
         href={githubUrl(maker.login)}
@@ -183,12 +201,29 @@ function OutsideLinks({ maker }: { maker: Maker }) {
           {x}
         </OutsideLink>
       ) : null}
+      {linkedin ? (
+        <OutsideLink
+          href={`https://www.linkedin.com/${linkedin}/`}
+          icon={<LinkedinIcon className="size-4 shrink-0" />}
+          site="LinkedIn"
+        >
+          {decodeURIComponent(linkedin.split('/')[1])}
+        </OutsideLink>
+      ) : null}
       {website ? (
         <OutsideLink
           href={website}
           icon={<GlobeIcon className="size-4 shrink-0" />}
         >
           {siteName(website)}
+        </OutsideLink>
+      ) : null}
+      {sponsor ? (
+        <OutsideLink
+          href={`https://github.com/sponsors/${encodeURIComponent(maker.login)}`}
+          icon={<HeartFilledIcon className="size-4 shrink-0" />}
+        >
+          {t('Sponsor')}
         </OutsideLink>
       ) : null}
     </ul>

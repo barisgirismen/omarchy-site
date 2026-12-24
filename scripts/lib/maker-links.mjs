@@ -2,7 +2,6 @@
 // comes first, but one of these is still where they send you.
 const otherProfiles = new Set([
   'github.com',
-  'linkedin.com',
   't.me',
   'youtube.com',
   'youtu.be',
@@ -53,13 +52,25 @@ const hostOf = (url) => url.hostname.replace(/^(www|m)\./, '')
 const isX = (host) =>
   ['x.com', 'twitter.com', 'mobile.twitter.com'].includes(host)
 
-// Their X account and their website: the profile's website field, or else one
-// of the other links on it, which is where many put it.
+// A person's or a company's page on LinkedIn, as its path: "in/name".
+function linkedinPage(url) {
+  const [, kind, name] = /^\/(in|company)\/([^/]+)/.exec(url.pathname) ?? []
+  try {
+    return name && decodeURIComponent(name).trim() ? `${kind}/${name}` : null
+  } catch {
+    return null
+  }
+}
+
+// Their X and LinkedIn accounts, whether they take sponsors, and their website:
+// the profile's website field, or else one of the other links on it, which is
+// where many put it.
 export function makerLinks({
   login,
   twitterUsername,
   websiteUrl,
   socialAccounts,
+  hasSponsorsListing,
 }) {
   const links = {}
   if (twitterUsername && /^\w{1,15}$/.test(twitterUsername))
@@ -76,6 +87,9 @@ export function makerLinks({
       const handle = /^\/(\w{1,15})\/?$/.exec(url.pathname)?.[1]
       if (handle && !/^(home|intent|i|search|share|explore)$/i.test(handle))
         links.x ??= handle
+    } else if (/(^|\.)linkedin\.com$/.test(host)) {
+      const page = linkedinPage(url)
+      if (page) links.linkedin ??= page
     } else if (
       // The GitHub profile this came from is linked already.
       host !== 'github.com' ||
@@ -83,12 +97,10 @@ export function makerLinks({
     )
       sites.push(url)
   }
-  const own = (url) => {
-    const host = hostOf(url)
-    return !otherProfiles.has(host) && !host.endsWith('.linkedin.com')
-  }
+  const own = (url) => !otherProfiles.has(hostOf(url))
   const site = sites.find(own) ?? sites[0]
   if (site) links.website = site.href
+  if (hasSponsorsListing) links.sponsor = true
   return links
 }
 
@@ -109,4 +121,12 @@ export function makerLocation({ location }) {
   const place = location?.trim()
   if (!place || (/\d/.test(place) && street.test(place))) return undefined
   return /\S{40}/.test(place) ? undefined : place
+}
+
+// Where they work, as they say it, unless it's a paragraph or an address.
+export function makerCompany({ company }) {
+  const place = company?.replace(/\s+/g, ' ').trim()
+  if (!place || place.length > 60 || !/[\p{L}\p{N}]/u.test(place))
+    return undefined
+  return /\S@\S|:\/\//.test(place) ? undefined : place
 }

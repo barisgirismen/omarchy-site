@@ -2,7 +2,12 @@
 // Refresh public names, links, bios and locations together for the logins in the maker catalogue.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
-import { makerLinks, makerLocation, makerName } from './lib/maker-links.mjs'
+import {
+  makerCompany,
+  makerLinks,
+  makerLocation,
+  makerName,
+} from './lib/maker-links.mjs'
 
 const dir = 'dist/client/data/makers/'
 const makers = Object.assign(
@@ -17,6 +22,7 @@ const output = {}
 const bios = {}
 const locations = {}
 const names = {}
+const companies = {}
 let missing = 0
 for (let i = 0; i < logins.length; i += 75) {
   const batch = logins.slice(i, i + 75)
@@ -32,7 +38,7 @@ for (let i = 0; i < logins.length; i += 75) {
           '){...Profile}',
       )
       .join(' ') +
-    ' } fragment Profile on RepositoryOwner { login ... on User {name twitterUsername websiteUrl bio location socialAccounts(first: 10) {nodes {url}}} ... on Organization {name twitterUsername websiteUrl description location} }'
+    ' } fragment Profile on RepositoryOwner { login ... on User {name twitterUsername websiteUrl bio location company hasSponsorsListing socialAccounts(first: 10) {nodes {url}}} ... on Organization {name twitterUsername websiteUrl description location hasSponsorsListing} }'
   const result = spawnSync('gh', ['api', 'graphql', '-f', 'query=' + query], {
     encoding: 'utf8',
     timeout: 45000,
@@ -58,7 +64,9 @@ for (let i = 0; i < logins.length; i += 75) {
     const location = makerLocation(profile)
     if (location) locations[login] = location
     const links = makerLinks(profile)
-    if (links.x || links.website) output[login] = links
+    if (Object.keys(links).length) output[login] = links
+    const company = makerCompany(profile)
+    if (company) companies[login] = company
   })
   if (i % 750 === 0) console.log(i + batch.length, 'of', logins.length)
 }
@@ -68,6 +76,9 @@ console.log({
   withNames: Object.keys(names).length,
   withBios: Object.keys(bios).length,
   withLocations: Object.keys(locations).length,
+  withCompanies: Object.keys(companies).length,
+  withLinkedin: Object.values(output).filter((links) => links.linkedin).length,
+  withSponsors: Object.values(output).filter((links) => links.sponsor).length,
   withX: Object.values(output).filter((links) => links.x).length,
   withWebsite: Object.values(output).filter((links) => links.website).length,
 })
@@ -83,6 +94,10 @@ writeFileSync(
 writeFileSync(
   'src/data/maker-names.json',
   JSON.stringify(names, null, 2) + '\n',
+)
+writeFileSync(
+  'src/data/maker-companies.json',
+  JSON.stringify(companies, null, 2) + '\n',
 )
 // The theme directory's script carries its makers' names, so only theirs.
 writeFileSync(
