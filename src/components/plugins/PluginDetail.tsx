@@ -24,7 +24,7 @@ import {
 import { PageHeading } from '@/components/PageHeading'
 import {
   InstallMark,
-  PluginRow,
+  PluginTile,
   STATS,
   VerifiedMark,
 } from '@/components/plugins/PluginRow'
@@ -360,10 +360,10 @@ export function PluginDetail({
           {similar?.length ? (
             <section aria-labelledby="similar">
               <Heading id="similar">{t('Similar plugins')}</Heading>
-              <ul className="divide-y divide-border-subtle border-y border-border-subtle">
+              <ul className="grid grid-cols-2 gap-3 sm:gap-5">
                 {similar.map((p) => (
                   <li key={p.id}>
-                    <PluginRow plugin={p} />
+                    <PluginTile plugin={p} />
                   </li>
                 ))}
               </ul>

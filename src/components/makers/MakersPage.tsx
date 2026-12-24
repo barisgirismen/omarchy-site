@@ -329,7 +329,6 @@ export function MakersPage({
               onChange={pickSort}
             />
           }
-          view={null}
           count={<DirectoryCount text={tally} />}
           filters={
             <DirectoryFilters

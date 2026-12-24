@@ -305,7 +305,7 @@ export function ThemeTags({ tags }: { tags: string[] }) {
 
 export function ThemeGrid({ themes }: { themes: ThemeCard[] }) {
   return (
-    <ul className="grid gap-5 sm:grid-cols-2">
+    <ul className="grid grid-cols-2 gap-3 sm:gap-5">
       {themes.map((theme) => (
         <li key={theme.slug}>
           <ThemeTile theme={theme} />

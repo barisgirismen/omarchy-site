@@ -1,13 +1,7 @@
 import type { SVGProps } from 'react'
-import {
-  listNameClass,
-  listRowClass,
-  listTextClass,
-  tileTitleClass,
-} from '@/components/DirectoryToolbar'
+import { DirectoryTile } from '@/components/DirectoryTile'
 import { PixelLabel } from '@/components/PixelLabel'
 import { ConsoleIcon, CopyIcon, VerifiedIcon } from '@/components/icons'
-import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import { pluginHref } from '@/lib/plugin-catalogue'
 import type { PluginEntry } from '@/lib/plugin-catalogue'
@@ -89,16 +83,11 @@ export function VerifiedMark() {
   )
 }
 
-export function InstallMark({ compact = false }: { compact?: boolean }) {
+export function InstallMark() {
   return (
-    <span
-      className="flex items-center text-text-secondary"
-      title={compact ? t('One-command install') : undefined}
-    >
-      <ConsoleIcon
-        className={cn('me-1 size-3.5 shrink-0', compact && 'text-brand')}
-      />
-      {compact ? t('1 command') : t('One-command install')}
+    <span className="flex items-center text-text-secondary">
+      <ConsoleIcon className="me-1 size-3.5 shrink-0" />
+      {t('One-command install')}
     </span>
   )
 }
@@ -146,36 +135,11 @@ export const STATS = [
   ['hearts', t('Hearts'), HeartIcon],
 ] as const
 
-export function PluginStats({
-  plugin,
-  className,
-}: {
-  plugin: Pick<PluginEntry, 'views' | 'copies' | 'hearts'>
-  className?: string
-}) {
-  return (
-    <span
-      className={cn(
-        'flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] leading-snug text-text-secondary tabular-nums sm:gap-x-3',
-        className,
-      )}
-    >
-      {STATS.map(([key, label, Icon]) => (
-        <span key={key} title={label} className="flex items-center gap-1">
-          <Icon className="size-3.5 shrink-0" />
-          {number(plugin[key])}
-          <span className="sr-only">{label}</span>
-        </span>
-      ))}
-    </span>
-  )
-}
-
 type PluginProps = { plugin: PluginEntry; profile?: Maker }
 
 /** Who made a plugin, with their GitHub picture, a link to their maker's
  *  page. A built-in plugin's is Omarchy, with no page. */
-function PluginAuthor({ plugin, profile }: PluginProps) {
+function makerOf({ plugin, profile }: PluginProps) {
   // Keep distinct credits (including collaborators) without linking a
   // maker back to the profile the reader is already on.
   if (!plugin.author) return null
@@ -187,151 +151,28 @@ function PluginAuthor({ plugin, profile }: PluginProps) {
     )
       return null
   }
+  const login = profile ? null : pluginMaker(plugin)
+  if (!login) return <span className="truncate">{plugin.author}</span>
   return (
-    <p className="flex min-w-0 font-mono text-xs leading-snug text-text-muted">
-      {!profile && pluginMaker(plugin) ? (
-        <a href={makerHref(pluginMaker(plugin)!)} className={makerLinkClass}>
-          <MakerAvatar login={pluginMaker(plugin)!} size={16} />
-          <span className="truncate">{plugin.author}</span>
-        </a>
-      ) : (
-        <span className="truncate">{plugin.author}</span>
-      )}
-    </p>
+    <a href={makerHref(login)} className={makerLinkClass}>
+      <MakerAvatar login={login} size={16} />
+      <span className="truncate">{plugin.author}</span>
+    </a>
   )
 }
 
-/**
- * One plugin in a listing: a small picture, its name with its marks, a line of
- * its description and its author, then its counts in columns that line up
- * down the list. The name is the link, and stretches over the whole row, so
- * the row is the hit area while its text stays selectable. A phone has room
- * for one count, its hearts, beside the author.
- */
-export function PluginRow({ plugin, profile }: PluginProps) {
-  return (
-    <article className={cn(listRowClass, 'max-sm:items-start')}>
-      <PluginThumb plugin={plugin} className="w-24 shrink-0 sm:w-28" />
-      <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <h3 className={cn(listNameClass, 'min-w-0')}>
-            <a
-              href={pluginHref(plugin)}
-              className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
-            >
-              <span className="absolute inset-0" aria-hidden="true" />
-              {plugin.name}
-            </a>
-          </h3>
-          {plugin.verified ? (
-            <span title={t('Verified')} className="shrink-0 text-brand">
-              <VerifiedIcon className="size-4" />
-              <span className="sr-only">{t('Verified')}</span>
-            </span>
-          ) : null}
-          {plugin.installable ? (
-            <span
-              title={t('One-command install')}
-              className="shrink-0 text-text-muted"
-            >
-              <ConsoleIcon className="size-4" />
-              <span className="sr-only">{t('One-command install')}</span>
-            </span>
-          ) : null}
-        </div>
-        <p className={listTextClass}>{plugin.description}</p>
-        <div className="mt-1 flex min-w-0 items-center gap-3 empty:hidden">
-          <PluginAuthor plugin={plugin} profile={profile} />
-          <PluginStats
-            plugin={plugin}
-            className="ms-auto shrink-0 sm:hidden [&>span:not(:last-child)]:hidden"
-          />
-        </div>
-      </div>
-      <PluginStats
-        plugin={plugin}
-        className="hidden shrink-0 flex-nowrap sm:flex sm:gap-x-3 [&>span]:min-w-15 [&>span:last-child]:min-w-9.5"
-      />
-      {/* The stretched link's focus ring, drawn around the whole row. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-2 inset-y-1 group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:-outline-offset-2 group-has-[a:focus-visible]:outline-ring"
-      />
-    </article>
-  )
-}
-
-/**
- * One plugin in the grid view: its picture on top, then the row's name on
- * one line, author, two lines of description and a footer for counts and
- * marks. The name is the link and stretches over the whole card, as
- * in the row.
- */
+/** A plugin's card (DirectoryTile). */
 export function PluginTile({ plugin, profile }: PluginProps) {
   return (
-    <article className="group relative flex h-full flex-col bg-surface ring-1 ring-text/15 hover:ring-brand">
-      <PluginThumb plugin={plugin} className="w-full" />
-      <div
-        className={cn(
-          'flex min-w-0 flex-1 flex-col gap-1.5 px-4',
-          profile ? 'max-sm:px-3 max-sm:pt-2 max-sm:pb-2.5 sm:gap-0' : 'py-3.5',
-        )}
-      >
-        <div
-          className={
-            profile
-              ? 'flex min-w-0 flex-col justify-center gap-0.5 sm:min-h-(--nav-h) sm:py-1'
-              : 'contents'
-          }
-        >
-          <h3 className={tileTitleClass(!!profile)}>
-            <a
-              href={pluginHref(plugin)}
-              className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
-            >
-              <span className="absolute inset-0" aria-hidden="true" />
-              {plugin.name}
-            </a>
-          </h3>
-          <PluginAuthor plugin={plugin} profile={profile} />
-        </div>
-        {/* Two lines of description, kept two lines tall, so the counts
-            below line up across a row of cards. */}
-        <p
-          className={cn(
-            'mt-1 mb-1.5 line-clamp-2 min-h-10 font-sans text-sm leading-5 text-text-secondary',
-            profile && 'sm:mt-0 sm:mb-3',
-          )}
-        >
-          {plugin.description}
-        </p>
-        <div
-          className={cn(
-            'mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-text/15 pt-3.5 font-mono text-[11px] leading-4',
-            profile && 'sm:min-h-(--nav-h) sm:py-1',
-          )}
-        >
-          <PluginStats
-            plugin={plugin}
-            className={cn(
-              'me-auto gap-x-2 leading-4',
-              profile && 'max-sm:gap-x-1.5 max-sm:[&>span]:gap-0.5',
-            )}
-          />
-          {plugin.verified ? (
-            <span title={t('Verified')} className="text-brand">
-              <VerifiedIcon className="size-3.5" />
-              <span className="sr-only">{t('Verified')}</span>
-            </span>
-          ) : null}
-          {plugin.installable ? <InstallMark compact /> : null}
-        </div>
-      </div>
-      {/* The stretched link's focus ring, drawn around the whole card. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-2 group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:-outline-offset-2 group-has-[a:focus-visible]:outline-ring"
-      />
-    </article>
+    <DirectoryTile
+      href={pluginHref(plugin)}
+      name={plugin.name}
+      verified={plugin.verified}
+      stars={plugin.stars}
+      picture={<PluginThumb plugin={plugin} className="w-full" />}
+      maker={makerOf({ plugin, profile })}
+      about={plugin.description}
+      profile={!!profile}
+    />
   )
 }

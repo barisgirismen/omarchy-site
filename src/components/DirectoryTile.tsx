@@ -1,0 +1,98 @@
+import type { ReactNode } from 'react'
+import { StarIcon, VerifiedIcon } from '@/components/icons'
+import { number } from '@/i18n/format'
+import { t } from '@/i18n/site'
+import { cn } from '@/lib/utils'
+
+/**
+ * A theme or a plugin wherever they're listed, the one card for both: its
+ * picture, its name and stars, who made it, then two lines about it. What
+ * only one of them has goes in the picture (a theme's colors) or on its own
+ * page (a plugin's counts).
+ *
+ * The name is the link, stretched over the card, so the picture is a target
+ * too but a screen reader hears only the name. The maker sits above that, a
+ * link of its own. On a maker's page there's no maker to name, and the name's
+ * box is as tall as the navbar.
+ */
+export function DirectoryTile({
+  href,
+  name,
+  verified = false,
+  stars,
+  picture,
+  maker,
+  about,
+  profile = false,
+}: {
+  href: string
+  name: string
+  verified?: boolean
+  stars: number
+  /** Drawn from edge to edge, over the text. */
+  picture: ReactNode
+  /** Who made it; null on a maker's own page, unless others share it. */
+  maker: ReactNode
+  /** Two lines are kept for it, so a row of cards lines up. */
+  about: ReactNode
+  profile?: boolean
+}) {
+  return (
+    <article className="group relative flex h-full flex-col bg-surface ring-1 ring-text/15 hover:ring-brand">
+      {picture}
+      <div
+        className={cn(
+          'flex flex-col gap-1 px-3 pt-2.5 sm:px-4',
+          profile
+            ? 'sm:min-h-(--nav-h) sm:justify-center sm:py-1'
+            : 'sm:pt-3.5',
+        )}
+      >
+        <div className="flex items-start gap-2 sm:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            <h3 className="min-w-0 text-sm leading-[18px] font-[560] text-text max-sm:line-clamp-2 sm:truncate sm:text-[17px] sm:leading-5">
+              <a
+                href={href}
+                className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
+              >
+                <span className="absolute inset-0" aria-hidden="true" />
+                {name}
+              </a>
+            </h3>
+            {verified ? (
+              <span title={t('Verified')} className="shrink-0 text-brand">
+                <VerifiedIcon className="size-4" />
+                <span className="sr-only">{t('Verified')}</span>
+              </span>
+            ) : null}
+          </div>
+          {stars > 0 ? (
+            <span className="flex shrink-0 items-center gap-1 font-mono text-xs leading-[18px] text-text-secondary tabular-nums">
+              <StarIcon className="size-3.5" aria-hidden="true" />
+              <span className="sr-only">{t('Stars')}</span>
+              {number(stars)}
+            </span>
+          ) : null}
+        </div>
+        {maker ? (
+          <p className="flex min-w-0 font-mono text-xs leading-4 text-text-muted">
+            {maker}
+          </p>
+        ) : null}
+      </div>
+      <p
+        className={cn(
+          'mx-3 mt-1.5 mb-3 line-clamp-2 min-h-9 font-sans text-[13px] leading-[18px] text-text-secondary sm:mx-4 sm:mb-3.5 sm:min-h-10 sm:text-sm sm:leading-5',
+          profile ? 'sm:mt-0' : 'sm:mt-2.5',
+        )}
+      >
+        {about}
+      </p>
+      {/* The stretched link's focus ring, drawn around the whole card. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-1.5 group-has-[h3_a:focus-visible]:outline-2 group-has-[h3_a:focus-visible]:outline-ring"
+      />
+    </article>
+  )
+}

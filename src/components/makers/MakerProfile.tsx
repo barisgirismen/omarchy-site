@@ -11,16 +11,12 @@ import {
 } from '@/components/makers/MakerSidebar'
 import {
   DirectorySort,
-  DirectoryViewToggle,
   detailLinkClass,
   directoryColumnClass,
   directoryGridClass,
-  rememberView,
-  rememberedView,
 } from '@/components/DirectoryToolbar'
-import type { DirectoryView } from '@/components/DirectoryToolbar'
-import { ThemeRow, ThemeTile } from '@/components/ThemeTile'
-import { PluginRow, PluginTile } from '@/components/plugins/PluginRow'
+import { ThemeTile } from '@/components/ThemeTile'
+import { PluginTile } from '@/components/plugins/PluginRow'
 import { Skeleton } from '@/components/ui/skeleton'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
@@ -86,7 +82,7 @@ const THEME_ORDERS: Record<ProfileSort, ThemeOrder> = {
   name: byName,
 }
 const PLUGIN_ORDERS: Record<ProfileSort, PluginOrder> = {
-  popular: (a, b) => b.hearts - a.hearts || b.stars - a.stars || byName(a, b),
+  popular: (a, b) => b.stars - a.stars || byName(a, b),
   newest: (a, b) => later(a.addedAt, b.addedAt) || byName(a, b),
   updated: (a, b) =>
     later(a.updatedAt ?? a.addedAt, b.updatedAt ?? b.addedAt) || byName(a, b),
@@ -119,24 +115,12 @@ function PartTitle({
   )
 }
 
-const profileGridClass = cn(
-  directoryGridClass,
-  'max-sm:grid-cols-2 max-sm:gap-3',
-)
 const controlsClass = 'flex gap-2 sm:shrink-0'
 
 export function MakerProfile({ maker }: { maker: Maker }) {
-  // List or grid, as on the directories, and kept across visits.
-  const [view, setView] = useState<DirectoryView>(() =>
-    rememberedView('makers', 'grid'),
-  )
   const [sort, setSort] = useState<ProfileSort>('popular')
   const themes = [...maker.themes].sort(THEME_ORDERS[sort])
   const plugins = [...maker.plugins].sort(PLUGIN_ORDERS[sort])
-  const pickView = (next: DirectoryView) => {
-    setView(next)
-    rememberView('makers', next)
-  }
   // Drawn after the page loads, so a #themes or #plugins in the address
   // (from /themes/<login>/ or /plugins/<login>/) is scrolled to here.
   useEffect(() => {
@@ -153,11 +137,8 @@ export function MakerProfile({ maker }: { maker: Maker }) {
         }))}
         onChange={setSort}
       />
-      <DirectoryViewToggle value={view} onChange={pickView} />
     </div>
   )
-  const listClass =
-    view === 'grid' ? profileGridClass : 'divide-y divide-border-subtle'
   return (
     <>
       <MakerSidebar maker={maker} />
@@ -170,14 +151,10 @@ export function MakerProfile({ maker }: { maker: Maker }) {
               <PartTitle id="themes" count={themes.length} controls={controls}>
                 {t('Themes')}
               </PartTitle>
-              <ol aria-label={t('Themes')} className={listClass}>
+              <ol aria-label={t('Themes')} className={directoryGridClass}>
                 {themes.map((theme) => (
                   <li key={theme.slug}>
-                    {view === 'grid' ? (
-                      <ThemeTile theme={theme} showAuthor={false} />
-                    ) : (
-                      <ThemeRow theme={theme} showAuthor={false} />
-                    )}
+                    <ThemeTile theme={theme} showAuthor={false} />
                   </li>
                 ))}
               </ol>
@@ -192,14 +169,10 @@ export function MakerProfile({ maker }: { maker: Maker }) {
               >
                 {t('Plugins')}
               </PartTitle>
-              <ol aria-label={t('Plugins')} className={listClass}>
+              <ol aria-label={t('Plugins')} className={directoryGridClass}>
                 {plugins.map((plugin) => (
                   <li key={plugin.id}>
-                    {view === 'grid' ? (
-                      <PluginTile plugin={plugin} profile={maker} />
-                    ) : (
-                      <PluginRow plugin={plugin} profile={maker} />
-                    )}
+                    <PluginTile plugin={plugin} profile={maker} />
                   </li>
                 ))}
               </ol>
@@ -262,10 +235,9 @@ export function MakerView({ login }: { login: string | null }) {
               <Skeleton className="h-8 w-28" />
               <div className={controlsClass}>
                 <Skeleton className="h-11 flex-1 sm:h-10 sm:w-51 sm:flex-none" />
-                <Skeleton className="h-11 w-22 sm:h-10 sm:w-20" />
               </div>
             </div>
-            <div className={profileGridClass}>
+            <div className={directoryGridClass}>
               {[0, 1, 2].map((i) => (
                 <Skeleton key={i} className="aspect-video w-full" />
               ))}
