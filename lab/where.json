@@ -402,8 +402,8 @@
   "59": [
     {
       "path": "/",
-      "selector": "footer nav[aria-label=\"Language\"]",
-      "label": "Footer language names",
+      "selector": "footer [data-footer-language]",
+      "label": "Footer language name",
       "how": "Names look as before; DevTools Network shows small font files"
     },
     {
@@ -749,6 +749,12 @@
       "selector": "main",
       "label": "Themes",
       "how": "From 1368px wide, the filters are in the right column"
+    },
+    {
+      "path": "/makers/",
+      "selector": "main",
+      "label": "Makers",
+      "how": "Ranked by stars, with the top three on cards"
     }
   ],
   "266": [
@@ -771,6 +777,14 @@
       "selector": "#design",
       "label": "Design team",
       "how": "HANCORE is first in Omarchy Design"
+    }
+  ],
+  "104": [
+    {
+      "path": "/",
+      "selector": "footer",
+      "label": "Footer",
+      "how": "Open the language menu in the last row; every line sits on a row with the links"
     }
   ]
 }

@@ -12,7 +12,9 @@
    and the footer between them would be squeezed. */
 @custom-variant pinned {
   @media (width >= 100rem) {
-    html:has(header[data-nav-split]) & {
+    /* A lone section menu on a maker profile stays sticky within main
+       so it scrolls away before the centered footer. */
+    html:has(header[data-nav-split]) body:has([data-manual-toc]) & {
       @slot;
     }
   }
@@ -1511,6 +1513,13 @@ header [data-nav-glyph]:hover {
    too tight for the footer's desktop layout, and the page scrolls the
    columns away as before. */
 @media (width >= 100rem) {
+  /* The maker grid is one column. Keep its sticky section menu next
+     to the profile in the space below the split navbar. */
+  html:has(header[data-nav-split])
+    .side-grid:not(:has(.side-list))
+    :is(.side-center, [data-manual-sections]) {
+    grid-area: 1 / 1;
+  }
   html:has(header[data-nav-split])
     body:has([data-manual-toc])
     footer:not(#main footer) {
@@ -1519,7 +1528,7 @@ header [data-nav-glyph]:hover {
     );
   }
   html:has(header[data-nav-split])
-    body:has([data-manual-sections])
+    body:has([data-manual-toc]):has([data-manual-sections])
     footer:not(#main footer) {
     margin-right: calc(
       var(--nav-split-right, 1.5rem) + var(--manual-sections-w, 16rem)

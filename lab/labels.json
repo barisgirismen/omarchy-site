@@ -303,7 +303,7 @@
   },
   "97": {
     "area": "Manual",
-    "text": "Side columns at the window edges, filters on the right"
+    "text": "Side columns, one card for themes and plugins, maker profiles and ranking"
   },
   "266": {
     "area": "Logos",
@@ -328,5 +328,9 @@
   "103": {
     "area": "News",
     "text": "Post media sized, lazy, pausable"
+  },
+  "104": {
+    "area": "Footer",
+    "text": "A language menu instead of the list, and links in even rows"
   }
 }

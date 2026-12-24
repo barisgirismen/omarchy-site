@@ -679,10 +679,9 @@ export function fitNavToGrid() {
   rules += leftLaid.css + rightLaid.css
   const rowLeft = atEdges ? edge : left
   const rowRight = atEdges ? edgeRight : right
-  // On a page with side columns the content (the footer, below them) goes
-  // out to the edges with the bar too. Where the footer sits between the
-  // columns instead (the pinned rules in styles.css), those win.
-  if (sides && link && mark)
+  // Only pages with a navigation column take the footer to the edges.
+  // Makers shares the directory navbar but keeps the usual centered footer.
+  if (sides && link && mark && grid?.querySelector('[data-manual-toc]'))
     rules += `.mx-auto.max-w-6xl:not(.nav-row){padding-left:${(rowLeft + inside) / dpr}px;padding-right:${rowRight / dpr}px}`
   if (wide) {
     const header = 'header.pixel-container'
