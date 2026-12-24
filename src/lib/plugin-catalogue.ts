@@ -600,7 +600,7 @@ const COMMON_TAGS = new Set(['bar', 'quickshell', 'bar-widget'])
 export function similarPlugins(
   plugin: Pick<PluginEntry, 'id' | 'category' | 'kind' | 'tags' | 'builtIn'>,
   all: Array<PluginEntry>,
-  count = 4,
+  count = 6,
 ): Array<PluginEntry> {
   const pool = all.filter(
     (p) =>

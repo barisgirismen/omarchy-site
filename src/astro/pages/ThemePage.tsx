@@ -7,6 +7,7 @@ import {
   MetaLine,
   RepoLink,
   detailLinkClass,
+  directoryGridClass,
   shortDay,
   tagChipClass,
 } from '@/components/DirectoryToolbar'
@@ -94,7 +95,7 @@ export function ThemeIntro({
         .trim()
         .replace(/[.!]+$/, '')
         .toLowerCase() !== `welcome to ${theme.name.toLowerCase()}` ? (
-        <p className="mt-4 text-[15px] leading-relaxed text-pretty text-text-secondary">
+        <p className="mt-4 max-w-(--measure) text-[15px] leading-relaxed text-pretty text-text-secondary">
           {theme.description}
         </p>
       ) : null}
@@ -108,7 +109,7 @@ export function ThemeIntro({
 /** What the command does, under it. */
 export function InstallNote({ theme }: { theme: ThemeCard }) {
   return (
-    <p className="mt-3 text-[14px] leading-relaxed text-pretty text-text-secondary">
+    <p className="mt-3 max-w-(--measure) text-[14px] leading-relaxed text-pretty text-text-secondary">
       {theme.stock
         ? t(
             'It’s already on every Omarchy computer. Run this, or pick it from the menu under Style → Theme.',
@@ -305,7 +306,7 @@ export function ThemeTags({ tags }: { tags: string[] }) {
 
 export function ThemeGrid({ themes }: { themes: ThemeCard[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:gap-5">
+    <ul className={directoryGridClass}>
       {themes.map((theme) => (
         <li key={theme.slug}>
           <ThemeTile theme={theme} />

@@ -23,7 +23,7 @@ export function getStaticPaths() {
 const { plugin } = Astro.props as { plugin: PluginRecord }
 ---
 <Base {...headProps(pluginSeo(plugin), pluginHref({ path: plugin.path! }))}>
-  <PluginsFrame active={{ key: listingKey(collectionOf(plugin)), current: false }}>
+  <PluginsFrame active={{ key: listingKey(collectionOf(plugin)), current: false }} directory>
     <PluginDetail
       client:load
       nav={pluginNav()}

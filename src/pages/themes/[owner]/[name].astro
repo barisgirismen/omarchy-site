@@ -2,7 +2,8 @@
 import Base from '../../../layouts/Base.astro'
 import ThemesFrame from '@/components/ThemesFrame.astro'
 import { InstallCommand } from '@/components/InstallCommand'
-import { OnThisPage, centerClass } from '@/components/ManualLayout'
+import { directoryColumnClass } from '@/components/DirectoryToolbar'
+import { OnThisPage } from '@/components/ManualLayout'
 import { ThemesNav, ThemesNavPhone } from '@/components/ThemesLayout'
 import {
   PaletteSwatches,
@@ -46,13 +47,13 @@ const head = headProps(themeSeo(theme), themePath(theme))
 const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.slug)
 ---
 <Base {...head}>
-  <ThemesFrame>
+  <ThemesFrame directory>
     {/* Below the sides breakpoint there's no right column: its details
         sit under the collections instead. */}
     <ThemesNav active="all" within counts={themeCounts} rightColumn={false}>
       <ThemeSideFacts theme={theme} details={details} />
     </ThemesNav>
-    <div class={centerClass}>
+    <div class={directoryColumnClass}>
       <ThemesNavPhone active="all" within counts={themeCounts} />
       <article class="manual-chapter">
         <ThemeIntro theme={theme} release={themesRelease} repo={details.repo} />

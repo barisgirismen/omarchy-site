@@ -8,6 +8,8 @@ import {
   ExternalLink,
   RepoLink,
   MetaLine,
+  directoryColumnClass,
+  directoryGridClass,
   detailLinkClass,
   shortDay,
   tagChipClass,
@@ -15,7 +17,6 @@ import {
 import { VerifiedIcon } from '@/components/icons'
 import { InstallCommand } from '@/components/InstallCommand'
 import {
-  centerClass,
   ManualHeading,
   OnThisPage,
   SideFact,
@@ -203,7 +204,7 @@ export function PluginDetail({
   )
   return (
     <>
-      <div className={`${centerClass} plugin-page`}>
+      <div className={`${directoryColumnClass} plugin-page`}>
         <PluginsPhoneNav
           nav={nav}
           active={{ key: listingKey(collectionOf(plugin)), current: false }}
@@ -232,7 +233,9 @@ export function PluginDetail({
             {entry.installable ? <InstallMark /> : null}
           </MetaLine>
           {plugin.description ? (
-            <p className={`mt-4 ${TEXT}`}>{plugin.description}</p>
+            <p className={`mt-4 max-w-(--measure) ${TEXT}`}>
+              {plugin.description}
+            </p>
           ) : null}
           {source ? (
             <div>
@@ -247,7 +250,7 @@ export function PluginDetail({
               width={plugin.imageW ?? 1600}
               height={plugin.imageH ?? 900}
               decoding="async"
-              className="img-outlined mt-5 h-auto max-h-[370px] w-full bg-bg-deep object-contain"
+              className="img-outlined mt-5 h-auto max-h-[40.5rem] w-full bg-bg-deep object-contain"
             />
           ) : null}
 
@@ -360,7 +363,7 @@ export function PluginDetail({
           {similar?.length ? (
             <section aria-labelledby="similar">
               <Heading id="similar">{t('Similar plugins')}</Heading>
-              <ul className="grid grid-cols-2 gap-3 sm:gap-5">
+              <ul className={directoryGridClass}>
                 {similar.map((p) => (
                   <li key={p.id}>
                     <PluginTile plugin={p} />
@@ -603,7 +606,7 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
 
   return (
     <>
-      <div className={centerClass}>
+      <div className={directoryColumnClass}>
         <PluginsPhoneNav nav={nav} active={null} />
         <PageHeading title={t('Plugins')} as="p" to="/plugins/" />
         {state.kind === 'loading' ? (
