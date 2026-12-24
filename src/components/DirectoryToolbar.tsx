@@ -16,8 +16,8 @@ import { cn } from '@/lib/utils'
 
 /**
  * The bar above a directory's results, shared by the plugin, theme and maker
- * directories so they read as one: the search, then the sort, the view and,
- * where the left column hides, Filters, all on one row. Narrower than md the
+ * directories so they read as one: the search, then the sort and, where the
+ * left column hides, Filters, all on one row. Narrower than md the
  * search takes the row and the others the one below. The results start right
  * under it: how many there are is said in the search field (SearchHits).
  *
@@ -27,7 +27,6 @@ import { cn } from '@/lib/utils'
 export function DirectoryToolbar({
   search,
   sort,
-  view,
   count,
   filters,
   toolbarRef,
@@ -35,7 +34,6 @@ export function DirectoryToolbar({
   /** The SearchField, which takes the rest of the row. */
   search: ReactNode
   sort: ReactNode
-  view: ReactNode
   /** A DirectoryCount. */
   count: ReactNode
   /** The Filters button, shown below lg, where the left column hides. */
@@ -49,10 +47,7 @@ export function DirectoryToolbar({
       <div className="min-w-0 basis-full max-sm:[&_input]:h-11 md:flex-1 md:basis-0 [&:has([data-search-hits])_input]:pe-24 sm:[&:has([data-search-hits])_input]:pe-36 [&_input::-webkit-search-cancel-button]:hidden">
         {search}
       </div>
-      <div className="flex min-w-0 flex-1 gap-2 sm:flex-none">
-        {sort}
-        {view}
-      </div>
+      <div className="flex min-w-0 flex-1 gap-2 sm:flex-none">{sort}</div>
       {filters ? <div className="ms-auto flex lg:hidden">{filters}</div> : null}
       {count}
     </div>
@@ -214,77 +209,6 @@ export function DirectorySort<T extends string>({
   )
 }
 
-export type DirectoryView = 'list' | 'grid'
-
-/**
- * Before a directory's island is up, the view the head script marked on
- * <html> (markDirectoryViews): the page the server built holds both views,
- * and these show the one picked, and press its button, from the first
- * paint, where the default view used to show and then switch. Each
- * directory's default needs no mark; the other view is `data-<dir>-view`.
- */
-export const pendingView = {
-  plugins: {
-    list: '[html[data-plugins-view=grid]_&]:hidden',
-    grid: 'hidden [html[data-plugins-view=grid]_&]:grid',
-    more: 'mt-2 [html[data-plugins-view=grid]_&]:mt-10',
-    press: {
-      list: '[html[data-plugins-view=grid]_&]:bg-transparent [html[data-plugins-view=grid]_&]:text-text-muted',
-      grid: '[html[data-plugins-view=grid]_&]:bg-surface-2 [html[data-plugins-view=grid]_&]:text-text',
-    },
-  },
-  themes: {
-    list: 'hidden [html[data-themes-view=list]_&]:block',
-    grid: '[html[data-themes-view=list]_&]:hidden',
-    more: 'mt-10 [html[data-themes-view=list]_&]:mt-2',
-    press: {
-      list: '[html[data-themes-view=list]_&]:bg-surface-2 [html[data-themes-view=list]_&]:text-text',
-      grid: '[html[data-themes-view=list]_&]:bg-transparent [html[data-themes-view=list]_&]:text-text-muted',
-    },
-  },
-} as const
-
-/** The view: list or grid, two squares in the search field's box. Until
- *  the directory is up, `pending` presses the one the head script read. */
-export function DirectoryViewToggle({
-  value,
-  onChange,
-  pending,
-}: {
-  value: DirectoryView
-  onChange: (value: DirectoryView) => void
-  pending?: Record<DirectoryView, string>
-}) {
-  const option = (view: DirectoryView, label: string, icon: ReactNode) => (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-pressed={value === view}
-      onClick={() => onChange(view)}
-      className={cn(
-        'relative flex w-11 items-center justify-center border-border-strong max-sm:border-y sm:w-10 text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-[var(--t-nav-active,var(--t-brand))]',
-        pending?.[view],
-      )}
-    >
-      {icon}
-    </button>
-  )
-  return (
-    <div
-      role="group"
-      aria-label={t('View')}
-      className={cn(
-        directoryControlClass,
-        'divide-x divide-border-strong max-sm:border-y-0',
-      )}
-    >
-      {option('list', t('List'), <ListIcon className="size-5" />)}
-      {option('grid', t('Grid'), <GridIcon className="size-5" />)}
-    </div>
-  )
-}
-
 /**
  * A directory page's columns: the manual's three (ManualFrame.astro), so
  * its wordmark and title sit where the manual's and the news's do, in the
@@ -300,51 +224,11 @@ export const directoryFrameClass =
 export const directoryColumnClass =
   'side-center min-w-0 [--side-center-max:72rem] lg:col-start-2'
 
-/** The grid view's columns: three at most, fewer where a column would be
- *  narrower than 15rem, the same in both directories. */
+/** The cards' columns (DirectoryTile): three at most, fewer where a column
+ *  would be narrower than 15rem, and two on a phone. The same wherever themes
+ *  and plugins are listed. */
 export const directoryGridClass =
-  'grid grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-2.5rem)/3)),1fr))] gap-5'
-
-/** A row of the list view, a picture 63px tall and its text on up to three
- *  lines beside it: a list is for scanning, so it holds twice what the grid
- *  does in the same height. The name, then a line about it. */
-export const listRowClass =
-  'group relative flex items-center gap-3.5 py-3 sm:gap-5'
-export const listNameClass =
-  'truncate font-sans text-base leading-5 font-[550] text-text'
-export const listTextClass =
-  'mt-0.5 font-sans text-sm leading-[18px] text-text-secondary max-sm:line-clamp-2 sm:truncate'
-
-/** Allow for the space above and below the glyphs when aligning the
- *  title with the 16px inset shared by both kinds of tile. */
-export function tileTitleClass(onProfile: boolean) {
-  return cn(
-    'min-w-0 text-[17px] leading-5 font-[560] text-text',
-    onProfile
-      ? 'wrap-anywhere max-sm:text-sm max-sm:leading-[18px]'
-      : 'truncate',
-  )
-}
-
-/** Keeps a directory's view across visits, by directory. */
-export function rememberedView(
-  directory: string,
-  fallback: DirectoryView,
-): DirectoryView {
-  if (typeof window === 'undefined') return fallback
-  try {
-    const kept = localStorage.getItem(`omarchy-directory-view:${directory}`)
-    return kept === 'list' || kept === 'grid' ? kept : fallback
-  } catch {
-    return fallback
-  }
-}
-
-export function rememberView(directory: string, view: DirectoryView) {
-  try {
-    localStorage.setItem(`omarchy-directory-view:${directory}`, view)
-  } catch {}
-}
+  'grid max-sm:grid-cols-2 max-sm:gap-3 grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-2.5rem)/3)),1fr))] gap-5'
 
 /** The search field's clear button, once something's typed: 24px in the
  *  field, with a hit area past its edges. */
@@ -760,35 +644,12 @@ export function DetailFact({
   )
 }
 
-// The list, grid and filter glyphs, filled, on the icon set's 24 grid.
-function ListIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
-      <path
-        d="M3 3V7.67H21V3H3ZM3 9.67V14.33H21V9.67H3ZM3 16.33V21H21V16.33H3Z"
-        fill="currentColor"
-      />
-    </svg>
-  )
-}
-
 /** IconFilter1, from the Central Icon System's filled square set. */
 function FilterIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
       <path
         d="M3 3V8.41421L9 14.4142V22.2808L15 20.7808V14.4142L21 8.41421V3H3Z"
-        fill="currentColor"
-      />
-    </svg>
-  )
-}
-
-function GridIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
-      <path
-        d="M3 3V11H11V3H3ZM13 3V11H21V3H13ZM3 13V21H11V13H3ZM13 13V21H21V13H13Z"
         fill="currentColor"
       />
     </svg>

@@ -1,66 +1,15 @@
-import { t } from '@/i18n/site'
-import { cn } from '@/lib/utils'
-import { number } from '@/i18n/format'
-import { MoonIcon, StarIcon, SunIcon } from '@/components/icons'
-import {
-  listNameClass,
-  listRowClass,
-  listTextClass,
-  tileTitleClass,
-} from '@/components/DirectoryToolbar'
-import { modeLabel } from '@/components/ThemesLayout'
+import { DirectoryTile } from '@/components/DirectoryTile'
+import { hueLabel, modeLabel } from '@/components/ThemesLayout'
 import { MakerAvatar, makerLinkClass } from '@/components/makers/MakerAvatar'
+import { t } from '@/i18n/site'
 import { makerHref } from '@/lib/makers'
 import { previewUrl, themePath } from '@/lib/theme-directory'
 import type { ThemeCard } from '@/lib/theme-directory'
 
-/** A theme's colors as a row of small squares: accent, background,
- *  foreground, then the six terminal colors. */
-export function Swatches({
-  colors,
-  ribbon = false,
-  className,
-}: {
-  colors: string[]
-  ribbon?: boolean
-  className?: string
-}) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(ribbon ? 'flex h-2' : 'flex gap-1', className)}
-    >
-      {colors.map((color, i) => (
-        <span
-          key={i}
-          className={ribbon ? 'flex-1' : 'img-outlined size-3'}
-          style={{ background: color }}
-        />
-      ))}
-    </span>
-  )
-}
-
-function Stars({ stars, className }: { stars: number; className?: string }) {
-  return (
-    <span
-      className={cn(
-        'flex shrink-0 items-center gap-1 font-mono text-xs text-text-secondary tabular-nums',
-        className,
-      )}
-    >
-      <StarIcon className="size-3.5" aria-hidden="true" />
-      <span className="sr-only">{t('Stars')}</span>
-      {number(stars)}
-    </span>
-  )
-}
-
 /** Who made a theme, with their GitHub picture, a link to their maker's
  *  page. The themes Omarchy ships say so instead. */
 function Author({ theme }: { theme: ThemeCard }) {
-  if (theme.stock || !theme.author)
-    return <span className="text-text-muted">{t('Ships with Omarchy')}</span>
+  if (theme.stock || !theme.author) return t('Ships with Omarchy')
   return (
     <a href={makerHref(theme.author)} className={makerLinkClass}>
       <MakerAvatar login={theme.author} size={16} />
@@ -69,152 +18,61 @@ function Author({ theme }: { theme: ThemeCard }) {
   )
 }
 
-type ThemeProps = { theme: ThemeCard; showAuthor?: boolean }
+/** "A Fireplace theme for Omarchy": says no more than the name does. */
+const GENERIC =
+  /^\W*(?:an?\s|the\s)?(?:[\w.&'-]+\s){0,3}theme\s(?:for|on)\somarchy(?:\slinux|\sos)?\W*$/i
 
-/**
- * A theme in a grid: its preview, name, author and colors. The name is the
- * link to its page, stretched over the tile, so the preview is a target
- * too but a screen reader hears only the name. The author sits above that,
- * a link of its own to their maker's page. On that page there's only the
- * name, in a box as tall as the navbar.
- */
-export function ThemeTile({ theme, showAuthor = true }: ThemeProps) {
-  return (
-    <article
-      className={cn(
-        'group relative flex h-full flex-col bg-surface ring-1 ring-text/15 hover:ring-brand',
-        showAuthor ? 'pb-3' : 'max-sm:pb-2.5',
-      )}
-    >
-      <div
-        className="aspect-video overflow-hidden bg-bg-deep"
-        style={theme.ground ? { background: theme.ground } : undefined}
-      >
-        <img
-          src={previewUrl(theme, 480)}
-          alt=""
-          width={480}
-          height={270}
-          loading="lazy"
-          decoding="async"
-          className="img-outlined size-full object-cover"
-        />
-      </div>
-      <Swatches colors={theme.strip} ribbon />
-      <div
-        className={cn(
-          'flex items-center justify-between gap-2 px-4',
-          showAuthor
-            ? 'pt-3.5'
-            : 'flex-1 py-1 sm:min-h-(--nav-h) max-sm:pb-0 max-sm:flex-col max-sm:items-start max-sm:justify-center max-sm:gap-1 max-sm:px-3 max-sm:pt-2',
-        )}
-      >
-        <h3 className={tileTitleClass(!showAuthor)}>
-          <a
-            href={themePath(theme)}
-            className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
-          >
-            <span className="absolute inset-0" aria-hidden="true" />
-            {theme.name}
-          </a>
-        </h3>
-        {theme.stars > 0 ? <Stars stars={theme.stars} /> : null}
-      </div>
-      {showAuthor && (
-        <p className="mx-4 mt-1 flex min-w-0 font-mono text-xs leading-snug">
-          <Author theme={theme} />
-        </p>
-      )}
-      {/* The stretched link's focus ring, drawn around the whole tile. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-1.5 group-has-[h3_a:focus-visible]:outline-2 group-has-[h3_a:focus-visible]:outline-ring"
-      />
-    </article>
-  )
-}
-
-/** A description worth showing: not just "X theme for Omarchy", which
- *  says no more than the name beside it. */
-const GENERIC = /^\s*[\w\s.&-]*\btheme\b[\w\s]*\bomarchy\b[\w\s]*\.?\s*$/i
-const telling = (theme: ThemeCard) =>
+/** What a theme says about itself, or else what's known of it: "Dark · Blue ·
+ *  minimal". */
+const about = (theme: ThemeCard) =>
   theme.description && !GENERIC.test(theme.description)
     ? theme.description
-    : null
+    : [
+        modeLabel(theme.mode),
+        hueLabel(theme.hue),
+        ...theme.tags.filter((tag) => tag !== theme.hue).slice(0, 3),
+      ].join(' · ')
 
-/**
- * A theme in the list view, laid out as a plugin's row is: a small preview,
- * its name, a line of what it says about itself and its author, then in
- * columns that line up down the list, its colors, whether it's dark or light,
- * and its stars. On a phone the colors run under the preview, as on a tile.
- * The name's link is stretched over the whole row; the author keeps a link of
- * its own above it, to their maker's page.
- */
-export function ThemeRow({ theme, showAuthor = true }: ThemeProps) {
-  const description = telling(theme)
-  const Mode = theme.mode === 'dark' ? MoonIcon : SunIcon
+/** A theme's card (DirectoryTile), its colors under its preview: accent,
+ *  background, foreground, then the six terminal colors. */
+export function ThemeTile({
+  theme,
+  showAuthor = true,
+}: {
+  theme: ThemeCard
+  showAuthor?: boolean
+}) {
   return (
-    <article className={listRowClass}>
-      <div className="w-24 shrink-0 sm:w-28">
-        <div
-          className="aspect-video overflow-hidden bg-bg-deep"
-          style={theme.ground ? { background: theme.ground } : undefined}
-        >
-          <img
-            src={previewUrl(theme, 480)}
-            alt=""
-            width={112}
-            height={63}
-            loading="lazy"
-            decoding="async"
-            className="img-outlined size-full object-cover"
-          />
-        </div>
-        <div className="sm:hidden">
-          <Swatches colors={theme.strip} ribbon />
-        </div>
-      </div>
-      <div className="min-w-0 flex-1">
-        <h3 className={listNameClass}>
-          <a
-            href={themePath(theme)}
-            className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
+    <DirectoryTile
+      href={themePath(theme)}
+      name={theme.name}
+      stars={theme.stars}
+      maker={showAuthor ? <Author theme={theme} /> : null}
+      about={about(theme)}
+      profile={!showAuthor}
+      picture={
+        <>
+          <div
+            className="aspect-video overflow-hidden bg-bg-deep"
+            style={theme.ground ? { background: theme.ground } : undefined}
           >
-            <span className="absolute inset-0" aria-hidden="true" />
-            {theme.name}
-          </a>
-        </h3>
-        {description ? (
-          <p className={cn(listTextClass, 'max-sm:line-clamp-1')}>
-            {description}
-          </p>
-        ) : null}
-        {showAuthor && (
-          <p className="mt-1 flex min-w-0 font-mono text-xs leading-4">
-            <Author theme={theme} />
-          </p>
-        )}
-      </div>
-      <div className="img-outlined hidden w-36 shrink-0 sm:block">
-        <Swatches colors={theme.strip} ribbon className="h-4" />
-      </div>
-      <span
-        title={modeLabel(theme.mode)}
-        className="hidden shrink-0 text-text-muted sm:block"
-      >
-        <Mode className="size-4" />
-        <span className="sr-only">{modeLabel(theme.mode)}</span>
-      </span>
-      <div className="min-w-11 shrink-0">
-        {theme.stars > 0 ? (
-          <Stars stars={theme.stars} className="justify-between" />
-        ) : null}
-      </div>
-      {/* The stretched link's focus ring, drawn around the whole row. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-2 inset-y-1 group-has-[h3_a:focus-visible]:outline-2 group-has-[h3_a:focus-visible]:-outline-offset-2 group-has-[h3_a:focus-visible]:outline-ring"
-      />
-    </article>
+            <img
+              src={previewUrl(theme, 480)}
+              alt=""
+              width={480}
+              height={270}
+              loading="lazy"
+              decoding="async"
+              className="img-outlined size-full object-cover"
+            />
+          </div>
+          <span aria-hidden="true" className="flex h-2">
+            {theme.strip.map((color, i) => (
+              <span key={i} className="flex-1" style={{ background: color }} />
+            ))}
+          </span>
+        </>
+      }
+    />
   )
 }

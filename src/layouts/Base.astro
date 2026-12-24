@@ -11,7 +11,6 @@ import { SearchPalette } from '@/components/SearchPalette'
 import { PixelSnap } from '@/components/PixelSnap'
 import { MusicControl } from '@/components/MusicControl'
 import { themeInitScript } from '@/lib/theme'
-import { directoryViewScript } from '@/lib/directory-view'
 import { etchInitScript } from '@/lib/etch'
 import { NAV_GRID_STYLE, PIXEL_DPR_STYLE, pixelDprScript } from '@/lib/pixel-grid'
 import { socialImage, SITE_DESCRIPTION, SITE_URL } from '@/lib/seo'
@@ -119,7 +118,6 @@ const sideColumns = /^\/(manual|themes|plugins|makers)\//.test(
     <script is:inline set:html={pixelDprScript} />
     <script is:inline data-astro-rerun set:html={themeInitScript} />
     <script is:inline data-astro-rerun set:html={etchInitScript} />
-    <script is:inline data-astro-rerun set:html={directoryViewScript} />
   </head>
   <body>
     <a
@@ -144,7 +142,6 @@ const sideColumns = /^\/(manual|themes|plugins|makers)\//.test(
       import { watchBrandDownloads } from '@/lib/brand-downloads'
       import { watchManualTocScroll } from '@/lib/manual-toc-scroll'
       import { fitCell, fitHeroToGrid, fitPitch, gridRule } from '@/lib/pixel-grid'
-      import { markDirectoryViews } from '@/lib/directory-view'
       import { watchCleanRoutes } from '@/lib/clean-routes'
       import { watchSideListClicks } from '@/lib/side-list-going'
       import { releaseClickedLinks } from '@/lib/click-focus'
@@ -170,7 +167,6 @@ const sideColumns = /^\/(manual|themes|plugins|makers)\//.test(
       // Restore the selected palette before the incoming page is painted.
       document.addEventListener('astro:after-swap', () => {
         document.documentElement.dataset.theme = readTheme()
-        markDirectoryViews()
       })
       // Put an incoming hero on the grid in the swap itself. Its inline fit
       // script does this on a full load, but after a client navigation Astro
