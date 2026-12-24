@@ -305,6 +305,16 @@ export const directoryColumnClass =
 export const directoryGridClass =
   'grid grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-2.5rem)/3)),1fr))] gap-5'
 
+/** A row of the list view, a picture 63px tall and its text on up to three
+ *  lines beside it: a list is for scanning, so it holds twice what the grid
+ *  does in the same height. The name, then a line about it. */
+export const listRowClass =
+  'group relative flex items-center gap-3.5 py-3 sm:gap-5'
+export const listNameClass =
+  'truncate font-sans text-base leading-5 font-[550] text-text'
+export const listTextClass =
+  'mt-0.5 font-sans text-sm leading-[18px] text-text-secondary max-sm:line-clamp-2 sm:truncate'
+
 /** Allow for the space above and below the glyphs when aligning the
  *  title with the 16px inset shared by both kinds of tile. */
 export function tileTitleClass(onProfile: boolean) {

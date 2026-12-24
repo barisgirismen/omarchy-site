@@ -369,12 +369,12 @@ export function PluginDirectory({
               className={
                 !mounted
                   ? cn(
-                      'divide-y divide-border-subtle',
+                      'divide-y divide-border-subtle pt-2',
                       pendingView.plugins.list,
                     )
                   : view === 'grid'
                     ? cn(directoryGridClass, 'pt-5')
-                    : 'divide-y divide-border-subtle'
+                    : 'divide-y divide-border-subtle pt-2'
               }
             >
               {items.map((plugin) => (
@@ -482,11 +482,11 @@ function Loading() {
     <ol
       aria-busy="true"
       aria-label={t('Loading plugins…')}
-      className="divide-y divide-border-subtle"
+      className="divide-y divide-border-subtle pt-2"
     >
       {Array.from({ length: 6 }, (_, i) => (
-        <li key={i} className="flex items-center gap-4 py-3.5 sm:gap-5">
-          <Skeleton className="aspect-video w-24 shrink-0 sm:w-32" />
+        <li key={i} className="flex items-center gap-3.5 py-3 sm:gap-5">
+          <Skeleton className="aspect-video w-24 shrink-0 sm:w-28" />
           <div className="flex flex-1 flex-col gap-2">
             <Skeleton className="h-4 w-2/5" />
             <Skeleton className="h-3 w-4/5" />
