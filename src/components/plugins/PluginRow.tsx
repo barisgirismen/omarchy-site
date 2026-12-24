@@ -13,6 +13,7 @@ import { pluginHref } from '@/lib/plugin-catalogue'
 import type { PluginEntry } from '@/lib/plugin-catalogue'
 import { MakerAvatar, makerLinkClass } from '@/components/makers/MakerAvatar'
 import { makerHref } from '@/lib/makers'
+import { useImageFailed } from '@/lib/use-image-failed'
 import { cn } from '@/lib/utils'
 
 /** The marketplace's accent names, in the theme's own colours. */
@@ -25,7 +26,8 @@ export const accentText: Record<string, string> = {
   amber: 'text-tn-yellow',
 }
 
-/** A plugin's picture, or its initials in its accent where it has none. */
+/** A plugin's picture, or its initials in its accent where it has none or it
+ *  doesn't load. */
 export function PluginThumb({
   plugin,
   className,
@@ -36,6 +38,7 @@ export function PluginThumb({
   const initials =
     plugin.initials ||
     Array.from(plugin.name).slice(0, 2).join('').toUpperCase()
+  const [failed, picture] = useImageFailed(plugin.thumb)
   return (
     <div
       className={cn(
@@ -43,8 +46,9 @@ export function PluginThumb({
         className,
       )}
     >
-      {plugin.thumb ? (
+      {plugin.thumb && !failed ? (
         <img
+          {...picture}
           src={plugin.thumb}
           alt=""
           loading="lazy"
