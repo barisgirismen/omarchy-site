@@ -27,6 +27,7 @@ export function DirectoryTile({
 }: {
   href: string
   name: string
+  /** Marked beside its maker, or its name where that's all there is. */
   verified?: boolean
   stars: number
   /** Drawn from edge to edge, over the text. */
@@ -37,6 +38,12 @@ export function DirectoryTile({
   about: ReactNode
   profile?: boolean
 }) {
+  const badge = verified ? (
+    <span title={t('Verified')} className="shrink-0 text-brand">
+      <VerifiedIcon className="size-4" />
+      <span className="sr-only">{t('Verified')}</span>
+    </span>
+  ) : null
   return (
     <article className="group relative flex h-full flex-col bg-surface ring-1 ring-text/15 hover:ring-brand">
       {picture}
@@ -55,7 +62,7 @@ export function DirectoryTile({
                 'line-clamp-2 min-w-0 text-sm leading-[18px] font-[560] text-text sm:text-[17px] sm:leading-5',
                 // Beside others by the same maker there's no maker's line, so
                 // the box has room for two; elsewhere one keeps a row even.
-                !profile && 'sm:line-clamp-1',
+                !profile && 'sm:line-clamp-1 sm:break-all',
               )}
             >
               <a
@@ -66,12 +73,7 @@ export function DirectoryTile({
                 {name}
               </a>
             </h3>
-            {verified ? (
-              <span title={t('Verified')} className="shrink-0 text-brand">
-                <VerifiedIcon className="size-4" />
-                <span className="sr-only">{t('Verified')}</span>
-              </span>
-            ) : null}
+            {maker ? null : badge}
           </div>
           {stars > 0 ? (
             <span className="flex shrink-0 items-center gap-1 font-mono text-xs leading-[18px] text-text-secondary tabular-nums">
@@ -82,9 +84,10 @@ export function DirectoryTile({
           ) : null}
         </div>
         {maker ? (
-          <p className="flex min-w-0 font-mono text-xs leading-4 text-text-muted">
+          <div className="flex min-w-0 items-center justify-between gap-2 font-mono text-xs leading-4 text-text-muted">
             {maker}
-          </p>
+            {badge}
+          </div>
         ) : null}
       </div>
       <p

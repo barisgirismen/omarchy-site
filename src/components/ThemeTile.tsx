@@ -9,7 +9,8 @@ import type { ThemeCard } from '@/lib/theme-directory'
 /** Who made a theme, with their GitHub picture, a link to their maker's
  *  page. The themes Omarchy ships say so instead. */
 function Author({ theme }: { theme: ThemeCard }) {
-  if (theme.stock || !theme.author) return t('Ships with Omarchy')
+  if (theme.stock || !theme.author)
+    return <span className="truncate">{t('Ships with Omarchy')}</span>
   return (
     <a href={makerHref(theme.author)} className={makerLinkClass}>
       <MakerAvatar login={theme.author} size={16} />
