@@ -24,8 +24,12 @@ const chapterPath = (slug: string) =>
  *  (styles.css). Its rows, like the right column's below, are 18px of
  *  leading in py-1.5, a whole 30px, so each starts on a whole pixel
  *  (leading-snug's 17.875px wouldn't). */
+/** The left column. However short its list, it's as tall as the window under
+ *  the navbar, less the page's 2rem at each end, and its divider runs on over
+ *  the lower 2rem: down to the window's edge, or to the footer once that's in
+ *  view. */
 export const sideListClass =
-  'side-list hidden w-[calc(var(--manual-toc-w,16rem)+var(--nav-split-right,1.5rem)+0.5rem-var(--nav-split-left,2rem))] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block pinned:fixed pinned:left-[calc(var(--nav-split-left,2rem)-0.5rem)] pinned:ml-0'
+  'side-list hidden w-[calc(var(--manual-toc-w,16rem)+var(--nav-split-right,1.5rem)+0.5rem-var(--nav-split-left,2rem))] self-start border-r border-transparent after:absolute after:top-0 after:-right-px after:-bottom-8 after:w-px after:bg-border-subtle lg:sticky lg:h-[calc(100dvh-var(--nav-h)-4rem)] lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block pinned:fixed pinned:left-[calc(var(--nav-split-left,2rem)-0.5rem)] pinned:ml-0'
 export const sideLinkClass =
   'block truncate px-2 py-1.5 text-[13px] leading-[18px] text-text-secondary transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 export const sideLinkActiveClass = 'bg-surface-2 text-text font-medium'

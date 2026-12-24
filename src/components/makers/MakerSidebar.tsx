@@ -141,9 +141,8 @@ function OutsideLinks({ maker }: { maker: Maker }) {
 const avatarClass =
   'size-18 shrink-0 lg:size-[calc(9.875rem-(26.775rem-min(26.775rem,(100vw-var(--nav-split-right,1.5rem)-var(--manual-toc-w,16rem)-4rem)*0.595))*0.23)]'
 
-/** Back to the list, whichever way they came: last in the left column, as
- *  what isn't about the page is on the directories, and on a phone after the
- *  maker's work, as All news is after a post. */
+/** Back to the list, whichever way they came: at the foot of the left column,
+ *  and on a phone after the maker's work, as All news is after a post. */
 export function AllMakers() {
   return (
     <a
@@ -203,16 +202,21 @@ function Column({ children }: { children: ReactNode }) {
       aria-label={t('Makers')}
       data-manual-toc
       suppressHydrationWarning
-      className={sideListClass}
+      className={cn(sideListClass, 'lg:flex lg:flex-col')}
     >
+      {/* The way back is at the foot of the column, in reach however long the
+          rest is, which scrolls above it. */}
       <ScrollArea
-        className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
+        className="h-auto flex-initial [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-7.5rem)]"
         scrollFade
       >
         <div className="pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
           {children}
         </div>
       </ScrollArea>
+      <div className="mt-auto pt-3 pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
+        <AllMakers />
+      </div>
     </aside>
   )
 }
@@ -249,9 +253,6 @@ export function MakerSidebar({ maker }: { maker: Maker }) {
           <SectionLinks maker={maker} />
         </div>
       ) : null}
-      <div className={dividedClass}>
-        <AllMakers />
-      </div>
     </Column>
   )
 }

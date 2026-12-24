@@ -1514,6 +1514,14 @@ h6 {
   );
 }
 
+/* A page with a side list is as tall as the window under the navbar, no more,
+   so on a short one the list's divider still ends where the footer starts. */
+@media (width >= 64rem) {
+  #main:has(.side-grid) {
+    min-height: calc(100dvh - var(--nav-h));
+  }
+}
+
 /* A side list's scrollbar sits in the middle of the space between its rows'
    hover fill and its divider (the rows' right padding, in ManualLayout.tsx's
    lists), rather than against the divider with all that space on its other
