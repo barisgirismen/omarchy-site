@@ -114,7 +114,7 @@ export const githubUrl = (login: string) =>
 /** Which makers the list shows: everyone, or those with a theme or a plugin
  *  listed. Within a kind only what they've made of it counts. */
 export type MakerKind = 'all' | 'themes' | 'plugins'
-export const MAKER_KINDS: Array<MakerKind> = ['all', 'themes', 'plugins']
+export const MAKER_KINDS: Array<MakerKind> = ['all', 'plugins', 'themes']
 
 export const madeIn = (maker: MakerSummary, kind: MakerKind) =>
   kind === 'all' ? maker.themes + maker.plugins : maker[kind]

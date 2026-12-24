@@ -132,9 +132,12 @@ function OutsideLinks({ maker }: { maker: Maker }) {
   )
 }
 
-/** In the left column the picture is as wide as the column's text, from where
- *  the names start to where the counts end. */
-const avatarClass = 'size-18 shrink-0 lg:aspect-square lg:h-auto lg:w-full'
+/** In the left column the picture is as wide as the column's text, and its
+ *  bottom edge is level with the top edge of their work: under the wordmark,
+ *  the page's title, the room a directory has for its own line (headingClass)
+ *  and the section's title. That's within a few percent of square. */
+const avatarClass =
+  'size-18 shrink-0 lg:h-[calc(26.775rem*950/4131+0.75rem+1.25rem+3.921875rem+2.5rem+1.25rem)] lg:w-full'
 
 /** Back to the list, whichever way they came: at the foot of the left column,
  *  and on a phone after the maker's work, as All news is after a post. */
