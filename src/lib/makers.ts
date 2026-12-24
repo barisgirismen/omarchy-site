@@ -1,4 +1,5 @@
 import type { PluginEntry } from '@/lib/plugin-catalogue'
+import { THEMES_CDN } from '@/lib/theme-directory'
 import type { ThemeCard } from '@/lib/theme-directory'
 
 /**
@@ -27,8 +28,35 @@ export type MakerSummary = {
   themes: number
   plugins: number
   stars: number
+  /** How many of those stars are their themes'; the rest are their plugins'. */
+  themeStars: number
   hearts: number
+  /** Where they are, as their GitHub profile says it. */
+  location?: string
+  /** Their most starred work that has a picture, most starred first: up to
+   *  WORK_SHOWN themes and as many plugins. */
+  work: Array<MakerWork>
 }
+
+/** A piece of a maker's work in the makers list, by its picture: a theme's
+ *  slug and commit, or a plugin's thumbnail without the part they share. */
+export type MakerWork = { theme: string } | { plugin: string }
+
+/** How many of a maker's works a row in the list shows. */
+export const WORK_SHOWN = 3
+
+const PLUGIN_THUMBS = 'https://plugins.omarchy.org/assets/img/plugins/'
+export const pluginWork = (thumb: string): MakerWork => ({
+  plugin: thumb.startsWith(PLUGIN_THUMBS)
+    ? thumb.slice(PLUGIN_THUMBS.length)
+    : thumb,
+})
+export const workUrl = (work: MakerWork) =>
+  'theme' in work
+    ? `${THEMES_CDN}/v1/previews/${work.theme}/480.webp`
+    : /^(\/|https?:)/.test(work.plugin)
+      ? work.plugin
+      : PLUGIN_THUMBS + work.plugin
 
 /** The GitHub login that owns a repository, from its address. */
 export function ownerOf(repo: string | null | undefined): string | null {
@@ -70,3 +98,38 @@ export const avatarUrl = (login: string, size: number) =>
 
 export const githubUrl = (login: string) =>
   `https://github.com/${encodeURIComponent(login)}`
+
+/** Which makers the list shows: everyone, or those with a theme or a plugin
+ *  listed. Within a kind only what they've made of it counts. */
+export type MakerKind = 'all' | 'themes' | 'plugins'
+export const MAKER_KINDS: Array<MakerKind> = ['all', 'themes', 'plugins']
+
+export const madeIn = (maker: MakerSummary, kind: MakerKind) =>
+  kind === 'all' ? maker.themes + maker.plugins : maker[kind]
+export const starsIn = (maker: MakerSummary, kind: MakerKind) =>
+  kind === 'all'
+    ? maker.stars
+    : kind === 'themes'
+      ? maker.themeStars
+      : maker.stars - maker.themeStars
+
+/** The orders, each falling back on the others, then the login, so equal
+ *  makers keep a steady order. */
+export type MakerSort = 'stars' | 'made' | 'name'
+type Order = (a: MakerSummary, b: MakerSummary, kind?: MakerKind) => number
+export const MAKER_ORDERS: Record<MakerSort, Order> = {
+  stars: (a, b, kind = 'all') =>
+    starsIn(b, kind) - starsIn(a, kind) ||
+    b.hearts - a.hearts ||
+    madeIn(b, kind) - madeIn(a, kind) ||
+    a.login.localeCompare(b.login),
+  made: (a, b, kind = 'all') =>
+    madeIn(b, kind) - madeIn(a, kind) ||
+    starsIn(b, kind) - starsIn(a, kind) ||
+    b.hearts - a.hearts ||
+    a.login.localeCompare(b.login),
+  name: (a, b) =>
+    (a.name ?? a.login).localeCompare(b.name ?? b.login, undefined, {
+      sensitivity: 'base',
+    }) || a.login.localeCompare(b.login),
+}

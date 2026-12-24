@@ -4,8 +4,14 @@ import locationsJson from '../data/maker-locations.json'
 import { pluginEntries, pluginRecords } from './plugins-data'
 import { themes } from './themes-data'
 import { shardOf } from '../lib/plugin-catalogue'
-import { makerKey, ownerOf } from '../lib/makers'
-import type { Maker, MakerSummary } from '../lib/makers'
+import {
+  MAKER_ORDERS,
+  WORK_SHOWN,
+  makerKey,
+  ownerOf,
+  pluginWork,
+} from '../lib/makers'
+import type { Maker, MakerSummary, MakerWork } from '../lib/makers'
 
 const bios: Record<string, string> = biosJson
 const locations: Record<string, string> = locationsJson
@@ -90,23 +96,38 @@ export function makerShards(): Map<string, Record<string, Maker>> {
   return shards
 }
 
-/** Every maker in brief, those who've made the most first, for /makers/. */
+/** The pictures of a maker's work, their most starred first. */
+function workOf(maker: Maker): Array<MakerWork> {
+  const themeWork = maker.themes.slice(0, WORK_SHOWN).map((theme) => ({
+    stars: theme.stars,
+    work: { theme: `${encodeURIComponent(theme.slug)}/${theme.commit}` },
+  }))
+  const pluginsWork = maker.plugins
+    .filter((plugin) => plugin.thumb)
+    .sort((a, b) => b.stars - a.stars || b.hearts - a.hearts)
+    .slice(0, WORK_SHOWN)
+    .map((plugin) => ({ stars: plugin.stars, work: pluginWork(plugin.thumb!) }))
+  return [...themeWork, ...pluginsWork]
+    .sort((a, b) => b.stars - a.stars)
+    .map(({ work }) => work)
+}
+
+/** Every maker in brief, the most starred first, for /makers/. */
 export function makerList(): Array<MakerSummary> {
   return [...allMakers().values()]
-    .map((maker) => ({
-      login: maker.login,
-      name: maker.name,
-      themes: maker.themes.length,
-      plugins: maker.plugins.length,
-      stars:
-        maker.themes.reduce((sum, theme) => sum + theme.stars, 0) +
-        maker.plugins.reduce((sum, plugin) => sum + plugin.stars, 0),
-      hearts: maker.plugins.reduce((sum, plugin) => sum + plugin.hearts, 0),
-    }))
-    .sort(
-      (a, b) =>
-        b.themes + b.plugins - (a.themes + a.plugins) ||
-        b.stars + b.hearts - (a.stars + a.hearts) ||
-        a.login.localeCompare(b.login),
-    )
+    .map((maker) => {
+      const themeStars = maker.themes.reduce((sum, t) => sum + t.stars, 0)
+      return {
+        login: maker.login,
+        name: maker.name,
+        location: maker.location,
+        themes: maker.themes.length,
+        plugins: maker.plugins.length,
+        stars: maker.plugins.reduce((sum, p) => sum + p.stars, themeStars),
+        themeStars,
+        hearts: maker.plugins.reduce((sum, p) => sum + p.hearts, 0),
+        work: workOf(maker),
+      }
+    })
+    .sort(MAKER_ORDERS.stars)
 }
