@@ -263,8 +263,9 @@ const bioClass =
   'font-sans text-[14px] leading-normal wrap-anywhere text-pretty text-text-secondary'
 
 /** Their GitHub Sponsors page, if they take sponsors. It asks for something
- *  where the links above only lead somewhere, so it's a button: outlined, as
- *  the bar's Install is the filled one, and as wide as the picture. */
+ *  where the links above only lead somewhere, so it's a button, as wide as
+ *  the picture: tinted with its heart's color, as the bar's Install is the
+ *  one filled in. */
 function SponsorButton({ maker }: { maker: Maker }) {
   if (!maker.links?.sponsor) return null
   return (
@@ -272,7 +273,7 @@ function SponsorButton({ maker }: { maker: Maker }) {
       href={`https://github.com/sponsors/${encodeURIComponent(maker.login)}`}
       target="_blank"
       rel="noreferrer"
-      className="mt-3 flex h-10 items-center justify-center gap-2 border border-border-strong px-5 font-mono text-[13px] text-text transition-[background-color,scale] duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] max-lg:mb-7 max-lg:h-11 max-lg:w-fit lg:mx-2 lg:mb-4"
+      className="mt-3 flex h-10 items-center justify-center gap-2 border border-tn-red/40 bg-tn-red/12 px-5 font-mono text-[13px] text-text transition-[background-color,border-color,scale] duration-150 ease-out hover:border-tn-red/60 hover:bg-tn-red/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] max-lg:mb-7 max-lg:h-11 max-lg:w-fit lg:mx-2 lg:mb-4"
     >
       <HeartFilledIcon className="size-4 shrink-0 text-tn-red" />
       {t('Sponsor')}
