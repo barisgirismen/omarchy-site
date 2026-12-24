@@ -78,6 +78,21 @@ async function patch() {
       'transition:persist="music-control"',
       'transition:persist={`music-control-${language}`}',
     ],
+    // Each edition is a build of its own, with its own copy of the music
+    // module, so on the page after an edition's home the player didn't know
+    // the sound was on: it was gone, and the track played on. The first copy
+    // on the page is the one they all use.
+    [
+      'src/lib/music.ts',
+      'export function loadMusic(): Promise<void> {',
+      'function ownLoadMusic(): Promise<void> {',
+    ],
+    ['src/lib/music.ts', 'export const music = {', 'const ownMusic = {'],
+    [
+      'src/lib/music.ts',
+      '/** The audio clock, for the development-time sync check. */\n',
+      "type Shared = { music: typeof ownMusic; loadMusic: typeof ownLoadMusic }\nconst own: Shared = { music: ownMusic, loadMusic: ownLoadMusic }\nconst shared =\n  typeof window === 'undefined'\n    ? own\n    : ((window as { __omarchyMusic?: Shared }).__omarchyMusic ??= own)\nexport const music = shared.music\nexport const loadMusic = shared.loadMusic\n\n/** The audio clock, for the development-time sync check. */\n",
+    ],
     // Each edition's national theme, for the head script and the menus.
     [
       'src/layouts/Base.astro',
