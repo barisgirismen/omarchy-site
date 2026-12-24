@@ -132,9 +132,14 @@ function OutsideLinks({ maker }: { maker: Maker }) {
   )
 }
 
-/** In the left column the picture is as wide as the column's text, from where
- *  the names start to where the counts end. */
-const avatarClass = 'size-18 shrink-0 lg:aspect-square lg:h-auto lg:w-full'
+/** In the left column the picture takes the room there is over the name, which
+ *  is on the same line as the first section's title, across from it: from the
+ *  top of the column, 158px, less what the wordmark over that title loses in a
+ *  window too narrow for all of it. The wordmark is 59.5% of the middle column,
+ *  up to 26.775rem (PageWordmark), and 0.23 as tall; the column is styles.css'
+ *  --side-center-w. */
+const avatarClass =
+  'size-18 shrink-0 lg:size-[calc(9.875rem-(26.775rem-min(26.775rem,(100vw-var(--nav-split-right,1.5rem)-var(--manual-toc-w,16rem)-4rem)*0.595))*0.23)]'
 
 /** Back to the list, whichever way they came: last in the left column, as
  *  what isn't about the page is on the directories, and on a phone after the
@@ -157,10 +162,10 @@ export function AllMakers() {
 function Avatar({ login }: { login: string }) {
   return (
     <img
-      src={avatarUrl(login, 560)}
+      src={avatarUrl(login, 320)}
       alt=""
-      width={280}
-      height={280}
+      width={158}
+      height={158}
       decoding="async"
       className={cn(avatarClass, 'img-outlined bg-surface-2 object-cover')}
     />
@@ -174,7 +179,7 @@ const bioClass =
 
 /** Their GitHub Sponsors page, if they take sponsors. It asks for something
  *  where the links above only lead somewhere, so it's a button, as wide as
- *  the picture: tinted with its heart's color, as the bar's Install is the
+ *  the column's text: tinted with its heart's color, as the bar's Install is the
  *  one filled in. */
 function SponsorButton({ maker }: { maker: Maker }) {
   if (!maker.links?.sponsor) return null
@@ -215,8 +220,8 @@ function Column({ children }: { children: ReactNode }) {
 /**
  * Who the maker is, in the left column: their picture, name and bio, where
  * they are and their links. Their work's sections and numbers are in the right
- * column (MakerFacts.tsx); on windows too narrow for one, the sections are
- * under the links and the numbers over the work. It stays in place while their work scrolls. Its text starts where the links'
+ * column (MakerFacts.tsx); on windows too narrow for one, both are
+ * under the links. It stays in place while their work scrolls. Its text starts where the links'
  * does, half a rem in from their hover fill.
  */
 export function MakerSidebar({ maker }: { maker: Maker }) {
@@ -236,6 +241,9 @@ export function MakerSidebar({ maker }: { maker: Maker }) {
         <SponsorButton maker={maker} />
       </div>
       {/* On windows too narrow for the right column, which has these. */}
+      <div className={cn(dividedClass, 'px-2 sides:hidden')}>
+        <MakerFactsRow maker={maker} compact />
+      </div>
       {sectionsOf(maker).length > 1 ? (
         <div className={cn(dividedClass, 'sides:hidden')}>
           <SectionLinks maker={maker} />
