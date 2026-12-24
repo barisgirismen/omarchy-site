@@ -50,7 +50,7 @@ async function loadMaker(login: string): Promise<Maker | null> {
   return (await load)[key] ?? null
 }
 
-/** A maker's page sorts their themes and plugins the way the directories
+/** A maker's page sorts their plugins and themes the way the directories
  *  sort theirs. A theme has no update date of its own, so Recently updated
  *  puts its themes newest first. */
 type ProfileSort = 'popular' | 'newest' | 'updated' | 'name'
@@ -92,6 +92,10 @@ const PLUGIN_ORDERS: Record<ProfileSort, PluginOrder> = {
     later(a.updatedAt ?? a.addedAt, b.updatedAt ?? b.addedAt) || byName(a, b),
   name: byName,
 }
+
+/** With side columns, their work starts where a directory's does: under the
+ *  title is the room of the line a directory has there (ListingHeading). */
+const headingClass = 'lg:pb-[3.921875rem]'
 
 /** As far above the cards as a directory's search field is. */
 const partTitleClass =
@@ -156,29 +160,20 @@ export function MakerProfile({ maker }: { maker: Maker }) {
     <>
       <MakerSidebar maker={maker} />
       <article className={cn('manual-chapter', directoryColumnClass)}>
-        <PageHeading title={t('Makers')} as="p" to="/makers/" />
+        <PageHeading
+          title={t('Makers')}
+          as="p"
+          to="/makers/"
+          className={headingClass}
+        />
         <MakerHeader maker={maker} />
         <div>
-          {themes.length ? (
-            <>
-              <PartTitle id="themes" count={themes.length} controls={controls}>
-                {t('Themes')}
-              </PartTitle>
-              <ol aria-label={t('Themes')} className={directoryGridClass}>
-                {themes.map((theme) => (
-                  <li key={theme.slug}>
-                    <ThemeTile theme={theme} showAuthor={false} />
-                  </li>
-                ))}
-              </ol>
-            </>
-          ) : null}
           {plugins.length ? (
             <>
               <PartTitle
                 id="plugins"
                 count={plugins.length}
-                controls={themes.length ? undefined : controls}
+                controls={controls}
               >
                 {t('Plugins')}
               </PartTitle>
@@ -186,6 +181,24 @@ export function MakerProfile({ maker }: { maker: Maker }) {
                 {plugins.map((plugin) => (
                   <li key={plugin.id}>
                     <PluginTile plugin={plugin} profile />
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : null}
+          {themes.length ? (
+            <>
+              <PartTitle
+                id="themes"
+                count={themes.length}
+                controls={plugins.length ? undefined : controls}
+              >
+                {t('Themes')}
+              </PartTitle>
+              <ol aria-label={t('Themes')} className={directoryGridClass}>
+                {themes.map((theme) => (
+                  <li key={theme.slug}>
+                    <ThemeTile theme={theme} showAuthor={false} />
                   </li>
                 ))}
               </ol>
@@ -241,7 +254,12 @@ export function MakerView({ login }: { login: string | null }) {
     <>
       {state.kind === 'loading' ? <MakerSidebarSkeleton /> : null}
       <div className={directoryColumnClass}>
-        <PageHeading title={t('Makers')} as="p" to="/makers/" />
+        <PageHeading
+          title={t('Makers')}
+          as="p"
+          to="/makers/"
+          className={headingClass}
+        />
         {state.kind === 'loading' ? (
           <div aria-busy="true" aria-label={t('Loading the maker…')}>
             <MakerHeaderSkeleton />

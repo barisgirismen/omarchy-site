@@ -24,13 +24,13 @@ export const kindHref = (kind: MakerKind) =>
 
 /** The two ways to become one. */
 export const PUBLISH_LINKS = [
-  [PUBLISH_PATH, t('Publish a theme')],
   ['/plugins/publish/', t('Publish a plugin')],
+  [PUBLISH_PATH, t('Publish a theme')],
 ] as const
 
 /**
  * The makers page's left column, where the theme and plugin directories
- * list their collections: everyone, the theme makers and the plugin
+ * list their collections: everyone, the plugin makers and the theme
  * makers, each with how many, then how to publish.
  */
 export function MakersNav({

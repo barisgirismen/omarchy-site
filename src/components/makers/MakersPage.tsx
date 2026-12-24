@@ -75,11 +75,11 @@ function counted(n: number, one: string, many: string) {
 /** What a maker has made, of the kind on show. */
 const madeLine = (maker: MakerSummary, kind: MakerKind) =>
   [
-    maker.themes && kind !== 'plugins'
-      ? counted(maker.themes, t('theme'), t('themes'))
-      : null,
     maker.plugins && kind !== 'themes'
       ? counted(maker.plugins, t('plugin'), t('plugins'))
+      : null,
+    maker.themes && kind !== 'plugins'
+      ? counted(maker.themes, t('theme'), t('themes'))
       : null,
   ]
     .filter(Boolean)

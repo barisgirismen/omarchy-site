@@ -21,12 +21,13 @@ type MakerSection = {
   count: number
 }
 
-/** What a maker has made, one entry for each kind they have. */
+/** What a maker has made, one entry for each kind they have, in the navbar's
+ *  order. */
 export const sectionsOf = (maker: Maker) =>
   (
     [
-      { id: 'themes', label: t('Themes'), count: maker.themes.length },
       { id: 'plugins', label: t('Plugins'), count: maker.plugins.length },
+      { id: 'themes', label: t('Themes'), count: maker.themes.length },
     ] satisfies Array<MakerSection>
   ).filter((section) => section.count > 0)
 
@@ -78,7 +79,7 @@ function useSectionOnShow(sections: Array<MakerSection>) {
   return [active, pick] as const
 }
 
-/** Their themes and plugins, each with how many, linking to its section, the
+/** Their plugins and themes, each with how many, linking to its section, the
  *  one on show marked as the side lists mark theirs. */
 export function SectionLinks({
   maker,
