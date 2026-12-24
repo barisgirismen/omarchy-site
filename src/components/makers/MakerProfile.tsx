@@ -4,7 +4,6 @@ import { ManualHeading } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import {
   MakerFactsColumn,
-  MakerFactsRow,
   MakerFactsSkeleton,
 } from '@/components/makers/MakerFacts'
 import {
@@ -150,10 +149,6 @@ export function MakerProfile({ maker }: { maker: Maker }) {
       <article className={cn('manual-chapter', directoryColumnClass)}>
         <PageHeading title={t('Makers')} as="p" to="/makers/" />
         <MakerHeader maker={maker} />
-        <MakerFactsRow
-          maker={maker}
-          className="mb-8 max-lg:hidden sides:hidden"
-        />
         <div>
           {themes.length ? (
             <>

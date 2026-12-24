@@ -184,23 +184,49 @@ export function MakerFactsColumn({ maker }: { maker: Maker }) {
   )
 }
 
-/** The facts side by side over their work, where there's no right column. */
+/** The facts side by side, where there's no right column: ruled off over their
+ *  work on a phone or tablet, or small in the left column (`compact`). */
 export function MakerFactsRow({
   maker,
+  compact = false,
   className,
 }: {
   maker: Maker
+  compact?: boolean
   className?: string
 }) {
   return (
-    <dl className={cn('flex border-y border-border-subtle', className)}>
+    <dl
+      className={cn(
+        'flex',
+        compact ? 'gap-4' : 'border-y border-border-subtle',
+        className,
+      )}
+    >
       {factsOf(maker).map(({ term, value }) => (
         <div
           key={term}
-          className="flex flex-1 flex-col gap-1 border-border-subtle py-3 not-first:border-s not-first:ps-4"
+          className={cn(
+            'flex flex-col',
+            compact
+              ? 'gap-0.5 last:ms-auto only:ms-0'
+              : 'flex-1 gap-1 border-border-subtle py-3 not-first:border-s not-first:ps-4',
+          )}
         >
-          <dt className="font-mono text-[12px] text-text-muted">{term}</dt>
-          <dd className="font-mono text-[15px] whitespace-nowrap text-text tabular-nums">
+          <dt
+            className={cn(
+              'font-mono whitespace-nowrap text-text-muted',
+              compact ? 'text-[11px] leading-4' : 'text-[12px]',
+            )}
+          >
+            {term}
+          </dt>
+          <dd
+            className={cn(
+              'font-mono whitespace-nowrap text-text tabular-nums',
+              compact ? 'text-[12px] leading-[18px]' : 'text-[15px]',
+            )}
+          >
             {value}
           </dd>
         </div>
