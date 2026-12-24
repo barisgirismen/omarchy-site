@@ -25,14 +25,18 @@ import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import {
   MAKER_KINDS,
-  MAKER_ORDERS,
   WORK_SHOWN,
-  madeIn,
   makerHref,
+  rankMakers,
   starsIn,
   workUrl,
 } from '@/lib/makers'
-import type { MakerKind, MakerSort, MakerSummary } from '@/lib/makers'
+import type {
+  MakerKind,
+  MakerSort,
+  MakerSummary,
+  RankedMaker,
+} from '@/lib/makers'
 
 /** Makers shown at first, and added by each "Show more". */
 const PAGE = 50
@@ -81,30 +85,6 @@ const madeLine = (maker: MakerSummary, kind: MakerKind) =>
     .filter(Boolean)
     .join(' · ')
 
-/** A maker with their place in the order. Equal makers share a place, and
- *  one with no stars has none, as makers by name have none. */
-type Ranked = { maker: MakerSummary; rank: number | null }
-
-function rankMakers(
-  makers: Array<MakerSummary>,
-  sort: MakerSort,
-  kind: MakerKind,
-): Array<Ranked> {
-  const sorted = makers
-    .filter((maker) => madeIn(maker, kind) > 0)
-    .sort((a, b) => MAKER_ORDERS[sort](a, b, kind))
-  if (sort === 'name') return sorted.map((maker) => ({ maker, rank: null }))
-  const value = sort === 'stars' ? starsIn : madeIn
-  let rank = 0
-  let last = -1
-  return sorted.map((maker, i) => {
-    const n = value(maker, kind)
-    if (n !== last) rank = i + 1
-    last = n
-    return { maker, rank: n > 0 ? rank : null }
-  })
-}
-
 const picturesOf = (maker: MakerSummary, kind: MakerKind) =>
   maker.work
     .filter((work) => kind === 'all' || (kind === 'themes') === 'theme' in work)
@@ -138,7 +118,7 @@ function Stars({ stars }: { stars: number }) {
   )
 }
 
-type MakerProps = Ranked & { kind: MakerKind }
+type MakerProps = RankedMaker & { kind: MakerKind }
 
 /** One of the leaders: their best work, then their place in the site's
  *  pixel numerals beside who they are. */

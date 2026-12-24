@@ -3,6 +3,11 @@ import { useEffect, useState } from 'react'
 import { ManualHeading } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import {
+  MakerFactsColumn,
+  MakerFactsRow,
+  MakerFactsSkeleton,
+} from '@/components/makers/MakerFacts'
+import {
   AllMakers,
   MakerHeader,
   MakerHeaderSkeleton,
@@ -145,6 +150,10 @@ export function MakerProfile({ maker }: { maker: Maker }) {
       <article className={cn('manual-chapter', directoryColumnClass)}>
         <PageHeading title={t('Makers')} as="p" to="/makers/" />
         <MakerHeader maker={maker} />
+        <MakerFactsRow
+          maker={maker}
+          className="mb-8 max-lg:hidden sides:hidden"
+        />
         <div>
           {themes.length ? (
             <>
@@ -183,6 +192,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
           <AllMakers />
         </div>
       </article>
+      <MakerFactsColumn maker={maker} />
     </>
   )
 }
@@ -271,6 +281,7 @@ export function MakerView({ login }: { login: string | null }) {
           </div>
         )}
       </div>
+      {state.kind === 'loading' ? <MakerFactsSkeleton /> : null}
     </>
   )
 }

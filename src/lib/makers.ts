@@ -29,6 +29,8 @@ export type Maker = {
   }
   themes: Array<ThemeCard>
   plugins: Array<PluginEntry>
+  /** Their place in the makers list by stars; none without a star. */
+  rank?: number
 }
 
 /** A maker in the makers list: who, and what they've made in all. */
@@ -142,4 +144,29 @@ export const MAKER_ORDERS: Record<MakerSort, Order> = {
     (a.name ?? a.login).localeCompare(b.name ?? b.login, undefined, {
       sensitivity: 'base',
     }) || a.login.localeCompare(b.login),
+}
+
+/** A maker with their place in the order. Equal makers share a place, and
+ *  one with no stars has none, as makers by name have none. */
+export type RankedMaker = { maker: MakerSummary; rank: number | null }
+
+/** Makers of a kind in an order, each with their place. */
+export function rankMakers(
+  makers: Array<MakerSummary>,
+  sort: MakerSort,
+  kind: MakerKind,
+): Array<RankedMaker> {
+  const sorted = makers
+    .filter((maker) => madeIn(maker, kind) > 0)
+    .sort((a, b) => MAKER_ORDERS[sort](a, b, kind))
+  if (sort === 'name') return sorted.map((maker) => ({ maker, rank: null }))
+  const value = sort === 'stars' ? starsIn : madeIn
+  let rank = 0
+  let last = -1
+  return sorted.map((maker, i) => {
+    const n = value(maker, kind)
+    if (n !== last) rank = i + 1
+    last = n
+    return { maker, rank: n > 0 ? rank : null }
+  })
 }

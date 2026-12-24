@@ -12,6 +12,7 @@ import {
   makerKey,
   ownerOf,
   pluginWork,
+  rankMakers,
 } from '../lib/makers'
 import type { Maker, MakerSummary, MakerWork } from '../lib/makers'
 
@@ -93,7 +94,14 @@ export function allMakers(): Map<string, Maker> {
  *  so a maker's page loads one small file. */
 export function makerShards(): Map<string, Record<string, Maker>> {
   const shards = new Map<string, Record<string, Maker>>()
-  for (const [key, found] of allMakers()) {
+  const ranks = new Map(
+    rankMakers(makerList(), 'stars', 'all').map(({ maker, rank }) => [
+      makerKey(maker.login),
+      rank,
+    ]),
+  )
+  for (const [key, maker] of allMakers()) {
+    const found = { ...maker, rank: ranks.get(key) ?? undefined }
     const shard = shardOf(key)
     if (!shards.has(shard)) shards.set(shard, {})
     shards.get(shard)![key] = found
