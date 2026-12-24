@@ -552,7 +552,7 @@ export const detailLinkClass =
 /** A tag on a plugin's or a theme's page, a link to the directory showing
  *  it: 44px tall on a touch screen. */
 export const tagChipClass =
-  'flex min-h-8 items-center border border-border-subtle px-2.5 font-mono text-[12px] text-text-secondary transition-colors duration-150 ease-out hover:border-border-strong hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11'
+  'flex min-h-8 items-center border border-text/15 bg-surface px-2.5 font-mono text-[12px] text-text-secondary transition-colors duration-150 ease-out hover:border-brand hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11'
 
 /** A day, short ("Mar 4, 2026"), from a date or a full timestamp. */
 export const shortDay = (value: string) =>
