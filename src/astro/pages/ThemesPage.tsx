@@ -331,7 +331,7 @@ export function ThemesPage() {
             aria-label={t('Themes')}
             aria-hidden={settled ? undefined : true}
             className={cn(
-              'divide-y divide-border-subtle',
+              'divide-y divide-border-subtle pt-2',
               !settled && pendingView.themes.list,
             )}
           >

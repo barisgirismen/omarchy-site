@@ -1,8 +1,13 @@
 import { t } from '@/i18n/site'
 import { cn } from '@/lib/utils'
 import { number } from '@/i18n/format'
-import { StarIcon } from '@/components/icons'
-import { MetaLine, tileTitleClass } from '@/components/DirectoryToolbar'
+import { MoonIcon, StarIcon, SunIcon } from '@/components/icons'
+import {
+  listNameClass,
+  listRowClass,
+  listTextClass,
+  tileTitleClass,
+} from '@/components/DirectoryToolbar'
 import { modeLabel } from '@/components/ThemesLayout'
 import { MakerAvatar, makerLinkClass } from '@/components/makers/MakerAvatar'
 import { makerHref } from '@/lib/makers'
@@ -23,7 +28,7 @@ export function Swatches({
   return (
     <span
       aria-hidden="true"
-      className={ribbon ? 'flex h-2' : `flex gap-1 ${className ?? ''}`}
+      className={cn(ribbon ? 'flex h-2' : 'flex gap-1', className)}
     >
       {colors.map((color, i) => (
         <span
@@ -36,9 +41,14 @@ export function Swatches({
   )
 }
 
-function Stars({ stars }: { stars: number }) {
+function Stars({ stars, className }: { stars: number; className?: string }) {
   return (
-    <span className="flex shrink-0 items-center gap-1 font-mono text-xs text-text-secondary tabular-nums">
+    <span
+      className={cn(
+        'flex shrink-0 items-center gap-1 font-mono text-xs text-text-secondary tabular-nums',
+        className,
+      )}
+    >
       <StarIcon className="size-3.5" aria-hidden="true" />
       <span className="sr-only">{t('Stars')}</span>
       {number(stars)}
@@ -133,72 +143,72 @@ const telling = (theme: ThemeCard) =>
     : null
 
 /**
- * A theme in the list view, laid out as a plugin's row is: a preview, its
- * name, its author under it, up to two lines of what it says about
- * itself, then its colors, whether it's dark or light, its tags and its
- * stars. The name's link is stretched over the whole row; the author
- * keeps a link of its own above it, to their maker's page, as on a tile.
+ * A theme in the list view, laid out as a plugin's row is: a small preview,
+ * its name, a line of what it says about itself and its author, then in
+ * columns that line up down the list, its colors, whether it's dark or light,
+ * and its stars. On a phone the colors run under the preview, as on a tile.
+ * The name's link is stretched over the whole row; the author keeps a link of
+ * its own above it, to their maker's page.
  */
 export function ThemeRow({ theme, showAuthor = true }: ThemeProps) {
   const description = telling(theme)
+  const Mode = theme.mode === 'dark' ? MoonIcon : SunIcon
   return (
-    <article className="group relative flex gap-4 py-5 sm:gap-6">
-      {/* The row is as tall as its picture: name and maker at the top,
-          the colors and tags level with its bottom edge. */}
-      <div
-        className={cn(
-          'aspect-video w-32 shrink-0 self-start overflow-hidden bg-bg-deep sm:w-60',
-          !showAuthor && 'max-sm:w-24',
-        )}
-        style={theme.ground ? { background: theme.ground } : undefined}
-      >
-        <img
-          src={previewUrl(theme, 480)}
-          alt=""
-          width={240}
-          height={135}
-          loading="lazy"
-          decoding="async"
-          className="img-outlined size-full object-cover"
-        />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col sm:min-h-[135px]">
-        <div className="flex min-w-0 items-baseline gap-4">
-          <h3 className="min-w-0 flex-1 truncate text-base leading-snug font-medium text-text">
-            <a
-              href={themePath(theme)}
-              className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
-            >
-              <span className="absolute inset-0" aria-hidden="true" />
-              {theme.name}
-            </a>
-          </h3>
-          {theme.stars > 0 ? <Stars stars={theme.stars} /> : null}
+    <article className={listRowClass}>
+      <div className="w-24 shrink-0 sm:w-28">
+        <div
+          className="aspect-video overflow-hidden bg-bg-deep"
+          style={theme.ground ? { background: theme.ground } : undefined}
+        >
+          <img
+            src={previewUrl(theme, 480)}
+            alt=""
+            width={112}
+            height={63}
+            loading="lazy"
+            decoding="async"
+            className="img-outlined size-full object-cover"
+          />
         </div>
-        {showAuthor && (
-          <p className="mt-1 flex min-w-0 font-mono text-[11px] leading-snug">
-            <Author theme={theme} />
-          </p>
-        )}
+        <div className="sm:hidden">
+          <Swatches colors={theme.strip} ribbon />
+        </div>
+      </div>
+      <div className="min-w-0 flex-1">
+        <h3 className={listNameClass}>
+          <a
+            href={themePath(theme)}
+            className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
+          >
+            <span className="absolute inset-0" aria-hidden="true" />
+            {theme.name}
+          </a>
+        </h3>
         {description ? (
-          <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-text-secondary">
+          <p className={cn(listTextClass, 'max-sm:line-clamp-1')}>
             {description}
           </p>
         ) : null}
-        <div className="mt-auto flex min-w-0 items-center gap-4 pt-3">
-          <Swatches colors={theme.strip} className="shrink-0" />
-          {/* One line: tags that don't fit on it are left off rather
-              than wrapping under the colors. */}
-          <MetaLine className="h-[1.375em] flex-1 text-[11px]">
-            <span>{modeLabel(theme.mode)}</span>
-            {theme.video ? <span>{t('Video wallpaper')}</span> : null}
-            {theme.tags.slice(0, 3).map((tag) => (
-              <span key={tag} className="min-w-0 truncate">
-                {tag}
-              </span>
-            ))}
-          </MetaLine>
-        </div>
+        {showAuthor && (
+          <p className="mt-1 flex min-w-0 font-mono text-xs leading-4">
+            <Author theme={theme} />
+          </p>
+        )}
+      </div>
+      <div className="img-outlined hidden w-36 shrink-0 sm:block">
+        <Swatches colors={theme.strip} ribbon className="h-4" />
+      </div>
+      <span
+        title={modeLabel(theme.mode)}
+        className="hidden shrink-0 text-text-muted sm:block"
+      >
+        <Mode className="size-4" />
+        <span className="sr-only">{modeLabel(theme.mode)}</span>
+      </span>
+      <div className="min-w-11 shrink-0">
+        {theme.stars > 0 ? (
+          <Stars stars={theme.stars} className="justify-between" />
+        ) : null}
       </div>
       {/* The stretched link's focus ring, drawn around the whole row. */}
       <div

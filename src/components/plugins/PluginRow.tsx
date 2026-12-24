@@ -1,5 +1,10 @@
 import type { SVGProps } from 'react'
-import { tileTitleClass } from '@/components/DirectoryToolbar'
+import {
+  listNameClass,
+  listRowClass,
+  listTextClass,
+  tileTitleClass,
+} from '@/components/DirectoryToolbar'
 import { PixelLabel } from '@/components/PixelLabel'
 import { ConsoleIcon, CopyIcon, VerifiedIcon } from '@/components/icons'
 import { number } from '@/i18n/format'
@@ -197,45 +202,56 @@ function PluginAuthor({ plugin, profile }: PluginProps) {
 }
 
 /**
- * One plugin in a listing: its picture, name, author under it, up to two
- * lines of its description, its marks and its counts. The name is the link, and
- * stretches over the whole row, so the row is the hit area while its text
- * stays selectable. On a phone the description and counts span the row.
+ * One plugin in a listing: a small picture, its name with its marks, a line of
+ * its description and its author, then its counts in columns that line up
+ * down the list. The name is the link, and stretches over the whole row, so
+ * the row is the hit area while its text stays selectable. A phone has room
+ * for one count, its hearts, beside the author.
  */
 export function PluginRow({ plugin, profile }: PluginProps) {
   return (
-    <article className="group relative grid grid-cols-[104px_minmax(0,1fr)] gap-x-3.5 gap-y-2 py-4 sm:flex sm:gap-6 sm:py-5">
-      {/* The row is as tall as its picture: name and maker at the top,
-          the marks level with its bottom edge. */}
-      <PluginThumb
-        plugin={plugin}
-        className="w-full shrink-0 self-start sm:w-60"
-      />
-      <div className="contents sm:flex sm:min-h-[135px] sm:min-w-0 sm:flex-1 sm:flex-col">
-        <div className="min-w-0 self-center space-y-1 sm:self-stretch">
-          <div className="flex min-w-0 items-baseline gap-4">
-            <h3 className="min-w-0 flex-1 text-base leading-snug font-medium text-text wrap-break-word max-sm:line-clamp-2 sm:truncate">
-              <a
-                href={pluginHref(plugin)}
-                className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
-              >
-                <span className="absolute inset-0" aria-hidden="true" />
-                {plugin.name}
-              </a>
-            </h3>
-            <PluginStats plugin={plugin} className="max-sm:hidden" />
-          </div>
-          <PluginAuthor plugin={plugin} profile={profile} />
+    <article className={cn(listRowClass, 'max-sm:items-start')}>
+      <PluginThumb plugin={plugin} className="w-24 shrink-0 sm:w-28" />
+      <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <h3 className={cn(listNameClass, 'min-w-0')}>
+            <a
+              href={pluginHref(plugin)}
+              className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
+            >
+              <span className="absolute inset-0" aria-hidden="true" />
+              {plugin.name}
+            </a>
+          </h3>
+          {plugin.verified ? (
+            <span title={t('Verified')} className="shrink-0 text-brand">
+              <VerifiedIcon className="size-4" />
+              <span className="sr-only">{t('Verified')}</span>
+            </span>
+          ) : null}
+          {plugin.installable ? (
+            <span
+              title={t('One-command install')}
+              className="shrink-0 text-text-muted"
+            >
+              <ConsoleIcon className="size-4" />
+              <span className="sr-only">{t('One-command install')}</span>
+            </span>
+          ) : null}
         </div>
-        <p className="col-span-full my-0.5 line-clamp-2 font-sans text-sm leading-5 text-text-secondary sm:mt-2.5 sm:mb-0 sm:font-mono sm:text-[13px] sm:leading-relaxed">
-          {plugin.description}
-        </p>
-        <div className="col-span-full flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] sm:mt-auto sm:pt-3">
-          <PluginStats plugin={plugin} className="me-auto sm:hidden" />
-          {plugin.verified ? <VerifiedMark /> : null}
-          {plugin.installable ? <InstallMark /> : null}
+        <p className={listTextClass}>{plugin.description}</p>
+        <div className="mt-1 flex min-w-0 items-center gap-3 empty:hidden">
+          <PluginAuthor plugin={plugin} profile={profile} />
+          <PluginStats
+            plugin={plugin}
+            className="ms-auto shrink-0 sm:hidden [&>span:not(:last-child)]:hidden"
+          />
         </div>
       </div>
+      <PluginStats
+        plugin={plugin}
+        className="hidden shrink-0 flex-nowrap sm:flex sm:gap-x-3 [&>span]:min-w-15 [&>span:last-child]:min-w-9.5"
+      />
       {/* The stretched link's focus ring, drawn around the whole row. */}
       <div
         aria-hidden="true"
