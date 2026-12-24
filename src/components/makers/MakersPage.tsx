@@ -34,7 +34,7 @@ import {
 import type { MakerKind, MakerSort, MakerSummary } from '@/lib/makers'
 
 /** Makers shown at first, and added by each "Show more". */
-const PAGE = 48
+const PAGE = 50
 /** The leaders, each with a card of their own over the list. */
 const LEADERS = 3
 
