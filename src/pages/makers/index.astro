@@ -7,6 +7,11 @@ import { headProps } from '../../astro/head'
 import { makersSeo } from '../../astro/page-seo'
 
 const makers = makerList()
+const counts = {
+  all: makers.length,
+  themes: makers.filter((maker) => maker.themes).length,
+  plugins: makers.filter((maker) => maker.plugins).length,
+}
 ---
 <Base {...headProps(makersSeo(), '/makers/')}>
   {/*
@@ -23,6 +28,6 @@ const makers = makerList()
     })()
   </script>
   <ThemesFrame directory>
-    <MakersPage client:load top={makers.slice(0, 48)} total={makers.length} />
+    <MakersPage client:load top={makers.slice(0, 48)} counts={counts} />
   </ThemesFrame>
 </Base>
