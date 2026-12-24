@@ -57,7 +57,7 @@ export function DetailIntro({
           // on a line.
           <>
             {'\u2060\u00a0'}
-            {marks}
+            <span className="ms-1.5 whitespace-nowrap">{marks}</span>
           </>
         ) : null}
       </h1>
