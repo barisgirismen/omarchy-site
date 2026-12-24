@@ -4,18 +4,15 @@ import {
   DetailFact,
   DetailFacts,
   ExternalLink,
-  MetaLine,
-  RepoLink,
   detailLinkClass,
   directoryGridClass,
   shortDay,
   tagChipClass,
 } from '@/components/DirectoryToolbar'
+import { DetailIntro } from '@/components/DetailIntro'
 import { ManualHeading, SideFact, SideFacts } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
-import { MakerAvatar, MakerLink } from '@/components/makers/MakerAvatar'
-import { cn } from '@/lib/utils'
-import { makerHref } from '@/lib/makers'
+import { MakerLink } from '@/components/makers/MakerAvatar'
 import { ThemeTile } from '@/components/ThemeTile'
 import { hueLabel, modeLabel } from '@/components/ThemesLayout'
 import { HUE_SWATCHES, directoryHref, previewUrl } from '@/lib/theme-directory'
@@ -69,39 +66,20 @@ export function ThemeIntro({
   return (
     <header>
       <PageHeading title={t('Themes')} as="p" to="/themes/" />
-      <h1 className="text-[32px] leading-tight font-semibold tracking-tight text-balance text-text">
-        {theme.name}
-      </h1>
-      <MetaLine className="mt-3 text-[12px]">
-        {theme.stock || !theme.author ? (
-          <span>
-            {t('Ships with Omarchy')} {release}
-          </span>
-        ) : (
-          <span>
-            {t('by')}&nbsp;
-            <a
-              href={makerHref(theme.author)}
-              className={cn(detailLinkClass, 'inline-flex items-center')}
-            >
-              <MakerAvatar login={theme.author} size={16} className="me-1.5" />
-              {theme.author}
-            </a>
-          </span>
-        )}
-      </MetaLine>
-      {theme.description &&
-      theme.description
-        .trim()
-        .replace(/[.!]+$/, '')
-        .toLowerCase() !== `welcome to ${theme.name.toLowerCase()}` ? (
-        <p className="mt-4 max-w-(--measure) text-[15px] leading-relaxed text-pretty text-text-secondary">
-          {theme.description}
-        </p>
-      ) : null}
-      <div>
-        <RepoLink href={repo} />
-      </div>
+      <DetailIntro
+        title={theme.name}
+        maker={theme.stock ? null : theme.author}
+        credit={`${t('Ships with Omarchy')} ${release}`}
+        description={
+          theme.description
+            ?.trim()
+            .replace(/[.!]+$/, '')
+            .toLowerCase() === `welcome to ${theme.name.toLowerCase()}`
+            ? null
+            : theme.description
+        }
+        repo={repo}
+      />
     </header>
   )
 }
@@ -109,7 +87,7 @@ export function ThemeIntro({
 /** What the command does, under it. */
 export function InstallNote({ theme }: { theme: ThemeCard }) {
   return (
-    <p className="mt-3 max-w-(--measure) text-[14px] leading-relaxed text-pretty text-text-secondary">
+    <p className="mt-3 text-[14px] leading-relaxed text-text-secondary">
       {theme.stock
         ? t(
             'It’s already on every Omarchy computer. Run this, or pick it from the menu under Style → Theme.',

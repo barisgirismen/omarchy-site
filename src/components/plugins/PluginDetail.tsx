@@ -6,14 +6,13 @@ import {
   DetailFact,
   DetailFacts,
   ExternalLink,
-  RepoLink,
-  MetaLine,
   directoryColumnClass,
   directoryGridClass,
   detailLinkClass,
   shortDay,
   tagChipClass,
 } from '@/components/DirectoryToolbar'
+import { DetailIntro } from '@/components/DetailIntro'
 import { VerifiedIcon } from '@/components/icons'
 import { InstallCommand } from '@/components/InstallCommand'
 import {
@@ -42,9 +41,9 @@ import {
   loadSimilarPlugins,
 } from '@/components/plugins/plugin-data'
 import { Skeleton } from '@/components/ui/skeleton'
-import { MakerAvatar, MakerLink } from '@/components/makers/MakerAvatar'
+import { MakerLink } from '@/components/makers/MakerAvatar'
 import { cn } from '@/lib/utils'
-import { makerHref, ownerOf as repoOwner } from '@/lib/makers'
+import { ownerOf as repoOwner } from '@/lib/makers'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import {
@@ -75,7 +74,7 @@ function Heading({ id, children }: { id: string; children: ReactNode }) {
   )
 }
 
-const TEXT = 'text-[15px] leading-relaxed text-pretty text-text-secondary'
+const TEXT = 'text-[15px] leading-relaxed text-text-secondary'
 
 /** The collection a plugin is listed in, as the left column keys it. */
 export const collectionOf = (p: PluginRecord) =>
@@ -216,37 +215,17 @@ export function PluginDetail({
         />
         <PageHeading title={t('Plugins')} as="p" to="/plugins/" />
         <article>
-          <h1 className="text-[32px] leading-tight font-semibold tracking-tight text-balance text-text">
-            {plugin.name}
-          </h1>
-          <MetaLine className="mt-3 text-[12px]">
-            <span>
-              {t('by')}&nbsp;
-              {maker ? (
-                <a
-                  href={makerHref(maker)}
-                  className={cn(detailLinkClass, 'inline-flex items-center')}
-                >
-                  <MakerAvatar login={maker} size={16} className="me-1.5" />
-                  {maker}
-                </a>
-              ) : (
-                (entry.author ?? t('an unknown author'))
-              )}
-            </span>
-            {entry.verified ? <VerifiedMark /> : null}
-            {entry.installable ? <InstallMark /> : null}
-          </MetaLine>
-          {plugin.description ? (
-            <p className={`mt-4 max-w-(--measure) ${TEXT}`}>
-              {plugin.description}
-            </p>
-          ) : null}
-          {source ? (
-            <div>
-              <RepoLink href={source} />
-            </div>
-          ) : null}
+          <DetailIntro
+            title={plugin.name}
+            maker={maker}
+            credit={entry.author ?? t('Unknown')}
+            marks={[
+              entry.verified ? <VerifiedMark key="verified" /> : null,
+              entry.installable ? <InstallMark key="install" /> : null,
+            ]}
+            description={plugin.description}
+            repo={source}
+          />
 
           {image ? (
             <img
@@ -480,7 +459,7 @@ function Install({ plugin }: { plugin: PluginRecord }) {
     return (
       <>
         <InstallCommand command={plugin.command} />
-        <p className="mt-3 text-[14px] leading-relaxed text-pretty text-text-secondary">
+        <p className="mt-3 text-[14px] leading-relaxed text-text-secondary">
           {plugin.builtIn
             ? t(
                 'It comes with Omarchy, so there’s nothing to download: the command turns it on.',
@@ -498,7 +477,7 @@ function Install({ plugin }: { plugin: PluginRecord }) {
         {(plugin.status && STATUS_LABELS[plugin.status]) ??
           t('No one-command install')}
       </p>
-      <p className="mt-2 text-[14px] leading-relaxed text-pretty text-text-secondary">
+      <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
         {plugin.note || t('See the repository for how to install it by hand.')}
       </p>
     </div>
@@ -619,8 +598,11 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
         <PageHeading title={t('Plugins')} as="p" to="/plugins/" />
         {state.kind === 'loading' ? (
           <div aria-busy="true" aria-label={t('Loading the plugin…')}>
-            <Skeleton className="h-9 w-1/2" />
-            <Skeleton className="mt-4 h-4 w-1/3" />
+            <div className="flex justify-between gap-6">
+              <Skeleton className="h-10 w-1/2" />
+              <Skeleton className="h-10 w-32 max-sm:hidden" />
+            </div>
+            <Skeleton className="mt-3 h-10 w-44" />
             <Skeleton className="mt-5 h-4 w-full" />
             <Skeleton className="mt-12 h-6 w-24" />
             <Skeleton className="mt-4 h-12 w-full" />
