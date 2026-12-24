@@ -96,7 +96,8 @@ export function SiteFooter({ path }: { path: string }) {
               aria-label={t('Omarchy home')}
               onClick={homeLink}
               data-quiet
-              className={`group block ${focusRing}`}
+              // Beside the columns, its letters are centered on their titles.
+              className={`group block lg:-mt-1 ${focusRing}`}
             >
               <OmarchyWordmark className="h-6 w-auto text-brand transition-colors duration-150 ease-out group-hover:text-(--t-field-hover)" />
             </Link>
