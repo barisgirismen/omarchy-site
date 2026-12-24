@@ -93,6 +93,10 @@ const PLUGIN_ORDERS: Record<ProfileSort, PluginOrder> = {
   name: byName,
 }
 
+/** As far above the cards as a directory's search field is. */
+const partTitleClass =
+  'mb-4 flex items-center justify-between gap-3 max-sm:flex-col-reverse max-sm:items-stretch sm:mb-5'
+
 /** A section's heading, with how many it holds. The first one also has the
  *  controls, which order and lay out both. */
 function PartTitle({
@@ -107,7 +111,12 @@ function PartTitle({
   children: string
 }) {
   return (
-    <div className="prose mb-4 flex items-center justify-between gap-3 border-b border-border-subtle pb-2 not-first:mt-10 max-sm:flex-col-reverse max-sm:items-stretch [&>h2]:m-0! [&>h2]:max-w-none!">
+    <div
+      className={cn(
+        partTitleClass,
+        'prose not-first:mt-10 [&>h2]:m-0! [&>h2]:max-w-none!',
+      )}
+    >
       <ManualHeading id={id}>
         {children}
         <span className="ms-2 inline-block font-mono text-sm font-normal tracking-normal text-text-muted tabular-nums">
@@ -236,7 +245,7 @@ export function MakerView({ login }: { login: string | null }) {
         {state.kind === 'loading' ? (
           <div aria-busy="true" aria-label={t('Loading the maker…')}>
             <MakerHeaderSkeleton />
-            <div className="mb-4 flex items-center justify-between gap-3 border-b border-border-subtle pb-2 max-sm:flex-col-reverse max-sm:items-stretch">
+            <div className={partTitleClass}>
               <Skeleton className="h-8 w-28" />
               <div className={controlsClass}>
                 <Skeleton className="h-11 flex-1 sm:h-10 sm:w-51 sm:flex-none" />
