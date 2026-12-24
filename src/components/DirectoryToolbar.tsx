@@ -15,11 +15,11 @@ import { fieldClass } from '@/components/SearchField'
 import { cn } from '@/lib/utils'
 
 /**
- * The bar above a directory's results, shared by the plugin and theme
- * directories so the two read as one: the search, then the sort and the
- * view on the same row, then the count. On a phone the search takes the
- * row, the controls move to the row below with Filters, and the count to
- * a line of its own under them.
+ * The bar above a directory's results, shared by the plugin, theme and maker
+ * directories so they read as one: the search, then the sort, the view and,
+ * where the left column hides, Filters, all on one row. Narrower than md the
+ * search takes the row and the others the one below. The results start right
+ * under it: how many there are is said in the search field (SearchHits).
  *
  * Every control is the search field's box (fieldClass): the same height,
  * border, ground and type, 8 px apart.
@@ -30,7 +30,7 @@ export function DirectoryToolbar({
   view,
   count,
   filters,
-  countRef,
+  toolbarRef,
 }: {
   /** The SearchField, which takes the rest of the row. */
   search: ReactNode
@@ -38,38 +38,26 @@ export function DirectoryToolbar({
   view: ReactNode
   /** A DirectoryCount. */
   count: ReactNode
-  /** The phone's Filters button, shown below lg, where the left column hides. */
+  /** The Filters button, shown below lg, where the left column hides. */
   filters?: ReactNode
-  countRef?: React.Ref<HTMLDivElement>
+  toolbarRef?: React.Ref<HTMLDivElement>
 }) {
   return (
-    <>
-      <div className="flex gap-2">
-        <div className="min-w-0 flex-1 max-sm:[&_input]:h-11">{search}</div>
-        <div className="hidden gap-2 sm:flex">
-          {sort}
-          {view}
-        </div>
+    <div ref={toolbarRef} className="flex flex-wrap gap-2">
+      {/* The clear button is SearchHits', so not the browser's too, and the
+          field's text stops short of it. */}
+      <div className="min-w-0 basis-full max-sm:[&_input]:h-11 md:flex-1 md:basis-0 [&:has([data-search-hits])_input]:pe-24 sm:[&:has([data-search-hits])_input]:pe-36 [&_input::-webkit-search-cancel-button]:hidden">
+        {search}
       </div>
-      {/* On a phone the search takes the row above, so the sort, the view
-          and Filters share this row and the count drops to a line of its
-          own below them, where it has the width to say what's showing. */}
-      <div
-        ref={countRef}
-        className="mt-2 flex flex-wrap items-center gap-2 border-b border-border-subtle pb-2.5 sm:mt-3 sm:min-h-10 sm:pb-3"
-      >
-        <div className="order-last min-w-0 basis-full sm:order-none sm:me-auto sm:basis-auto">
-          {count}
-        </div>
-        <div className="flex min-w-0 flex-1 gap-2 sm:hidden">
-          {sort}
-          {view}
-        </div>
-        {filters ? (
-          <div className="ms-auto flex max-w-[42%] lg:hidden">{filters}</div>
-        ) : null}
+      <div className="flex min-w-0 flex-1 gap-2 sm:flex-none">
+        {sort}
+        {view}
       </div>
-    </>
+      {filters ? (
+        <div className="ms-auto flex max-w-[42%] lg:hidden">{filters}</div>
+      ) : null}
+      {count}
+    </div>
   )
 }
 
@@ -81,7 +69,8 @@ export const directoryControlClass = cn(
 
 /**
  * How many results there are, and in which group when one is picked:
- * "980 plugins · Widgets". Announced as it changes.
+ * "980 plugins · Widgets". For screen readers, announced as it changes; on
+ * screen the search field says how many, and the left column which.
  */
 export function DirectoryCount({
   text,
@@ -92,13 +81,43 @@ export function DirectoryCount({
   group?: string | null
 }) {
   return (
-    <p
-      aria-live="polite"
-      className="truncate font-mono text-[12px] leading-snug text-text-muted tabular-nums"
-    >
+    <p aria-live="polite" className="sr-only">
       {text}
-      {group ? <span className="text-text-secondary"> · {group}</span> : null}
+      {group ? ` · ${group}` : null}
     </p>
+  )
+}
+
+/** The search field's placeholder: how many it searches ("Search 516
+ *  themes"), or just what, when there are none or they're still loading. */
+export const searchPlaceholder = (total: number, text: string, none: string) =>
+  total > 0 ? `${t('Search')} ${text}` : none
+
+/** At the end of a directory's search field once there's something in it,
+ *  as the placeholder is gone: how many it found, and the button to clear
+ *  it. On a phone the number alone. */
+export function SearchHits({
+  total,
+  text,
+  onClear,
+}: {
+  total: number | null
+  text: string
+  onClear: () => void
+}) {
+  return (
+    <span data-search-hits className="flex items-center gap-2.5">
+      {total === null ? null : (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none font-mono text-xs text-text-muted tabular-nums"
+        >
+          <span className="sm:hidden">{number(total)}</span>
+          <span className="max-sm:hidden">{text}</span>
+        </span>
+      )}
+      <SearchClear onClear={onClear} />
+    </span>
   )
 }
 
@@ -321,7 +340,7 @@ export function rememberView(directory: string, view: DirectoryView) {
 
 /** The search field's clear button, once something's typed: 24px in the
  *  field, with a hit area past its edges. */
-export function SearchClear({ onClear }: { onClear: () => void }) {
+function SearchClear({ onClear }: { onClear: () => void }) {
   return (
     <button
       type="button"
