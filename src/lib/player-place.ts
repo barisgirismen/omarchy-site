@@ -25,6 +25,8 @@ const SHORT = 480
 
 const listeners = new Set<() => void>()
 let place: PlayerPlace = 'hero'
+/** Cards being kept placed: two for a moment where a page brings its own. */
+let watched = 0
 const root = () => document.documentElement
 
 /** What on the page can be seen, not a wrapper or a section's background. */
@@ -105,6 +107,7 @@ export function placePlayer() {
 
 /** Keeps it placed: as the window, the page and what's on it change. */
 export function watchPlayer() {
+  watched++
   let frame = 0
   const soon = () => {
     if (!frame)
@@ -143,6 +146,8 @@ export function watchPlayer() {
     removeEventListener('scroll', onScroll)
     document.removeEventListener('astro:after-swap', page)
     document.removeEventListener('astro:page-load', page)
+    // The next page's card may be placed already.
+    if (--watched) return
     delete root().dataset.player
     root().removeAttribute('data-player-away')
   }
