@@ -54,7 +54,7 @@ export function DirectoryTile({
             >
               <a
                 href={href}
-                className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
+                className="decoration-border-strong underline-offset-3 group-hover:underline group-has-[.maker-link:hover]:no-underline focus-visible:outline-none"
               >
                 <span className="absolute inset-0" aria-hidden="true" />
                 {name}
