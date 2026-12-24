@@ -169,10 +169,10 @@ function Fact({ icon, children }: { icon: ReactNode; children: string }) {
   )
 }
 
-/** Where they are and work, where to find them (GitHub, then what else they
- *  give there), and where to sponsor them if they take it. */
+/** Where they are and work, and where to find them: GitHub, then what else
+ *  they give there. */
 function OutsideLinks({ maker }: { maker: Maker }) {
-  const { x, linkedin, website, sponsor } = maker.links ?? {}
+  const { x, linkedin, website } = maker.links ?? {}
   return (
     <ul className="max-lg:flex max-lg:flex-wrap max-lg:gap-x-5">
       {maker.location ? (
@@ -216,14 +216,6 @@ function OutsideLinks({ maker }: { maker: Maker }) {
           icon={<GlobeIcon className="size-4 shrink-0" />}
         >
           {siteName(website)}
-        </OutsideLink>
-      ) : null}
-      {sponsor ? (
-        <OutsideLink
-          href={`https://github.com/sponsors/${encodeURIComponent(maker.login)}`}
-          icon={<HeartFilledIcon className="size-4 shrink-0" />}
-        >
-          {t('Sponsor')}
         </OutsideLink>
       ) : null}
     </ul>
@@ -270,6 +262,24 @@ const nameClass =
 const bioClass =
   'font-sans text-[14px] leading-normal wrap-anywhere text-pretty text-text-secondary'
 
+/** Their GitHub Sponsors page, if they take sponsors. It asks for something
+ *  where the links above only lead somewhere, so it's a button: outlined, as
+ *  the bar's Install is the filled one, and as wide as the picture. */
+function SponsorButton({ maker }: { maker: Maker }) {
+  if (!maker.links?.sponsor) return null
+  return (
+    <a
+      href={`https://github.com/sponsors/${encodeURIComponent(maker.login)}`}
+      target="_blank"
+      rel="noreferrer"
+      className="mt-3 flex h-10 items-center justify-center gap-2 border border-border-strong px-5 font-mono text-[13px] text-text transition-[background-color,scale] duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] max-lg:mb-7 max-lg:h-11 max-lg:w-fit lg:mx-2 lg:mb-4"
+    >
+      <HeartFilledIcon className="size-4 shrink-0 text-tn-red" />
+      {t('Sponsor')}
+    </a>
+  )
+}
+
 /** The left column's place and scroller, as the directories' lists have. */
 function Column({ children }: { children: ReactNode }) {
   return (
@@ -311,6 +321,7 @@ export function MakerSidebar({ maker }: { maker: Maker }) {
       </div>
       <div className="mt-3">
         <OutsideLinks maker={maker} />
+        <SponsorButton maker={maker} />
       </div>
       <div className={dividedClass}>
         <SectionLinks maker={maker} />
@@ -340,6 +351,7 @@ export function MakerHeader({ maker }: { maker: Maker }) {
       ) : null}
       <div className="mt-2">
         <OutsideLinks maker={maker} />
+        <SponsorButton maker={maker} />
       </div>
       {sectionsOf(maker).length > 1 ? (
         <div className="mt-3">
