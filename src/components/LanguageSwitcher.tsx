@@ -124,7 +124,7 @@ export function LanguageSwitcher({
         <Popover.Trigger
           data-footer-language={language}
           aria-label={`${t('Change website language')}: ${locale.name}`}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-text-secondary hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-[13px] whitespace-nowrap text-text-secondary hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <GlobeIcon className="size-4" />
           <bdi lang={language}>{locale.name}</bdi>
