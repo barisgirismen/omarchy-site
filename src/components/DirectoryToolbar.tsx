@@ -53,9 +53,7 @@ export function DirectoryToolbar({
         {sort}
         {view}
       </div>
-      {filters ? (
-        <div className="ms-auto flex max-w-[42%] lg:hidden">{filters}</div>
-      ) : null}
+      {filters ? <div className="ms-auto flex lg:hidden">{filters}</div> : null}
       {count}
     </div>
   )
@@ -386,7 +384,7 @@ export function DirectoryEmpty({
 export const dividedClass = 'mt-3 border-t border-border-subtle pt-3'
 
 /**
- * The phone's Filters: a button in the search field's box, with how many
+ * The phone's Filters: a funnel in the search field's box, with how many
  * things narrow the list (the collection picked counts as one), that opens
  * a sheet from the bottom. The sheet holds the left column (children), and
  * a button that closes it, saying how many results it leaves (show).
@@ -409,13 +407,16 @@ export function DirectoryFilters({
       <Dialog.Trigger
         className={cn(
           directoryControlClass,
-          'max-w-full items-center gap-2 px-3 max-[370px]:gap-1 max-[370px]:px-2 max-[370px]:text-sm transition-[border-color,scale] duration-150 ease-out active:scale-[0.96]',
-          refined > 0 && 'border-text',
+          'min-w-11 items-center justify-center gap-1.5 text-text-muted transition-[border-color,scale] duration-150 ease-out hover:text-text active:scale-[0.96] sm:min-w-10',
+          refined > 0 &&
+            'border-text px-2.5 text-[var(--t-nav-active,var(--t-brand))]',
         )}
+        title={t('Filters')}
       >
-        <span className="truncate">{t('Filters')}</span>
+        <FilterIcon className="size-5 shrink-0" />
+        <span className="sr-only">{t('Filters')}</span>
         {refined > 0 ? (
-          <span className="text-brand tabular-nums">{number(refined)}</span>
+          <span className="text-sm tabular-nums">{number(refined)}</span>
         ) : null}
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -749,12 +750,24 @@ export function DetailFact({
   )
 }
 
-// The owner's list and grid glyphs, filled, on the icon set's 24 grid.
+// The list, grid and filter glyphs, filled, on the icon set's 24 grid.
 function ListIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
       <path
         d="M3 3V7.67H21V3H3ZM3 9.67V14.33H21V9.67H3ZM3 16.33V21H21V16.33H3Z"
+        fill="currentColor"
+      />
+    </svg>
+  )
+}
+
+/** IconFilter1, from the Central Icon System's filled square set. */
+function FilterIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M3 3V8.41421L9 14.4142V22.2808L15 20.7808V14.4142L21 8.41421V3H3Z"
         fill="currentColor"
       />
     </svg>
