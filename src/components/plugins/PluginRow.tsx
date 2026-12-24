@@ -1,7 +1,13 @@
-import type { SVGProps } from 'react'
+import type { ReactNode, SVGProps } from 'react'
 import { DirectoryTile } from '@/components/DirectoryTile'
 import { PixelLabel } from '@/components/PixelLabel'
 import { ConsoleIcon, CopyIcon, VerifiedIcon } from '@/components/icons'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { t } from '@/i18n/site'
 import { pluginHref } from '@/lib/plugin-catalogue'
 import type { PluginEntry } from '@/lib/plugin-catalogue'
@@ -69,31 +75,70 @@ export function PluginThumb({
   )
 }
 
+/** One of a plugin's marks: what it says is in the site's tooltip, as the
+ *  navbar's icons have it, and there for a screen reader. */
+function Mark({
+  label,
+  href,
+  className,
+  children,
+}: {
+  label: string
+  href?: string
+  className: string
+  children: ReactNode
+}) {
+  return (
+    <>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            href ? <a href={href} tabIndex={-1} aria-hidden="true" /> : <span />
+          }
+          className={cn('block', className)}
+        >
+          {children}
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{label}</TooltipContent>
+      </Tooltip>
+      <span className="sr-only">{label}</span>
+    </>
+  )
+}
+
 /** The marks a plugin earns, after its name wherever it's listed and on its
  *  own page: verified by the marketplace, and installed with one command.
- *  Each says which it is on hover; nothing if it has neither. */
+ *  Nothing if it has neither. */
 export function PluginMarks({
   plugin,
+  href,
   iconClass = 'size-4',
 }: {
   plugin: Pick<PluginEntry, 'verified' | 'installable'>
+  /** On a card, where the card leads: they're over its link, so they go
+   *  there too. */
+  href?: string
   iconClass?: string
 }) {
   if (!plugin.verified && !plugin.installable) return null
   return (
     <span className="relative inline-flex shrink-0 items-center gap-1">
-      {plugin.verified ? (
-        <span title={t('Verified')} className="text-brand">
-          <VerifiedIcon className={iconClass} />
-          <span className="sr-only">{t('Verified')}</span>
-        </span>
-      ) : null}
-      {plugin.installable ? (
-        <span title={t('One-command install')} className="text-text-secondary">
-          <ConsoleIcon className={iconClass} />
-          <span className="sr-only">{t('One-command install')}</span>
-        </span>
-      ) : null}
+      <TooltipProvider delay={300}>
+        {plugin.verified ? (
+          <Mark label={t('Verified')} href={href} className="text-brand">
+            <VerifiedIcon className={iconClass} />
+          </Mark>
+        ) : null}
+        {plugin.installable ? (
+          <Mark
+            label={t('One-command install')}
+            href={href}
+            className="text-text-secondary"
+          >
+            <ConsoleIcon className={iconClass} />
+          </Mark>
+        ) : null}
+      </TooltipProvider>
     </span>
   )
 }
@@ -168,7 +213,7 @@ export function PluginTile({
     <DirectoryTile
       href={pluginHref(plugin)}
       name={plugin.name}
-      marks={<PluginMarks plugin={plugin} />}
+      marks={<PluginMarks plugin={plugin} href={pluginHref(plugin)} />}
       stars={plugin.stars}
       picture={<PluginThumb plugin={plugin} className="w-full" />}
       maker={profile ? null : <Author plugin={plugin} />}
