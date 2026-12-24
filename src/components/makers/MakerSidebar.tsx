@@ -185,7 +185,7 @@ function SponsorButton({ maker }: { maker: Maker }) {
       href={`https://github.com/sponsors/${encodeURIComponent(maker.login)}`}
       target="_blank"
       rel="noreferrer"
-      className="mt-3 flex h-10 items-center justify-center gap-2 border border-tn-red/40 bg-tn-red/12 px-5 font-mono text-[13px] text-text transition-[background-color,border-color,scale] duration-150 ease-out hover:border-tn-red/60 hover:bg-tn-red/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] max-lg:mb-7 max-lg:h-11 max-lg:w-fit lg:mx-2 lg:mb-4"
+      className="mt-5 flex h-10 items-center justify-center gap-2 border border-tn-red/40 bg-tn-red/12 px-5 font-mono text-[13px] text-text transition-[background-color,border-color,scale] duration-150 ease-out hover:border-tn-red/60 hover:bg-tn-red/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] max-lg:mb-7 max-lg:h-11 max-lg:w-fit lg:mx-2 lg:mb-4"
     >
       <HeartFilledIcon className="size-4 shrink-0 text-tn-red" />
       {t('Sponsor')}
@@ -228,7 +228,9 @@ function Column({ children }: { children: ReactNode }) {
  * Who the maker is, in the left column: their picture, name and bio, where
  * they are and their links. Their work's sections and numbers are in the right
  * column (MakerFacts.tsx); on windows too narrow for one, both are
- * under the links. It stays in place while their work scrolls. Its text starts where the links'
+ * under the links. The name and bio are one group, closer than the rows of
+ * links are to each other; the links and the button under them are each set
+ * apart by half as much again. It stays in place while their work scrolls. Its text starts where the links'
  * does, half a rem in from their hover fill.
  */
 export function MakerSidebar({ maker }: { maker: Maker }) {
@@ -238,12 +240,12 @@ export function MakerSidebar({ maker }: { maker: Maker }) {
         <Avatar login={maker.login} />
         <h1 className={cn(nameClass, 'mt-4')}>{maker.name ?? maker.login}</h1>
         {maker.bio ? (
-          <p dir="auto" className={cn(bioClass, 'mt-3')}>
+          <p dir="auto" className={cn(bioClass, 'mt-1')}>
             {maker.bio}
           </p>
         ) : null}
       </div>
-      <div className="mt-3">
+      <div className="mt-4">
         <OutsideLinks maker={maker} />
         <SponsorButton maker={maker} />
       </div>
@@ -276,7 +278,7 @@ export function MakerHeader({ maker }: { maker: Maker }) {
           {maker.bio}
         </p>
       ) : null}
-      <div className="mt-2">
+      <div className="mt-4">
         <OutsideLinks maker={maker} />
         <SponsorButton maker={maker} />
       </div>
@@ -297,8 +299,8 @@ export function MakerSidebarSkeleton() {
       <div className="px-2">
         <Skeleton className={avatarClass} />
         <Skeleton className="mt-4 h-7 w-3/4" />
-        <Skeleton className="mt-3 h-4 w-full" />
-        <Skeleton className="mt-6 h-4 w-full" />
+        <Skeleton className="mt-2 h-4 w-full" />
+        <Skeleton className="mt-6.5 h-4 w-full" />
         <Skeleton className="mt-3.5 h-4 w-full" />
       </div>
     </Column>
