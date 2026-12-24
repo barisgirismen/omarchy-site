@@ -332,5 +332,9 @@
   "104": {
     "area": "Footer",
     "text": "A language menu instead of the list, and links in even rows"
+  },
+  "105": {
+    "area": "Music",
+    "text": "The player is never over the page"
   }
 }

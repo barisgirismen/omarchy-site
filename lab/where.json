@@ -786,5 +786,13 @@
       "label": "Footer",
       "how": "Open the language menu in the last row; every line sits on a row with the links"
     }
+  ],
+  "105": [
+    {
+      "path": "/manual/",
+      "selector": ".music-card",
+      "label": "Music player",
+      "how": "Turn the sound on on the home page, then open pages and resize the window: it moves to the left column, the corner or the navbar"
+    }
   ]
 }
