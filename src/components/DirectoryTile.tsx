@@ -50,7 +50,14 @@ export function DirectoryTile({
       >
         <div className="flex items-start gap-2 sm:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-1.5">
-            <h3 className="min-w-0 text-sm leading-[18px] font-[560] text-text max-sm:line-clamp-2 sm:truncate sm:text-[17px] sm:leading-5">
+            <h3
+              className={cn(
+                'line-clamp-2 min-w-0 text-sm leading-[18px] font-[560] text-text sm:text-[17px] sm:leading-5',
+                // Beside others by the same maker there's no maker's line, so
+                // the box has room for two; elsewhere one keeps a row even.
+                !profile && 'sm:line-clamp-1',
+              )}
+            >
               <a
                 href={href}
                 className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"

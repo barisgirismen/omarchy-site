@@ -9,7 +9,7 @@ const details = detailsJson as unknown as Record<string, ThemeDetails>
 export const themes = directory.themes
 
 /** A theme's page: the theme, the rest of what its page shows, and the
- *  four themes most like it. */
+ *  six themes most like it. */
 export function getThemePage(slug: string) {
   const theme = themes.find((entry) => entry.slug === slug)
   const more = details[slug]
@@ -18,7 +18,7 @@ export function getThemePage(slug: string) {
     .filter((other) => other !== theme)
     .map((other) => ({ other, score: unlikeness(theme, other) }))
     .sort((a, b) => a.score - b.score)
-    .slice(0, 4)
+    .slice(0, 6)
     .map(({ other }) => other)
   return { theme, details: more, similar }
 }
