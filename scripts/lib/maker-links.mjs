@@ -1,4 +1,5 @@
-// GitHub's website field sometimes points to another social or donation profile.
+// Sites that hold a profile rather than being one's own. Someone's own site
+// comes first, but one of these is still where they send you.
 const otherProfiles = new Set([
   'github.com',
   'linkedin.com',
@@ -22,36 +23,72 @@ const otherProfiles = new Set([
   'quora.com',
   'nexusmods.com',
   'udemy.com',
+  'reddit.com',
+  'medium.com',
+  'patreon.com',
+  'artstation.com',
+  'codewars.com',
+  'mastodon.social',
+  'about.me',
 ])
 
-// Accept website fields entered without a scheme. Keep account links separate.
-export function makerLinks({ twitterUsername, websiteUrl }) {
-  const links = {}
-  if (twitterUsername && /^\w{1,15}$/.test(twitterUsername))
-    links.x = twitterUsername
-  const site = websiteUrl?.trim()
-  if (!site || /[\s\\]/.test(site)) return links
+// A web address as given, with or without its scheme, if it's a safe one.
+function address(text) {
+  const site = text?.trim()
+  if (!site || /[\s\\]/.test(site)) return null
   let url
   try {
     url = new URL(/^[a-z][a-z\d+.-]*:/i.test(site) ? site : 'https://' + site)
   } catch {
-    return links
+    return null
   }
-  if (
-    !['https:', 'http:'].includes(url.protocol) ||
-    url.username ||
-    url.password ||
-    !url.hostname.includes('.')
-  )
-    return links
-  const host = url.hostname.replace(/^www\./, '')
-  if (['x.com', 'twitter.com', 'mobile.twitter.com'].includes(host)) {
-    const handle = /^\/(\w{1,15})\/?$/.exec(url.pathname)?.[1]
-    if (handle && !/^(home|intent|i|search|share|explore)$/i.test(handle))
-      links.x ??= handle
-  } else if (!otherProfiles.has(host) && !host.endsWith('.linkedin.com')) {
-    links.website = url.href
+  return ['https:', 'http:'].includes(url.protocol) &&
+    !url.username &&
+    !url.password &&
+    url.hostname.includes('.')
+    ? url
+    : null
+}
+const hostOf = (url) => url.hostname.replace(/^(www|m)\./, '')
+const isX = (host) =>
+  ['x.com', 'twitter.com', 'mobile.twitter.com'].includes(host)
+
+// Their X account and their website: the profile's website field, or else one
+// of the other links on it, which is where many put it.
+export function makerLinks({
+  login,
+  twitterUsername,
+  websiteUrl,
+  socialAccounts,
+}) {
+  const links = {}
+  if (twitterUsername && /^\w{1,15}$/.test(twitterUsername))
+    links.x = twitterUsername
+  const sites = []
+  for (const text of [
+    websiteUrl,
+    ...(socialAccounts?.nodes ?? []).map((account) => account.url),
+  ]) {
+    const url = address(text)
+    if (!url) continue
+    const host = hostOf(url)
+    if (isX(host)) {
+      const handle = /^\/(\w{1,15})\/?$/.exec(url.pathname)?.[1]
+      if (handle && !/^(home|intent|i|search|share|explore)$/i.test(handle))
+        links.x ??= handle
+    } else if (
+      // The GitHub profile this came from is linked already.
+      host !== 'github.com' ||
+      !new RegExp(`^/${login}/?$`, 'i').test(url.pathname)
+    )
+      sites.push(url)
   }
+  const own = (url) => {
+    const host = hostOf(url)
+    return !otherProfiles.has(host) && !host.endsWith('.linkedin.com')
+  }
+  const site = sites.find(own) ?? sites[0]
+  if (site) links.website = site.href
   return links
 }
 

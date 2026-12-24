@@ -18,12 +18,10 @@ test('include only the links supplied on a maker profile', () => {
 })
 
 test('avoid duplicate accounts and prefer the explicit X handle', () => {
-  assert.deepEqual(makerLinks({ websiteUrl: 'https://github.com/user' }), {})
   assert.deepEqual(
-    makerLinks({ websiteUrl: 'https://www.linkedin.com/in/maker' }),
+    makerLinks({ login: 'user', websiteUrl: 'https://github.com/User/' }),
     {},
   )
-  assert.deepEqual(makerLinks({ websiteUrl: 'https://youtube.com/@maker' }), {})
   assert.deepEqual(makerLinks({ websiteUrl: 'twitter.com/maker/' }), {
     x: 'maker',
   })
@@ -72,4 +70,29 @@ test('take the name a profile gives, but not the login again or no name', () => 
   for (const name of [null, '', 'dhh', '...', 'me@example.com', 'x'.repeat(41)])
     assert.equal(makerName({ login, name }), undefined)
   assert.equal(makerName({ login, name: '墨塵' }), '墨塵')
+})
+
+test('find a website wherever the profile gives it, their own site first', () => {
+  const accounts = (...urls) => ({ nodes: urls.map((url) => ({ url })) })
+  assert.deepEqual(
+    makerLinks({ websiteUrl: 'https://www.youtube.com/maker' }),
+    { website: 'https://www.youtube.com/maker' },
+  )
+  assert.deepEqual(
+    makerLinks({
+      websiteUrl: '',
+      socialAccounts: accounts('https://me.example/', 'https://x.com/maker'),
+    }),
+    { website: 'https://me.example/', x: 'maker' },
+  )
+  assert.deepEqual(
+    makerLinks({
+      websiteUrl: 'https://linkedin.com/in/maker',
+      socialAccounts: accounts(
+        'https://youtube.com/@maker',
+        'https://me.example',
+      ),
+    }),
+    { website: 'https://me.example/' },
+  )
 })

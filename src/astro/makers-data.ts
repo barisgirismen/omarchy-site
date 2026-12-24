@@ -60,10 +60,10 @@ export function allMakers(): Map<string, Maker> {
     if (!login || !entry) continue
     const found = maker(login)
     found.plugins.push(entry)
-    if (entry.author) {
+    if (entry.credit) {
       const key = makerKey(login)
       const tally = names.get(key) ?? new Map<string, number>()
-      tally.set(entry.author, (tally.get(entry.author) ?? 0) + 1)
+      tally.set(entry.credit, (tally.get(entry.credit) ?? 0) + 1)
       names.set(key, tally)
     }
   }

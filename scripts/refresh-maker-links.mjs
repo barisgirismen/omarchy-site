@@ -32,7 +32,7 @@ for (let i = 0; i < logins.length; i += 75) {
           '){...Profile}',
       )
       .join(' ') +
-    ' } fragment Profile on RepositoryOwner { login ... on User {name twitterUsername websiteUrl bio location} ... on Organization {name twitterUsername websiteUrl description location} }'
+    ' } fragment Profile on RepositoryOwner { login ... on User {name twitterUsername websiteUrl bio location socialAccounts(first: 10) {nodes {url}}} ... on Organization {name twitterUsername websiteUrl description location} }'
   const result = spawnSync('gh', ['api', 'graphql', '-f', 'query=' + query], {
     encoding: 'utf8',
     timeout: 45000,
@@ -68,7 +68,8 @@ console.log({
   withNames: Object.keys(names).length,
   withBios: Object.keys(bios).length,
   withLocations: Object.keys(locations).length,
-  withLinks: Object.keys(output).length,
+  withX: Object.values(output).filter((links) => links.x).length,
+  withWebsite: Object.values(output).filter((links) => links.website).length,
 })
 writeFileSync(
   'src/data/maker-links.json',
