@@ -85,7 +85,7 @@ export function ThemeIntro({
               className={cn(detailLinkClass, 'inline-flex items-center')}
             >
               <MakerAvatar login={theme.author} size={16} className="me-1.5" />
-              {theme.authorName ?? theme.author}
+              {theme.author}
             </a>
           </span>
         )}
@@ -176,10 +176,7 @@ export function ThemeFacts({
         {theme.stock ? (
           'Omarchy'
         ) : theme.author ? (
-          <MakerLink
-            login={theme.author}
-            name={theme.authorName ?? theme.author}
-          />
+          <MakerLink login={theme.author} name={theme.author} />
         ) : (
           '–'
         )}
@@ -245,10 +242,7 @@ export function ThemeSideFacts({
         {theme.stock ? (
           'Omarchy'
         ) : theme.author ? (
-          <MakerLink
-            login={theme.author}
-            name={theme.authorName ?? theme.author}
-          />
+          <MakerLink login={theme.author} name={theme.author} />
         ) : (
           '–'
         )}

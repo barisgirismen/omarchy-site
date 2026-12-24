@@ -158,7 +158,7 @@ function LeaderCard({ maker, rank, kind }: MakerProps) {
             {maker.name ?? maker.login}
           </span>
           <span className="truncate font-mono text-xs leading-snug text-text-muted">
-            {maker.location ?? `@${maker.login}`}
+            @{maker.login}
           </span>
         </span>
         <span className="sr-only">#{rank}</span>
@@ -178,8 +178,8 @@ function LeaderCard({ maker, rank, kind }: MakerProps) {
   )
 }
 
-/** One maker in the list: their place, picture, name, where they are and
- *  what they've made, a look at it, and its stars, the whole row a link to
+/** One maker in the list: their place, picture, name, username and what
+ *  they've made, a look at it, and its stars, the whole row a link to
  *  their page. */
 function MakerRow({ maker, rank, kind }: MakerProps) {
   const stars = starsIn(maker, kind)
@@ -198,10 +198,8 @@ function MakerRow({ maker, rank, kind }: MakerProps) {
           {maker.name ?? maker.login}
         </span>
         <span className="truncate font-mono text-xs leading-snug text-text-secondary">
+          <span className="text-text-muted">@{maker.login} · </span>
           {madeLine(maker, kind)}
-          {maker.location ? (
-            <span className="text-text-muted"> · {maker.location}</span>
-          ) : null}
         </span>
       </span>
       {/* Always three pictures wide, so everyone's line up. */}

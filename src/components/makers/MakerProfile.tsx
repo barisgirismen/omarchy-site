@@ -172,7 +172,7 @@ export function MakerProfile({ maker }: { maker: Maker }) {
               <ol aria-label={t('Plugins')} className={directoryGridClass}>
                 {plugins.map((plugin) => (
                   <li key={plugin.id}>
-                    <PluginTile plugin={plugin} profile={maker} />
+                    <PluginTile plugin={plugin} profile />
                   </li>
                 ))}
               </ol>

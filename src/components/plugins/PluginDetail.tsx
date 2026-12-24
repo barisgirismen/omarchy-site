@@ -109,13 +109,17 @@ export function PluginDetail({
   const owner = ownerOf(plugin)
   // The byline leads to everything its maker has made here.
   const maker = plugin.builtIn ? null : repoOwner(plugin.repo)
-  // The details give the author's credit whole (co-makers, whose work it's
-  // based on), less any email address in it: the side fact above names the
-  // maker alone.
-  const credit = plugin.author
-    ?.replace(/\s*<[^<>]*@[^<>]*>/g, '')
-    .replace(/\s*\S+@\S+\.\S+/g, '')
-    .trim()
+  // The author's credit whole, where it names others too (co-makers, whose
+  // work it's based on), less any email address in it: the maker is named
+  // apart, by their username as everywhere.
+  const credit =
+    !plugin.builtIn &&
+    /,| and | & |based on|contributors/i.test(plugin.author ?? '')
+      ? plugin.author
+          ?.replace(/\s*<[^<>]*@[^<>]*>/g, '')
+          .replace(/\s*\S+@\S+\.\S+/g, '')
+          .trim()
+      : null
   const hasStats = Boolean(plugin.views || plugin.copies || plugin.hearts)
   // The right column lists the page's sections, then the details and the
   // counts themselves, so those two aren't among the sections it lists.
@@ -149,11 +153,12 @@ export function PluginDetail({
         </SideFact>
         <SideFact term={t('Maker')}>
           {maker ? (
-            <MakerLink login={maker} name={entry.author ?? maker} />
+            <MakerLink login={maker} name={maker} />
           ) : (
             (owner?.name ?? entry.author ?? '–')
           )}
         </SideFact>
+        {credit ? <SideFact term={t('Credits')}>{credit}</SideFact> : null}
         <SideFact term={t('Category')}>
           <a href={collection} className={detailLinkClass}>
             {plugin.builtIn
@@ -223,7 +228,7 @@ export function PluginDetail({
                   className={cn(detailLinkClass, 'inline-flex items-center')}
                 >
                   <MakerAvatar login={maker} size={16} className="me-1.5" />
-                  {entry.author ?? maker}
+                  {maker}
                 </a>
               ) : (
                 (entry.author ?? t('an unknown author'))
@@ -275,11 +280,14 @@ export function PluginDetail({
               </DetailFact>
               <DetailFact term={t('Maker')}>
                 {maker ? (
-                  <MakerLink login={maker} name={credit || maker} />
+                  <MakerLink login={maker} name={maker} />
                 ) : (
                   (owner?.name ?? entry.author ?? t('Unknown'))
                 )}
               </DetailFact>
+              {credit ? (
+                <DetailFact term={t('Credits')}>{credit}</DetailFact>
+              ) : null}
               <DetailFact term={t('Category')}>
                 <a href={collection} className={detailLinkClass}>
                   {plugin.builtIn
@@ -450,7 +458,7 @@ function ownerOf(plugin: PluginRecord) {
   const login = /^https:\/\/github\.com\/([\w.-]+)/.exec(plugin.repo ?? '')?.[1]
   if (!login) return null
   return {
-    name: plugin.builtIn ? 'Omarchy' : (plugin.author ?? login),
+    name: plugin.builtIn ? 'Omarchy' : login,
     href: `https://github.com/${login}`,
   }
 }

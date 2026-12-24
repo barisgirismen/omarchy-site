@@ -141,12 +141,32 @@ function OutsideLink({
   )
 }
 
-/** Where else to find them: GitHub, then X and their website if they give
- *  them there. */
+/** Sites that hold many people's pages, where the page says whose. */
+const SHARED_SITES =
+  /^(?:[a-z-]+\.)?(?:github|linkedin|youtube|instagram|facebook|twitch|bsky|threads|gitlab|buymeacoffee|ko-fi|boosty|linktr|lnk|zil|tinyurl|leetcode|quora|nexusmods|udemy|reddit|medium|patreon|artstation|codewars|mastodon|about|t|youtu)\.(?:com|net|tv|app|to|ee|bio|ink|me|be|social)$/
+
+/** A website in short: its host, and the page too on a shared site
+ *  ("youtube.com/fknight"). */
+function siteName(website: string) {
+  const { hostname, pathname } = new URL(website)
+  const host = hostname.replace(/^www\./, '')
+  return SHARED_SITES.test(host) ? host + pathname.replace(/\/$/, '') : host
+}
+
+/** Where they are, in their own words, and where to find them: GitHub, then X
+ *  and their website if they give them there. */
 function OutsideLinks({ maker }: { maker: Maker }) {
   const { x, website } = maker.links ?? {}
   return (
     <ul className="max-lg:flex max-lg:flex-wrap max-lg:gap-x-5">
+      {maker.location ? (
+        <li className="flex min-w-0 items-start gap-2 px-2 py-1.5 text-[13px] leading-[18px] text-text-secondary max-lg:min-h-11 max-lg:items-center max-lg:px-0">
+          <MapPinIcon className="size-4 shrink-0 lg:mt-px" />
+          <span dir="auto" className="min-w-0 wrap-anywhere">
+            {maker.location}
+          </span>
+        </li>
+      ) : null}
       <OutsideLink
         href={githubUrl(maker.login)}
         icon={<GithubIcon className="size-4 shrink-0" />}
@@ -168,7 +188,7 @@ function OutsideLinks({ maker }: { maker: Maker }) {
           href={website}
           icon={<GlobeIcon className="size-4 shrink-0" />}
         >
-          {new URL(website).hostname.replace(/^www\./, '')}
+          {siteName(website)}
         </OutsideLink>
       ) : null}
     </ul>
@@ -220,18 +240,6 @@ const nameClass =
 const bioClass =
   'font-sans text-[14px] leading-normal wrap-anywhere text-pretty text-text-secondary'
 
-/** Where they say they are, in their own words. */
-function Location({ children }: { children: string }) {
-  return (
-    <p className="mt-1.5 flex items-start gap-2 font-mono text-[13px] leading-[18px] text-text-muted">
-      <MapPinIcon className="mt-px size-4 shrink-0" />
-      <span dir="auto" className="min-w-0 wrap-anywhere">
-        {children}
-      </span>
-    </p>
-  )
-}
-
 /** The left column's place and scroller, as the directories' lists have. */
 function Column({ children }: { children: ReactNode }) {
   return (
@@ -254,8 +262,8 @@ function Column({ children }: { children: ReactNode }) {
 }
 
 /**
- * Who the maker is, in the left column: their picture, name, location, bio and
- * links, then their themes and plugins with how many of each, as on a phone.
+ * Who the maker is, in the left column: their picture, name and bio, where
+ * they are and their links, then their themes and plugins with how many of each, as on a phone.
  * It stays in place while their work scrolls. Its text starts where the links' does,
  * half a rem in from their hover fill.
  */
@@ -265,7 +273,6 @@ export function MakerSidebar({ maker }: { maker: Maker }) {
       <div className="px-2">
         <Avatar login={maker.login} />
         <h1 className={cn(nameClass, 'mt-4')}>{maker.name ?? maker.login}</h1>
-        {maker.location ? <Location>{maker.location}</Location> : null}
         {maker.bio ? (
           <p dir="auto" className={cn(bioClass, 'mt-3')}>
             {maker.bio}
@@ -294,7 +301,6 @@ export function MakerHeader({ maker }: { maker: Maker }) {
         <Avatar login={maker.login} />
         <div className="min-w-0">
           <h1 className={nameClass}>{maker.name ?? maker.login}</h1>
-          {maker.location ? <Location>{maker.location}</Location> : null}
         </div>
       </div>
       {maker.bio ? (

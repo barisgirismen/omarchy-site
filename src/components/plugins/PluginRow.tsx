@@ -6,7 +6,7 @@ import { t } from '@/i18n/site'
 import { pluginHref } from '@/lib/plugin-catalogue'
 import type { PluginEntry } from '@/lib/plugin-catalogue'
 import { MakerAvatar, makerLinkClass } from '@/components/makers/MakerAvatar'
-import { makerHref, makerKey, pluginMaker, type Maker } from '@/lib/makers'
+import { makerHref } from '@/lib/makers'
 import { cn } from '@/lib/utils'
 
 /** The marketplace's accent names, in the theme's own colours. */
@@ -135,34 +135,29 @@ export const STATS = [
   ['hearts', t('Hearts'), HeartIcon],
 ] as const
 
-type PluginProps = { plugin: PluginEntry; profile?: Maker }
-
 /** Who made a plugin, with their GitHub picture, a link to their maker's
- *  page. A built-in plugin's is Omarchy, with no page. */
-function makerOf({ plugin, profile }: PluginProps) {
-  // Keep distinct credits (including collaborators) without linking a
-  // maker back to the profile the reader is already on.
-  if (!plugin.author) return null
-  if (profile) {
-    const author = makerKey(plugin.author.trim())
-    if (
-      author === makerKey(profile.login) ||
-      author === makerKey(profile.name ?? '')
-    )
-      return null
-  }
-  const login = profile ? null : pluginMaker(plugin)
-  if (!login) return <span className="truncate">{plugin.author}</span>
+ *  page, by their username as everywhere they're credited: not every maker
+ *  has given a name. A built-in plugin's is Omarchy, with no page. */
+function Author({ plugin }: { plugin: PluginEntry }) {
+  if (plugin.builtIn || !plugin.author)
+    return <span className="truncate">{plugin.author}</span>
   return (
-    <a href={makerHref(login)} className={makerLinkClass}>
-      <MakerAvatar login={login} size={16} />
+    <a href={makerHref(plugin.author)} className={makerLinkClass}>
+      <MakerAvatar login={plugin.author} size={16} />
       <span className="truncate">{plugin.author}</span>
     </a>
   )
 }
 
 /** A plugin's card (DirectoryTile). */
-export function PluginTile({ plugin, profile }: PluginProps) {
+export function PluginTile({
+  plugin,
+  profile = false,
+}: {
+  plugin: PluginEntry
+  /** On its maker's own page. */
+  profile?: boolean
+}) {
   return (
     <DirectoryTile
       href={pluginHref(plugin)}
@@ -170,9 +165,9 @@ export function PluginTile({ plugin, profile }: PluginProps) {
       verified={plugin.verified}
       stars={plugin.stars}
       picture={<PluginThumb plugin={plugin} className="w-full" />}
-      maker={makerOf({ plugin, profile })}
+      maker={profile ? null : <Author plugin={plugin} />}
       about={plugin.description}
-      profile={!!profile}
+      profile={profile}
     />
   )
 }

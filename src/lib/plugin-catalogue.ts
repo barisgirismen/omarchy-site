@@ -64,7 +64,11 @@ export type PluginEntry = {
   id: string
   name: string
   description: string
+  /** Who made it: the login that owns its repository, the one name every
+   *  maker has, or Omarchy for a built-in one. */
   author: string | null
+  /** The name its byline gives, where that isn't the login, for search. */
+  credit: string | null
   category: string
   kind: string | null
   tags: Array<string>
@@ -252,11 +256,14 @@ export function makerName(
 }
 
 export function toEntry(p: PluginRecord): PluginEntry {
+  const author = p.builtIn ? 'Omarchy' : (ownerOf(p.repo) ?? makerName(p))
+  const credit = p.builtIn ? null : makerName(p)
   return {
     id: p.id,
     name: p.name,
     description: p.description ?? '',
-    author: p.builtIn ? 'Omarchy' : makerName(p),
+    author,
+    credit: credit === author ? null : credit,
     category: p.category,
     kind: p.kind ?? null,
     tags: p.tags ?? [],
@@ -303,6 +310,7 @@ export type EncodedList = {
       copies: number,
       hearts: number,
       path: string,
+      credit: number,
     ]
   >
 }
@@ -355,6 +363,7 @@ export function encodeList(
       p.copies,
       p.hearts,
       p.path,
+      word(p.credit),
     ] satisfies EncodedList['rows'][number]
   })
   return { generatedAt, words, rows }
@@ -382,11 +391,13 @@ export function decodeList(list: EncodedList): Array<PluginEntry> {
       copies,
       hearts,
       path,
+      credit,
     ]) => ({
       id,
       name,
       description,
       author: w(author),
+      credit: w(credit),
       category: w(category) ?? 'Other',
       kind: w(kind),
       tags: tags.map((t) => list.words[t]),
@@ -491,7 +502,7 @@ function haystack(p: PluginEntry) {
   let text = haystacks.get(p)
   if (text === undefined) {
     text = fold(
-      `${p.name}\n${p.author ?? ''}\n${p.tags.join(' ')}\n${p.description}`,
+      `${p.name}\n${p.author ?? ''}\n${p.credit ?? ''}\n${p.tags.join(' ')}\n${p.description}`,
     )
     haystacks.set(p, text)
   }

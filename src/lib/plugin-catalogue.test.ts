@@ -71,6 +71,7 @@ test('the list survives its trip through the encoding', () => {
     name: 'Spotify Bar',
     description: 'Now playing in the bar',
     author: 'Ann',
+    credit: null,
     category: 'Widgets',
     kind: 'Bar widget',
     tags: ['media', 'bar'],
@@ -245,4 +246,22 @@ test('a byline names its maker without the rest of the credit', () => {
     makerName({ repo: 'https://github.com/ekollof/omaconnect' }),
     null,
   )
+})
+
+test('a maker is credited by login, and found by name too', () => {
+  const [entry] = decodeList(
+    encodeList(
+      [
+        plugin('ann.bar', {
+          author: 'Ann Example',
+          repo: 'https://github.com/AnnX/bar',
+        }),
+      ],
+      null,
+    ),
+  )
+  assert.equal(entry.author, 'AnnX')
+  assert.equal(entry.credit, 'Ann Example')
+  for (const q of ['annx', 'ann example'])
+    assert.equal(queryPlugins([entry], { ...EMPTY_QUERY, q }).items.length, 1)
 })
