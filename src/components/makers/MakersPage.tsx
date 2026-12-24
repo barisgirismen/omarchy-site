@@ -4,10 +4,11 @@ import {
   DirectoryFilters,
   DirectorySort,
   DirectoryToolbar,
-  SearchClear,
+  SearchHits,
   SheetCollections,
   SheetLink,
   directoryColumnClass,
+  searchPlaceholder,
 } from '@/components/DirectoryToolbar'
 import { ListingHeading } from '@/components/ListingHeading'
 import { PixelLabel } from '@/components/PixelLabel'
@@ -297,7 +298,7 @@ export function MakersPage({
           <p>{t('Everyone who has made a theme or a plugin for Omarchy.')}</p>
         </ListingHeading>
         <DirectoryToolbar
-          countRef={results}
+          toolbarRef={results}
           search={
             <SearchField
               value={q}
@@ -305,9 +306,17 @@ export function MakersPage({
                 setQ(value)
                 setShown(PAGE)
               }}
-              placeholder={t('Search makers')}
+              placeholder={searchPlaceholder(count, tally, t('Search makers'))}
               label={t('Search makers by name, GitHub login or location')}
-              trailing={q ? <SearchClear onClear={() => setQ('')} /> : null}
+              trailing={
+                q ? (
+                  <SearchHits
+                    total={count}
+                    text={tally}
+                    onClear={() => setQ('')}
+                  />
+                ) : null
+              }
             />
           }
           sort={

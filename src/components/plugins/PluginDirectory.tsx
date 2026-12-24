@@ -11,7 +11,7 @@ import {
   RefineGroup,
   RefineOption,
   RefineReset,
-  SearchClear,
+  SearchHits,
   SheetCollections,
   SheetLink,
   directoryColumnClass,
@@ -21,6 +21,7 @@ import {
   rememberView,
   rememberedView,
   refineClass,
+  searchPlaceholder,
 } from '@/components/DirectoryToolbar'
 import type { DirectoryView } from '@/components/DirectoryToolbar'
 import { PluginRow, PluginTile } from '@/components/plugins/PluginRow'
@@ -253,16 +254,24 @@ export function PluginDirectory({
         </ListingHeading>
 
         <DirectoryToolbar
-          countRef={results}
+          toolbarRef={results}
           search={
             <SearchField
               value={query.q}
               onChange={(q) => change({ q })}
-              placeholder={t('Search plugins')}
+              placeholder={searchPlaceholder(
+                listing ? total : 0,
+                counted(total),
+                t('Search plugins'),
+              )}
               label={t('Search plugins by name, author, tag or description')}
               trailing={
                 query.q ? (
-                  <SearchClear onClear={() => change({ q: '' })} />
+                  <SearchHits
+                    total={listing ? total : null}
+                    text={counted(total)}
+                    onClear={() => change({ q: '' })}
+                  />
                 ) : null
               }
             />

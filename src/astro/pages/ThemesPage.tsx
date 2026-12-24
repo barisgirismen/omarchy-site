@@ -15,7 +15,7 @@ import {
   RefineGroup,
   RefineOption,
   RefineReset,
-  SearchClear,
+  SearchHits,
   SheetCollections,
   SheetLink,
   directoryColumnClass,
@@ -26,6 +26,7 @@ import {
   refineRowClass,
   rememberView,
   rememberedView,
+  searchPlaceholder,
 } from '@/components/DirectoryToolbar'
 import type { DirectoryView } from '@/components/DirectoryToolbar'
 import { ThemeRow, ThemeTile } from '@/components/ThemeTile'
@@ -241,11 +242,19 @@ export function ThemesPage() {
               <SearchField
                 value={query.q}
                 onChange={(q) => update({ q })}
-                placeholder={t('Search themes')}
+                placeholder={searchPlaceholder(
+                  results.length,
+                  counted(results.length),
+                  t('Search themes'),
+                )}
                 label={t('Search themes by name, author, tag or description')}
                 trailing={
                   query.q ? (
-                    <SearchClear onClear={() => update({ q: '' })} />
+                    <SearchHits
+                      total={results.length}
+                      text={counted(results.length)}
+                      onClear={() => update({ q: '' })}
+                    />
                   ) : null
                 }
               />
