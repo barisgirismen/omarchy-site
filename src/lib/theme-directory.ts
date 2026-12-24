@@ -233,7 +233,7 @@ const fold = (text: string) =>
 
 /** Days the registry listed many themes at once are imports from older
  *  lists, not new themes. */
-const IMPORT_DAY = 20
+const IMPORT_DAY = 100
 /** How far back "New this month" reaches. */
 const NEW_DAYS = 30
 
