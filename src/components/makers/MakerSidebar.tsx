@@ -14,29 +14,20 @@ import { dividedClass } from '@/components/DirectoryToolbar'
 import { sideLinkClass, sideListClass } from '@/components/ManualLayout'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
+import { MakerFactsRow, sectionsOf } from '@/components/makers/MakerFacts'
+import type { MakerSection } from '@/components/makers/MakerFacts'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import { avatarUrl, githubUrl } from '@/lib/makers'
 import type { Maker } from '@/lib/makers'
 import { cn } from '@/lib/utils'
 
-type Section = { id: 'themes' | 'plugins'; label: string; count: number }
-
-/** What a maker has made, one entry for each kind they have. */
-const sectionsOf = (maker: Maker) =>
-  (
-    [
-      { id: 'themes', label: t('Themes'), count: maker.themes.length },
-      { id: 'plugins', label: t('Plugins'), count: maker.plugins.length },
-    ] satisfies Array<Section>
-  ).filter((section) => section.count > 0)
-
 /**
  * The section on show: the last whose heading has come up past the middle
  * of the window, or the first. One picked from the list stays marked until
  * the page is next scrolled, as a short last section may not reach that far.
  */
-function useSectionOnShow(sections: Array<Section>) {
+function useSectionOnShow(sections: Array<MakerSection>) {
   const ids = sections.map((section) => section.id).join()
   const [active, setActive] = useState(sections[0]?.id)
   const picked = useRef(false)
@@ -50,7 +41,7 @@ function useSectionOnShow(sections: Array<Section>) {
         settle = window.setTimeout(() => (picked.current = false), 150)
         return
       }
-      const [first, ...rest] = ids.split(',') as Array<Section['id']>
+      const [first, ...rest] = ids.split(',') as Array<MakerSection['id']>
       setActive(
         rest.reverse().find((id) => {
           const heading = document.getElementById(id)
@@ -72,7 +63,7 @@ function useSectionOnShow(sections: Array<Section>) {
       removeEventListener('resize', schedule)
     }
   }, [ids])
-  const pick = (id: Section['id']) => {
+  const pick = (id: MakerSection['id']) => {
     picked.current = true
     setActive(id)
   }
@@ -304,9 +295,10 @@ function Column({ children }: { children: ReactNode }) {
 
 /**
  * Who the maker is, in the left column: their picture, name and bio, where
- * they are and their links, then their themes and plugins with how many of each, as on a phone.
- * It stays in place while their work scrolls. Its text starts where the links' does,
- * half a rem in from their hover fill.
+ * they are and their links. Their work's sections and numbers are in the right
+ * column (MakerFacts.tsx); on windows too narrow for one, the sections are
+ * under the links and the numbers over the work. It stays in place while their work scrolls. Its text starts where the links'
+ * does, half a rem in from their hover fill.
  */
 export function MakerSidebar({ maker }: { maker: Maker }) {
   return (
@@ -324,9 +316,12 @@ export function MakerSidebar({ maker }: { maker: Maker }) {
         <OutsideLinks maker={maker} />
         <SponsorButton maker={maker} />
       </div>
-      <div className={dividedClass}>
-        <SectionLinks maker={maker} />
-      </div>
+      {/* On windows too narrow for the right column, which has these. */}
+      {sectionsOf(maker).length > 1 ? (
+        <div className={cn(dividedClass, 'sides:hidden')}>
+          <SectionLinks maker={maker} />
+        </div>
+      ) : null}
       <div className={dividedClass}>
         <AllMakers />
       </div>
@@ -354,8 +349,9 @@ export function MakerHeader({ maker }: { maker: Maker }) {
         <OutsideLinks maker={maker} />
         <SponsorButton maker={maker} />
       </div>
+      <MakerFactsRow maker={maker} className="mt-5" />
       {sectionsOf(maker).length > 1 ? (
-        <div className="mt-3">
+        <div className="mt-5">
           <SectionLinks maker={maker} />
         </div>
       ) : null}
