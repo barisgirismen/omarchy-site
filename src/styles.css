@@ -2613,8 +2613,10 @@ h6 {
     opacity: 0.3;
   }
 }
+/* Three pulses to say "start here", then it rests lit: a ring that pulses
+   for as long as the page is open stops reading as a hint. */
 .music-ring {
-  animation: music-ring 1.8s ease-in-out infinite;
+  animation: music-ring 1.8s ease-in-out 3;
 }
 @media (prefers-reduced-motion: reduce) {
   .music-ring {
