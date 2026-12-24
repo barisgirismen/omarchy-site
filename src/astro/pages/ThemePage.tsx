@@ -12,7 +12,7 @@ import {
 import { DetailIntro } from '@/components/DetailIntro'
 import { ManualHeading, SideFact, SideFacts } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
-import { MakerLink } from '@/components/makers/MakerAvatar'
+import { moreFromLabel } from '@/components/makers/MoreFrom'
 import { ThemeTile } from '@/components/ThemeTile'
 import { hueLabel, modeLabel } from '@/components/ThemesLayout'
 import { HUE_SWATCHES, directoryHref, previewUrl } from '@/lib/theme-directory'
@@ -20,7 +20,12 @@ import type { ThemeCard, ThemeDetails } from '@/lib/theme-directory'
 import type { ThemePageData } from '@/astro/themes-data'
 
 /** The sections of a theme's page, for its "On this page" list. */
-export function themeHeadings({ theme, details, similar }: ThemePageData) {
+export function themeHeadings({
+  theme,
+  details,
+  more,
+  similar,
+}: ThemePageData) {
   const sections: [string, string, boolean][] = [
     ['preview', t('Preview'), true],
     ['install', t('Install'), true],
@@ -29,6 +34,7 @@ export function themeHeadings({ theme, details, similar }: ThemePageData) {
     // Details are in the right column itself (ThemeSideFacts), so the
     // column doesn't list them as a section.
     ['tags', t('Tags'), theme.tags.length > 0],
+    ['more', more ? moreFromLabel(more.login) : '', Boolean(more)],
     ['similar', t('Similar themes'), similar.length > 0],
   ]
   return sections
@@ -150,15 +156,6 @@ export function ThemeFacts({
   const updated = day(details.updated)
   return (
     <DetailFacts>
-      <DetailFact term={t('Maker')}>
-        {theme.stock ? (
-          'Omarchy'
-        ) : theme.author ? (
-          <MakerLink login={theme.author} name={theme.author} />
-        ) : (
-          '–'
-        )}
-      </DetailFact>
       <DetailFact term={t('Mode')}>
         <a
           href={directoryHref({ mode: theme.mode })}
@@ -216,15 +213,6 @@ export function ThemeSideFacts({
     : 0
   return (
     <SideFacts label={t('Details')}>
-      <SideFact term={t('Maker')}>
-        {theme.stock ? (
-          'Omarchy'
-        ) : theme.author ? (
-          <MakerLink login={theme.author} name={theme.author} />
-        ) : (
-          '–'
-        )}
-      </SideFact>
       <SideFact term={t('Mode')}>
         <a
           href={directoryHref({ mode: theme.mode })}

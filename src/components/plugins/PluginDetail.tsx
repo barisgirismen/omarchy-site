@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -36,10 +36,13 @@ import {
   loadSimilarPlugins,
 } from '@/components/plugins/plugin-data'
 import { Skeleton } from '@/components/ui/skeleton'
-import { MakerLink } from '@/components/makers/MakerAvatar'
+import { MoreFrom, moreFromLabel } from '@/components/makers/MoreFrom'
+import { loadMaker } from '@/components/makers/maker-data'
 import { useImageFailed } from '@/lib/use-image-failed'
 import { cn } from '@/lib/utils'
-import { ownerOf as repoOwner } from '@/lib/makers'
+import { releaseHeight } from '@/lib/kept-height'
+import { moreFrom, notIn, ownerOf as repoOwner } from '@/lib/makers'
+import type { MoreWork } from '@/lib/makers'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import {
@@ -87,10 +90,13 @@ export const collectionOf = (p: PluginRecord) =>
 export function PluginDetail({
   nav,
   plugin,
+  more,
   similar,
 }: {
   nav: PluginNav
   plugin: PluginRecord
+  /** The rest of what its maker has made. */
+  more: MoreWork | null
   similar: Array<PluginEntry> | null
 }) {
   const community = !plugin.builtIn
@@ -102,7 +108,6 @@ export function PluginDetail({
   const source = plugin.source ?? repo
   const collection = listingHref(collectionOf(plugin))
   const installHeading = plugin.builtIn ? t('Turn it on') : t('Install')
-  const owner = ownerOf(plugin)
   // The byline leads to everything its maker has made here.
   const maker = plugin.builtIn ? null : repoOwner(plugin.repo)
   // The author's credit whole, where it names others too (co-makers, whose
@@ -123,6 +128,9 @@ export function PluginDetail({
     { id: 'install', text: installHeading, level: 2 as const },
     ...(plugin.tags?.length
       ? [{ id: 'tags', text: t('Tags'), level: 2 as const }]
+      : []),
+    ...(more
+      ? [{ id: 'more', text: moreFromLabel(more.login), level: 2 as const }]
       : []),
     ...(similar?.length
       ? [{ id: 'similar', text: t('Similar plugins'), level: 2 as const }]
@@ -146,13 +154,6 @@ export function PluginDetail({
         </SideFact>
         <SideFact term={t('License')}>
           {plugin.license ?? t('Not specified')}
-        </SideFact>
-        <SideFact term={t('Maker')}>
-          {maker ? (
-            <MakerLink login={maker} name={maker} />
-          ) : (
-            (owner?.name ?? entry.author ?? '–')
-          )}
         </SideFact>
         {credit ? <SideFact term={t('Credits')}>{credit}</SideFact> : null}
         <SideFact term={t('Category')}>
@@ -256,13 +257,6 @@ export function PluginDetail({
               <DetailFact term={t('License')}>
                 {plugin.license ?? t('Not specified')}
               </DetailFact>
-              <DetailFact term={t('Maker')}>
-                {maker ? (
-                  <MakerLink login={maker} name={maker} />
-                ) : (
-                  (owner?.name ?? entry.author ?? t('Unknown'))
-                )}
-              </DetailFact>
               {credit ? (
                 <DetailFact term={t('Credits')}>{credit}</DetailFact>
               ) : null}
@@ -346,6 +340,8 @@ export function PluginDetail({
             </>
           ) : null}
 
+          {more ? <MoreFrom more={more} /> : null}
+
           {similar?.length ? (
             <section aria-labelledby="similar">
               <Heading id="similar">{t('Similar plugins')}</Heading>
@@ -428,17 +424,6 @@ function ShortVerification({
       ) : null}
     </>
   )
-}
-
-/** Who owns it: the author, linked to the GitHub account that holds its
- *  repository. */
-function ownerOf(plugin: PluginRecord) {
-  const login = /^https:\/\/github\.com\/([\w.-]+)/.exec(plugin.repo ?? '')?.[1]
-  if (!login) return null
-  return {
-    name: plugin.builtIn ? 'Omarchy' : login,
-    href: `https://github.com/${login}`,
-  }
 }
 
 /** Whether it installs with one command, in the marketplace's words where
@@ -555,6 +540,7 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
     | {
         kind: 'ready'
         plugin: PluginRecord
+        more: MoreWork | null
         similar: Array<PluginEntry> | null
       }
   >({ kind: 'loading' })
@@ -571,12 +557,23 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
         if (!plugin) return setState({ kind: 'missing' })
         document.title = `${plugin.name} - ${t('Omarchy Plugins')}`
         announceCollection(listingKey(collectionOf(plugin)))
-        setState({ kind: 'ready', plugin, similar: null })
-        // Plugins like it come after, worked out with the site's build.
-        loadSimilarPlugins(path).then(
-          (similar) => live && setState({ kind: 'ready', plugin, similar }),
-          () => {},
-        )
+        setState({ kind: 'ready', plugin, more: null, similar: null })
+        // What else its maker has made and plugins like it come after, the
+        // two at once, so neither pushes the other down.
+        const maker = plugin.builtIn ? null : repoOwner(plugin.repo)
+        void Promise.all([
+          maker ? loadMaker(maker).catch(() => null) : null,
+          loadSimilarPlugins(path).catch(() => []),
+        ]).then(([found, similar]) => {
+          if (!live) return
+          const more = moreFrom(found, { plugin: plugin.id })
+          setState({
+            kind: 'ready',
+            plugin,
+            more,
+            similar: notIn(similar, more),
+          })
+        })
       },
       () => live && setState({ kind: 'failed' }),
     )
@@ -585,9 +582,20 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
     }
   }, [])
 
+  const drawn =
+    state.kind === 'ready' ? state.similar !== null : state.kind !== 'loading'
+  useLayoutEffect(() => {
+    if (drawn) releaseHeight()
+  }, [drawn])
+
   if (state.kind === 'ready')
     return (
-      <PluginDetail nav={nav} plugin={state.plugin} similar={state.similar} />
+      <PluginDetail
+        nav={nav}
+        plugin={state.plugin}
+        more={state.more}
+        similar={state.similar}
+      />
     )
 
   return (

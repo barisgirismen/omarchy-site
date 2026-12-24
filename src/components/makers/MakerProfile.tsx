@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { ManualHeading } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import {
@@ -21,34 +21,16 @@ import {
 } from '@/components/DirectoryToolbar'
 import { ThemeTile } from '@/components/ThemeTile'
 import { PluginTile } from '@/components/plugins/PluginRow'
+import { loadMaker } from '@/components/makers/maker-data'
 import { Skeleton } from '@/components/ui/skeleton'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
-import { makerKey, makerLoginAt } from '@/lib/makers'
+import { releaseHeight } from '@/lib/kept-height'
+import { makerLoginAt } from '@/lib/makers'
 import type { Maker } from '@/lib/makers'
-import { shardOf } from '@/lib/plugin-catalogue'
 import { cn } from '@/lib/utils'
 
 const TEXT = 'text-[15px] leading-relaxed text-pretty text-text-secondary'
-
-/** The shards already fetched this visit, so moving between makers never
- *  loads one twice. A failed load is forgotten, so the next try fetches. */
-const shards = new Map<string, Promise<Record<string, Maker>>>()
-
-async function loadMaker(login: string): Promise<Maker | null> {
-  const key = makerKey(login)
-  const shard = shardOf(key)
-  let load = shards.get(shard)
-  if (!load) {
-    load = fetch(`/data/makers/${shard}.json`).then((res) => {
-      if (!res.ok) throw new Error(`/data/makers/${shard}.json: ${res.status}`)
-      return res.json() as Promise<Record<string, Maker>>
-    })
-    shards.set(shard, load)
-    load.catch(() => shards.delete(shard))
-  }
-  return (await load)[key] ?? null
-}
 
 /** A maker's page sorts their plugins and themes the way the directories
  *  sort theirs. A theme has no update date of its own, so Recently updated
@@ -247,6 +229,10 @@ export function MakerView({ login }: { login: string | null }) {
       live = false
     }
   }, [login])
+
+  useLayoutEffect(() => {
+    if (state.kind !== 'loading') releaseHeight()
+  }, [state.kind])
 
   if (state.kind === 'ready') return <MakerProfile maker={state.maker} />
 

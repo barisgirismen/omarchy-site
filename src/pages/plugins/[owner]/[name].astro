@@ -4,6 +4,8 @@ import PluginsFrame from '@/components/PluginsFrame.astro'
 import { PluginDetail, collectionOf } from '@/components/plugins/PluginDetail'
 import { listingKey } from '@/components/plugins/PluginsNav'
 import { pluginNav, similarEntries, staticPlugins } from '../../../astro/plugins-data'
+import { allMakers } from '../../../astro/makers-data'
+import { makerKey, moreFrom, notIn, ownerOf } from '../../../lib/makers'
 import { headProps } from '../../../astro/head'
 import { pluginSeo } from '../../../astro/page-seo'
 import { pluginHref } from '../../../lib/plugin-catalogue'
@@ -21,6 +23,10 @@ export function getStaticPaths() {
 }
 
 const { plugin } = Astro.props as { plugin: PluginRecord }
+const maker = plugin.builtIn ? null : ownerOf(plugin.repo)
+const more = moreFrom(maker ? allMakers().get(makerKey(maker)) : null, {
+  plugin: plugin.id,
+})
 ---
 <Base {...headProps(pluginSeo(plugin), pluginHref({ path: plugin.path! }))}>
   <PluginsFrame active={{ key: listingKey(collectionOf(plugin)), current: false }} directory>
@@ -28,7 +34,8 @@ const { plugin } = Astro.props as { plugin: PluginRecord }
       client:load
       nav={pluginNav()}
       plugin={plugin}
-      similar={similarEntries(plugin)}
+      more={more}
+      similar={notIn(similarEntries(plugin), more)}
     />
   </PluginsFrame>
 </Base>

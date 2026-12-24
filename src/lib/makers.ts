@@ -76,6 +76,44 @@ export function ownerOf(repo: string | null | undefined): string | null {
   return match ? match[1] : null
 }
 
+/** Some of the rest of what a maker has made, for one work's page. */
+export type MoreWork = {
+  login: string
+  themes: Array<ThemeCard>
+  plugins: Array<PluginEntry>
+  /** How many they've made in all, this one too. */
+  counts: { themes: number; plugins: number }
+}
+
+/** A row of a maker's other work: their most starred of the same kind, then
+ *  of the other. Null if this is all they've made. */
+export function moreFrom(
+  maker: Maker | null | undefined,
+  work: { theme: string } | { plugin: string },
+): MoreWork | null {
+  if (!maker) return null
+  const themes = maker.themes.filter(
+    (theme) => !('theme' in work) || theme.slug !== work.theme,
+  )
+  const plugins = maker.plugins.filter(
+    (plugin) => !('plugin' in work) || plugin.id !== work.plugin,
+  )
+  if (!themes.length && !plugins.length) return null
+  // Three in all: as many of the same kind as there are, then the other.
+  const same = 'theme' in work ? themes.length : plugins.length
+  const rest = Math.max(0, 3 - same)
+  return {
+    login: maker.login,
+    themes: themes.slice(0, 'theme' in work ? 3 : rest),
+    plugins: plugins.slice(0, 'theme' in work ? rest : 3),
+    counts: { themes: maker.themes.length, plugins: maker.plugins.length },
+  }
+}
+
+/** Plugins like one, less those already shown as its maker's. */
+export const notIn = (plugins: Array<PluginEntry>, more: MoreWork | null) =>
+  plugins.filter((p) => !more?.plugins.some((other) => other.id === p.id))
+
 /** Logins are matched without case, as GitHub does. */
 export const makerKey = (login: string) => login.toLowerCase()
 
