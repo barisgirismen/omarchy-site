@@ -104,9 +104,8 @@ export function SiteFooter({ path }: { path: string }) {
             <p
               data-quiet
               // Beside the columns, the lines here take their links' rows, 24px
-              // each: this under the titles' row, a row between, the hosts, then
-              // the language a row below them. A longer translation wraps onto
-              // the next row, not between two.
+              // each: this under the titles' row, a row between, then the hosts.
+              // A longer translation wraps onto the next row, not between two.
               className="mt-4 text-sm leading-relaxed text-text-muted [text-wrap:pretty] lg:mt-[11px] lg:leading-6"
             >
               <span className="block">
@@ -158,9 +157,6 @@ export function SiteFooter({ path }: { path: string }) {
                 </a>
               </p>
             </div>
-            <div className="mt-4 self-start lg:mt-3.5" data-quiet>
-              <LanguageSwitcher path={pathname} footer />
-            </div>
           </div>
 
           <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 xl:gap-x-10">
@@ -199,19 +195,32 @@ export function SiteFooter({ path }: { path: string }) {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-border-subtle pt-6 text-[13px] text-text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p data-quiet>
+        {/* Beside the columns above, each of these starts where one of them
+            does: under the wordmark, Explore and Project. */}
+        <div className="mt-12 flex flex-col gap-2 border-t border-border-subtle pt-6 text-[13px] text-text-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:flex-nowrap lg:gap-10">
+          <p data-quiet className="lg:w-96 lg:shrink-0">
             <Link to="/$/" params={{ _splat: 'brand' }} className={footerLink}>
               Omarchy™
             </Link>
             {t('. All rights reserved.')}
           </p>
-          <p data-quiet>
-            {t('Partner inquiries:')}{' '}
-            <a href="mailto:foundation@omarchy.org" className={footerLink}>
-              foundation@omarchy.org
-            </a>
-          </p>
+          <div className="contents lg:flex lg:min-w-0 lg:flex-1 lg:items-center lg:gap-x-6 xl:gap-x-10">
+            <p data-quiet className="lg:min-w-0 lg:flex-1">
+              {t('Partner inquiries:')}{' '}
+              <a href="mailto:foundation@omarchy.org" className={footerLink}>
+                foundation@omarchy.org
+              </a>
+            </p>
+            {/* As wide as a column above. A longer name takes the room it
+                needs from the line before it, not from past the footer's edge.
+                The button is taller than the row, for touch. */}
+            <div
+              data-quiet
+              className="flex sm:-my-3 lg:min-w-[calc((100%-4.5rem)/4)] lg:shrink-0 xl:min-w-[calc((100%-7.5rem)/4)]"
+            >
+              <LanguageSwitcher path={pathname} footer />
+            </div>
+          </div>
         </div>
       </div>
     </footer>
