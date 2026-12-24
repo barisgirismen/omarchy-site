@@ -1,6 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { makerLinks, makerLocation, makerName } from './maker-links.mjs'
+import {
+  makerCompany,
+  makerLinks,
+  makerLocation,
+  makerName,
+} from './maker-links.mjs'
 
 test('include only the links supplied on a maker profile', () => {
   assert.deepEqual(makerLinks({}), {})
@@ -93,6 +98,24 @@ test('find a website wherever the profile gives it, their own site first', () =>
         'https://me.example',
       ),
     }),
-    { website: 'https://me.example/' },
+    { website: 'https://me.example/', linkedin: 'in/maker' },
   )
+})
+
+test('keep LinkedIn apart from the website, and note who takes sponsors', () => {
+  assert.deepEqual(
+    makerLinks({
+      websiteUrl: 'https://tr.linkedin.com/in/maker-123/?trk=x',
+      hasSponsorsListing: true,
+    }),
+    { linkedin: 'in/maker-123', sponsor: true },
+  )
+  assert.deepEqual(makerLinks({ websiteUrl: 'https://linkedin.com/feed' }), {})
+  assert.deepEqual(makerLinks({ hasSponsorsListing: false }), {})
+})
+
+test('take a company as given, but no address or paragraph', () => {
+  assert.equal(makerCompany({ company: ' @37signals ' }), '@37signals')
+  for (const company of [null, ' ', '-', 'me@work.example', 'x'.repeat(61)])
+    assert.equal(makerCompany({ company }), undefined)
 })

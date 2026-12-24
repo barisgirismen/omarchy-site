@@ -49,7 +49,7 @@ export function SectionTitle({
   children: string
 }) {
   return (
-    <div className="prose">
+    <div className="prose [&>h2]:mx-0! [&>h2]:max-w-none!">
       <ManualHeading id={id}>{children}</ManualHeading>
     </div>
   )

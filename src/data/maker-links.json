@@ -1,16 +1,19 @@
 {
   "0-cyberdyne-systems-0": {
     "x": "twodogseeds",
-    "website": "https://farm-friend.com/"
+    "website": "https://farm-friend.com/",
+    "sponsor": true
   },
   "0800tim": {
     "website": "https://growthspurt.agency/"
   },
   "0atxl": {
     "x": "0atxl",
+    "linkedin": "in/0atxl",
     "website": "https://atulk.me/"
   },
   "0d4vid": {
+    "linkedin": "in/david-jordan-nonagni",
     "website": "https://0d4vid.is-a.dev/"
   },
   "0gulcandogann": {
@@ -19,7 +22,9 @@
   },
   "0peteradel": {
     "x": "0peter_adel",
-    "website": "https://peteradel.netlify.app/"
+    "linkedin": "in/1peteradel",
+    "website": "https://peteradel.netlify.app/",
+    "sponsor": true
   },
   "0x1ocean": {
     "x": "romaocean",
@@ -34,6 +39,7 @@
   },
   "0xdun0": {
     "x": "0xdun0",
+    "linkedin": "in/eudionelima",
     "website": "https://www.instagram/0xdun0"
   },
   "0xmikko": {
@@ -50,24 +56,28 @@
   },
   "0xsero": {
     "x": "0xSero",
-    "website": "https://sybilsolutions.io/"
+    "website": "https://sybilsolutions.io/",
+    "sponsor": true
   },
   "18orkidea": {
     "website": "https://orkidea.eu/"
   },
   "19naveen": {
+    "linkedin": "in/naveend19",
     "website": "https://leetcode.com/u/19naveen/"
   },
   "1hemmem": {
     "x": "CharenHemmem",
+    "linkedin": "in/hemmem-charen",
     "website": "https://charen-hemmem-dev.dz/"
   },
   "1vecera": {
-    "website": "https://www.linkedin.com/in/1vecera/"
+    "linkedin": "in/1vecera"
   },
   "28allday": {
     "x": "X_Nosignal_X",
-    "website": "http://www.no-signal.uk/"
+    "website": "http://www.no-signal.uk/",
+    "sponsor": true
   },
   "2strange": {
     "website": "https://litora-nova.com/"
@@ -76,7 +86,7 @@
     "website": "https://www.iamahad.com/"
   },
   "404prabhat": {
-    "website": "https://www.linkedin.com/in/404prabhat"
+    "linkedin": "in/404prabhat"
   },
   "4a616d6573": {
     "website": "https://4a616d6573.com/"
@@ -85,6 +95,7 @@
     "website": "https://jesusrgc.dev/"
   },
   "5h3rd1l": {
+    "linkedin": "in/rubasali",
     "website": "https://5h3rd1l.vercel.app/"
   },
   "686f6c61": {
@@ -105,7 +116,9 @@
     "website": "https://9khaledsayed.github.io/khaled-cv-website/"
   },
   "a-gracia": {
-    "website": "https://andres-g.com/"
+    "linkedin": "in/AndresGraciaDanies",
+    "website": "https://andres-g.com/",
+    "sponsor": true
   },
   "a1local": {
     "website": "https://a1local.com.au/"
@@ -117,51 +130,61 @@
     "website": "https://aaronkhawkins.com/"
   },
   "aaronsr-54": {
+    "linkedin": "in/aaronsanzroca",
     "website": "https://aaron-sanz-roca.vercel.app/"
   },
   "aashutosh31": {
     "x": "Aashutosh_dev31",
+    "linkedin": "in/aashutosh-bairagi-559aa530b",
     "website": "https://aashutoshbairagi.vercel.app/"
   },
   "aasmpro": {
     "website": "https://amiri.cc/"
   },
   "aayush9029": {
-    "website": "https://aayush.art/"
+    "website": "https://aayush.art/",
+    "sponsor": true
   },
   "abaidullah9": {
+    "linkedin": "in/abaidullah-bhatti-579b98290",
     "website": "https://abaid-ullah-portfolio.onrender.com/"
   },
   "abdelhakim-baalla": {
     "x": "Abdelhakim99891",
+    "linkedin": "in/abdelhakimbaalla",
     "website": "https://abdelhakim-baalla.vercel.app/"
   },
   "abdelkareemkobo": {
     "x": "AbdelkareemElk1",
+    "linkedin": "in/abdelkareem-elkhateb-989a68294",
     "website": "https://kareemai.com/"
   },
   "abduldotdev": {
     "x": "Limitless891",
-    "website": "https://www.linkedin.com/in/abdul-haseeb-86247a1a6"
+    "linkedin": "in/abdul-haseeb-86247a1a6",
+    "website": "https://www.instagram.com/abduldotdev"
   },
   "abdulhafeef": {
-    "website": "https://www.linkedin.com/in/abdul-hafeef-59272532b/"
+    "linkedin": "in/abdul-hafeef-59272532b"
   },
   "abdullah-5603": {
     "x": "abuabdullah5603",
+    "linkedin": "in/md-abu-abdullah-7b9790214",
     "website": "https://abuabdullah5603.vercel.app/"
   },
   "abdullahazmy": {
-    "website": "https://www.linkedin.com/in/abdullahazmyelsherbini/"
+    "linkedin": "in/abdullahazmyelsherbini"
   },
   "abdulmalikgh1": {
     "x": "_zwva"
   },
   "abdxdev": {
+    "linkedin": "in/abdxdev",
     "website": "https://abdxdev.vercel.app/"
   },
   "abeltsew": {
     "x": "abeltsew",
+    "linkedin": "in/abeltsew",
     "website": "https://abelt.vercel.app/"
   },
   "abhi152003": {
@@ -170,13 +193,14 @@
   },
   "abhijeet-swami": {
     "x": "abhijeet__swami",
-    "website": "https://www.linkedin.com/in/abhijeet-swami-dev/"
+    "linkedin": "in/abhijeet-swami-dev"
   },
   "abhijitramesh": {
     "x": "abhijitramesh2k",
     "website": "https://abhijitramesh.me/"
   },
   "abhishek-adhikari-1": {
+    "linkedin": "in/abhishek-adhikari-802852280",
     "website": "https://abhishek-adhikari.com.np/"
   },
   "abraham-ukachi": {
@@ -188,9 +212,11 @@
     "website": "https://abulka.github.io/"
   },
   "acero-ad": {
+    "linkedin": "in/diego-acero-arguelles",
     "website": "https://somosbytes.substack.com/"
   },
   "acharya-pratik": {
+    "linkedin": "in/pratik-acharya-0b08382b2",
     "website": "https://www.facebook.com/DIGITAL.PRATIKACHARYA"
   },
   "acidkill": {
@@ -198,27 +224,32 @@
   },
   "acrogenesis": {
     "x": "acrogenesis",
-    "website": "https://acrogenesis.com/"
+    "website": "https://acrogenesis.com/",
+    "sponsor": true
   },
   "adam-loy": {
     "x": "Adem60856",
     "website": "https://adam-loy.github.io/BesbesAdam/"
   },
   "adamcbrewer": {
+    "linkedin": "in/adamcbrewer",
     "website": "https://brewerlogic.com/"
   },
   "adammusa": {
     "x": "AdamMusaAly",
-    "website": "https://izeesoft.com/"
+    "website": "https://izeesoft.com/",
+    "sponsor": true
   },
   "adamperlis": {
     "website": "https://academyux.com/"
   },
   "adamtcroft": {
     "x": "adamtcroft",
+    "linkedin": "in/adamtcroft",
     "website": "https://nir.media/"
   },
   "adamya-gupta": {
+    "linkedin": "in/adamya-gupta",
     "website": "https://adamya.dev/"
   },
   "addaui": {
@@ -229,14 +260,17 @@
   },
   "adi-il": {
     "x": "adityaaidev",
+    "linkedin": "in/adityaai",
     "website": "https://adityaai.dev/"
   },
   "adii9669": {
     "x": "Adii9669",
+    "linkedin": "in/adii9669",
     "website": "https://leetcode.com/adii_6996/"
   },
   "adityamiskin": {
     "x": "ad1tyamiskin",
+    "linkedin": "in/adityamiskin",
     "website": "https://adityamiskin.com/"
   },
   "adnahl": {
@@ -246,6 +280,7 @@
     "website": "https://adrianratajczak.pl/"
   },
   "adriansalvadorekomo": {
+    "linkedin": "in/adriansalvadorekomo",
     "website": "https://adriansalvadorekomodev.vercel.app/"
   },
   "advocu": {
@@ -255,8 +290,11 @@
   "aeonarchq": {
     "website": "https://aeonarc.com/"
   },
+  "aesthytik": {
+    "sponsor": true
+  },
   "afonsoneto": {
-    "website": "https://www.linkedin.com/in/afonsonet0/"
+    "linkedin": "in/afonsonet0"
   },
   "afrancoguevara": {
     "website": "https://frnco.mx/"
@@ -269,16 +307,19 @@
   },
   "agata": {
     "x": "agata",
-    "website": "https://agata.bio/"
+    "website": "https://agata.bio/",
+    "sponsor": true
   },
   "agriby-chaniago": {
     "website": "https://www.instagram.com/agribychaniago"
   },
   "agworkgit": {
     "x": "agworksbox",
+    "linkedin": "in/agworklink",
     "website": "https://ag-cloud.tech/"
   },
   "ah410": {
+    "linkedin": "in/aliahamad",
     "website": "https://ah410.github.io/"
   },
   "ahmad-mtr": {
@@ -301,6 +342,7 @@
     "website": "https://nedia.dev/"
   },
   "ainfarhanah": {
+    "linkedin": "in/ainfarhanahamdan",
     "x": "anhrfn",
     "website": "https://ainfarhanah.com/"
   },
@@ -311,7 +353,8 @@
     "website": "http://www.esri.es/"
   },
   "aivm23": {
-    "website": "https://aivm23.com/"
+    "website": "https://aivm23.com/",
+    "sponsor": true
   },
   "aj-kulundu": {
     "x": "AJKulundu",
@@ -319,7 +362,9 @@
   },
   "ajanraj": {
     "x": "ajanraj25",
-    "website": "https://ajanraj.com/"
+    "linkedin": "in/ajanraj",
+    "website": "https://ajanraj.com/",
+    "sponsor": true
   },
   "akafrmn": {
     "website": "https://aukaops.com/"
@@ -331,19 +376,22 @@
     "website": "https://akashanil.dev/"
   },
   "akinleyemicheal": {
-    "x": "FonsGaudii",
-    "website": "https://www.linkedin.com/in/michealakinleye"
+    "linkedin": "in/michealakinleye",
+    "x": "FonsGaudii"
   },
   "akitaonrails": {
     "x": "akitaonrails",
     "website": "http://www.akitaonrails.com/"
   },
   "akshad135": {
+    "linkedin": "in/akshad135",
     "website": "https://akshad135.github.io/"
   },
   "aksharp5": {
     "x": "apunlisted",
-    "website": "https://apunlisted.com/"
+    "linkedin": "in/akshar5",
+    "website": "https://apunlisted.com/",
+    "sponsor": true
   },
   "al3xandermakunin": {
     "x": "Al3xanderMak",
@@ -353,7 +401,9 @@
     "website": "https://boomeranggames.art/"
   },
   "alanfrigo": {
-    "website": "https://theaicliff.substack.com/"
+    "linkedin": "in/alanfrigo",
+    "website": "https://theaicliff.substack.com/",
+    "sponsor": true
   },
   "alanone": {
     "website": "https://chipolo.net/"
@@ -363,21 +413,26 @@
   },
   "alebak": {
     "x": "alebak",
-    "website": "https://www.ximware.com/"
+    "website": "https://www.ximware.com/",
+    "sponsor": true
   },
   "alertxsto": {
     "website": "https://candrana.web.id/"
   },
   "alessandrobelli": {
-    "website": "https://www.alessandrobelli.dev/"
+    "linkedin": "in/alessandrobelli90",
+    "website": "https://www.alessandrobelli.dev/",
+    "sponsor": true
   },
   "aletgdev": {
+    "linkedin": "in/aletgdev",
     "website": "https://portfolio.alejandrotg.es/"
   },
   "alexanderpuschkinberlin": {
     "website": "https://puschkin.co/"
   },
   "alexandre-vl": {
+    "linkedin": "in/alexandre-vargas-lopez",
     "website": "https://alexvl.fr/"
   },
   "alexdont": {
@@ -385,10 +440,11 @@
   },
   "alexinslc": {
     "x": "alexinslc",
+    "linkedin": "in/alexlutz",
     "website": "https://brightopsgroup.com/"
   },
   "alexmedela": {
-    "website": "https://www.linkedin.com/in/alexandermedela/"
+    "linkedin": "in/alexandermedela"
   },
   "alexmirkovic99-hue": {
     "website": "https://businesswings.me/"
@@ -401,28 +457,35 @@
   },
   "alexzeitler": {
     "x": "lxztlr",
-    "website": "https://alexanderzeitler.com/"
+    "linkedin": "in/alexanderzeitler",
+    "website": "https://alexanderzeitler.com/",
+    "sponsor": true
   },
   "alfonsobries": {
     "x": "alfonsobries",
-    "website": "https://www.alfonsobries.com/"
+    "website": "https://www.alfonsobries.com/",
+    "sponsor": true
   },
   "aliaqil": {
-    "website": "https://www.linkedin.com/in/ali-aqil-496308332/"
+    "linkedin": "in/ali-aqil-496308332"
   },
   "alimkhann": {
+    "linkedin": "in/alimkhan-yergebayev",
     "website": "https://alimkhan.dev/"
   },
   "allankayan": {
     "x": "allankayan",
+    "linkedin": "in/allankayan",
     "website": "https://allankayan.com/"
   },
   "allenguarnes": {
     "x": "allenguarnes",
-    "website": "https://allenguarnes.com/"
+    "website": "https://allenguarnes.com/",
+    "sponsor": true
   },
   "allisonhere": {
-    "website": "https://mylivelab.com/"
+    "website": "https://mylivelab.com/",
+    "sponsor": true
   },
   "aloglu": {
     "website": "https://alog.lu/"
@@ -431,7 +494,7 @@
     "website": "https://alwaysread.github.io/"
   },
   "alyayman921": {
-    "website": "https://www.linkedin.com/in/3lymn/"
+    "linkedin": "in/3lymn"
   },
   "amagdy46": {
     "website": "https://amagdy.dev/"
@@ -446,17 +509,19 @@
     "x": "analytically"
   },
   "anavarre": {
-    "website": "https://www.linkedin.com/in/aureliennavarre/"
+    "linkedin": "in/aureliennavarre"
   },
   "ancelik": {
     "website": "https://www.evermindlabs.com/"
   },
   "andeen171": {
     "x": "Andeen171",
+    "linkedin": "in/anderson-lopes-dev",
     "website": "https://www.anderson-lopes.dev.br/"
   },
   "anders81fin": {
-    "website": "https://www.linkedin.com/in/anttikorsumaki"
+    "linkedin": "in/anttikorsumaki",
+    "sponsor": true
   },
   "andersdosen": {
     "website": "https://andersdosen.no/"
@@ -465,9 +530,10 @@
     "website": "https://studio.sekvens.com/"
   },
   "andersonmarques0": {
-    "website": "https://www.linkedin.com/in/anderson-sm"
+    "linkedin": "in/anderson-sm"
   },
   "andersonmorillo": {
+    "linkedin": "in/anderson-morillo-diaz-792515153",
     "website": "https://andersonmorillo.github.io/"
   },
   "andreas-yuji-fujiki-dev": {
@@ -480,10 +546,10 @@
     "website": "https://pay.cloudtips.ru/p/61fe8ef3"
   },
   "andressm415": {
-    "website": "https://www.linkedin.com/in/andr%C3%A9s-san-martin-mor%C3%ADn-8275171ba"
+    "linkedin": "in/andr%C3%A9s-san-martin-mor%C3%ADn-8275171ba"
   },
   "andrewmsboyd": {
-    "website": "https://www.linkedin.com/in/andrewmsboyd"
+    "linkedin": "in/andrewmsboyd"
   },
   "andy-spike": {
     "x": "ansanabria_1312",
@@ -497,6 +563,7 @@
     "website": "https://celikovic.xyz/"
   },
   "angusforbes": {
+    "linkedin": "in/angusforbes",
     "website": "https://angusforbes.com/"
   },
   "anhelm01": {
@@ -504,16 +571,19 @@
   },
   "aniketpatidar": {
     "x": "aniketpatidar01",
+    "linkedin": "in/aniketpatidar",
     "website": "https://aniketpatidar.com/"
   },
   "anishvarsha": {
-    "website": "https://www.linkedin.com/in/anishvarsha"
+    "linkedin": "in/anishvarsha"
   },
   "anky209e": {
+    "linkedin": "in/anky209e",
     "website": "https://anky209e.netlify.app/"
   },
   "anmolsharma152": {
     "x": "ozymandias152",
+    "linkedin": "in/anmolsharma152",
     "website": "https://anmolsharma152.vercel.app/"
   },
   "anomius": {
@@ -521,21 +591,23 @@
     "website": "https://swarajpurohit.me/"
   },
   "anooplamba": {
-    "website": "https://www.linkedin.com/in/theanooplamba"
+    "linkedin": "in/theanooplamba"
   },
   "anshshivhare23": {
-    "website": "https://www.linkedin.com/in/anshshivhare26/"
+    "linkedin": "in/anshshivhare26"
   },
   "antomanc": {
     "x": "antomanc25",
+    "linkedin": "in/antomanc",
     "website": "https://www.antomanc.com/"
   },
   "antongisli": {
     "x": "anton5mith",
-    "website": "https://www.linkedin.com/in/antongsmith/"
+    "linkedin": "in/antongsmith"
   },
   "anugrahvibi": {
     "x": "anugrah_vibi",
+    "linkedin": "in/anugrahvibi",
     "website": "https://anugrahvibi.github.io/"
   },
   "anuj-kosambi": {
@@ -549,7 +621,7 @@
   },
   "apopovicius": {
     "x": "and_popovici",
-    "website": "https://www.linkedin.com/in/andrei-popovici/"
+    "linkedin": "in/andrei-popovici"
   },
   "apuyana": {
     "website": "http://www.anuracode.com/"
@@ -559,6 +631,7 @@
   },
   "archer-clawbot": {
     "x": "codylschuldt",
+    "linkedin": "in/codyschuldt",
     "website": "https://localcatalyst.ai/"
   },
   "archisman-panigrahi": {
@@ -567,6 +640,7 @@
   },
   "argusguardian": {
     "x": "Kernel_AE",
+    "linkedin": "in/alaaelhannaoui",
     "website": "https://alaaelhannaoui.me/"
   },
   "ariadev": {
@@ -574,6 +648,7 @@
     "website": "https://astroteam.ir/"
   },
   "ariasbruno": {
+    "linkedin": "in/ariasbruno",
     "website": "https://brunoarias.dev/"
   },
   "aridev1": {
@@ -581,6 +656,7 @@
   },
   "arjun010011": {
     "x": "Arjun010011",
+    "linkedin": "in/arjun-m-4936642a9",
     "website": "https://www.instagram.com/Arjun010011/"
   },
   "arnaldo-delisio": {
@@ -588,7 +664,8 @@
   },
   "aroice-hq": {
     "x": "realaroice",
-    "website": "https://aroice.in/"
+    "website": "https://aroice.in/",
+    "sponsor": true
   },
   "arorashu": {
     "website": "https://arorashu.github.io/"
@@ -598,7 +675,8 @@
     "website": "https://arpitjalan.com/"
   },
   "arsinghin": {
-    "website": "https://medium.com/@arsinghin"
+    "linkedin": "in/arsinghin",
+    "website": "https://arsinghin.vercel.app/"
   },
   "arthur-pbty": {
     "website": "https://arthurp.fr/"
@@ -617,26 +695,33 @@
     "website": "https://artmoreno.site/"
   },
   "aryan-techie": {
-    "website": "https://aryantechie.com/"
+    "linkedin": "in/aryantechie",
+    "website": "https://aryantechie.com/",
+    "sponsor": true
   },
   "aryanhamedani": {
     "x": "0xAryanH",
-    "website": "https://www.linkedin.com/in/aryan-hamedani"
+    "linkedin": "in/aryan-hamedani",
+    "website": "https://t.me/tentoria"
   },
   "asaharan": {
     "x": "iamamitsaharan",
+    "linkedin": "in/asaharan",
     "website": "https://saharan.dev/"
   },
   "asemhub": {
+    "linkedin": "in/asem-alakabani",
     "website": "https://asemalakabani.dev/"
   },
   "ashmortar": {
-    "website": "https://linkedin.com/in/aaronrosspdx"
+    "linkedin": "in/aaronrosspdx",
+    "sponsor": true
   },
   "ashuttl": {
     "x": "ashuttl"
   },
   "asmyshlyaev177": {
+    "linkedin": "in/asmyshlyaev177",
     "website": "https://asmyshlyaev177.dev/"
   },
   "atif-1402": {
@@ -650,6 +735,7 @@
     "website": "https://noeis.io/"
   },
   "atzingen": {
+    "linkedin": "in/gustavoatzingen",
     "website": "https://scholar.google.com/citations?hl=pt-BR&user=YPUqX9sAAAAJ"
   },
   "augustobr1to": {
@@ -661,6 +747,7 @@
   },
   "austin-karren": {
     "x": "austinkdev",
+    "linkedin": "in/austin-karren",
     "website": "https://austink.dev/"
   },
   "austindixson": {
@@ -678,6 +765,7 @@
   },
   "avinashjoshi": {
     "x": "avinashjoshi",
+    "linkedin": "in/joshi-avinash",
     "website": "https://avinashjoshi.in/"
   },
   "ax1g": {
@@ -689,9 +777,11 @@
   },
   "axelfontaine": {
     "x": "axelfontaine",
+    "linkedin": "in/axel-fontaine-sprinters-sh",
     "website": "https://axelfontaine.com/"
   },
   "aymanelh": {
+    "linkedin": "in/ayman-elhamioui",
     "website": "https://aymanelhamioui.me/"
   },
   "azcoov": {
@@ -703,17 +793,21 @@
   },
   "b8z-io": {
     "x": "batesyboy",
-    "website": "https://www.linkedin.com/in/batesyboy/"
+    "linkedin": "in/batesyboy",
+    "website": "https://www.facebook.com/Batesyboy1970/",
+    "sponsor": true
   },
   "babisque": {
     "website": "https://babisque.com/"
   },
   "backmeupplz": {
     "x": "backmeupplz",
-    "website": "https://borodutch.com/"
+    "website": "https://borodutch.com/",
+    "sponsor": true
   },
   "badenpiland": {
     "x": "badenpiland",
+    "linkedin": "in/badenpiland",
     "website": "https://badenpiland.com/"
   },
   "badr-emil": {
@@ -723,10 +817,12 @@
     "website": "https://www.facebook.com/bart.cockheyt"
   },
   "bappoz": {
+    "linkedin": "in/lucas-andrade-zanetti",
     "website": "https://lucas-zanetti.is-a.dev/"
   },
   "barcellos-pedro": {
     "x": "pedroreis_io",
+    "linkedin": "in/pedro-barcellos",
     "website": "https://pedroreis.dev/"
   },
   "barlevalon": {
@@ -738,9 +834,11 @@
   },
   "basantpandey": {
     "x": "Basant_Pandey",
+    "linkedin": "in/basantpandey",
     "website": "https://basantpandey.github.io/CmdWarden/"
   },
   "basar-yilmaz": {
+    "linkedin": "in/basaryilmaz",
     "website": "https://basar-yilmaz.github.io/"
   },
   "basecamp": {
@@ -754,13 +852,16 @@
     "website": "https://bastos.dev/"
   },
   "battlelamb": {
+    "linkedin": "in/omer-eren",
     "website": "https://battlelamb.github.io/online-cv/"
   },
   "batuhanmeral": {
+    "linkedin": "in/batuhanmeral",
     "website": "https://batuhanmeral.com/"
   },
   "bavanchun": {
     "x": "hoangbavan4478",
+    "linkedin": "in/ba-van-hoang-02012003ac",
     "website": "https://vchun.dev/"
   },
   "bayrock": {
@@ -770,7 +871,8 @@
     "website": "https://crcibernetica.com/"
   },
   "bbssyl": {
-    "website": "https://baris.benlify.com/"
+    "website": "https://baris.benlify.com/",
+    "sponsor": true
   },
   "bearthomas": {
     "website": "https://www.luogu.com.cn/user/1611655"
@@ -780,6 +882,7 @@
   },
   "beforeugone123": {
     "x": "BeforeUgone520",
+    "linkedin": "in/dahong-li-beforeugone",
     "website": "https://beforeugone.com/"
   },
   "bekkenes": {
@@ -787,13 +890,14 @@
   },
   "belweave": {
     "x": "pkyanam",
-    "website": "https://belweave.com/"
+    "website": "https://belweave.com/",
+    "sponsor": true
   },
   "bencuci": {
-    "website": "https://www.linkedin.com/in/benjamin-cuci/"
+    "linkedin": "in/benjamin-cuci"
   },
   "benredrew": {
-    "website": "https://www.linkedin.com/in/brendanfennell/"
+    "linkedin": "in/brendanfennell"
   },
   "benryanx": {
     "x": "benryanx"
@@ -812,12 +916,14 @@
     "x": "fredjmchale"
   },
   "binoymanoj": {
+    "linkedin": "in/binoymanoj",
     "website": "https://binoymanoj.vercel.app/"
   },
   "bira-oliverio": {
     "website": "https://bira.xyz/"
   },
   "birajdotdev": {
+    "linkedin": "in/birajdotdev",
     "website": "https://birajstha.com.np/"
   },
   "bismawy": {
@@ -838,7 +944,8 @@
   },
   "bjarneo": {
     "x": "iamdothash",
-    "website": "https://whiterose.no/"
+    "website": "https://whiterose.no/",
+    "sponsor": true
   },
   "bjornramberg": {
     "website": "https://bjornramberg.github.io/"
@@ -857,10 +964,11 @@
     "website": "https://brettblignaut.com/"
   },
   "bmaltais": {
-    "website": "http://netputing.com/"
+    "website": "http://netputing.com/",
+    "sponsor": true
   },
   "bnrobinson93": {
-    "website": "https://www.linkedin.com/in/brad-robinson-88316b84/"
+    "linkedin": "in/brad-robinson-88316b84"
   },
   "bon5-ai": {
     "website": "https://bon5-ai.com/"
@@ -869,6 +977,7 @@
     "website": "https://perrytheplatyp.us/"
   },
   "borferkic": {
+    "linkedin": "in/borissdk",
     "website": "https://skillmaster.com.pe/"
   },
   "born2ngopi": {
@@ -876,9 +985,11 @@
     "website": "https://chandra-ar.vercel.app/"
   },
   "bottelet": {
-    "x": "cbottelet"
+    "x": "cbottelet",
+    "sponsor": true
   },
   "boundsj": {
+    "linkedin": "in/jessebounds",
     "website": "https://bounds.dev/"
   },
   "boyidzham": {
@@ -886,6 +997,7 @@
   },
   "bradenr402": {
     "x": "BradenRoth02",
+    "linkedin": "in/braden-roth",
     "website": "https://bradenroth.com/"
   },
   "braga1k": {
@@ -898,19 +1010,21 @@
     "x": "bramvera"
   },
   "brandonpollack23": {
-    "website": "https://www.linkedin.com/in/brandon-pollack-58b61542/"
+    "linkedin": "in/brandon-pollack-58b61542"
   },
   "brasga-a": {
     "x": "brasga_"
   },
   "brenoperucchi": {
     "x": "brenoperucchi",
-    "website": "https://medium.com/@brenoperucchi"
+    "linkedin": "in/breno-perucchi",
+    "website": "https://hub.xerj.org/contributors/brenoperucchi"
   },
   "brian-cooney": {
     "website": "https://briancooney.dev/"
   },
   "brianbaldock": {
+    "linkedin": "in/bbaldock",
     "website": "https://blog.brianbaldock.net/"
   },
   "brianboitano": {
@@ -924,13 +1038,18 @@
     "website": "http://brianstarke.github.io/"
   },
   "brmnl": {
+    "linkedin": "in/brmnl",
     "website": "https://brmnl.dev/"
   },
   "broken-branch": {
     "website": "https://oldhandworks.com/"
   },
   "brothermanwill": {
-    "website": "https://www.linkedin.com/in/william-hockley-6558a52b3/"
+    "linkedin": "in/william-hockley-6558a52b3",
+    "website": "https://www.youtube.com/@Brothermanwill"
+  },
+  "brrrassica": {
+    "sponsor": true
   },
   "bruce-forte": {
     "website": "http://the-cogitator.com/"
@@ -942,7 +1061,7 @@
     "website": "https://brunossilveira.com/"
   },
   "brunovski3": {
-    "website": "https://www.linkedin.com/in/bruno-ferreira-s"
+    "linkedin": "in/bruno-ferreira-s"
   },
   "bryan-legend": {
     "website": "https://legendstudio.com/"
@@ -955,16 +1074,20 @@
     "website": "https://vectrix.ai/"
   },
   "btsouth": {
-    "website": "https://btso.dev/"
+    "website": "https://btso.dev/",
+    "sponsor": true
   },
   "bunin": {
-    "website": "https://bunin.dev/"
+    "linkedin": "in/alexander-baran",
+    "website": "https://bunin.dev/",
+    "sponsor": true
   },
   "burninc0de": {
     "website": "https://andreklein.net/"
   },
   "buschbrian": {
     "x": "brianjbusch",
+    "linkedin": "in/brian-busch1",
     "website": "https://buschbrian.github.io/"
   },
   "bussdeeai": {
@@ -973,8 +1096,12 @@
   "button99": {
     "website": "https://christoskoumpis.com/"
   },
+  "bvisagie": {
+    "sponsor": true
+  },
   "bwag84": {
     "x": "bartwagener",
+    "linkedin": "in/bartwagener",
     "website": "https://www.bartwagener.com/"
   },
   "bwilczynski": {
@@ -988,16 +1115,19 @@
   },
   "c4software": {
     "x": "c4software",
-    "website": "http://blog.lesite.us/"
+    "website": "http://blog.lesite.us/",
+    "sponsor": true
   },
   "cad0p": {
     "x": "vaipier",
-    "website": "https://pcad.it/"
+    "website": "https://pcad.it/",
+    "sponsor": true
   },
   "cahva": {
     "website": "https://inderes.fi/"
   },
   "caionazario": {
+    "linkedin": "in/caionazariobarros",
     "website": "https://caionazario.vercel.app/"
   },
   "caistro-labs": {
@@ -1020,11 +1150,12 @@
     "website": "https://chida.me/"
   },
   "carlthegreatt": {
-    "website": "https://www.linkedin.com/in/carl-blancaflor-013881323/"
+    "linkedin": "in/carl-blancaflor-013881323"
   },
   "casperstorm": {
     "x": "casperstorm",
-    "website": "https://asynkron.xyz/"
+    "website": "https://asynkron.xyz/",
+    "sponsor": true
   },
   "catlee": {
     "x": "chrisatlee",
@@ -1034,21 +1165,22 @@
     "website": "https://www.causeofakind.com/"
   },
   "cbeaujoin": {
-    "website": "https://www.linkedin.com/in/cbeaujoin/"
+    "linkedin": "in/cbeaujoin"
   },
   "cdelcollado": {
-    "website": "https://www.linkedin.com/in/cdelcollado/"
+    "linkedin": "in/cdelcollado"
   },
   "cempack": {
     "x": "cempack_",
     "website": "https://elliotmoreau.fr/"
   },
   "cesarfilho": {
-    "website": "https://www.linkedin.com/in/cesarfilho/"
+    "linkedin": "in/cesarfilho"
   },
   "cfaulkingham": {
     "x": "cfaulkingham",
-    "website": "https://www.3a2d29.com/"
+    "website": "https://www.3a2d29.com/",
+    "sponsor": true
   },
   "cgaray": {
     "website": "https://cgaray.github.io/"
@@ -1058,10 +1190,10 @@
     "website": "https://cgranier.com/"
   },
   "ch-arslanahmad": {
-    "website": "https://www.linkedin.com/in/ch-arslanahmad"
+    "linkedin": "in/ch-arslanahmad"
   },
   "chaitanyayeleti": {
-    "website": "https://www.linkedin.com/in/yeleti-chaitanya-chowdary-602667219/"
+    "linkedin": "in/yeleti-chaitanya-chowdary-602667219"
   },
   "charismapribadi": {
     "website": "https://charismapribadi.com/"
@@ -1071,7 +1203,7 @@
     "website": "https://stickmancharles.com/"
   },
   "charlieras262": {
-    "website": "https://www.linkedin.com/in/carlos-ren%C3%A9-ramos-l%C3%B3pez-9009ab17a/"
+    "linkedin": "in/carlos-ren%C3%A9-ramos-l%C3%B3pez-9009ab17a"
   },
   "chickymonkeys": {
     "website": "https://pizzigolot.to/"
@@ -1089,13 +1221,16 @@
     "website": "https://chriopter.de/"
   },
   "chrisduvillard": {
-    "website": "https://www.linkedin.com/in/christopheduvillard/"
+    "linkedin": "in/christopheduvillard"
   },
   "chrismythos": {
-    "website": "https://www.linkedin.com/in/christoph-jurisch-2815b4205/"
+    "linkedin": "in/christoph-jurisch-2815b4205"
   },
   "chrisstroud": {
     "website": "http://jobhunt.app/"
+  },
+  "christestet": {
+    "sponsor": true
   },
   "christophrumpel": {
     "x": "christophrumpel",
@@ -1106,9 +1241,10 @@
   },
   "chyld": {
     "x": "_chyld",
-    "website": "https://linkedin.com/in/chyld"
+    "linkedin": "in/chyld"
   },
   "cicerolino": {
+    "linkedin": "in/cicerolinoeneto",
     "website": "https://cicero-lino.vercel.app/"
   },
   "cielebak": {
@@ -1125,7 +1261,7 @@
     "x": "mc_linky"
   },
   "ckreiling": {
-    "website": "https://www.linkedin.com/in/christian-kreiling/"
+    "linkedin": "in/christian-kreiling"
   },
   "claudsondouglas": {
     "website": "http://filhodanunuvem.com/"
@@ -1134,6 +1270,7 @@
     "website": "https://clearbuilt.dev/"
   },
   "cluxnei": {
+    "linkedin": "in/kelvin-cluxnei",
     "website": "https://cluxnei.dev/"
   },
   "codebyvimal": {
@@ -1141,6 +1278,7 @@
   },
   "codechap": {
     "x": "codechap",
+    "linkedin": "in/codechap",
     "website": "https://codechap.com/"
   },
   "codemode-studio": {
@@ -1148,16 +1286,19 @@
   },
   "codereport": {
     "x": "code_report",
+    "linkedin": "in/conorhoekstra",
     "website": "https://codereport.ca/"
   },
   "codesdilkhush": {
+    "linkedin": "in/codesdilkhush",
     "website": "https://dilkhush.online/"
   },
   "codesmith28": {
-    "website": "https://www.linkedin.com/in/sarthak-siddhpura-544389257/"
+    "linkedin": "in/sarthak-siddhpura-544389257"
   },
   "codytolene": {
-    "website": "https://www.codytolene.com/"
+    "website": "https://www.codytolene.com/",
+    "sponsor": true
   },
   "cokeandrice": {
     "x": "semiproblems1",
@@ -1194,7 +1335,7 @@
     "website": "https://tomascorreia.net/"
   },
   "coryabarnes": {
-    "website": "https://www.linkedin.com/in/barnes-cory/"
+    "linkedin": "in/barnes-cory"
   },
   "costafot": {
     "x": "markasduplicate",
@@ -1205,18 +1346,23 @@
   },
   "crbelaus": {
     "x": "crbelaus",
+    "linkedin": "in/crbelaus",
     "website": "https://crbelaus.com/"
   },
   "crisesarmiento": {
     "x": "crisesarmiento",
-    "website": "https://portfolio.testsense.ai/"
+    "linkedin": "in/cristianesarmiento",
+    "website": "https://portfolio.testsense.ai/",
+    "sponsor": true
   },
   "crispin81": {
     "website": "https://www.chriscorkphotography.co.uk/"
   },
   "crmne": {
     "x": "paolino",
-    "website": "https://paolino.me/"
+    "linkedin": "in/carminepaolino",
+    "website": "https://paolino.me/",
+    "sponsor": true
   },
   "crucialjun": {
     "x": "crucialjun",
@@ -1224,14 +1370,17 @@
   },
   "crueber": {
     "x": "crueber",
-    "website": "https://discord.com/users/naetuir"
+    "website": "https://discord.com/users/naetuir",
+    "sponsor": true
   },
   "cschaba": {
     "website": "https://s10r.de/"
   },
   "csfh": {
     "x": "hicsfh",
-    "website": "https://christofferhallas.com/"
+    "linkedin": "in/chris-hallas",
+    "website": "https://christofferhallas.com/",
+    "sponsor": true
   },
   "ctl0v0": {
     "x": "ctl_0v0"
@@ -1240,7 +1389,8 @@
     "website": "https://c00lc4t.vercel.app/"
   },
   "curbol": {
-    "website": "https://www.linkedin.com/in/curtis-bollinger/"
+    "linkedin": "in/curtis-bollinger",
+    "sponsor": true
   },
   "cwilliams5": {
     "x": "codywilliams",
@@ -1254,7 +1404,7 @@
     "website": "https://www.cytracon.com/"
   },
   "d-molohon": {
-    "website": "https://www.linkedin.com/in/david-molohon/"
+    "linkedin": "in/david-molohon"
   },
   "d34dh0r53": {
     "x": "d34dh0r53"
@@ -1263,7 +1413,7 @@
     "website": "https://ivodantas.ch/"
   },
   "da5ater": {
-    "website": "https://www.linkedin.com/in/mohamed-khater-9a332b241/"
+    "linkedin": "in/mohamed-khater-9a332b241"
   },
   "dadofsambonzuki": {
     "x": "nathan_day",
@@ -1278,6 +1428,7 @@
   },
   "daileng": {
     "x": "dailen",
+    "linkedin": "in/Dailen",
     "website": "https://dailen.net/"
   },
   "dainichiro": {
@@ -1290,6 +1441,7 @@
     "website": "http://www.zooi.org/"
   },
   "danfimov": {
+    "linkedin": "in/danfimov",
     "website": "https://danfimov.com/"
   },
   "danidanz": {
@@ -1300,10 +1452,11 @@
   },
   "danieljohnmorris": {
     "x": "danielmorris",
+    "linkedin": "in/danieljohnmorris",
     "website": "https://danieljohnmorris.com/"
   },
   "daniellob-o": {
-    "website": "https://www.linkedin.com/in/dlobo97/"
+    "linkedin": "in/dlobo97"
   },
   "danielmrdev": {
     "x": "danielmrdev",
@@ -1316,34 +1469,39 @@
     "website": "https://danitrrga.com/"
   },
   "danjonesio": {
-    "website": "https://netcask.com/"
+    "linkedin": "in/daniel-scott-jones",
+    "website": "https://netcask.com/",
+    "sponsor": true
   },
   "danmacdonald": {
     "x": "samuraidan"
   },
   "danyakmallun9999": {
     "x": "danyakmallun",
+    "linkedin": "in/danyakmallun",
     "website": "https://danyakmallun.dev/"
   },
   "daphnisduck": {
-    "website": "https://www.linkedin.com/in/daphnisduck/"
+    "linkedin": "in/daphnisduck"
   },
   "darcy": {
     "website": "https://darcybrown.com/"
   },
   "dariobf": {
     "x": "DarioBF",
+    "linkedin": "in/dariobf",
     "website": "https://www.dariobf.com/"
   },
   "darkosxl": {
-    "website": "https://www.linkedin.com/in/cem-arslan-b4b46317b/"
+    "linkedin": "in/cem-arslan-b4b46317b"
   },
   "das6ng": {
     "website": "https://github.com/dashengyeah"
   },
   "dataforxyz": {
     "x": "MRUllrichBTC",
-    "website": "https://www.linkedin.com/in/theullrich/"
+    "linkedin": "in/theullrich",
+    "website": "https://www.youtube.com/@theullrich"
   },
   "dataknox": {
     "x": "data_knox",
@@ -1356,6 +1514,7 @@
     "website": "https://ko-fi.com/davedes"
   },
   "davehylde": {
+    "linkedin": "in/davidhyldgaard",
     "website": "https://jobbi.no/"
   },
   "davidboulay": {
@@ -1378,7 +1537,7 @@
     "website": "http://davidmorais.com/"
   },
   "davidsom-it": {
-    "website": "https://linkedin.com/in/davidsom"
+    "linkedin": "in/davidsom"
   },
   "davidxap": {
     "website": "https://davidarroyave.pages.dev/"
@@ -1399,11 +1558,14 @@
     "website": "https://t.me/dealenxdev"
   },
   "debba": {
-    "website": "https://www.debbaweb.it/"
+    "website": "https://www.debbaweb.it/",
+    "sponsor": true
   },
   "debpalash": {
     "x": "idebpalash",
-    "website": "https://voicestudio.sh/"
+    "linkedin": "in/aipalash",
+    "website": "https://voicestudio.sh/",
+    "sponsor": true
   },
   "decadentsavant": {
     "website": "https://coreystew.art/"
@@ -1437,13 +1599,14 @@
     "website": "https://dirty.pizza/"
   },
   "depletionmode": {
+    "linkedin": "in/davkaps",
     "website": "http://depletionmode.com/"
   },
   "derekross": {
     "website": "https://derekross.me/"
   },
   "derluke": {
-    "website": "https://www.linkedin.com/in/lukas-innig/"
+    "linkedin": "in/lukas-innig"
   },
   "desaivishal-16": {
     "website": "https://vishaldesai.xyz/"
@@ -1457,6 +1620,7 @@
     "website": "https://devanshuverma.vercel.app/"
   },
   "dev-fcastro": {
+    "linkedin": "in/francisco-daniel-castro-borrome-1235a9276",
     "website": "https://www.synsetsolutions.com/"
   },
   "devajuice": {
@@ -1470,6 +1634,7 @@
   },
   "devinblack001": {
     "x": "DevInBlack001",
+    "linkedin": "in/abdullah-armiyao-447918266",
     "website": "https://devinblack001-nine-mu.vercel.app/"
   },
   "devmarkpro": {
@@ -1479,19 +1644,22 @@
     "x": "devmercenario"
   },
   "devrahulbanjara": {
+    "linkedin": "in/devrahulbanjara",
     "website": "https://rahuldevbanjara.com.np/"
   },
   "dhh": {
     "x": "dhh",
+    "linkedin": "in/david-heinemeier-hansson-374b18221",
     "website": "https://dhh.dk/"
   },
   "dhirajaryaa": {
     "x": "dhirajarya01",
+    "linkedin": "in/dhirajarya01",
     "website": "https://dhirajarya.in/"
   },
   "dicey-dev": {
     "x": "one_dicey",
-    "website": "https://www.linkedin.com/in/divy-vinayak/"
+    "linkedin": "in/divy-vinayak"
   },
   "diegoobethbatista": {
     "website": "https://www.unhcr.org/"
@@ -1500,14 +1668,17 @@
     "website": "https://www.prezly.com/"
   },
   "dincercelik": {
+    "linkedin": "in/dincercelik",
     "website": "https://dincercelik.com/"
   },
   "dingyi": {
     "x": "dingyi",
-    "website": "http://ding.one/"
+    "website": "http://ding.one/",
+    "sponsor": true
   },
   "diogocezar": {
     "x": "diogocezar",
+    "linkedin": "in/diogocezar",
     "website": "http://www.diogocezar.dev/"
   },
   "diogochaves": {
@@ -1515,6 +1686,7 @@
   },
   "diyahir": {
     "x": "Diyahir",
+    "linkedin": "in/diyahir",
     "website": "https://diyahir.com/"
   },
   "djawadv": {
@@ -1528,14 +1700,14 @@
   },
   "dkgamer02ai": {
     "x": "arin_prashar",
-    "website": "https://www.linkedin.com/in/prashar-arin/"
+    "linkedin": "in/prashar-arin"
   },
   "dl-alexandre": {
     "x": "agrxculture",
     "website": "https://daltonalexandre.carrd.co/"
   },
   "dleadmanps": {
-    "website": "https://www.linkedin.com/in/devon-leadman/"
+    "linkedin": "in/devon-leadman"
   },
   "dmatthan": {
     "website": "https://matthan.dev/"
@@ -1545,9 +1717,11 @@
   },
   "dmkenney": {
     "x": "dmkenney",
+    "linkedin": "in/dylan-kenney",
     "website": "https://dkenney.com/"
   },
   "dmustache": {
+    "linkedin": "in/dmitry-usakov",
     "website": "https://www.codewars.com/users/DMustache"
   },
   "dneighbors": {
@@ -1563,11 +1737,12 @@
   },
   "donnes": {
     "x": "donaldsilveira",
+    "linkedin": "in/donaldsilveira",
     "website": "https://donnes.dev/"
   },
   "donniefi": {
     "x": "dkfiander",
-    "website": "https://linkedin.com/in/dfiander"
+    "linkedin": "in/dfiander"
   },
   "donnishcomau": {
     "website": "https://donnish.com.au/"
@@ -1604,23 +1779,25 @@
     "website": "https://nikaliuk.in/"
   },
   "dragosol": {
+    "linkedin": "in/dragos-robu",
     "website": "https://dragos.shastasia.com/"
   },
   "drew-dot-com": {
     "x": "mil_itia",
-    "website": "https://www.linkedin.com/in/dpiers/"
+    "linkedin": "in/dpiers"
   },
   "dries-robuxio": {
     "website": "https://robuxio.com/"
   },
   "droggokid": {
-    "website": "https://www.linkedin.com/in/radu-florin-munteanu/"
+    "linkedin": "in/radu-florin-munteanu"
   },
   "dronix69": {
     "website": "https://startel.cl/"
   },
   "drunkleen": {
     "x": "DrunkLeen",
+    "linkedin": "in/drunkleen",
     "website": "https://drunkleen.com/"
   },
   "dsskaggs-ai": {
@@ -1642,6 +1819,7 @@
     "website": "https://dunlag.github.io/fernando/"
   },
   "dxbh0517": {
+    "linkedin": "in/elshazlyomar",
     "website": "https://dxbh.dev/"
   },
   "dyd4dsh7": {
@@ -1649,14 +1827,14 @@
     "website": "https://www.haydenthorn.com/"
   },
   "eatemall": {
-    "website": "https://www.linkedin.com/in/roman-molotkovski-65a963108"
+    "linkedin": "in/roman-molotkovski-65a963108"
   },
   "ebin-alex": {
     "x": "ebin_ale",
     "website": "https://ebinalex.tech/"
   },
   "ebrahim-saad": {
-    "website": "https://www.linkedin.com/in/ebrahim-saad/"
+    "linkedin": "in/ebrahim-saad"
   },
   "ecylmz": {
     "x": "ecylmz",
@@ -1668,13 +1846,16 @@
   },
   "eddygarcas": {
     "x": "elpatroned",
+    "linkedin": "in/eduard-garcia-castello",
     "website": "https://rzilient.club/en"
   },
   "edgracia": {
+    "linkedin": "in/eduardo-ed-gracia",
     "website": "https://edgracia.dev/"
   },
   "editor-code-assistant": {
-    "website": "https://eca.dev/"
+    "website": "https://eca.dev/",
+    "sponsor": true
   },
   "edneymatias": {
     "website": "https://about.me/edneymatias"
@@ -1684,24 +1865,28 @@
   },
   "edree0x": {
     "x": "Edree0x",
+    "linkedin": "in/edree0x",
     "website": "https://edree0x.dev/"
   },
   "edwinkrisnha": {
-    "website": "https://www.linkedin.com/in/edwinkrisnha/"
+    "linkedin": "in/edwinkrisnha"
   },
   "efrenaguilar95": {
     "website": "https://efrenaguilar95.github.io/"
   },
   "efrmg": {
     "x": "FranciscoM5896",
-    "website": "https://francisco.is-a.dev/"
+    "linkedin": "in/erwin-francisco-macias-ghiglione",
+    "website": "https://francisco.is-a.dev/",
+    "sponsor": true
   },
   "egoist": {
     "x": "localhost_5173",
-    "website": "https://chatwise.app/"
+    "website": "https://chatwise.app/",
+    "sponsor": true
   },
   "egulay": {
-    "website": "https://www.linkedin.com/in/emre-gulay"
+    "linkedin": "in/emre-gulay"
   },
   "ehlxr": {
     "website": "https://ehlxr.me/"
@@ -1711,21 +1896,24 @@
     "website": "https://ehsiam.me/"
   },
   "ejsergeev": {
-    "website": "https://www.linkedin.com/in/ejsergeev"
+    "linkedin": "in/ejsergeev"
   },
   "ekholme": {
     "x": "ekholm_e",
     "website": "https://www.ericekholm.com/"
   },
   "ekkostech": {
-    "website": "https://ekkos.dev/"
+    "website": "https://ekkos.dev/",
+    "sponsor": true
   },
   "ekollof": {
-    "website": "https://andrath.nl/"
+    "website": "https://andrath.nl/",
+    "sponsor": true
   },
   "ekrist1": {
     "x": "EspenKrist",
-    "website": "https://www.altonline.no/"
+    "website": "https://www.altonline.no/",
+    "sponsor": true
   },
   "elberacasa": {
     "x": "elberacasa"
@@ -1735,13 +1923,15 @@
   },
   "elevate08": {
     "x": "NeoElevate_",
-    "website": "https://davidspencer.xyz/"
+    "website": "https://davidspencer.xyz/",
+    "sponsor": true
   },
   "elgevan": {
-    "website": "https://www.linkedin.com/in/evanelg"
+    "linkedin": "in/evanelg"
   },
   "eliasstravik": {
     "x": "eliasstravik",
+    "linkedin": "in/eliasstravik",
     "website": "https://eliasstravik.com/"
   },
   "elijahl": {
@@ -1757,8 +1947,12 @@
   "eludif": {
     "website": "https://eludif.com/"
   },
+  "elwoodradley": {
+    "sponsor": true
+  },
   "elynch303": {
     "x": "elynch303",
+    "linkedin": "in/evanlynch303",
     "website": "https://elynch.info/"
   },
   "emilsall": {
@@ -1767,16 +1961,18 @@
   },
   "emkcloud": {
     "x": "emkcloud",
-    "website": "https://www.youtube.com/@emkcloud"
+    "website": "https://www.youtube.com/@emkcloud",
+    "sponsor": true
   },
   "engine9r": {
-    "website": "https://www.linkedin.com/in/serhii-tymchuk"
+    "linkedin": "in/serhii-tymchuk"
   },
   "enoret": {
     "website": "https://bytebeat.es/"
   },
   "enrell": {
-    "website": "https://enrell.github.io/en/"
+    "website": "https://enrell.github.io/en/",
+    "sponsor": true
   },
   "entroit": {
     "x": "tryentroit",
@@ -1794,6 +1990,7 @@
     "website": "https://twitch.tv/ErickRodrCodes"
   },
   "erikburdett": {
+    "linkedin": "in/eaburdett",
     "website": "https://www.instagram.com/e.a_burdett/"
   },
   "erikrjohansson": {
@@ -1811,7 +2008,8 @@
   },
   "esegnorelli": {
     "x": "Esegnorelli",
-    "website": "https://linkedin.com/in/Esegnorelli"
+    "linkedin": "in/Esegnorelli",
+    "website": "https://instagram.com/Esegnorelli"
   },
   "eshayat102": {
     "x": "Esh_ayat",
@@ -1834,10 +2032,10 @@
     "website": "https://eusenercastilho.wordpress.com/"
   },
   "evanhfw": {
-    "website": "https://www.linkedin.com/in/evanhfw"
+    "linkedin": "in/evanhfw"
   },
   "evertonmj": {
-    "website": "https://www.linkedin.com/in/evertonmj/"
+    "linkedin": "in/evertonmj"
   },
   "evindor": {
     "x": "evindor"
@@ -1846,7 +2044,7 @@
     "website": "https://www.evoldigitalproductions.com/"
   },
   "evtriest": {
-    "website": "https://nl.linkedin.com/in/evtriest"
+    "linkedin": "in/evtriest"
   },
   "ewerton": {
     "x": "ewernet",
@@ -1854,13 +2052,15 @@
   },
   "ewinnington": {
     "x": "ThrowATwit",
+    "linkedin": "in/ericwinnington",
     "website": "https://ewinnington.github.io/"
   },
   "exeque": {
     "website": "https://harders-it.dk/"
   },
   "exxzam": {
-    "website": "https://linkedin.com/in/mahdiolamaei"
+    "linkedin": "in/mahdiolamaei",
+    "website": "https://instagram.com/mahdi12ad"
   },
   "eyadsibai": {
     "x": "eyadsibai",
@@ -1876,7 +2076,8 @@
     "website": "https://ezoguitars.com/"
   },
   "fab679": {
-    "website": "https://www.linkedin.com/in/fabisch-kamau-398694113/"
+    "linkedin": "in/fabisch-kamau-398694113",
+    "sponsor": true
   },
   "fabandrade88": {
     "website": "https://substack.com/@fabricioandrade88"
@@ -1894,10 +2095,15 @@
     "x": "_FailSafe"
   },
   "fantomas175": {
-    "website": "https://www.linkedin.com/in/ezz-el-dine-ayman-b455b7282"
+    "linkedin": "in/ezz-el-dine-ayman-b455b7282"
   },
   "farzadhayat": {
-    "website": "https://farzadhayat.dev/"
+    "linkedin": "in/farzadhayat",
+    "website": "https://farzadhayat.dev/",
+    "sponsor": true
+  },
+  "fatwang2": {
+    "sponsor": true
   },
   "fazuh": {
     "website": "https://fazuh.com/"
@@ -1907,16 +2113,18 @@
   },
   "fbocolowski": {
     "x": "fbocolowski",
+    "linkedin": "in/fbocolowski",
     "website": "https://bocolowski.com/"
   },
   "feartheploto": {
-    "website": "https://www.linkedin.com/in/abdallh-ashraf/"
+    "linkedin": "in/abdallh-ashraf"
   },
   "felipe-martins-s": {
-    "website": "https://www.linkedin.com/in/felipe-m-da-silva/"
+    "linkedin": "in/felipe-m-da-silva"
   },
   "felipecpaiva": {
     "x": "felipepaiva",
+    "linkedin": "in/felipepaiva",
     "website": "https://paiva.gg/"
   },
   "felipemayerdev": {
@@ -1925,12 +2133,14 @@
   },
   "ferdousbhai": {
     "x": "ferdousbhai",
-    "website": "https://ferdousbhai.com/"
+    "website": "https://ferdousbhai.com/",
+    "sponsor": true
   },
   "ferlemes": {
-    "website": "https://www.linkedin.com/in/ferlemes/"
+    "linkedin": "in/ferlemes"
   },
   "fernandotechspace": {
+    "linkedin": "in/fernando-henrique-almeida-machado",
     "website": "https://www.fernandotechspace.com.br/"
   },
   "fewhnhouse": {
@@ -1942,32 +2152,38 @@
     "website": "https://clang-and-ring.notion.site/"
   },
   "filipechagas": {
-    "website": "https://www.linkedin.com/in/filipeochagas"
+    "linkedin": "in/filipeochagas"
   },
   "filipharald": {
     "x": "filip_harald",
+    "linkedin": "in/filipharald",
     "website": "https://me.harmont.xyz/"
   },
   "fire1": {
     "x": "fire1_",
+    "linkedin": "in/angel-zaprianov-35392348",
     "website": "https://dev-null.sh/@fire1"
   },
   "firstp1ck": {
-    "website": "https://www.linkedin.com/in/alain-leuzinger/"
+    "linkedin": "in/alain-leuzinger",
+    "sponsor": true
   },
   "flathack": {
     "website": "https://flathack.github.io/"
   },
   "flaviomartil": {
+    "linkedin": "in/flavio-martil",
     "website": "https://flaviomartil.com/"
   },
   "flaviozantut": {
     "x": "flaviozantut"
   },
   "fldc": {
+    "linkedin": "in/fstrm",
     "website": "http://www.fldc.se/"
   },
   "fleveque": {
+    "linkedin": "in/fleveque",
     "website": "https://leveque.es/"
   },
   "flipz3ro": {
@@ -1984,6 +2200,7 @@
     "website": "https://flyingtulip.com/"
   },
   "for1337": {
+    "linkedin": "in/forconi",
     "website": "https://leonardoforconi.com/"
   },
   "forcey": {
@@ -2002,7 +2219,7 @@
     "x": "fran__dv"
   },
   "frandevel": {
-    "website": "https://www.linkedin.com/in/franserrano/"
+    "linkedin": "in/franserrano"
   },
   "frank-blueview-ai": {
     "website": "https://blueview.ai/"
@@ -2017,28 +2234,30 @@
     "website": "https://www.frihet.io/"
   },
   "frostmute": {
+    "linkedin": "in/jonathanjwagner",
     "website": "https://jjwagner.vercel.app/"
   },
   "frostwolfai": {
     "website": "https://frostwolf.app/"
   },
   "fsavoia": {
-    "website": "https://www.linkedin.com/in/felipesavoia/"
+    "linkedin": "in/felipesavoia"
   },
   "fsdias": {
     "website": "https://fsdias.github.io/"
   },
   "fuchsblau": {
+    "linkedin": "in/matthiasnitsch",
     "website": "http://www.fuchsblau.io/"
   },
   "funcoder": {
     "website": "http://www.funcoder.com/"
   },
   "g-desoutter": {
-    "website": "https://www.linkedin.com/in/guillaume-desoutter/"
+    "linkedin": "in/guillaume-desoutter"
   },
   "g-pappas": {
-    "website": "https://www.linkedin.com/in/xgpappas/"
+    "linkedin": "in/xgpappas"
   },
   "g3ortega": {
     "x": "g3ortega",
@@ -2046,28 +2265,33 @@
   },
   "gabamnml": {
     "x": "gabamnml",
-    "website": "https://garamburu.com/"
+    "website": "https://garamburu.com/",
+    "sponsor": true
   },
   "gabrielforster": {
+    "linkedin": "in/gabrielforster",
     "website": "https://gabrielfr.com/"
   },
   "gabrielfranh": {
-    "website": "https://www.linkedin.com/in/gabrielfranh/"
+    "linkedin": "in/gabrielfranh"
   },
   "gabrielsitta4": {
     "website": "https://bcmdigitall.com.br/"
   },
   "gameticharles": {
+    "linkedin": "in/charles-gameti",
     "website": "https://web.facebook.com/lilrainny"
   },
   "gav888": {
     "website": "https://www.giuseppeveltri.eu/"
   },
   "gebre-git": {
+    "linkedin": "in/gebremariam-birhanu-528044377",
     "website": "https://gebremariam.dev/"
   },
   "gedankenn": {
     "x": "Th00rBeardedOne",
+    "linkedin": "in/fabio-stella",
     "website": "https://gedankenn.github.io/Gedankenn/"
   },
   "geertjohan": {
@@ -2076,11 +2300,13 @@
   },
   "geidelguerra": {
     "x": "geidelguerra",
+    "linkedin": "in/geidelguerra",
     "website": "https://geidelguerra.com/"
   },
   "gelzinn": {
     "x": "gelzindev",
-    "website": "https://gelzin.com/"
+    "website": "https://gelzin.com/",
+    "sponsor": true
   },
   "gengcen-qin": {
     "website": "https://gengcen-qin.github.io/"
@@ -2092,7 +2318,7 @@
     "website": "https://geodude.tech/"
   },
   "gepi0": {
-    "website": "https://www.linkedin.com/in/gerard-piella-olmedo-39329a111/"
+    "linkedin": "in/gerard-piella-olmedo-39329a111"
   },
   "germanviter": {
     "x": "GermanViter",
@@ -2106,6 +2332,7 @@
     "website": "https://www.getsubwave.com/"
   },
   "gfaurobert": {
+    "linkedin": "in/grfaurobert",
     "website": "https://gregoire.faurobert.fr/"
   },
   "gfhdhytghd": {
@@ -2125,24 +2352,32 @@
   "gigeconomystudio": {
     "website": "https://gigeconomy.art/"
   },
+  "gigerit": {
+    "sponsor": true
+  },
   "gigor": {
     "x": "gigor",
+    "linkedin": "in/gigor",
     "website": "https://shipit.now/"
   },
   "gimpyhand": {
+    "linkedin": "in/alexpjessup",
     "website": "https://bralyx.ca/"
   },
   "glacierhubab": {
+    "linkedin": "in/martingranstrom",
     "website": "https://den.glacierhub.io/"
   },
   "glasschan": {
     "website": "https://seafoodholdhand.com/"
   },
   "gleasonmt": {
+    "linkedin": "in/gleasonmt",
     "website": "https://matt-gleason.com/"
   },
   "glorics": {
     "x": "GloricsLab",
+    "linkedin": "in/manuel-casalta-petitjean",
     "website": "https://glorics.com/"
   },
   "glvrr": {
@@ -2150,24 +2385,30 @@
   },
   "gmchande": {
     "x": "gmchande",
+    "linkedin": "in/gauravchande",
     "website": "https://gauravchande.com/"
   },
   "gmickel": {
     "x": "gmickel",
-    "website": "https://mickel.tech/"
+    "linkedin": "in/gmickel",
+    "website": "https://mickel.tech/",
+    "sponsor": true
   },
   "gobijan": {
     "x": "BijanRahnema",
-    "website": "https://screenisland.com/"
+    "linkedin": "in/bijan-rahnema-25542311",
+    "website": "https://screenisland.com/",
+    "sponsor": true
   },
   "godhiraj-code": {
     "x": "dkkkkd",
     "website": "https://www.dhirajdas.dev/"
   },
   "godisopensource": {
-    "website": "https://medium.com/@godisopensource"
+    "website": "https://codeberg.org/godisopensource"
   },
   "goldbarth": {
+    "linkedin": "in/felix-wahl",
     "website": "https://goldbarth.dev/"
   },
   "gothe92": {
@@ -2184,13 +2425,15 @@
   },
   "gregmolnar": {
     "x": "gregmolnar",
-    "website": "https://greg.molnar.io/"
+    "website": "https://greg.molnar.io/",
+    "sponsor": true
   },
   "gregoftheweb": {
     "website": "https://backbyrner.com/"
   },
   "gregorylara": {
     "x": "GraKen89",
+    "linkedin": "in/gregory-lara-b81bb6267",
     "website": "https://www.gregorylara.com/"
   },
   "gregsharpe1": {
@@ -2211,15 +2454,17 @@
     "website": "http://www.grold.ru/"
   },
   "guiestrela": {
+    "linkedin": "in/guilherme-estrela-lambert-de-brito-4166a539",
     "website": "https://www.guiestreladev.com.br/"
   },
   "guilhermerisu": {
-    "website": "https://www.linkedin.com/in/guilhermerisu/"
+    "linkedin": "in/guilhermerisu"
   },
   "guneshbari": {
-    "website": "https://www.linkedin.com/in/gunesh-bari/"
+    "linkedin": "in/gunesh-bari"
   },
   "gurvindersingh-web": {
+    "linkedin": "in/gurvinder-singh-01web",
     "website": "https://gurvinders-folio.vercel.app/"
   },
   "gustavohariel": {
@@ -2233,25 +2478,31 @@
   },
   "gzaal": {
     "x": "GeertZaal",
+    "linkedin": "in/geertzaal",
     "website": "https://www.zalodesignstudio.com/"
   },
   "h14h": {
     "x": "h14hdotcom",
+    "linkedin": "in/henrynelsonfirth",
     "website": "https://h14h.com/"
   },
   "h45sh": {
     "x": "_h45sh",
-    "website": "https://h45sh.com/"
+    "linkedin": "in/h45sh",
+    "website": "https://h45sh.com/",
+    "sponsor": true
   },
   "h4ad": {
     "x": "vinii_joga10",
-    "website": "https://viniciusl.com.br/"
+    "website": "https://viniciusl.com.br/",
+    "sponsor": true
   },
   "hackxit": {
     "website": "https://www.buymeacoffee.com/hackxit"
   },
   "hadijaveed": {
     "x": "HadijPk",
+    "linkedin": "in/hadijaveed",
     "website": "https://www.hadijaveed.me/"
   },
   "haflier": {
@@ -2263,17 +2514,18 @@
   },
   "hancore-linux": {
     "x": "hancore_linux",
-    "website": "https://hancore.dev/"
+    "website": "https://hancore.dev/",
+    "sponsor": true
   },
   "hangovers": {
-    "website": "https://www.linkedin.com/in/massimoambrosi/"
+    "linkedin": "in/massimoambrosi"
   },
   "haplo": {
     "website": "https://fidelramos.net/"
   },
   "hari45wavin": {
     "x": "Hariomjoshi21",
-    "website": "https://www.linkedin.com/in/hariomjoshi45/"
+    "linkedin": "in/hariomjoshi45"
   },
   "haripako": {
     "website": "http://haripako.net/"
@@ -2285,19 +2537,22 @@
     "website": "http://bigecko.com/"
   },
   "harshith292002": {
+    "linkedin": "in/harshithchennupati",
     "website": "https://harshith-chennupati.vercel.app/"
   },
   "harshithnadig": {
-    "website": "https://www.linkedin.com/in/harshith-nadig"
+    "linkedin": "in/harshith-nadig"
   },
   "harshjsh01": {
-    "website": "https://www.linkedin.com/in/harsh-joshi-zenfine/"
+    "linkedin": "in/harsh-joshi-zenfine"
   },
   "hassanaitnacer": {
     "x": "itshassannacer",
+    "linkedin": "in/hassanaitnacer",
     "website": "https://lnk.bio/itshassannacer"
   },
   "hazem-ahmed-salem": {
+    "linkedin": "in/hazem-salem-746520264",
     "website": "https://hazem-ahmed-salem.github.io/"
   },
   "hbabb": {
@@ -2320,17 +2575,19 @@
     "website": "https://www.reddit.com/user/FalseEntertainer5191/"
   },
   "henrrrik": {
-    "website": "https://www.linkedin.com/in/hsjokvist/"
+    "linkedin": "in/hsjokvist"
   },
   "herremig": {
     "website": "https://www.cloudvan.com/"
   },
   "herunan": {
     "x": "herunan7",
-    "website": "https://ko-fi.com/herunan"
+    "website": "https://ko-fi.com/herunan",
+    "sponsor": true
   },
   "hexawulf": {
     "x": "hexawulf",
+    "linkedin": "in/hexawulf",
     "website": "https://0xwulf.dev/"
   },
   "hezz-ie": {
@@ -2338,12 +2595,14 @@
   },
   "hiasinho": {
     "x": "hiasinho",
+    "linkedin": "in/hiasinho",
     "website": "https://hia.sh/"
   },
   "hightech89": {
-    "website": "https://www.linkedin.com/in/joshcox1811"
+    "linkedin": "in/joshcox1811"
   },
   "himanshu-mlshra": {
+    "linkedin": "in/himanshuratnakarmishra",
     "website": "https://himanshuratnakarmishra.vercel.app/"
   },
   "hitking": {
@@ -2353,6 +2612,9 @@
   "hiutaky": {
     "x": "hiutaky"
   },
+  "hjanuschka": {
+    "sponsor": true
+  },
   "hlasensky": {
     "website": "https://thlasensky.netlify.app/"
   },
@@ -2361,20 +2623,23 @@
   },
   "hominluo": {
     "x": "HominLuo",
-    "website": "https://www.linkedin.com/in/hominluo/"
+    "linkedin": "in/hominluo"
   },
   "hoornet": {
     "x": "astartislab",
-    "website": "https://astartis.si/"
+    "website": "https://astartis.si/",
+    "sponsor": true
   },
   "hotoke62": {
     "website": "https://medium.com/@vatsal.vdv"
   },
   "howard3": {
-    "website": "https://howard.lince.rocks/"
+    "website": "https://howard.lince.rocks/",
+    "sponsor": true
   },
   "howdycarter": {
     "x": "howdycarter",
+    "linkedin": "in/howdycarter",
     "website": "https://howdycarter.com/"
   },
   "howdyitskyle": {
@@ -2382,11 +2647,13 @@
   },
   "howieduhzit": {
     "x": "HowieDuhzit",
-    "website": "https://howieduhzit.best/"
+    "website": "https://howieduhzit.best/",
+    "sponsor": true
   },
   "huacnlee": {
     "x": "huacnlee",
-    "website": "https://huacnlee.github.io/"
+    "website": "https://huacnlee.github.io/",
+    "sponsor": true
   },
   "hudrucan": {
     "website": "https://huynm.dev/"
@@ -2405,6 +2672,7 @@
     "website": "https://www.staticforms.dev/"
   },
   "huyhuyhuy8s": {
+    "linkedin": "in/huyleminh0404",
     "website": "https://portfolio-blue-kappa-39.vercel.app/"
   },
   "huyhuyvu01": {
@@ -2439,17 +2707,20 @@
   },
   "iamfitsum": {
     "x": "iamfitsum",
+    "linkedin": "in/fitsum-mekonnen",
     "website": "https://iamfitsum.me/"
   },
   "iamfranp13": {
-    "website": "https://www.linkedin.com/in/francisco-pesal-772a60137/"
+    "linkedin": "in/francisco-pesal-772a60137"
   },
   "iammhador": {
     "x": "iammhador",
+    "linkedin": "in/iammhador",
     "website": "https://iammhador.xyz/"
   },
   "iamparmjeet": {
     "x": "iamparmjeet",
+    "linkedin": "in/iamparmjeet",
     "website": "https://parmjeetmishra.com/"
   },
   "iampoul": {
@@ -2457,10 +2728,10 @@
     "website": "https://poul.dev/"
   },
   "iamsauravgc": {
-    "website": "https://www.linkedin.com/in/iamsauravgc/"
+    "linkedin": "in/iamsauravgc"
   },
   "iamtiagomadeira": {
-    "website": "https://www.linkedin.com/in/tiagofmadeira/"
+    "linkedin": "in/tiagofmadeira"
   },
   "ianswope": {
     "x": "ianfs",
@@ -2468,9 +2739,11 @@
   },
   "ibnu-afdel": {
     "x": "ibnuafdel",
+    "linkedin": "in/abubeker-afdel-6362b52ab",
     "website": "https://ibnuafdel.com/"
   },
   "iboard": {
+    "linkedin": "in/andreasaltendorfer",
     "website": "http://altendorfer.at/"
   },
   "idr4n": {
@@ -2478,10 +2751,11 @@
     "website": "https://duranivan.com/"
   },
   "idrewlong": {
+    "linkedin": "in/idrewlong",
     "website": "https://www.idrewlong.com/"
   },
   "iel-bouh": {
-    "website": "https://www.linkedin.com/in/ismailelbouhi/"
+    "linkedin": "in/ismailelbouhi"
   },
   "iesta": {
     "x": "sucrenoir"
@@ -2499,7 +2773,9 @@
   },
   "igor-alexandrov": {
     "x": "igor_alexandrov",
-    "website": "https://igor.works/"
+    "linkedin": "in/igor-aleksandrov",
+    "website": "https://igor.works/",
+    "sponsor": true
   },
   "ikk1g": {
     "x": "ikk1x"
@@ -2511,10 +2787,12 @@
     "website": "https://illegal.studio/"
   },
   "iltere": {
+    "linkedin": "in/teo-radaelli",
     "website": "https://tereux.vercel.app/"
   },
   "ilyaask": {
     "x": "ilyaaskapadia",
+    "linkedin": "in/ilyaask",
     "website": "https://ilya.as/"
   },
   "ilyamiro": {
@@ -2528,6 +2806,7 @@
   },
   "imargorsi": {
     "x": "imargorsi",
+    "linkedin": "in/imargorsi",
     "website": "https://argorsi.com/"
   },
   "imbypass": {
@@ -2542,6 +2821,7 @@
   },
   "imurashka": {
     "x": "programm_err",
+    "linkedin": "in/imurashka",
     "website": "https://imurashka.me/"
   },
   "imzihuailin": {
@@ -2557,27 +2837,31 @@
     "website": "https://informedsage.com/"
   },
   "ingermanr": {
+    "linkedin": "in/germandsp",
     "website": "https://www.vector-liquidprocess.com/"
   },
   "insightfulanalytics": {
-    "website": "https://www.linkedin.com/in/osborntim/"
+    "linkedin": "in/osborntim"
   },
   "intelligentwolf-ltd": {
     "website": "https://wolf.uk.com/"
   },
   "ipastorsan": {
     "x": "numbernine_eth",
+    "linkedin": "in/ignaciopastorsanchez",
     "website": "https://ignaciopastorsanchez.com/"
   },
   "ipkalid": {
     "x": "iKAlhazmi",
-    "website": "https://www.linkedin.com/in/khalid-alhazmi/"
+    "linkedin": "in/khalid-alhazmi"
   },
   "ironsidexxvi": {
-    "x": "IronsideXXVI"
+    "x": "IronsideXXVI",
+    "sponsor": true
   },
   "irythill": {
-    "website": "https://www.linkedin.com/in/hsp/"
+    "linkedin": "in/hsp",
+    "website": "https://www.instagram.com/hsxtsx"
   },
   "iryzhkov": {
     "website": "https://igor.ryzhkov.dev/"
@@ -2591,10 +2875,12 @@
     "website": "http://topo.bz/"
   },
   "ishan-parihar": {
-    "website": "https://ishanparihar.com/"
+    "website": "https://ishanparihar.com/",
+    "sponsor": true
   },
   "ishansing": {
     "x": "ishan_nva",
+    "linkedin": "in/ishannva",
     "website": "https://www.reddit.com/user/ishannva/"
   },
   "ishesatoshi": {
@@ -2602,13 +2888,16 @@
     "website": "https://ishesatoshi.github.io/"
   },
   "ismailytics": {
+    "linkedin": "in/digital-web-analytics-freelancer",
     "website": "https://www.theconsumer.ai/"
   },
   "ismoil77": {
+    "linkedin": "in/ismoilvakhidov",
     "website": "https://amberflip.com/"
   },
   "isti2415": {
     "x": "IstiaqA01586361",
+    "linkedin": "in/istiaqahmed2415",
     "website": "https://istiaqahmed.me/"
   },
   "itcaat": {
@@ -2617,10 +2906,11 @@
   },
   "itscallssh": {
     "x": "callssh",
-    "website": "https://www.linkedin.com/in/callssh/"
+    "linkedin": "in/callssh"
   },
   "itsgg": {
     "x": "itsgg",
+    "linkedin": "in/itsgg",
     "website": "https://itsgg.com/"
   },
   "itsmattguenther": {
@@ -2636,14 +2926,17 @@
     "website": "https://brandshub.com.br/"
   },
   "ivanskodje": {
-    "website": "https://ivanskodje.com/"
+    "website": "https://ivanskodje.com/",
+    "sponsor": true
   },
   "ivozzz": {
     "x": "IvoZanotti",
+    "linkedin": "in/ivo-zanotti",
     "website": "https://dev-null.sh/@Ivozzz"
   },
   "iyassr": {
     "x": "iYarrer",
+    "linkedin": "in/yasserdo",
     "website": "https://yasserdo.com/"
   },
   "j-c-m": {
@@ -2651,7 +2944,7 @@
   },
   "ja-818": {
     "x": "ja818_",
-    "website": "https://www.linkedin.com/in/julian-arango18/"
+    "linkedin": "in/julian-arango18"
   },
   "jaabell": {
     "website": "https://www.joseabell.com/"
@@ -2660,13 +2953,16 @@
     "website": "http://jacobdegeling.com/"
   },
   "jacueblol": {
+    "linkedin": "in/jacob-hotz",
     "website": "https://patribots.org/"
   },
   "jagrat7": {
     "x": "jagrat_7",
+    "linkedin": "in/jagrat-rao-9b730919b",
     "website": "https://jr7.dev/"
   },
   "jagritvats": {
+    "linkedin": "in/jagritvats",
     "website": "https://jagritvats.com/"
   },
   "jakeelamb": {
@@ -2676,7 +2972,8 @@
     "website": "https://.this/"
   },
   "jakubkozera": {
-    "website": "https://www.udemy.com/user/jakub-kozera-2/"
+    "website": "https://www.udemy.com/user/jakub-kozera-2/",
+    "sponsor": true
   },
   "jamerrq": {
     "website": "https://lichess.org/@/jamerrq"
@@ -2688,26 +2985,29 @@
     "website": "http://flexion.tech/"
   },
   "jamesmcm": {
+    "linkedin": "in/james-mcmurray",
     "website": "http://jamesmcm.github.io/"
   },
   "jamesmoriartydecripto": {
     "website": "https://decripto.org/"
   },
   "jamesridgway": {
-    "website": "https://www.jamesridgway.co.uk/"
+    "website": "https://www.jamesridgway.co.uk/",
+    "sponsor": true
   },
   "jamesweatherhead": {
-    "website": "https://www.linkedin.com/in/jamesweatherhead-"
+    "linkedin": "in/jamesweatherhead-"
   },
   "jameydavis": {
     "website": "https://jameydavis.com/"
   },
   "jampick": {
-    "website": "https://www.linkedin.com/in/jampick/"
+    "linkedin": "in/jampick",
+    "sponsor": true
   },
   "janaki-sasidhar": {
     "x": "nwjstsasi",
-    "website": "https://www.linkedin.com/in/janaki-sasidhar-198b7b213"
+    "linkedin": "in/janaki-sasidhar-198b7b213"
   },
   "janitorhead": {
     "website": "https://janitorhead.github.io/"
@@ -2722,17 +3022,23 @@
   "jardous": {
     "website": "https://popek.xyz/"
   },
+  "jared-mac": {
+    "sponsor": true
+  },
   "jarohull-ai": {
-    "website": "https://shop.jfp-uk.uk/"
+    "linkedin": "in/jaroslaw-andrzej-kuchta-719abaa9",
+    "website": "https://shop.jfp-uk.uk/",
+    "sponsor": true
   },
   "jarstelfox": {
+    "linkedin": "in/jarstelfox",
     "website": "https://jarredstelfox.io/"
   },
   "jasasonc": {
     "website": "https://www.ladisk.si/~sonc"
   },
   "jasonwheritage": {
-    "website": "https://www.linkedin.com/in/jasonheritage/"
+    "linkedin": "in/jasonheritage"
   },
   "jaxonwright": {
     "x": "jxn_w",
@@ -2753,14 +3059,22 @@
     "x": "jcergolj",
     "website": "https://jcergolj.me.uk/"
   },
+  "jebin2": {
+    "sponsor": true
+  },
   "jeesondk": {
+    "linkedin": "in/jesper-jensen",
     "website": "https://www.j2-consult.com/"
   },
   "jeffe747": {
     "website": "https://gitlab.com/jeppejakobsen747"
   },
+  "jellespijker": {
+    "sponsor": true
+  },
   "jennabrinning": {
     "x": "jennabrinning",
+    "linkedin": "in/jennabrinning",
     "website": "https://modilingua.com/"
   },
   "jeocrypto": {
@@ -2770,16 +3084,20 @@
     "x": "ocdjeremy"
   },
   "jeremylanger": {
+    "linkedin": "in/jeremylanger",
     "website": "https://medium.com/@jeremylanger"
   },
   "jeremylongshore": {
-    "website": "https://intentsolutions.io/"
+    "linkedin": "in/jeremylongshore",
+    "website": "https://intentsolutions.io/",
+    "sponsor": true
   },
   "jespermakes": {
     "website": "https://jespermakes.com/"
   },
   "jesseburlamaque": {
     "x": "jesseburlamaque",
+    "linkedin": "in/jesseburlamaque",
     "website": "https://medium.com/@jesseburlamaque"
   },
   "jgarza9788": {
@@ -2790,10 +3108,12 @@
     "website": "https://ammosight.com/"
   },
   "jhomudev": {
+    "linkedin": "in/jhonancalebmc",
     "website": "https://jhomudev.vercel.app/"
   },
   "jhonoryza": {
-    "website": "https://labkita.my.id/"
+    "website": "https://labkita.my.id/",
+    "sponsor": true
   },
   "jianlongliu": {
     "x": "jianlongliu",
@@ -2804,20 +3124,23 @@
   },
   "jimmerioles": {
     "x": "jimmerioles",
+    "linkedin": "in/jimmerioles",
     "website": "https://jimmerioles.com/"
   },
   "jimmibram": {
     "x": "JimmiBram",
+    "linkedin": "in/jimmibram",
     "website": "https://bramlabs.io/"
   },
   "jishanws": {
-    "website": "https://www.linkedin.com/in/jishanws/"
+    "linkedin": "in/jishanws"
   },
   "jitendradara12": {
     "website": "https://jitendra.is-a.dev/"
   },
   "jjanuszczak": {
     "x": "johnjanuszczak",
+    "linkedin": "in/johnjanuszczak",
     "website": "https://januszczak.org/"
   },
   "jjdizz1l": {
@@ -2828,16 +3151,19 @@
   },
   "jkvithanage": {
     "x": "jkvithanage",
+    "linkedin": "in/jkvithanage",
     "website": "https://jkvithanage.com/"
   },
   "jkwuc89": {
     "x": "jkwuc89",
+    "linkedin": "in/kwedinger",
     "website": "https://jkwuc89.com/"
   },
   "jlescanog": {
-    "website": "https://www.linkedin.com/in/jhair-lescano/"
+    "linkedin": "in/jhair-lescano"
   },
   "jlopezlira": {
+    "linkedin": "in/jlopezlira",
     "website": "https://jlopezlira.dev/"
   },
   "jmckible": {
@@ -2847,6 +3173,7 @@
     "website": "https://t.me/jmihbay"
   },
   "jmplans": {
+    "linkedin": "in/jplans",
     "website": "https://jmplans.github.io/"
   },
   "jmr85": {
@@ -2866,6 +3193,7 @@
     "website": "https://thatsabug.com/"
   },
   "joaopinto15": {
+    "linkedin": "in/joaopinto15",
     "website": "https://joaopinto15.github.io/"
   },
   "joaovitor2763": {
@@ -2875,6 +3203,7 @@
     "website": "https://pianotechnique.org/"
   },
   "joejoeflyn": {
+    "linkedin": "in/tai-nguyen-106a1624b",
     "website": "https://giogio.is-a.dev/"
   },
   "joelgaff": {
@@ -2882,6 +3211,7 @@
     "website": "https://joelgaff.com/"
   },
   "joeyvigil": {
+    "linkedin": "in/joeyvigil",
     "website": "https://squeakincgames.com/"
   },
   "john-c-houser-tech": {
@@ -2892,6 +3222,7 @@
   },
   "johnrenatodev": {
     "x": "JohnRussio",
+    "linkedin": "in/johnrenatodev",
     "website": "https://johnrenatodev.github.io/"
   },
   "johnsideserf": {
@@ -2902,19 +3233,23 @@
   },
   "jonaylor89": {
     "x": "jonaylor89",
-    "website": "https://jonaylor.com/"
+    "linkedin": "in/john-naylor",
+    "website": "https://jonaylor.com/",
+    "sponsor": true
   },
   "jondkinney": {
     "x": "jondkinney",
     "website": "http://jonkinney.com/"
   },
   "jonkristjan": {
+    "linkedin": "in/jon-nyholt-10ba304",
     "website": "https://clouddisco.com/"
   },
   "joonsp": {
     "website": "http://joonaspajunen.com/"
   },
   "joosibaeri": {
+    "linkedin": "in/joos-menken",
     "website": "https://joosibaeri.xyz/"
   },
   "jopesh": {
@@ -2938,6 +3273,7 @@
     "x": "jorgeantoniod"
   },
   "jorgedelgadillo": {
+    "linkedin": "in/jorge-delgadillo",
     "website": "https://jorgedelgadillo.com/"
   },
   "josephbriones": {
@@ -2951,15 +3287,18 @@
     "website": "http://joshferrara.com/"
   },
   "joshuafurman": {
-    "website": "https://www.linkedin.com/in/joshuaifurman/"
+    "linkedin": "in/joshuaifurman"
   },
   "joshuagemvicente": {
     "x": "_jgnv",
+    "linkedin": "in/gem-vicente-jo321",
     "website": "https://joshuagemvicente.xyz/"
   },
   "joshuaswarren": {
     "x": "joshuaswarren",
-    "website": "https://joshuawarren.com/ai-deployment"
+    "linkedin": "in/joshuawarren",
+    "website": "https://joshuawarren.com/ai-deployment",
+    "sponsor": true
   },
   "jpdoesdev": {
     "website": "https://jpdoes.dev/"
@@ -2983,32 +3322,36 @@
     "website": "https://jasongerber.ch/"
   },
   "jstxn": {
-    "website": "https://www.linkedin.com/in/justen-phelps/"
+    "linkedin": "in/justen-phelps"
   },
   "jtcarrasco": {
     "website": "https://www.jtcarrasco.com/"
   },
   "jtervone": {
     "x": "jarkkotervonen",
+    "linkedin": "in/jarkkotervonen",
     "website": "https://jarkkotervonen.com/"
   },
   "juan-larraya": {
-    "website": "https://www.linkedin.com/in/juan-cruz-larraya/"
+    "linkedin": "in/juan-cruz-larraya"
   },
   "juancamiloqhz": {
     "x": "juancamiloqhz",
-    "website": "https://www.linkedin.com/in/juancamiloqhz"
+    "linkedin": "in/juancamiloqhz"
   },
   "juancasanueva": {
     "website": "https://juancasanueva.vercel.app/"
   },
   "juanmanueldaza": {
+    "linkedin": "in/juanmanueldaza",
     "website": "https://daza.ar/"
   },
   "juanmartin19l": {
+    "linkedin": "in/juan-mart%C3%ADn-lavalle",
     "website": "https://www.instagram.com/juan_martinlavalle/"
   },
   "juanpa0128j": {
+    "linkedin": "in/juan-pablo-mej%C3%ADa-g%C3%B3mez-712512231",
     "website": "https://juanpa0128j.github.io/portfolio/"
   },
   "justin-de-sio": {
@@ -3025,10 +3368,10 @@
     "x": "justinhall"
   },
   "jwil007": {
-    "website": "https://www.linkedin.com/in/jacob-wilson-709173178/"
+    "linkedin": "in/jacob-wilson-709173178"
   },
   "jwjosefy": {
-    "website": "https://www.linkedin.com/in/johannwj/"
+    "linkedin": "in/johannwj"
   },
   "jwkicklighter": {
     "x": "jwkicklighter",
@@ -3039,6 +3382,7 @@
     "website": "http://www.jwtyar.xyz/"
   },
   "jwwhangbo": {
+    "linkedin": "in/jwwhangbo",
     "website": "https://jwwhangbo.com/"
   },
   "jxanpi": {
@@ -3046,6 +3390,7 @@
   },
   "jyooi": {
     "x": "OoiJiaYi",
+    "linkedin": "in/jia-yi-ooi-564a90111",
     "website": "https://jyooi.com/"
   },
   "k-yamada-2002": {
@@ -3062,22 +3407,29 @@
     "x": "therealkaiizu",
     "website": "https://kaiizu.com/"
   },
+  "kairos-tech-oh": {
+    "sponsor": true
+  },
   "kallcyte": {
     "x": "kallcye",
     "website": "https://kall.dev/"
   },
   "kamatealip": {
+    "linkedin": "in/kamatealip",
     "website": "https://kamatealip.github.io/"
   },
   "kamusis": {
     "x": "kamusis",
-    "website": "https://www.kamusis.me/"
+    "linkedin": "in/kamus",
+    "website": "https://www.kamusis.me/",
+    "sponsor": true
   },
   "kaplanhalil": {
-    "website": "https://www.linkedin.com/in/halil-ibrahim-kaplan-9ba738185/"
+    "linkedin": "in/halil-ibrahim-kaplan-9ba738185"
   },
   "kareldiaz": {
     "x": "KarelDiazA",
+    "linkedin": "in/karel-diaz-alfonso-7737a6122",
     "website": "https://kareldiaz.com/"
   },
   "karpage": {
@@ -3092,12 +3444,14 @@
     "website": "https://studio.mgabriela.com/"
   },
   "kattsushi": {
-    "website": "https://www.linkedin.com/in/andresdavid/"
+    "linkedin": "in/andresdavid"
   },
   "kayooliveira": {
-    "website": "https://www.kayooliveira.com/"
+    "website": "https://www.kayooliveira.com/",
+    "sponsor": true
   },
   "kayracihanbaskan": {
+    "linkedin": "in/kayracihanbaskan",
     "website": "https://www.kaggle.com/kayracihanbakan"
   },
   "kazuhidet": {
@@ -3115,7 +3469,8 @@
   },
   "keesschollaart81": {
     "x": "keesschollaart",
-    "website": "http://schollaart.net/"
+    "website": "http://schollaart.net/",
+    "sponsor": true
   },
   "keganhollern": {
     "x": "_Lystic",
@@ -3135,16 +3490,20 @@
   },
   "kevinalfito69": {
     "x": "kevin_alfito",
-    "website": "https://www.linkedin.com/in/kevin-alfito/"
+    "linkedin": "in/kevin-alfito",
+    "website": "https://www.instagram.com/kevin.tekno/",
+    "sponsor": true
   },
   "kevinbsr": {
     "x": "kevinbenevidesr",
+    "linkedin": "in/kevinbenevidesdasilva",
     "website": "https://kevinbenevides.com.br/"
   },
   "kevincardwell": {
     "website": "https://radiusmedia.uk/"
   },
   "kevinrst": {
+    "linkedin": "in/kevinrh",
     "website": "https://kevinrh.vercel.app/"
   },
   "kewklw": {
@@ -3159,6 +3518,7 @@
   },
   "ki11e6": {
     "x": "7a648e8e61474a3",
+    "linkedin": "in/sharath-s-001590137",
     "website": "https://sharaths.xyz/via/github"
   },
   "kidultx": {
@@ -3167,10 +3527,11 @@
   },
   "kigojomo": {
     "x": "KigoKe",
+    "linkedin": "in/kigo-jomo",
     "website": "https://kigo.ke/"
   },
   "kill74": {
-    "website": "https://www.linkedin.com/in/guilherme-sales-35a580299"
+    "linkedin": "in/guilherme-sales-35a580299"
   },
   "killiivalavan": {
     "website": "https://killiivalavan.is-a.dev/"
@@ -3179,10 +3540,15 @@
     "website": "https://kingsleyokeke.com/"
   },
   "kinosaur": {
+    "linkedin": "in/kaungkhantlin-kinosaur",
     "website": "https://kaungkhantlin.com/"
+  },
+  "kiokonaki": {
+    "sponsor": true
   },
   "kirklandgee": {
     "x": "KirklandGee",
+    "linkedin": "in/kirkland-gee",
     "website": "https://kirklandgee.com/"
   },
   "kirkshader": {
@@ -3190,33 +3556,35 @@
   },
   "kirollosatef": {
     "x": "kiro_af",
-    "website": "https://www.linkedin.com/in/kirollos-atef-fawze"
+    "linkedin": "in/kirollos-atef-fawze"
   },
   "kkaattssuu": {
+    "linkedin": "in/shamil-babashov-164b10350",
     "website": "https://www.instagram.com/katsssu_/"
   },
   "klaudworks": {
     "x": "klaudworks",
-    "website": "https://www.linkedin.com/in/nico-duldhardt/"
+    "linkedin": "in/nico-duldhardt"
   },
   "klausleopold": {
     "website": "https://leanability.com/"
   },
   "klipa-dev": {
-    "website": "https://www.linkedin.com/in/nikolaklipa/"
+    "linkedin": "in/nikolaklipa"
   },
   "knappkevin": {
     "website": "https://knappkevin.com/"
   },
   "knutsi": {
     "x": "knutsi",
-    "website": "https://www.linkedin.com/in/knutsa/"
+    "linkedin": "in/knutsa",
+    "website": "https://www.youtube.com/@knutsitv3717"
   },
   "koenhendriks": {
     "website": "http://koenhendriks.com/"
   },
   "kolotov": {
-    "website": "https://www.linkedin.com/in/gkolotov/"
+    "linkedin": "in/gkolotov"
   },
   "komagata": {
     "x": "komagata",
@@ -3231,20 +3599,23 @@
   },
   "koustav2409": {
     "x": "koustavdotco",
+    "linkedin": "in/iamkxyz",
     "website": "https://www.koustav.co/"
   },
   "kpanuragh": {
     "x": "anuragh_kp",
-    "website": "https://iamanuragh.in/"
+    "website": "https://iamanuragh.in/",
+    "sponsor": true
   },
   "kremsr": {
     "website": "https://spikybear.com/"
   },
   "krishang-zinzuwadia": {
+    "linkedin": "in/krishang-zinzuwadia",
     "website": "https://portfolio.krishang.dev/"
   },
   "kristianholme": {
-    "website": "https://www.linkedin.com/in/holmekristian/"
+    "linkedin": "in/holmekristian"
   },
   "kristjaningi": {
     "x": "geirsson",
@@ -3253,6 +3624,9 @@
   "kristoferlund": {
     "x": "kristoferlund",
     "website": "https://kristoferlund.se/"
+  },
+  "kristofferr": {
+    "sponsor": true
   },
   "kroxidev": {
     "website": "https://www.youtube.com/@MiNombreEsKrox"
@@ -3276,6 +3650,7 @@
     "website": "https://kyllan.dev/"
   },
   "kyryl-bogach": {
+    "linkedin": "in/kyryl-bogach",
     "website": "https://kyryl.bogach.es/"
   },
   "l-kedzielawski": {
@@ -3283,6 +3658,7 @@
   },
   "l0adn9": {
     "x": "L0adn9",
+    "linkedin": "in/mabdullah-ai",
     "website": "https://www.reddit.com/user/L0adn9/"
   },
   "l0ne-f0x": {
@@ -3301,6 +3677,7 @@
   },
   "lalitmee": {
     "x": "lalitmee",
+    "linkedin": "in/lalitmee",
     "website": "https://lalitmee.github.io/portfolio"
   },
   "lama7": {
@@ -3331,18 +3708,20 @@
   },
   "leandrooricchio": {
     "x": "leandrooricchio",
-    "website": "https://www.linkedin.com/in/leandrooricchio/"
+    "linkedin": "in/leandrooricchio"
   },
   "leciric": {
     "website": "https://www.linting.dev/"
   },
   "leolimasnts": {
-    "website": "https://www.linkedin.com/in/leonardo-lima-santos/"
+    "linkedin": "in/leonardo-lima-santos"
   },
   "leomoon-studios": {
-    "website": "https://leomoon.com/"
+    "website": "https://leomoon.com/",
+    "sponsor": true
   },
   "leonardobetti": {
+    "linkedin": "in/leonardobetti87",
     "website": "https://leonardobetti.co.uk/"
   },
   "lerd-env": {
@@ -3354,17 +3733,19 @@
     "website": "https://letsfg.co/"
   },
   "levyvix": {
-    "website": "https://www.linkedin.com/in/levyvix/"
+    "linkedin": "in/levyvix"
   },
   "leweyse": {
     "x": "leweyse",
     "website": "https://uikit-expt.leweyse.com/"
   },
   "lgse": {
-    "website": "https://www.lgse.com/"
+    "website": "https://www.lgse.com/",
+    "sponsor": true
   },
   "liambateman": {
     "x": "LiamBateman1",
+    "linkedin": "in/liambateman",
     "website": "https://www.liambateman.net/"
   },
   "lightjunction": {
@@ -3372,7 +3753,7 @@
     "website": "https://lightjunction.github.io/lightjunction/"
   },
   "lightqv": {
-    "website": "https://www.linkedin.com/in/vivianquerenet/"
+    "linkedin": "in/vivianquerenet"
   },
   "linar46": {
     "website": "https://t.me/Linar46"
@@ -3387,12 +3768,14 @@
     "website": "https://lio.familieheimberg.ch/"
   },
   "lionel-arnaud": {
+    "linkedin": "in/lionel-arnaud-423baa21",
     "website": "https://dinnizer.com/"
   },
   "lipchanskiy": {
-    "website": "https://www.linkedin.com/in/alexey-lipchanskiy/"
+    "linkedin": "in/alexey-lipchanskiy"
   },
   "lisboaphe": {
+    "linkedin": "in/phillip-bittencourt-lisboa-056b05306",
     "website": "https://phelis.dev/"
   },
   "llmfao": {
@@ -3410,7 +3793,8 @@
     "x": "loedn_"
   },
   "lofifren": {
-    "website": "https://lofifren.com/"
+    "website": "https://lofifren.com/",
+    "sponsor": true
   },
   "londospark": {
     "x": "londospark",
@@ -3423,9 +3807,11 @@
     "website": "https://gitlab.com/Loocist23"
   },
   "lorenzo-vecchio": {
+    "linkedin": "in/lorenzo-giovanni-vecchio",
     "website": "https://lorenzovecchio.dev/"
   },
   "losokosg": {
+    "linkedin": "in/mateusz-macutkiewicz-%F0%9F%9A%80-0422a72a0",
     "website": "https://kameleon.gg/"
   },
   "loupibe": {
@@ -3440,17 +3826,22 @@
   },
   "lsongdev": {
     "x": "lsongdev",
-    "website": "https://lsong.org/"
+    "website": "https://lsong.org/",
+    "sponsor": true
   },
   "lsunol": {
+    "linkedin": "in/lluissunol",
     "website": "https://lluissunol.dev/"
   },
   "lszl84": {
     "x": "lk_devmindscape",
-    "website": "https://devmindscape.com/"
+    "linkedin": "in/lukaszsromek",
+    "website": "https://devmindscape.com/",
+    "sponsor": true
   },
   "lucanerlich": {
-    "website": "https://lucanerlich.com/"
+    "website": "https://lucanerlich.com/",
+    "sponsor": true
   },
   "lucascnunes": {
     "website": "https://soulucas.com.br/"
@@ -3463,6 +3854,7 @@
     "website": "https://develox.com.br/"
   },
   "lucasvidela94": {
+    "linkedin": "in/lucasandres-videla",
     "website": "https://lucasvidela.com.ar/"
   },
   "lucasvllima": {
@@ -3496,10 +3888,13 @@
     "website": "https://lunanoir21.github.io/lunanoir21/"
   },
   "lunardi0x01": {
-    "website": "https://www.linkedin.com/in/jameslunardi/"
+    "linkedin": "in/jameslunardi"
   },
   "lwade": {
     "website": "https://anchore.io/"
+  },
+  "lxp-git": {
+    "sponsor": true
   },
   "m0ebiu5": {
     "x": "M00bius"
@@ -3525,7 +3920,7 @@
     "x": "hardrocktan"
   },
   "madhukumar511": {
-    "website": "https://www.linkedin.com/in/madhukumar-v-a9953832b"
+    "linkedin": "in/madhukumar-v-a9953832b"
   },
   "madmasx": {
     "x": "madmasx",
@@ -3542,10 +3937,11 @@
     "website": "https://mfth.my.id/"
   },
   "magonox": {
+    "linkedin": "in/shawn-boehm-19a676122",
     "website": "https://cogniflow.everyday-ai.tech/"
   },
   "mahan2079": {
-    "website": "https://www.linkedin.com/in/mahan-dashti-gohari-601b812b5"
+    "linkedin": "in/mahan-dashti-gohari-601b812b5"
   },
   "mahdjalili": {
     "website": "https://mahdi.im/"
@@ -3557,13 +3953,14 @@
     "website": "https://maileit.com/"
   },
   "maiosx": {
-    "website": "https://macosx.blog/"
+    "website": "https://macosx.blog/",
+    "sponsor": true
   },
   "majesticio": {
     "website": "https://sapientartifice.com/"
   },
   "majkelll": {
-    "website": "https://www.linkedin.com/in/michal-witko-917330249/"
+    "linkedin": "in/michal-witko-917330249"
   },
   "makehasteslowly": {
     "website": "https://www.facebook.com/Makehasteslow"
@@ -3573,11 +3970,15 @@
   },
   "manas-kenge": {
     "x": "manas_kng",
+    "linkedin": "in/manas-kenge",
     "website": "https://manaskng.xyz/"
   },
   "manateelazycat": {
     "x": "manateelazycat",
     "website": "https://manateelazycat.github.io/"
+  },
+  "mangoleaf": {
+    "sponsor": true
   },
   "manogyadahal": {
     "x": "Man0gya_",
@@ -3586,11 +3987,18 @@
   "manyfold-dk": {
     "website": "https://www.manyfold.dk/"
   },
+  "maospy": {
+    "sponsor": true
+  },
+  "mapleroyal": {
+    "sponsor": true
+  },
   "mapski": {
     "website": "https://www.haldo.dev/"
   },
   "maq-miguel-quinteros": {
     "x": "maq_miguel",
+    "linkedin": "in/maq-miguel-quinteros",
     "website": "https://maq.ar/"
   },
   "marc-bohm": {
@@ -3603,22 +4011,27 @@
     "x": "devsec_ai"
   },
   "marciobbj": {
-    "website": "https://novaalvorada.org.br/"
+    "website": "https://novaalvorada.org.br/",
+    "sponsor": true
   },
   "marcosconci1": {
+    "linkedin": "in/marcosconci",
     "website": "https://marcosconci.com/"
   },
   "marcoyuuu": {
+    "linkedin": "in/marco-yu-cordero-2315541b3",
     "website": "https://myc-portfolio.yurlabs.com/"
   },
   "marcusbandit": {
-    "website": "https://ko-fi.com/thebandit"
+    "website": "https://ko-fi.com/thebandit",
+    "sponsor": true
   },
   "mario-mohar": {
     "x": "mario_mohar"
   },
   "mariusfanu": {
     "x": "mariusfanu",
+    "linkedin": "in/mariusfanu",
     "website": "https://mariusfanu.com/"
   },
   "mark-omarov": {
@@ -3636,19 +4049,22 @@
     "website": "https://www.markschellhas.com/"
   },
   "marlonangeli": {
-    "website": "https://www.linkedin.com/in/marlonangeli/"
+    "linkedin": "in/marlonangeli",
+    "website": "https://www.instagram.com/marlonangeli_/"
   },
   "marlonazevedo": {
-    "website": "https://www.linkedin.com/in/marlon-azevedo-449b7a48/"
+    "linkedin": "in/marlon-azevedo-449b7a48"
   },
   "marobotic": {
     "website": "https://marobotic.dev/"
   },
   "marselnenaj": {
     "x": "0xMarsel",
-    "website": "https://nenaj.at/"
+    "website": "https://nenaj.at/",
+    "sponsor": true
   },
   "martin76ec": {
+    "linkedin": "in/martinlarrea",
     "website": "https://martinlarrea.com/"
   },
   "martiyanov": {
@@ -3658,10 +4074,11 @@
     "website": "https://www.masongraye.com/"
   },
   "mateuspim": {
+    "linkedin": "in/mateuspimsantos",
     "website": "https://pymdev.com/"
   },
   "matheusrrocha": {
-    "website": "https://www.linkedin.com/in/matheusrrocha/"
+    "linkedin": "in/matheusrrocha"
   },
   "matrix-node": {
     "x": "rytchiemacharia",
@@ -3675,6 +4092,7 @@
   },
   "matteodevenuto": {
     "x": "matteodevenuto",
+    "linkedin": "in/matteodevenuto",
     "website": "https://matteodevenuto.com/"
   },
   "mattiasbrandt": {
@@ -3684,7 +4102,8 @@
     "x": "mattwolfgang"
   },
   "matyasholba": {
-    "website": "https://matyasholba.cz/"
+    "website": "https://matyasholba.cz/",
+    "sponsor": true
   },
   "matyifkbt": {
     "website": "https://bsky.app/profile/mmatyi.hu"
@@ -3698,7 +4117,8 @@
   },
   "maxnorm": {
     "x": "mnnnnnnnn355",
-    "website": "https://www.linkedin.com/in/maxnormandin/"
+    "linkedin": "in/maxnormandin",
+    "sponsor": true
   },
   "maxrio9": {
     "x": "lasse_ai",
@@ -3706,6 +4126,7 @@
   },
   "maxwelhoener": {
     "x": "maxwelhoener",
+    "linkedin": "in/max-welh%C3%B6ner",
     "website": "https://maxwel.xyz/"
   },
   "mayankmohan1992": {
@@ -3718,7 +4139,7 @@
     "website": "https://tylermayberry.dev/"
   },
   "mbhalkar": {
-    "website": "https://linkedin.com/in/maulikbhalkar"
+    "linkedin": "in/maulikbhalkar"
   },
   "mbot11": {
     "website": "https://menabotrous.com/"
@@ -3728,6 +4149,7 @@
     "website": "https://mbvlabs.com/"
   },
   "mcamara": {
+    "linkedin": "in/marccamara",
     "website": "https://marccamara.com/"
   },
   "mebaww": {
@@ -3741,12 +4163,14 @@
     "website": "https://www.virttu.ai/"
   },
   "mehrshadfb": {
+    "linkedin": "in/mehrshad-farahbakhsh",
     "website": "https://mehrshadfarahbakhsh.com/"
   },
   "meirdick": {
     "website": "https://meirdick.com/"
   },
   "mejares-jamesmichael": {
+    "linkedin": "in/james-michael-mejares",
     "website": "https://kaelvxdev.space/"
   },
   "melonamin": {
@@ -3758,13 +4182,15 @@
   },
   "menobass": {
     "x": "menobass",
-    "website": "https://snapie.io/@meno"
+    "website": "https://snapie.io/@meno",
+    "sponsor": true
   },
   "meperdev": {
     "website": "https://folio.mepersoft.app/"
   },
   "mersad-moghaddam": {
     "x": "MersadMoghadam",
+    "linkedin": "in/mersad-moghaddam",
     "website": "https://zil.ink/mersad_moghaddam"
   },
   "meshwa428": {
@@ -3779,7 +4205,8 @@
   },
   "mewset": {
     "x": "mewset",
-    "website": "https://githero.dev/blog"
+    "website": "https://githero.dev/blog",
+    "sponsor": true
   },
   "meyert11": {
     "website": "http://www.travismeyer.com/"
@@ -3799,11 +4226,12 @@
   },
   "mic-kul": {
     "x": "mic_kul",
+    "linkedin": "in/mickul",
     "website": "https://mickul.pl/"
   },
   "mich-nduka": {
     "x": "mich_nduka",
-    "website": "https://www.linkedin.com/in/ikenna-mich-onuoha"
+    "linkedin": "in/ikenna-mich-onuoha"
   },
   "michaeldewildt": {
     "website": "http://influx.com/"
@@ -3813,19 +4241,22 @@
     "website": "https://www.instagram.com/benko"
   },
   "michtesar": {
+    "linkedin": "in/michtesar",
     "website": "https://www.instagram.com/michaelmakesrobots/"
   },
   "midnightslicer": {
     "website": "https://midnightslicer.com/"
   },
   "miguelcorderocollar": {
+    "linkedin": "in/mcorderocollar",
     "website": "https://miguelcorderocollar.com/"
   },
   "miharekar": {
     "website": "https://mr.si/"
   },
   "miilo-ai": {
-    "website": "https://miilo.tech/"
+    "website": "https://miilo.tech/",
+    "sponsor": true
   },
   "mikealvgar": {
     "x": "MiguelAlvarezG4",
@@ -3835,9 +4266,11 @@
     "website": "https://dragonescrm.com/"
   },
   "miloscvetkovicdev": {
+    "linkedin": "in/milos-cvetkovic-dev",
     "website": "https://miloscvetkovic.dev/"
   },
   "minhajshafin": {
+    "linkedin": "in/minhaj-shafin",
     "website": "https://minhajshafin.vercel.app/"
   },
   "minholi": {
@@ -3847,7 +4280,7 @@
     "website": "https://minihercules.dev/"
   },
   "minto-green": {
-    "website": "https://www.linkedin.com/in/guiandrei-bugahod/"
+    "linkedin": "in/guiandrei-bugahod"
   },
   "mirashif": {
     "x": "mirashif1",
@@ -3860,6 +4293,7 @@
     "website": "https://bosnadev.com/"
   },
   "mishkinf": {
+    "linkedin": "in/mishkinfaustini",
     "website": "https://gitkit.io/"
   },
   "misterhutch": {
@@ -3883,7 +4317,7 @@
     "website": "https://www.mikekasberg.com/"
   },
   "mmilei": {
-    "website": "https://www.linkedin.com/in/maximiliano-milei-48901894/"
+    "linkedin": "in/maximiliano-milei-48901894"
   },
   "mobitotg": {
     "website": "https://mbitopm.com/"
@@ -3892,6 +4326,7 @@
     "website": "https://moerdowo.id/"
   },
   "mohamed8eo": {
+    "linkedin": "in/mohamed-elmorsy-dev",
     "website": "https://mohamed-elmorsy.vercel.app/"
   },
   "mohamedmansour": {
@@ -3902,6 +4337,7 @@
     "website": "https://mohiitp.vercel.app/"
   },
   "mohsintl": {
+    "linkedin": "in/mohsintl",
     "website": "https://mohsintl.is-a.dev/"
   },
   "mohuddle": {
@@ -3909,19 +4345,23 @@
   },
   "moizibnyousaf": {
     "x": "MoizIbnYousaf",
+    "linkedin": "in/abdulmoiz-shahzad",
     "website": "https://moiz.ai/"
   },
   "mojarras7": {
-    "website": "https://www.linkedin.com/in/Mojarras7"
+    "linkedin": "in/Mojarras7",
+    "website": "https://github.com/DroneOps"
   },
   "momostifler96": {
     "x": "mohamed70098129",
+    "linkedin": "in/mohamed-doumbia-6b0585222",
     "website": "https://www.momoledev.com/"
   },
   "monkeyking-hq": {
     "website": "https://www.monkeyking.dev/"
   },
   "monkonthehill": {
+    "linkedin": "in/nitish-sharma-26a9a221b",
     "website": "https://www.instagram.com/monk_on_the_hill/"
   },
   "monomyth": {
@@ -3946,6 +4386,7 @@
     "website": "https://mrdula.solutions/"
   },
   "mrhogun": {
+    "linkedin": "in/peter-halkevych-mrhogun",
     "website": "https://retronook.love/u/MrHogun"
   },
   "mrpbennett": {
@@ -3953,7 +4394,7 @@
     "website": "https://mrpbennett.dev/"
   },
   "mrroiz": {
-    "website": "https://www.linkedin.com/in/mrroiz/"
+    "linkedin": "in/mrroiz"
   },
   "mrshirini": {
     "website": "https://t.me/MrShirini"
@@ -3962,13 +4403,15 @@
     "website": "https://www.instagram.com/rusthatesmarty"
   },
   "mryll": {
-    "website": "https://www.linkedin.com/in/miguelryll"
+    "linkedin": "in/miguelryll"
   },
   "mshareef-git": {
+    "linkedin": "in/mohammed-shareef-aa16b438b",
     "website": "https://m.shref.workers.dev/"
   },
   "mt-shihab26": {
     "x": "mt_shihab26",
+    "linkedin": "in/mt-shihab26",
     "website": "https://developershihab.com/"
   },
   "mtesseract": {
@@ -3990,16 +4433,20 @@
     "website": "https://shameel.dev/"
   },
   "mulcahyio": {
-    "website": "https://mulcahy.io/"
+    "linkedin": "in/patrick-mulcahy-69baa6a",
+    "website": "https://mulcahy.io/",
+    "sponsor": true
   },
   "mulmlord": {
     "website": "https://mulm-tum.de/"
   },
   "muneer320": {
-    "website": "https://muneer320.tech/"
+    "linkedin": "in/muneer320",
+    "website": "https://muneer320.tech/",
+    "sponsor": true
   },
   "murillofilho86": {
-    "website": "https://www.linkedin.com/in/murilo-filho/"
+    "linkedin": "in/murilo-filho"
   },
   "muslimtify-org": {
     "website": "https://muslimtify.org/"
@@ -4022,7 +4469,7 @@
     "website": "https://tryhackme.com/p/myfryll"
   },
   "mynameisdylan99": {
-    "website": "https://www.linkedin.com/in/dylan-frosini-824162245"
+    "linkedin": "in/dylan-frosini-824162245"
   },
   "myowndatacenter": {
     "x": "OnTheLiftAI",
@@ -4042,15 +4489,17 @@
     "website": "https://n8-group.com/"
   },
   "na7hk3r": {
+    "linkedin": "in/smcurbelo",
     "website": "https://smcurbelo.vercel.app/"
   },
   "nachfq": {
     "x": "nachfq",
-    "website": "https://linkedin.com/in/ignacio-fq/"
+    "linkedin": "in/ignacio-fq",
+    "sponsor": true
   },
   "nacho1706": {
     "x": "nachoalbarr",
-    "website": "https://www.linkedin.com/in/ignacio-albarracin/"
+    "linkedin": "in/ignacio-albarracin"
   },
   "nachtwerk": {
     "website": "https://cube-cloud.com/"
@@ -4060,6 +4509,7 @@
   },
   "najmalzorqah": {
     "x": "najm_z1",
+    "linkedin": "in/najm-alzorqah",
     "website": "https://najmalzorqah.vercel.app/"
   },
   "naman1402": {
@@ -4067,23 +4517,23 @@
     "website": "https://namanmohnani.xyz/"
   },
   "nameless312": {
-    "website": "https://linkedin.com/in/jorge-andrade-917887146"
+    "linkedin": "in/jorge-andrade-917887146"
   },
   "namelesstherebel": {
     "website": "https://bridje.io/"
   },
   "namlet": {
-    "website": "https://www.linkedin.com/in/nathanloyer"
+    "linkedin": "in/nathanloyer"
   },
   "naolselemon": {
-    "website": "https://www.linkedin.com/in/naol-solomon/"
+    "linkedin": "in/naol-solomon"
   },
   "nasedkinpv": {
     "website": "https://nasedk.in/"
   },
   "nathankramm": {
     "x": "EpistoAI",
-    "website": "https://www.linkedin.com/in/nathan-kramm/"
+    "linkedin": "in/nathan-kramm"
   },
   "nathanmeira": {
     "website": "https://nnathan.com/"
@@ -4096,9 +4546,11 @@
   },
   "nazzarenogiannelli": {
     "x": "nazzgiannelli",
+    "linkedin": "in/nazzgiannelli",
     "website": "https://nazzareno.xyz/"
   },
   "ncc001": {
+    "linkedin": "in/nelson-carrion",
     "website": "https://nelson-carrion.netlify.app/"
   },
   "nchudleigh": {
@@ -4115,10 +4567,12 @@
   },
   "nejcc": {
     "x": "lordneic",
-    "website": "https://nejcc.github.io/"
+    "website": "https://nejcc.github.io/",
+    "sponsor": true
   },
   "nejcm": {
-    "website": "https://www.linkedin.com/in/nejcm/"
+    "linkedin": "in/nejcm",
+    "sponsor": true
   },
   "nekrasovp": {
     "website": "https://nekrasovp.ru/"
@@ -4137,10 +4591,14 @@
   },
   "nertwork": {
     "x": "nertwork",
-    "website": "https://www.nertwork.com/about/"
+    "linkedin": "in/james-farr",
+    "website": "https://www.nertwork.com/about/",
+    "sponsor": true
   },
   "neshath": {
-    "website": "https://www.omarchy.org/"
+    "linkedin": "in/neshath-p",
+    "website": "https://www.omarchy.org/",
+    "sponsor": true
   },
   "nestorandrespe": {
     "website": "https://observablehq.com/@nestorandrespe"
@@ -4160,6 +4618,7 @@
   },
   "nexus-agni": {
     "x": "NeilChakrabort3",
+    "linkedin": "in/agnibha--chakraborty",
     "website": "https://www.agnibhachakraborty.me/"
   },
   "nhatsondinh": {
@@ -4177,10 +4636,12 @@
   },
   "nick1udwig": {
     "x": "nick1udwig",
-    "website": "https://nick.ludwi.gg/"
+    "website": "https://nick.ludwi.gg/",
+    "sponsor": true
   },
   "nicknow": {
     "x": "nicknow",
+    "linkedin": "in/nicknow",
     "website": "https://www.nicknow.net/"
   },
   "nickpstone": {
@@ -4199,6 +4660,7 @@
   },
   "niklas-heer": {
     "x": "niklas_heer",
+    "linkedin": "in/niklas-heer-b89364b8",
     "website": "https://nheer.com/"
   },
   "nikolaos-gkionis": {
@@ -4207,33 +4669,41 @@
   "niloythespd": {
     "website": "https://www.facebook.com/spd.niloy"
   },
+  "ninepointlabs": {
+    "sponsor": true
+  },
   "ninepointlabs-omarchy-extras": {
     "website": "https://ninepointlabs.com/"
   },
   "ninja260": {
-    "website": "https://www.linkedin.com/in/myo-min-hein-98555790/"
+    "linkedin": "in/myo-min-hein-98555790"
   },
   "ninnix": {
-    "website": "https://huggingface.co/Ninnix96"
+    "linkedin": "in/nicolodevangelista",
+    "website": "https://huggingface.co/Ninnix96",
+    "sponsor": true
   },
   "niraletter": {
     "website": "https://niraletter.tech/"
   },
   "nirmal314": {
+    "linkedin": "in/nirmal-ambasana-753a82220",
     "website": "https://nirmal314.vercel.app/"
   },
   "nixfred": {
     "x": "NixFred",
+    "linkedin": "in/nixfred",
     "website": "https://nixfred.com/"
   },
   "nixsh5": {
+    "linkedin": "in/nishdeshmukh",
     "website": "https://nishd.vercel.app/"
   },
   "nmyers217": {
     "website": "https://stonebreak.dev/"
   },
   "nobledoodle": {
-    "website": "https://www.reddit.com/user/nobledoodle/"
+    "website": "https://discord.com/users/717798794455941171"
   },
   "nomanur": {
     "website": "https://virtualmind.top/"
@@ -4246,10 +4716,12 @@
   },
   "noobyco": {
     "x": "noobyco",
+    "linkedin": "in/shekh-md-moinuddin",
     "website": "https://moinuddin.site/"
   },
   "nososanosos": {
     "x": "kbird_ai",
+    "linkedin": "in/kristopherr",
     "website": "https://kbird.ai/"
   },
   "nostrdanish": {
@@ -4271,11 +4743,12 @@
     "website": "https://nvandendries.dev/"
   },
   "nwarwick": {
+    "linkedin": "in/nick-warwick",
     "website": "https://nicholaswarwick.com/"
   },
   "nylzen": {
     "x": "nelsondev_",
-    "website": "https://www.linkedin.com/in/nelsontugores"
+    "linkedin": "in/nelsontugores"
   },
   "nzkritik": {
     "website": "https://wodahs.online/"
@@ -4288,7 +4761,11 @@
     "website": "https://davidciulla.laravel.cloud/"
   },
   "oguzaybilir": {
+    "linkedin": "in/oguzaybilir",
     "website": "https://oguzaybilir.org/"
+  },
+  "oguzkarcan": {
+    "sponsor": true
   },
   "okumai": {
     "x": "okumadev",
@@ -4299,7 +4776,8 @@
   },
   "oldjobobo": {
     "x": "OldJobobo",
-    "website": "https://ko-fi.com/oldjobobo"
+    "website": "https://ko-fi.com/oldjobobo",
+    "sponsor": true
   },
   "oliverox": {
     "x": "oliveroxenham",
@@ -4317,7 +4795,7 @@
     "website": "https://omarchy.org/foundation"
   },
   "omajitjadhav": {
-    "website": "https://linkedin.com/in/om-jadhav-286b48301/"
+    "linkedin": "in/om-jadhav-286b48301"
   },
   "omarchy-asus": {
     "website": "https://github.com/omarchy-asus/omarchy-asus"
@@ -4333,10 +4811,12 @@
   },
   "ommgh": {
     "x": "ommshx",
-    "website": "https://ommishra.in/"
+    "linkedin": "in/ommlinkd",
+    "website": "https://ommishra.in/",
+    "sponsor": true
   },
   "omribenami": {
-    "website": "https://www.linkedin.com/in/omri-ben-ami/"
+    "linkedin": "in/omri-ben-ami"
   },
   "onelegdave": {
     "x": "OneLegDavePDX",
@@ -4353,6 +4833,7 @@
     "x": "ogyetim"
   },
   "orcawhisperer": {
+    "linkedin": "in/iamvasanth07",
     "website": "https://www.vasanthakumar.dev/"
   },
   "ormus-solutions": {
@@ -4371,10 +4852,12 @@
   },
   "osszoi": {
     "x": "osszoi",
+    "linkedin": "in/ejlorenzo",
     "website": "https://cv.edjl.dev/"
   },
   "othavi0": {
     "x": "noctuacore",
+    "linkedin": "in/othavioquiliao",
     "website": "https://www.noctuacore.com/"
   },
   "otlet": {
@@ -4383,7 +4866,8 @@
   },
   "ourongxing": {
     "x": "ourongxing",
-    "website": "https://ourongxing.com/"
+    "website": "https://ourongxing.com/",
+    "sponsor": true
   },
   "outcrop-labs": {
     "website": "https://outcroplabs.com/"
@@ -4397,27 +4881,33 @@
     "website": "https://ovistoica.com/"
   },
   "oxidiu": {
-    "website": "https://www.linkedin.com/in/ovidiu-iulian-radu-485518160/"
+    "linkedin": "in/ovidiu-iulian-radu-485518160",
+    "website": "https://www.facebook.com/raduovidiuiulian"
   },
   "oz456": {
+    "linkedin": "in/vvstf456",
     "website": "https://oz456.github.io/archive/"
   },
   "ozdil": {
     "x": "ozanozdil",
-    "website": "https://ozanozdil.com/"
+    "website": "https://ozanozdil.com/",
+    "sponsor": true
   },
   "p145085": {
+    "linkedin": "in/johanssonemil",
     "website": "https://emiljohansson.info/"
   },
   "pablopunk": {
     "x": "pablopunk",
-    "website": "https://pablopunk.com/"
+    "website": "https://pablopunk.com/",
+    "sponsor": true
   },
   "pablothethinker": {
     "x": "pablothethinker",
     "website": "https://pablothethinker.com/"
   },
   "pablousx": {
+    "linkedin": "in/pablousx",
     "website": "https://pablo.steralynx.com/"
   },
   "padrosum": {
@@ -4425,6 +4915,7 @@
     "website": "https://padrosum.uk/"
   },
   "palccod": {
+    "linkedin": "in/palccod",
     "website": "https://palccod.vercel.app/"
   },
   "pandaind": {
@@ -4433,10 +4924,12 @@
   },
   "parkerrdev": {
     "x": "AndrewParkerH",
+    "linkedin": "in/andrewparkerh",
     "website": "https://parkerhunt.me/"
   },
   "parraletz": {
     "x": "parraletz",
+    "linkedin": "in/parraletz",
     "website": "https://parraletz.space/"
   },
   "parth4": {
@@ -4444,10 +4937,11 @@
     "website": "https://world-racer-3d.vercel.app/"
   },
   "paszymaja": {
-    "website": "https://www.linkedin.com/in/szymon-przepiora/"
+    "linkedin": "in/szymon-przepiora"
   },
   "patrickfanella": {
     "x": "patrick__eff",
+    "linkedin": "in/patrick-fanella",
     "website": "https://patrickfanella.co/"
   },
   "paudelsamir": {
@@ -4455,7 +4949,8 @@
   },
   "paul-bob": {
     "x": "paul_ionut_bob",
-    "website": "https://www.linkedin.com/in/paul-bob-7983a620a/"
+    "linkedin": "in/paul-bob-7983a620a",
+    "sponsor": true
   },
   "paulhocker": {
     "website": "http://sdnllc.com/"
@@ -4467,12 +4962,14 @@
     "x": "paulpitchford"
   },
   "paulpps632": {
+    "linkedin": "in/paul-yeffert-perez-sanjinez-00a22830a",
     "website": "https://www.paulp.dev/"
   },
   "paulsp94": {
-    "website": "https://www.linkedin.com/in/paul-spende/"
+    "linkedin": "in/paul-spende"
   },
   "pauwelz": {
+    "linkedin": "in/pauwelsmichel",
     "website": "https://allthedots.be/"
   },
   "pavellizunov": {
@@ -4492,19 +4989,25 @@
   "pbjorklund": {
     "website": "https://www.ampliflow.se/"
   },
+  "pbojan": {
+    "sponsor": true
+  },
   "pch": {
     "x": "p_ch",
-    "website": "https://ptrchm.com/"
+    "website": "https://ptrchm.com/",
+    "sponsor": true
   },
   "pdnhan": {
     "website": "https://www.itgrate.com/"
   },
   "pdurlej": {
     "x": "pdurlej",
+    "linkedin": "in/pdurlej",
     "website": "https://pdurlej.pl/"
   },
   "pedroolivy": {
-    "website": "https://www.linkedin.com/in/pedro-silva-de-oliveira-286342184/"
+    "linkedin": "in/pedro-silva-de-oliveira-286342184",
+    "website": "https://www.instagram.com/pedr.ooliveira/"
   },
   "pedroresende": {
     "x": "pmmresende",
@@ -4523,6 +5026,7 @@
   },
   "penkin": {
     "x": "penkin",
+    "linkedin": "in/penkin",
     "website": "https://www.penkin.me/"
   },
   "pereira-a": {
@@ -4540,6 +5044,7 @@
   },
   "peterszarvas94": {
     "x": "peterszarvas94",
+    "linkedin": "in/peterszarvas94",
     "website": "https://peterszarvas.hu/"
   },
   "petrzpav": {
@@ -4547,6 +5052,7 @@
   },
   "phaze7r": {
     "x": "sencillos7",
+    "linkedin": "in/faizan7r",
     "website": "https://texodus.tech/"
   },
   "phedoreanu": {
@@ -4562,11 +5068,14 @@
     "website": "https://soundcloud.com/freemansel"
   },
   "philippe-nougaillon": {
-    "website": "https://www.aikku.eu/"
+    "linkedin": "company/aikku-sas",
+    "website": "https://www.aikku.eu/",
+    "sponsor": true
   },
   "piermark": {
     "x": "MarcoPorro",
-    "website": "https://www.marcoporro.it/"
+    "website": "https://www.marcoporro.it/",
+    "sponsor": true
   },
   "pierrecagne": {
     "website": "http://www.normalesup.org/~cagne/"
@@ -4579,10 +5088,11 @@
     "website": "https://praxis.best/"
   },
   "pietrovos": {
-    "website": "https://www.linkedin.com/in/pietroadamvoski/"
+    "linkedin": "in/pietroadamvoski"
   },
   "pinta365": {
-    "website": "https://pinta.land/"
+    "website": "https://pinta.land/",
+    "sponsor": true
   },
   "pipetogrep": {
     "x": "trypipetogrep",
@@ -4590,18 +5100,22 @@
   },
   "pixdevsapps": {
     "x": "FreThoAI",
-    "website": "https://pixdevs.com/"
+    "website": "https://pixdevs.com/",
+    "sponsor": true
   },
   "pixeltux": {
     "website": "https://ko-fi.com/pixeltux"
   },
   "pixygon": {
     "x": "pixygon",
-    "website": "https://pixygon.io/"
+    "website": "https://pixygon.io/",
+    "sponsor": true
   },
   "piyush97": {
     "x": "PiyushMehtas",
-    "website": "https://piyushmehta.com/"
+    "linkedin": "in/piyush24",
+    "website": "https://piyushmehta.com/",
+    "sponsor": true
   },
   "piyushbodaa": {
     "x": "piyushbodaa",
@@ -4612,9 +5126,11 @@
     "website": "https://www.leanfield.io/"
   },
   "pl0xuee": {
-    "website": "https://pl0xuee.com/"
+    "website": "https://pl0xuee.com/",
+    "sponsor": true
   },
   "pmacdon15": {
+    "linkedin": "in/patrick-macdonald-231640285",
     "website": "https://www.patmac.ca/"
   },
   "poctek": {
@@ -4627,7 +5143,8 @@
     "website": "https://pohunek.dev/"
   },
   "poitee": {
-    "x": "poitee"
+    "x": "poitee",
+    "sponsor": true
   },
   "polidog": {
     "x": "polidog",
@@ -4640,13 +5157,18 @@
     "x": "sudomarchy",
     "website": "https://coderubik.com/"
   },
+  "poso-pocketsolutions": {
+    "sponsor": true
+  },
   "pphatdev": {
     "x": "pphatdev",
-    "website": "https://pphat.me/"
+    "linkedin": "in/pphatdev",
+    "website": "https://pphat.me/",
+    "sponsor": true
   },
   "pradeepjung45": {
     "x": "PradeepJung45",
-    "website": "https://www.linkedin.com/in/pradeep-karki-10b67a1b3/"
+    "linkedin": "in/pradeep-karki-10b67a1b3"
   },
   "prathamesh913": {
     "x": "Prathamesh913",
@@ -4659,10 +5181,12 @@
     "x": "priard"
   },
   "prjoni99": {
-    "website": "https://casavargas.app/"
+    "website": "https://casavargas.app/",
+    "sponsor": true
   },
   "promaaa": {
     "x": "proma__",
+    "linkedin": "in/marc-duboc1",
     "website": "https://promaa.tech/"
   },
   "protoavatar": {
@@ -4670,6 +5194,7 @@
     "website": "https://protoavatar.dev/"
   },
   "prov4": {
+    "linkedin": "in/josip-povreslo-26b5115",
     "website": "https://field39.com/"
   },
   "prusso": {
@@ -4688,7 +5213,8 @@
     "website": "https://punkmonday.github.io/"
   },
   "purodelphi": {
-    "website": "https://asistentesautonomos.com/"
+    "website": "https://asistentesautonomos.com/",
+    "sponsor": true
   },
   "pynaabo": {
     "website": "https://pynaabo.blogspot.com/"
@@ -4705,10 +5231,12 @@
   },
   "qnlbnsl": {
     "x": "qnlbnsl",
-    "website": "https://kunalbans.al/"
+    "linkedin": "in/qnlbnsl",
+    "website": "https://kunalbans.al/",
+    "sponsor": true
   },
   "quacknode": {
-    "website": "https://www.linkedin.com/in/harry-callard-467177219/"
+    "linkedin": "in/harry-callard-467177219"
   },
   "quanru": {
     "x": "quanruzhuoxiu",
@@ -4726,10 +5254,11 @@
   },
   "r-bart": {
     "x": "_rbart_",
+    "linkedin": "in/r-bart",
     "website": "https://rbart.io/"
   },
   "r-witz": {
-    "website": "https://www.linkedin.com/in/r-witz/"
+    "linkedin": "in/r-witz"
   },
   "r4lphio": {
     "x": "r4lph_io",
@@ -4739,13 +5268,14 @@
     "website": "https://rabiulrahat.github.io/"
   },
   "radheshpai87": {
+    "linkedin": "in/radheshpai",
     "website": "https://radhesh.me/"
   },
   "radimsem": {
     "website": "https://radimsemerak.com/"
   },
   "radres": {
-    "website": "https://www.linkedin.com/in/soztetik/"
+    "linkedin": "in/soztetik"
   },
   "rafaelmellopro": {
     "website": "https://rafaelmello.pro/"
@@ -4759,6 +5289,7 @@
     "website": "http://www.rafaelvzago.com/"
   },
   "rafalwojciechrolsky": {
+    "linkedin": "in/rafal-majewski-dev",
     "website": "https://rafalmajewski.dev/"
   },
   "rafalyovson": {
@@ -4769,30 +5300,37 @@
     "website": "https://biscuitsintea.com/"
   },
   "rahga": {
+    "linkedin": "in/richardhoelscher",
     "website": "http://x2rock.com/"
   },
   "rahmatov-abdullaxon": {
+    "linkedin": "in/abdullaxon-data",
     "website": "https://t.me/Rahmatov_A"
   },
   "rahulcodepython": {
     "x": "rahulcodepython",
+    "linkedin": "in/rahulcodepython",
     "website": "https://rahulcodepython.in/"
   },
   "rahulmanuwas": {
     "x": "rahulmanuwas",
-    "website": "https://in.linkedin.com/in/rahulmanuwas"
+    "linkedin": "in/rahulmanuwas"
   },
   "raiden-meixelysia": {
     "x": "ZacharyZhang",
-    "website": "https://zacharyzhang.com/"
+    "linkedin": "in/zacharyzhangee",
+    "website": "https://zacharyzhang.com/",
+    "sponsor": true
   },
   "rainan16": {
     "website": "https://rainan16.github.io/"
   },
   "rajshimpi": {
+    "linkedin": "in/raj-shimpi-892b8b253",
     "website": "https://www.naukri.com/mnjuser/profile"
   },
   "ralphk-86": {
+    "linkedin": "in/koterwa",
     "website": "https://koterwa.ca/"
   },
   "ram-arrowebs": {
@@ -4800,6 +5338,7 @@
   },
   "ramborogers": {
     "x": "matthewrogers",
+    "linkedin": "in/matthewrogerscissp",
     "website": "https://matthewrogers.org/"
   },
   "rame0": {
@@ -4821,10 +5360,12 @@
     "website": "http://www.rastermanden.dk/"
   },
   "ray0907": {
+    "linkedin": "in/en-jui",
     "website": "https://raytien.me/"
   },
   "rblalock": {
     "x": "rblalock",
+    "linkedin": "in/rickblalock",
     "website": "https://rickblalock.dev/"
   },
   "reav4nn": {
@@ -4861,26 +5402,32 @@
   },
   "renerocksai": {
     "x": "renerocksai",
-    "website": "https://renerocks.ai/"
+    "linkedin": "in/rene-schallner",
+    "website": "https://renerocks.ai/",
+    "sponsor": true
   },
   "renews": {
     "x": "renewusc",
-    "website": "https://www.collava.app/"
+    "website": "https://www.collava.app/",
+    "sponsor": true
   },
   "reuben123t": {
     "website": "https://www.instagram.com/reuben123t/"
   },
   "rezar-84": {
+    "linkedin": "in/reza-rezaei84",
     "website": "https://codazzel.com/"
   },
   "rh0kzy": {
     "x": "rh0kzy",
+    "linkedin": "in/aymen-belkadi",
     "website": "https://aymen-belkadi.vercel.app/"
   },
   "rhakbari": {
     "website": "https://rhakbari.dev/"
   },
   "ric-v": {
+    "linkedin": "in/ric-v",
     "website": "https://me.astrx.dev/"
   },
   "ricardofriba": {
@@ -4892,7 +5439,7 @@
   },
   "ricardopera": {
     "x": "ricardoru",
-    "website": "https://www.linkedin.com/in/ricardo-pereira-engmec/"
+    "linkedin": "in/ricardo-pereira-engmec"
   },
   "ricardosuman": {
     "website": "https://www.ricardosuman.com/"
@@ -4904,7 +5451,7 @@
     "website": "http://www.rickbacci.me/"
   },
   "rickcaleg": {
-    "website": "https://br.linkedin.com/in/richardson-calegari-saconi-959299106"
+    "linkedin": "in/richardson-calegari-saconi-959299106"
   },
   "rickthestig": {
     "website": "https://phpwizard.cc/"
@@ -4915,6 +5462,7 @@
   },
   "riisager": {
     "x": "riisager",
+    "linkedin": "in/riisager",
     "website": "https://www.tulabot.com/"
   },
   "rizmi": {
@@ -4927,20 +5475,22 @@
     "website": "http://www.daemonzone.net/"
   },
   "robertg761": {
-    "x": "Robertg761_"
+    "x": "Robertg761_",
+    "sponsor": true
   },
   "robertlindomar": {
     "website": "https://robertlindomar.com.br/"
   },
   "robertschleebaum": {
     "x": "rschleebaum",
-    "website": "https://www.linkedin.com/in/schleebaum/"
+    "linkedin": "in/schleebaum"
   },
   "robi42": {
     "website": "https://robi42.net/"
   },
   "robiabebe": {
     "x": "Robel_dev",
+    "linkedin": "in/robiab",
     "website": "https://robelabebe.com/"
   },
   "robindoris": {
@@ -4948,6 +5498,7 @@
   },
   "robzolkos": {
     "x": "robzolkos",
+    "linkedin": "in/robzolkos",
     "website": "https://zolkos.com/"
   },
   "rocanrolpsycho": {
@@ -4958,18 +5509,22 @@
   },
   "rodrigoboni": {
     "x": "rodrigomboni",
-    "website": "https://www.linkedin.com/in/rodrigom-boni"
+    "linkedin": "in/rodrigom-boni"
   },
   "rodrigogbhs": {
+    "linkedin": "in/rodrigogbhs",
     "website": "https://beacons.ai/dev.rodrigo"
   },
   "rohan-patnaik": {
     "x": "ronin_lab",
+    "linkedin": "in/rohpatnaik",
     "website": "https://rohan-patnaik.github.io/"
   },
   "rohaquinlop": {
     "x": "rhafidbuilds",
-    "website": "https://complexipy.com/"
+    "linkedin": "in/robin-hafid",
+    "website": "https://complexipy.com/",
+    "sponsor": true
   },
   "rohirik": {
     "x": "RRyqmn",
@@ -4998,13 +5553,15 @@
     "website": "https://www.instagram.com/root.artisan/"
   },
   "roubilibo": {
-    "website": "https://www.linkedin.com/in/roubil-ridlo/"
+    "linkedin": "in/roubil-ridlo",
+    "website": "https://www.instagram.com/roubilibo/"
   },
   "roudis": {
-    "website": "https://www.linkedin.com/in/charalampos-roudis/"
+    "linkedin": "in/charalampos-roudis"
   },
   "rover-001": {
     "x": "rover_dev_",
+    "linkedin": "in/itzparthsharma",
     "website": "https://iparthsharma.me/"
   },
   "row-huh": {
@@ -5013,6 +5570,7 @@
   },
   "rpaweb": {
     "x": "rpaweb",
+    "linkedin": "in/rpaweb",
     "website": "https://rpaweb.github.io/"
   },
   "rryan": {
@@ -5022,6 +5580,7 @@
     "website": "http://www.dias.com.br/"
   },
   "rubichandrap": {
+    "linkedin": "in/rubi-chandraputra-9aba65213",
     "website": "https://rubichandrap.github.io/my-blog"
   },
   "ruffbudda": {
@@ -5031,24 +5590,27 @@
     "x": "88Kristensen"
   },
   "rushisompurawork": {
-    "website": "https://linkedin.com/in/rushisompura"
+    "linkedin": "in/rushisompura"
   },
   "ryan-winkler": {
     "x": "ryanw_product",
-    "website": "https://ryanw.eu/"
+    "linkedin": "in/ryan-winkler-dublin-pm",
+    "website": "https://ryanw.eu/",
+    "sponsor": true
   },
   "ryankirkman": {
     "website": "http://cdnjs.com/"
   },
   "ryanyogan": {
     "x": "ryanyogan",
+    "linkedin": "in/ryanyogan",
     "website": "https://ryanyogan.com/"
   },
   "ryuhzk": {
     "website": "https://osuki.dev/"
   },
   "ryumo0205": {
-    "website": "https://linkedin.com/in/%E3%82%B7%E3%82%B2%E3%83%B3-%E3%83%81%E3%83%A7%E3%82%A6-7214aa142"
+    "linkedin": "in/%E3%82%B7%E3%82%B2%E3%83%B3-%E3%83%81%E3%83%A7%E3%82%A6-7214aa142"
   },
   "sadsfae": {
     "website": "https://hobo.house/"
@@ -5061,7 +5623,9 @@
     "website": "https://www.oneli.dev/"
   },
   "saigkill": {
-    "website": "https://world.hey.com/sascha.manns"
+    "linkedin": "in/saigkill",
+    "website": "https://world.hey.com/sascha.manns",
+    "sponsor": true
   },
   "saikomantisu": {
     "x": "ravdotdev",
@@ -5069,6 +5633,7 @@
   },
   "saipraneethpb1": {
     "x": "SaiPraneeth29",
+    "linkedin": "in/sai-praneeth-pb",
     "website": "https://www.saipraneethpb.com/"
   },
   "salamaashoush": {
@@ -5081,48 +5646,64 @@
   "salmun-nister": {
     "x": "salmun_nister"
   },
+  "sam-blakeman": {
+    "sponsor": true
+  },
   "sametcn99": {
-    "website": "https://sametcc.me/"
+    "website": "https://sametcc.me/",
+    "sponsor": true
   },
   "samirpokharel": {
     "x": "samerpokharel",
+    "linkedin": "in/sameerpokharel",
     "website": "https://sameerpokhrel.com.np/"
   },
   "samjage": {
-    "website": "https://www.linkedin.com/in/samjage"
+    "linkedin": "in/samjage"
   },
   "samplebias": {
     "website": "https://syndicate-labs.io/"
   },
   "samuevelez-cyber": {
-    "website": "https://www.linkedin.com/in/samuel-velez-palacio-550516155"
+    "linkedin": "in/samuel-velez-palacio-550516155"
   },
   "sang-github": {
+    "linkedin": "in/huynhthanhsang",
     "website": "https://softwere.cloud/"
   },
   "sanjyay": {
-    "x": "sanjyyayy"
+    "x": "sanjyyayy",
+    "sponsor": true
   },
   "santanajcp": {
-    "website": "https://www.linkedin.com/in/jean-carlos-p%C3%A9rez-santana-427882178/"
+    "linkedin": "in/jean-carlos-p%C3%A9rez-santana-427882178",
+    "website": "https://www.instagram.com/santana.jcp/"
   },
   "santhoshdodo2721": {
+    "linkedin": "in/santhosh-kumar-13a419338",
     "website": "https://santhoshdodo2721.github.io/S-NDY/"
   },
   "santiagoalmeida": {
     "x": "santy_almeida"
   },
+  "sarr77": {
+    "sponsor": true
+  },
   "sash-rift": {
     "x": "sash_mohapatra",
+    "linkedin": "in/shasmo",
     "website": "https://buildwithsash.com/"
   },
   "satas20": {
+    "linkedin": "in/ata-ayyildiz",
     "website": "https://ata.engineer/"
   },
   "sayed-qutob-work": {
+    "linkedin": "in/sayed-qutob",
     "website": "https://sayed-qutob-work.github.io/"
   },
   "sazardev": {
+    "linkedin": "in/sazardev",
     "website": "https://sazardev.stream/"
   },
   "scabb-island": {
@@ -5172,7 +5753,7 @@
   },
   "sebas200702": {
     "x": "SebasTorregroza",
-    "website": "https://www.linkedin.com/in/sebasti%C3%A1n-torregroza-b16579299/"
+    "linkedin": "in/sebasti%C3%A1n-torregroza-b16579299"
   },
   "sebday": {
     "website": "https://sebday.dev/"
@@ -5182,7 +5763,7 @@
     "website": "http://www.secondstate.io/"
   },
   "segfault1010": {
-    "website": "https://www.linkedin.com/in/dharmendra-r-7319b2256/"
+    "linkedin": "in/dharmendra-r-7319b2256"
   },
   "selessi-dev": {
     "x": "selessi_dev"
@@ -5192,14 +5773,16 @@
     "website": "https://www.selfcrypto.io/"
   },
   "selmant": {
-    "website": "https://www.linkedin.com/in/selman-trabzon/"
+    "linkedin": "in/selman-trabzon",
+    "sponsor": true
   },
   "sendaljpt": {
     "x": "fajrinimamarif",
+    "linkedin": "in/fajrinimamarif",
     "website": "https://www.youtube.com/@raksharing"
   },
   "sergiomh499": {
-    "website": "https://www.linkedin.com/in/sergio-martinez-hamdoun/"
+    "linkedin": "in/sergio-martinez-hamdoun"
   },
   "sergiotapia": {
     "website": "https://sergiotapia.com/"
@@ -5210,6 +5793,7 @@
   },
   "serverbauer": {
     "x": "FinnAbouts",
+    "linkedin": "in/finn-hess",
     "website": "https://finnabout.eu/"
   },
   "sgruendel": {
@@ -5225,9 +5809,15 @@
   },
   "shadetheory": {
     "x": "Shadetheory",
-    "website": "https://shadetheory.dev/"
+    "linkedin": "in/jordan-l-partridge",
+    "website": "https://shadetheory.dev/",
+    "sponsor": true
+  },
+  "shaggyrs6-netizen": {
+    "sponsor": true
   },
   "shahinmohamed": {
+    "linkedin": "in/shahin-mohamed-pk",
     "website": "https://shahinmohamed.github.io/"
   },
   "shaik-nihal": {
@@ -5245,13 +5835,17 @@
   },
   "shawk08033": {
     "x": "ShaunHawkCode",
-    "website": "https://shaunhawk.com/"
+    "linkedin": "in/shaun-r-hawk-3b2ab174",
+    "website": "https://shaunhawk.com/",
+    "sponsor": true
   },
   "sheikhlimon": {
+    "linkedin": "in/sheikhlimon",
     "website": "https://sheikhlimon.vercel.app/"
   },
   "shiftynick": {
     "x": "shiftynick",
+    "linkedin": "in/nunderwood",
     "website": "https://afterthat.chat/"
   },
   "shikhar-1bit": {
@@ -5259,13 +5853,15 @@
   },
   "shikharish": {
     "x": "shikharish",
-    "website": "https://www.linkedin.com/in/shikharish/"
+    "linkedin": "in/shikharish"
   },
   "shivam-g10": {
+    "linkedin": "in/shivam-mathur-g10",
     "website": "https://shivammathur.in/"
   },
   "shllg": {
     "x": "shllg_dev",
+    "linkedin": "in/saschahillig",
     "website": "https://vendis.ai/"
   },
   "shmall03": {
@@ -5273,25 +5869,31 @@
     "website": "https://bensmithmusic.art/"
   },
   "shoussam": {
+    "linkedin": "in/houssam-salek",
     "website": "https://houssamsalek.me/"
   },
   "shoxjaxon-atabayev": {
-    "website": "https://www.linkedin.com/in/shoxjaxon-atabayev/"
+    "linkedin": "in/shoxjaxon-atabayev",
+    "website": "https://t.me/shoxjaxon_atabayev"
   },
   "shravyakudlu": {
+    "linkedin": "in/shravya-kudlu",
     "website": "https://shravyakudlu.vercel.app/"
   },
   "shrobin13": {
-    "website": "https://www.reddit.com/user/SheikhRobin/"
+    "website": "https://www.facebook.com/profile.php?id=100081594921571"
   },
   "shubham-0-0-7": {
     "x": "neocipher27",
+    "linkedin": "in/shubhchhatbar27",
     "website": "https://shubhamchhatbar.in/"
   },
   "shwetankg07": {
+    "linkedin": "in/shwetankg07",
     "website": "https://shwetank.is-a.dev/"
   },
   "sid-engel": {
+    "linkedin": "in/sidney-engel",
     "website": "https://www.sidengel.com/"
   },
   "siddid-soni": {
@@ -5299,11 +5901,13 @@
   },
   "sifenfisaha": {
     "x": "See_Fun0",
+    "linkedin": "in/sifenfisaha",
     "website": "https://www.seefun.dev/"
   },
   "sighmon": {
     "x": "sighmon",
-    "website": "https://sighmon.com/"
+    "website": "https://sighmon.com/",
+    "sponsor": true
   },
   "signaldirective": {
     "x": "signaldirective",
@@ -5324,22 +5928,26 @@
   },
   "simoncrypta": {
     "x": "simoncrypta",
-    "website": "https://simoncrypta.dev/"
+    "website": "https://simoncrypta.dev/",
+    "sponsor": true
   },
   "simonezpx3": {
     "website": "https://simonezpx3.github.io/zen-vcache-ai/"
   },
   "simonfrom": {
-    "website": "https://www.linkedin.com/in/simon-jensen123/"
+    "linkedin": "in/simon-jensen123"
   },
   "simonschubert": {
-    "website": "https://schubert-simon.de/"
+    "linkedin": "in/simonschubert",
+    "website": "https://schubert-simon.de/",
+    "sponsor": true
   },
   "simoz": {
     "website": "https://www.codexcoop.it/"
   },
   "simplex-t": {
     "x": "devtochukwu",
+    "linkedin": "in/devtochukwu",
     "website": "https://devtochukwu.me/"
   },
   "sipstack": {
@@ -5347,6 +5955,7 @@
     "website": "https://www.sipstack.com/"
   },
   "sirallap": {
+    "linkedin": "in/davidpallaresrobaina",
     "website": "https://serallap.com/"
   },
   "sirwizardlizard": {
@@ -5366,16 +5975,18 @@
     "website": "https://sjfortin.com/"
   },
   "sjwasko": {
-    "website": "https://www.linkedin.com/in/stevewasko/"
+    "linkedin": "in/stevewasko",
+    "sponsor": true
   },
   "skoom21": {
-    "website": "https://www.linkedin.com/in/muhammad-talha-yousif/"
+    "linkedin": "in/muhammad-talha-yousif"
   },
   "skuthus": {
     "website": "https://skuth.us/"
   },
   "slcode777": {
     "x": "StellaSLcode",
+    "linkedin": "in/stella-de-sl-code-419929293",
     "website": "https://stellam.dev/"
   },
   "sledgehammer1776": {
@@ -5389,6 +6000,9 @@
     "x": "sliekens",
     "website": "https://sliekens.dev/"
   },
+  "slipsknuten": {
+    "sponsor": true
+  },
   "smeekraft": {
     "x": "Smeekraft"
   },
@@ -5397,16 +6011,21 @@
     "website": "https://tinyurl.com/mowrites"
   },
   "smsanagustin": {
+    "linkedin": "in/sophia-mae-san-agustin",
     "website": "https://smsanagustin.github.io/"
   },
   "snews": {
     "x": "grenangen",
     "website": "https://grenangen.se/"
   },
+  "softarv": {
+    "sponsor": true
+  },
   "soham3301": {
     "website": "https://www.codekmp.in/"
   },
   "sohanemon": {
+    "linkedin": "in/sohanemon",
     "website": "https://sohanscript.web.app/"
   },
   "sohib": {
@@ -5426,17 +6045,19 @@
     "x": "ibrahimasorydi3"
   },
   "sotoaugusto": {
-    "website": "https://www.linkedin.com/in/sotoaugusto/"
+    "linkedin": "in/sotoaugusto"
   },
   "soujiokita98": {
     "website": "https://gavinzhu.com/"
   },
   "soyakaai-studio": {
     "x": "kayaverykaya",
+    "linkedin": "in/sonaty",
     "website": "https://www.soyakaai.com/"
   },
   "spacefoon": {
-    "website": "https://spacefoon.itch.io/"
+    "website": "https://spacefoon.itch.io/",
+    "sponsor": true
   },
   "spalencsar": {
     "website": "https://palencsar.pro/"
@@ -5446,26 +6067,31 @@
     "website": "https://goodsign.io/"
   },
   "spuder": {
-    "website": "http://spuder.github.io/"
+    "website": "http://spuder.github.io/",
+    "sponsor": true
   },
   "srineshr1": {
     "website": "https://srinesh.in/"
   },
   "srlinuxme": {
     "x": "srlinuxme",
+    "linkedin": "in/srlinux",
     "website": "https://startecdigital.com.br/"
   },
   "ssojoodi": {
     "x": "sojoodi",
-    "website": "https://www.linkedin.com/in/sahandsojoodi/"
+    "linkedin": "in/sahandsojoodi"
   },
   "sspaeti": {
     "x": "sspaeti",
-    "website": "https://ssp.sh/"
+    "linkedin": "in/sspaeti",
+    "website": "https://ssp.sh/",
+    "sponsor": true
   },
   "staccdotsol": {
     "x": "STACCart",
-    "website": "https://noflowers.fyi/"
+    "website": "https://noflowers.fyi/",
+    "sponsor": true
   },
   "stackingturtles": {
     "website": "https://www.stackingturtles.io/"
@@ -5480,12 +6106,14 @@
   },
   "statick88": {
     "x": "statick_ds",
+    "linkedin": "in/diego-saavedra-developer",
     "website": "https://statick88.github.io/"
   },
   "stavwasplayz": {
     "website": "https://cstav.dev/"
   },
   "stefanbringuier": {
+    "linkedin": "in/stefanbringuier",
     "website": "https://stefanbringuier.info/"
   },
   "stefanmarantonsson": {
@@ -5503,6 +6131,7 @@
     "website": "https://stefans.dev/"
   },
   "steveb98": {
+    "linkedin": "in/steve-berg",
     "website": "https://edgecraftdigital.com/"
   },
   "steveclarke": {
@@ -5514,12 +6143,14 @@
   },
   "stewartjarod": {
     "x": "stewartjarod",
+    "linkedin": "in/jarodstewart",
     "website": "https://stewartjarod.com/"
   },
   "stovness": {
     "website": "https://godcomplex.win/"
   },
   "strahinja2112": {
+    "linkedin": "in/strahinja-pavi%C4%87evi%C4%87-aa01702a6",
     "website": "https://strahinja.vercel.app/"
   },
   "styles01": {
@@ -5543,13 +6174,17 @@
   },
   "sumdahl": {
     "x": "sumiran_dahal",
+    "linkedin": "in/sumiran-dahal-108285220",
     "website": "https://www.reddit.com/user/sumiran_dahal"
   },
   "sumoward": {
-    "website": "https://sumoward.github.io/"
+    "linkedin": "in/briangward",
+    "website": "https://sumoward.github.io/",
+    "sponsor": true
   },
   "sunny0826": {
     "x": "guoxudong_",
+    "linkedin": "in/guoxudong",
     "website": "https://guoxudong.io/"
   },
   "supercleanse": {
@@ -5563,6 +6198,7 @@
     "website": "https://forclus.net/"
   },
   "swaits": {
+    "linkedin": "in/swaits",
     "website": "https://swaits.com/"
   },
   "swey-l1": {
@@ -5577,7 +6213,8 @@
   },
   "symonbaikov": {
     "x": "SymonBaikov",
-    "website": "https://symonbaikov.com/"
+    "website": "https://symonbaikov.com/",
+    "sponsor": true
   },
   "syncshell": {
     "website": "https://syncshell.io/"
@@ -5588,6 +6225,7 @@
   },
   "syskey8": {
     "x": "syskey_dmg",
+    "linkedin": "in/tanmay-deorukhakar-85963a257",
     "website": "https://tanmaydeo.vercel.app/"
   },
   "sysrex": {
@@ -5605,13 +6243,14 @@
   },
   "t4t5": {
     "x": "t4t5",
-    "website": "https://t4t5.com/"
+    "website": "https://t4t5.com/",
+    "sponsor": true
   },
   "taatzone": {
     "website": "https://www.taatzone.com/"
   },
   "tablerase": {
-    "website": "https://www.linkedin.com/in/romain-cutt%C3%A9"
+    "linkedin": "in/romain-cutt%C3%A9"
   },
   "tahadx": {
     "x": "tahasdx",
@@ -5619,9 +6258,11 @@
   },
   "tahayvr": {
     "x": "tahayvr",
-    "website": "https://taha.gg/"
+    "website": "https://taha.gg/",
+    "sponsor": true
   },
   "tahler": {
+    "linkedin": "in/tyler-berry",
     "website": "https://bertyl.com/"
   },
   "taipanbox": {
@@ -5629,6 +6270,7 @@
     "website": "https://it-rat.com/"
   },
   "tajeddinemarmoul": {
+    "linkedin": "in/tajeddine-marmoul",
     "website": "https://tajeddinemarmoul.web.app/"
   },
   "talhacaglar": {
@@ -5647,20 +6289,24 @@
     "website": "https://tantuyu.dev/"
   },
   "tarik-lotfy": {
-    "website": "https://www.linkedin.com/in/tarikahmedd"
+    "linkedin": "in/tarikahmedd"
   },
   "tathagat11": {
     "x": "audishun",
+    "linkedin": "in/tathagata-talukdar",
     "website": "https://tathagat10.com/"
   },
   "taufderl": {
-    "website": "https://tadl.eu/"
+    "website": "https://tadl.eu/",
+    "sponsor": true
   },
   "tavaressan": {
+    "linkedin": "in/vitor-tc-tavares",
     "website": "https://www.hackerrank.com/profile/vitortctavares"
   },
   "tawman": {
     "x": "itoddwood",
+    "linkedin": "in/toddawood",
     "website": "https://www.woodcp.com/?utm_source=github&utm_medium=social&utm_campaign=profile"
   },
   "taxin404": {
@@ -5668,10 +6314,12 @@
     "website": "https://www.facebook.com/mutacim.billah.2025/"
   },
   "taylorburke": {
+    "linkedin": "in/taylor-burke",
     "website": "https://taylorburke.me/"
   },
   "tbye": {
     "x": "tbye",
+    "linkedin": "in/tylerbye",
     "website": "http://tbye.com/"
   },
   "tcballard": {
@@ -5687,7 +6335,8 @@
   },
   "techluddite": {
     "x": "gh_TechLuddite",
-    "website": "https://opsvibe.systems/"
+    "website": "https://opsvibe.systems/",
+    "sponsor": true
   },
   "technocraft27": {
     "website": "https://technocraft27.itch.io/"
@@ -5706,22 +6355,27 @@
     "website": "https://terrifiedbug.com/"
   },
   "terrizoaguimor": {
-    "website": "https://terrizoaguimor.dev/"
+    "linkedin": "in/mariogutierrezdev",
+    "website": "https://terrizoaguimor.dev/",
+    "sponsor": true
   },
   "tertius": {
     "website": "http://terti.us/"
   },
   "thalesaugusto0": {
-    "website": "https://thalesasaraujo.dev/"
+    "website": "https://thalesasaraujo.dev/",
+    "sponsor": true
   },
   "tharinfernando": {
     "x": "tharin_fernando",
+    "linkedin": "in/tharinfernando",
     "website": "https://tharin.serverselk.com/"
   },
   "the-curious-2025": {
     "website": "https://thecurious.info/"
   },
   "thealejandro": {
+    "linkedin": "in/thealejandro",
     "website": "https://thealejandro.dev/"
   },
   "theju-bot": {
@@ -5729,20 +6383,25 @@
   },
   "thelaggingway": {
     "x": "thelaggingway",
-    "website": "https://yash-jain.xyz/"
+    "linkedin": "in/yash-jain-65295511b",
+    "website": "https://yash-jain.xyz/",
+    "sponsor": true
   },
   "thelinuxitguy": {
-    "website": "https://thelinuxitguy.com/"
+    "website": "https://thelinuxitguy.com/",
+    "sponsor": true
   },
   "themartiano": {
     "x": "martiano"
   },
   "themaxcoder": {
     "x": "TheMaxCoderr",
+    "linkedin": "in/themaxcoder",
     "website": "https://atiq.work/"
   },
   "theneovimmer": {
     "x": "TheNeovimmer",
+    "linkedin": "in/ilyesbouzayen",
     "website": "https://theneovimmer.vercel.app/"
   },
   "thenitai": {
@@ -5751,6 +6410,9 @@
   },
   "theothermike": {
     "website": "https://nvidia.com/"
+  },
+  "thepathless": {
+    "sponsor": true
   },
   "thepixelgardener-create": {
     "x": "sven_0liver"
@@ -5764,13 +6426,15 @@
   },
   "thisisgm": {
     "x": "thisisgm",
-    "website": "https://buymeacoffee.com/thisisgm"
+    "website": "https://buymeacoffee.com/thisisgm",
+    "sponsor": true
   },
   "thisisrinesi": {
     "website": "https://rinesi.us/"
   },
   "thomasvanholder": {
     "x": "TheVanHolder",
+    "linkedin": "in/thomasvanholder",
     "website": "https://dev.to/thomasvanholder"
   },
   "tiagoportfolio": {
@@ -5778,11 +6442,13 @@
     "website": "http://glowupweb.com/"
   },
   "tiagovicente2": {
+    "linkedin": "in/tiagovicente2",
     "website": "https://arpgg.io/"
   },
   "tianshanghong": {
     "x": "wwang_tech",
-    "website": "https://wwang.tech/"
+    "website": "https://wwang.tech/",
+    "sponsor": true
   },
   "tibedev": {
     "website": "https://tibedev.github.io/"
@@ -5798,15 +6464,19 @@
   },
   "timmo001": {
     "x": "timmo001",
-    "website": "https://timmo.dev/"
+    "linkedin": "in/aidan-timson",
+    "website": "https://timmo.dev/",
+    "sponsor": true
   },
   "timsonner": {
+    "linkedin": "in/timsonner",
     "website": "https://timsonner.com/"
   },
   "tjcelaya": {
     "website": "https://tjcelaya.com/"
   },
   "tkabalin": {
+    "linkedin": "in/thomaskabalin",
     "website": "https://thomaskabalin.com/"
   },
   "tlun0911": {
@@ -5814,7 +6484,8 @@
   },
   "tmspzz": {
     "x": "tmpz",
-    "website": "http://allocinit.io/"
+    "website": "http://allocinit.io/",
+    "sponsor": true
   },
   "tmuckler": {
     "x": "thewordwalk",
@@ -5824,7 +6495,8 @@
     "website": "https://primal.net/p/npub1kw893e70hve5ymc8kxr75d8m9wcuaaasqzn37xvea6l4f39q04fs7zusa4"
   },
   "toastdevv": {
-    "website": "https://princetoast.carrd.co/"
+    "website": "https://princetoast.carrd.co/",
+    "sponsor": true
   },
   "tobias-hui": {
     "x": "arcolabsco",
@@ -5838,13 +6510,16 @@
   },
   "tom-jagus": {
     "x": "tom_jagus",
+    "linkedin": "in/tom-jagus",
     "website": "https://tom.jagus.me/"
   },
   "tomas-nicolorich": {
+    "linkedin": "in/tomas-nicolorich",
     "website": "https://nicolorich.pages.dev/"
   },
   "tomdavenport": {
     "x": "tomdavenport",
+    "linkedin": "in/tomdavenportuk",
     "website": "https://www.timesonehundred.com/"
   },
   "tomfaulkner": {
@@ -5856,6 +6531,7 @@
   },
   "tomkubik": {
     "x": "KubikHorizon",
+    "linkedin": "in/tomkubik",
     "website": "https://youtube.com/@tomkubik3718"
   },
   "tomtorggler": {
@@ -5866,7 +6542,7 @@
     "website": "https://www.tomzandtvalentine.co.uk/"
   },
   "tonciz": {
-    "website": "https://www.linkedin.com/in/zizic/"
+    "linkedin": "in/zizic"
   },
   "tonibergholm": {
     "website": "https://bergholm.net/"
@@ -5875,11 +6551,12 @@
     "website": "https://tonybo.3lavie.com/"
   },
   "tonyfarson": {
-    "website": "https://farsononline.com/"
+    "website": "https://farsononline.com/",
+    "sponsor": true
   },
   "toolcallsdev": {
     "x": "toolcalls",
-    "website": "https://www.linkedin.com/in/ali-akbar-khoja31/"
+    "linkedin": "in/ali-akbar-khoja31"
   },
   "topgoy333": {
     "website": "https://www.patreon.com/cw/topgoy333"
@@ -5890,13 +6567,16 @@
   },
   "topurrra": {
     "x": "topurrra",
+    "linkedin": "in/nikaatopuria",
     "website": "https://topuria.dev/"
   },
   "tornikegomareli": {
     "x": "tornikegomareli",
+    "linkedin": "in/tornikegomareli",
     "website": "https://tornikegomareli.com/"
   },
   "touchseyha": {
+    "linkedin": "in/seyha-touch-141799265",
     "website": "https://seyha.space/"
   },
   "toxusa": {
@@ -5907,17 +6587,19 @@
   },
   "travisjeffery": {
     "x": "travisjeffery",
-    "website": "https://travisjeffery.com/"
+    "website": "https://travisjeffery.com/",
+    "sponsor": true
   },
   "treramey": {
     "x": "treephour"
   },
   "trikooo": {
     "x": "yacinezendaoui",
-    "website": "https://www.linkedin.com/in/yacine-zendaoui"
+    "linkedin": "in/yacine-zendaoui"
   },
   "trinity-bytes": {
     "x": "trinitybytes",
+    "linkedin": "in/trinitybytes",
     "website": "https://jahattrinidad.com/"
   },
   "tripex": {
@@ -5925,10 +6607,12 @@
   },
   "tristonarmstrong": {
     "x": "triston_armstr",
-    "website": "https://tristonarmstrong.com/"
+    "linkedin": "in/triston-armstrong-7248b229b",
+    "website": "https://tristonarmstrong.com/",
+    "sponsor": true
   },
   "trojancoding": {
-    "website": "https://www.linkedin.com/in/trojancoding/"
+    "linkedin": "in/trojancoding"
   },
   "trolley-problem": {
     "website": "https://trolley.sh/"
@@ -5944,10 +6628,12 @@
   },
   "tuthan": {
     "x": "hungvotrung",
+    "linkedin": "in/hungvotrung",
     "website": "https://atas.tech/"
   },
   "tuxmontero": {
     "x": "jonmonterox",
+    "linkedin": "in/monterojonathan",
     "website": "https://jonathanmontero.com/"
   },
   "tw527e": {
@@ -5955,7 +6641,7 @@
     "website": "https://tw527e.zip/"
   },
   "twiking": {
-    "website": "https://www.linkedin.com/in/tobiaswiking/"
+    "linkedin": "in/tobiaswiking"
   },
   "twodxme": {
     "website": "https://twodxme.com/"
@@ -5964,6 +6650,7 @@
     "website": "https://axioryth.com/"
   },
   "tymurbogach": {
+    "linkedin": "in/tymur-bogach",
     "website": "https://nastymur.com/"
   },
   "typecraft-dev": {
@@ -5983,6 +6670,7 @@
     "x": "neerajt"
   },
   "unipsycho": {
+    "linkedin": "in/mikeking1",
     "website": "http://www.agileautomation.ca/"
   },
   "unique-divine": {
@@ -5996,49 +6684,51 @@
     "website": "https://univeracity.com/"
   },
   "unsound-mint": {
-    "website": "https://www.linkedin.com/in/denisxandreyev/"
+    "linkedin": "in/denisxandreyev"
   },
   "unwrap-nicolas": {
     "x": "NicolasPlusPlus"
   },
   "unyxed": {
-    "website": "https://www.linkedin.com/in/unyxed"
+    "linkedin": "in/unyxed"
   },
   "ure": {
-    "website": "http://www.linkedin.com/in/joerivandooren"
+    "linkedin": "in/joerivandooren"
   },
   "urijarom26": {
     "website": "https://zombie-survivor.netlify.app/"
   },
   "uripg": {
-    "website": "https://www.linkedin.com/in/opujolgd/"
+    "linkedin": "in/opujolgd"
   },
   "usutani": {
     "x": "usutani"
   },
   "vadim-su": {
-    "website": "https://www.linkedin.com/in/vadim-su/"
+    "linkedin": "in/vadim-su"
   },
   "vaibhavgupta5": {
     "x": "vaixbhav_",
+    "linkedin": "in/vaibhav9705",
     "website": "https://www.okvaibhav.xyz/"
   },
   "val-27": {
-    "website": "https://www.linkedin.com/in/jpvalentine/"
+    "linkedin": "in/jpvalentine"
   },
   "vale-c": {
     "x": "valecodes",
     "website": "https://valentinacalabrese.com/"
   },
   "vandaimer": {
-    "website": "https://www.linkedin.com/in/luizfilipemoresco/"
+    "linkedin": "in/luizfilipemoresco"
   },
   "vanntastic": {
     "website": "http://vannarithek.com/"
   },
   "vaultys": {
     "x": "vaultysHQ",
-    "website": "https://vaultys.com/"
+    "website": "https://vaultys.com/",
+    "sponsor": true
   },
   "vcanuel": {
     "x": "v_canuel",
@@ -6048,18 +6738,21 @@
     "x": "veigapunk"
   },
   "vekhyat": {
+    "linkedin": "in/vekhyat-jain-562776364",
     "website": "https://vekhyat.com/"
   },
   "veltri-23": {
-    "website": "https://www.linkedin.com/in/hunter-veltri-0b6926370/"
+    "linkedin": "in/hunter-veltri-0b6926370",
+    "sponsor": true
   },
   "vespovios": {
-    "website": "https://www.linkedin.com/in/peterstavropoulos/"
+    "linkedin": "in/peterstavropoulos"
   },
   "vgrbr": {
     "x": "vgrbr"
   },
   "vianney-g": {
+    "linkedin": "in/vianneygremmel",
     "website": "https://gitlab.com/vianney-g"
   },
   "vichong": {
@@ -6069,24 +6762,30 @@
     "website": "https://virtual360.io/"
   },
   "viganogabriele": {
-    "website": "https://vigab.cc/"
+    "linkedin": "in/viganogabriele",
+    "website": "https://vigab.cc/",
+    "sponsor": true
   },
   "vincentkoc": {
     "x": "vincent_koc",
-    "website": "https://vincent.build/"
+    "linkedin": "in/koconder",
+    "website": "https://vincent.build/",
+    "sponsor": true
   },
   "vincentritter": {
     "x": "_vincent",
     "website": "https://vincentritter.com/"
   },
   "vinicgobbi": {
+    "linkedin": "in/vinicgobbi",
     "website": "https://vinicgobbi.dev.br/"
   },
   "vinishabraham": {
-    "website": "https://www.linkedin.com/in/vinishabraham"
+    "linkedin": "in/vinishabraham"
   },
   "vinpatel": {
-    "website": "https://vinpatel.com/"
+    "website": "https://vinpatel.com/",
+    "sponsor": true
   },
   "virajshoor": {
     "website": "https://virajshoor.com/"
@@ -6098,18 +6797,20 @@
     "website": "https://bitssand.blog/"
   },
   "vitorlc": {
+    "linkedin": "in/vitorlc",
     "website": "https://vitorlc.github.io/"
   },
   "vladimirstempel": {
-    "website": "https://linkedin.com/in/volodymyr-stempel"
+    "linkedin": "in/volodymyr-stempel"
   },
   "vladkarok": {
-    "website": "https://www.linkedin.com/in/vladkarok/"
+    "linkedin": "in/vladkarok"
   },
   "vlaktaks": {
     "website": "https://www.jpramackers.nl/"
   },
   "vnalbalwar": {
+    "linkedin": "in/viraj-nalbalwar-895365255",
     "website": "https://hashnode.com/@virajnalbalwar"
   },
   "voidsecurity404": {
@@ -6122,29 +6823,35 @@
     "website": "https://stelmashchuk.dev/"
   },
   "vpacher": {
-    "website": "https://www.linkedin.com/in/volkerpacher/"
+    "linkedin": "in/volkerpacher"
   },
   "vpontual": {
     "x": "vitorpontual",
+    "linkedin": "in/vitorpontual",
     "website": "https://mx.pontual.social/@veepee"
   },
   "vprenner": {
     "website": "http://calyx.hr/"
   },
   "vscarpenter": {
+    "linkedin": "in/vinnycarpenter",
     "website": "https://vinny.dev/"
   },
   "vstoms": {
     "website": "https://blog.stomsvik.com/"
   },
   "vuhungthang": {
+    "linkedin": "in/thang-vu-work",
     "website": "https://thangvu.work/"
   },
   "vwillcox": {
-    "website": "https://hachyderm.io/@talktech"
+    "website": "https://hachyderm.io/@talktech",
+    "sponsor": true
   },
   "vyacheslav-voloshyn": {
-    "website": "https://www.vvoloshyn.dev/"
+    "linkedin": "in/vyacheslav-voloshyn-74ab3b194",
+    "website": "https://www.vvoloshyn.dev/",
+    "sponsor": true
   },
   "waddey": {
     "x": "waddey"
@@ -6165,7 +6872,8 @@
   },
   "wesleygrimes": {
     "x": "ncfrontiersman",
-    "website": "https://omastorm.com/"
+    "website": "https://omastorm.com/",
+    "sponsor": true
   },
   "wfoyt": {
     "website": "https://foyt.net/"
@@ -6178,19 +6886,20 @@
     "website": "http://www.elijasorensen.com/"
   },
   "whitcodes": {
+    "linkedin": "in/whit-swe",
     "website": "https://whitcodes.dev/"
   },
   "whoiscalebbrown": {
-    "website": "https://www.linkedin.com/in/who-is-caleb-brown/"
+    "linkedin": "in/who-is-caleb-brown"
   },
   "wian47": {
     "x": "WianS47"
   },
   "williamjohndavisiii": {
-    "website": "https://linkedin.com/in/wjdiii"
+    "linkedin": "in/wjdiii"
   },
   "williavs": {
-    "website": "https://www.linkedin.com/in/willyv3/"
+    "linkedin": "in/willyv3"
   },
   "winston": {
     "website": "http://www.winstonyw.com/"
@@ -6200,12 +6909,14 @@
   },
   "wiseman-umanah": {
     "x": "0xwisemanumanah",
+    "linkedin": "in/wisemanumanah",
     "website": "https://wisemanumanah.com/"
   },
   "woodenplastic": {
     "website": "https://adiwild.ch/"
   },
   "worstpoetgit": {
+    "linkedin": "in/srikartadepalli96",
     "website": "https://portafolio.fridayai.win/"
   },
   "wox-launcher": {
@@ -6216,6 +6927,7 @@
     "website": "https://about.me/wqsaali"
   },
   "wszaq": {
+    "linkedin": "in/adam-wszendybyl",
     "website": "https://www.aurora-ai.pl/"
   },
   "x22j": {
@@ -6229,16 +6941,20 @@
     "website": "https://florian.ie/"
   },
   "xarishark": {
-    "website": "https://steamcommunity.com/id/Xarishark/"
+    "website": "https://steamcommunity.com/id/Xarishark/",
+    "sponsor": true
   },
   "xdn27": {
+    "linkedin": "in/denisarachman",
     "website": "https://denisa.my.id/"
   },
   "xfurti": {
     "x": "bassa_dev",
-    "website": "https://www.reddit.com/user/xFurti/"
+    "linkedin": "in/leonardo-bassanello",
+    "website": "https://www.instagram.com/leonardo.bassa_/"
   },
   "xguot": {
+    "linkedin": "in/xiyuan-tommy-guo",
     "website": "https://xguo.info/"
   },
   "xi4oh4o": {
@@ -6249,7 +6965,7 @@
     "x": "Mariusz26102525"
   },
   "xmsadik": {
-    "website": "https://www.linkedin.com/in/mustafasadik/"
+    "linkedin": "in/mustafasadik"
   },
   "xninety9": {
     "website": "https://pierre.vernaeckt.fr/"
@@ -6271,6 +6987,7 @@
   },
   "yadav-prakhar": {
     "x": "CodewithP",
+    "linkedin": "in/prakhar-yadav-856772b6",
     "website": "https://prakharyadav.link/"
   },
   "yaeloss": {
@@ -6285,7 +7002,7 @@
     "x": "Yani3rt"
   },
   "yanntalhouarne": {
-    "website": "https://www.linkedin.com/in/yanntalhouarne"
+    "linkedin": "in/yanntalhouarne"
   },
   "yansena": {
     "website": "http://yandev.com.br/"
@@ -6294,6 +7011,7 @@
     "x": "yanuarpmbd"
   },
   "yaqyn": {
+    "linkedin": "in/yaqyn",
     "website": "https://yaqyn.dev/"
   },
   "yardquit": {
@@ -6301,26 +7019,30 @@
   },
   "yaredow": {
     "x": "yaredow",
-    "website": "https://www.linkedin.com/in/yared-yilma-37b586221/"
+    "linkedin": "in/yared-yilma-37b586221",
+    "website": "https://t.me/yaredow"
   },
   "yarikov": {
-    "website": "https://www.linkedin.com/in/yarikov"
+    "linkedin": "in/yarikov",
+    "website": "https://t.me/yarikov"
   },
   "yaroshevych": {
     "website": "https://yaroshevy.ch/"
   },
   "yashyadurai": {
     "x": "Yashyadurai",
+    "linkedin": "in/yashyadurai",
     "website": "https://yashyadurai.github.io/"
   },
   "yasuhito": {
     "website": "http://yasuhito.github.io/"
   },
   "ycaro-oleg": {
+    "linkedin": "in/ycaro-pires-944297240",
     "website": "https://ycaro-oleg.github.io/"
   },
   "ydoro": {
-    "website": "https://www.linkedin.com/in/yan-mello-1a6429127"
+    "linkedin": "in/yan-mello-1a6429127"
   },
   "yeet-src": {
     "website": "https://yeet.cx/"
@@ -6331,7 +7053,7 @@
   },
   "yesheytenzin": {
     "x": "tenzyeshey",
-    "website": "https://www.linkedin.com/in/yeshey-tenzin-a18313276"
+    "linkedin": "in/yeshey-tenzin-a18313276"
   },
   "yesmeck": {
     "website": "https://zhu.rs/"
@@ -6343,10 +7065,11 @@
     "website": "https://yinon-mitin.github.io/resume/"
   },
   "ymarcelomaia": {
+    "linkedin": "in/ymarcelomaia",
     "website": "https://portfolio-virid-pi-49.vercel.app/"
   },
   "yoann54": {
-    "website": "https://www.linkedin.com/in/yoann-piconcely-18b79b12b/"
+    "linkedin": "in/yoann-piconcely-18b79b12b"
   },
   "yock": {
     "x": "myockey",
@@ -6354,21 +7077,26 @@
   },
   "yogeshojha": {
     "x": "ojhayogesh11",
-    "website": "https://yogeshojha.com/"
+    "website": "https://yogeshojha.com/",
+    "sponsor": true
   },
   "yordanbuilds": {
     "x": "yordanbuilds"
   },
   "yousefelghoul": {
     "x": "YousefElGhoul__",
-    "website": "https://yousefelghoul.dev/"
+    "linkedin": "in/yousefelghoul",
+    "website": "https://yousefelghoul.dev/",
+    "sponsor": true
   },
   "youssofashraf": {
     "x": "Yousef_Rashed47",
+    "linkedin": "in/yousefrahsed",
     "website": "https://yousef-ashraf.onrender.com/"
   },
   "yozniax": {
     "x": "champlasonic",
+    "linkedin": "in/champlasonic",
     "website": "https://doyo.be/"
   },
   "yurekvigo": {
@@ -6394,6 +7122,7 @@
     "website": "https://zakariaelkhadir.com/"
   },
   "zamkara": {
+    "linkedin": "in/zamkara",
     "website": "https://zamkara.dev/"
   },
   "zangetsu02": {
@@ -6402,26 +7131,30 @@
   },
   "zanzythebar": {
     "x": "ZacariahHeim",
-    "website": "https://portfolio.zacariahheim.com/"
+    "linkedin": "in/zacariahheim",
+    "website": "https://portfolio.zacariahheim.com/",
+    "sponsor": true
   },
   "zaremb": {
-    "website": "https://www.linkedin.com/in/mateusz-zaremba/"
+    "linkedin": "in/mateusz-zaremba"
   },
   "zavudev": {
     "website": "https://www.zavu.dev/"
   },
   "zednaked": {
+    "linkedin": "in/thiago-g",
     "website": "https://zed.art.br/"
   },
   "zeeshanhaque21": {
-    "website": "https://www.linkedin.com/in/zeeshanhaque21/"
+    "linkedin": "in/zeeshanhaque21"
   },
   "zejzl": {
     "x": "zejzl",
     "website": "https://zejzl.net/"
   },
   "zerobearing2": {
-    "website": "https://www.linkedin.com/in/zerobearing"
+    "linkedin": "in/zerobearing",
+    "sponsor": true
   },
   "zeroviger": {
     "website": "https://www.giuseppesolla.com/"
@@ -6433,12 +7166,16 @@
     "website": "https://zerwiz.org/"
   },
   "zfoong": {
+    "linkedin": "in/tham-yik-foong-467ab2aa",
     "website": "https://zfoong.github.io/"
   },
   "zhuangbiaowei": {
     "website": "http://www.zhuangbiaowei.com/"
   },
   "zihaomu": {
-    "website": "https://www.linkedin.com/in/zihao-mu-b1a601405/"
+    "linkedin": "in/zihao-mu-b1a601405"
+  },
+  "zoltanf": {
+    "sponsor": true
   }
 }

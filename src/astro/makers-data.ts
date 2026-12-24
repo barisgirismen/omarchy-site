@@ -1,4 +1,5 @@
 import biosJson from '../data/maker-bios.json'
+import companiesJson from '../data/maker-companies.json'
 import linksJson from '../data/maker-links.json'
 import locationsJson from '../data/maker-locations.json'
 import namesJson from '../data/maker-names.json'
@@ -17,6 +18,7 @@ import type { Maker, MakerSummary, MakerWork } from '../lib/makers'
 const bios: Record<string, string> = biosJson
 const locations: Record<string, string> = locationsJson
 const profileNames: Record<string, string> = namesJson
+const companies: Record<string, string> = companiesJson
 const profileLinks: Record<string, Maker['links']> = linksJson
 
 let makers: Map<string, Maker> | null = null
@@ -39,6 +41,7 @@ export function allMakers(): Map<string, Maker> {
         name: Object.hasOwn(profileNames, key) ? profileNames[key] : null,
         bio: Object.hasOwn(bios, key) ? bios[key] : undefined,
         location: Object.hasOwn(locations, key) ? locations[key] : undefined,
+        company: Object.hasOwn(companies, key) ? companies[key] : undefined,
         links: Object.hasOwn(profileLinks, key) ? profileLinks[key] : undefined,
         themes: [],
         plugins: [],
