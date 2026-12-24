@@ -15,7 +15,7 @@ import {
 import { OmarchyMarkDrawn, OmarchyWordmark } from '@/components/Brand'
 import { GlobeIcon } from '@/components/icons/GlobeIcon'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
-import { MusicMenuControl } from '@/components/MusicControl'
+import { MusicBarControl, MusicMenuControl } from '@/components/MusicControl'
 import { Button } from '@/components/ui/button'
 import {
   Tooltip,
@@ -458,7 +458,8 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
             )}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2.5">
+          <div className="relative ml-auto flex items-center gap-2.5">
+            <MusicBarControl path={pathname} />
             <div className="nav-icons hidden items-center gap-1 md:flex">
               <TooltipProvider delay={300}>
                 <NavTooltip label={t('Change website theme')} shortcut="T">
