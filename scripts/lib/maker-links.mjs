@@ -58,6 +58,14 @@ export function makerLinks({ twitterUsername, websiteUrl }) {
 const street =
   /\b(road|rd|street|st|avenue|ave|lane|boulevard|blvd|drive|calle|rua)\b/i
 
+// The name on their profile, if it has one that isn't just the login. One with
+// no letter or digit in it, an address or a paragraph isn't used as a name.
+export function makerName({ login, name }) {
+  const own = name?.replace(/\s+/g, ' ').trim()
+  if (!own || own === login || own.length > 40) return undefined
+  return /[\p{L}\p{N}]/u.test(own) && !/@\S|:\/\//.test(own) ? own : undefined
+}
+
 // Kept in the maker's own words, jokes included. A street address isn't
 // repeated, though they gave it, nor is an account's key.
 export function makerLocation({ location }) {

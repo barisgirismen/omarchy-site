@@ -1,18 +1,22 @@
 // Run after a build with an authenticated GitHub CLI, then rebuild the site.
-// Refresh public links, bios and locations together for the logins in the maker catalogue.
+// Refresh public names, links, bios and locations together for the logins in the maker catalogue.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
-import { makerLinks, makerLocation } from './lib/maker-links.mjs'
+import { makerLinks, makerLocation, makerName } from './lib/maker-links.mjs'
 
 const dir = 'dist/client/data/makers/'
-const logins = readdirSync(dir)
-  .filter((name) => name.endsWith('.json'))
-  .flatMap((name) => Object.keys(JSON.parse(readFileSync(dir + name, 'utf8'))))
-  .sort()
+const makers = Object.assign(
+  {},
+  ...readdirSync(dir)
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => JSON.parse(readFileSync(dir + name, 'utf8'))),
+)
+const logins = Object.keys(makers).sort()
 if (!logins.length) throw Error('No makers in the built catalogue')
 const output = {}
 const bios = {}
 const locations = {}
+const names = {}
 let missing = 0
 for (let i = 0; i < logins.length; i += 75) {
   const batch = logins.slice(i, i + 75)
@@ -28,7 +32,7 @@ for (let i = 0; i < logins.length; i += 75) {
           '){...Profile}',
       )
       .join(' ') +
-    ' } fragment Profile on RepositoryOwner { login ... on User {twitterUsername websiteUrl bio location} ... on Organization {twitterUsername websiteUrl description location} }'
+    ' } fragment Profile on RepositoryOwner { login ... on User {name twitterUsername websiteUrl bio location} ... on Organization {name twitterUsername websiteUrl description location} }'
   const result = spawnSync('gh', ['api', 'graphql', '-f', 'query=' + query], {
     encoding: 'utf8',
     timeout: 45000,
@@ -49,6 +53,8 @@ for (let i = 0; i < logins.length; i += 75) {
     }
     const bio = (profile.bio ?? profile.description)?.trim()
     if (bio) bios[login] = bio
+    const name = makerName(profile)
+    if (name) names[login] = name
     const location = makerLocation(profile)
     if (location) locations[login] = location
     const links = makerLinks(profile)
@@ -59,6 +65,7 @@ for (let i = 0; i < logins.length; i += 75) {
 console.log({
   total: logins.length,
   missing,
+  withNames: Object.keys(names).length,
   withBios: Object.keys(bios).length,
   withLocations: Object.keys(locations).length,
   withLinks: Object.keys(output).length,
@@ -71,4 +78,19 @@ writeFileSync('src/data/maker-bios.json', JSON.stringify(bios, null, 2) + '\n')
 writeFileSync(
   'src/data/maker-locations.json',
   JSON.stringify(locations, null, 2) + '\n',
+)
+writeFileSync(
+  'src/data/maker-names.json',
+  JSON.stringify(names, null, 2) + '\n',
+)
+// The theme directory's script carries its makers' names, so only theirs.
+writeFileSync(
+  'src/data/theme-maker-names.json',
+  JSON.stringify(
+    Object.fromEntries(
+      Object.entries(names).filter(([login]) => makers[login].themes.length),
+    ),
+    null,
+    2,
+  ) + '\n',
 )

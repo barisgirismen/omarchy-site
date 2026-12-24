@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { makerLinks, makerLocation } from './maker-links.mjs'
+import { makerLinks, makerLocation, makerName } from './maker-links.mjs'
 
 test('include only the links supplied on a maker profile', () => {
   assert.deepEqual(makerLinks({}), {})
@@ -61,4 +61,15 @@ test('keep a location as given, but never a street address or a key', () => {
   )
   assert.equal(makerLocation({ location: ' ' }), undefined)
   assert.equal(makerLocation({}), undefined)
+})
+
+test('take the name a profile gives, but not the login again or no name', () => {
+  const login = 'dhh'
+  assert.equal(
+    makerName({ login, name: ' David  Heinemeier Hansson ' }),
+    'David Heinemeier Hansson',
+  )
+  for (const name of [null, '', 'dhh', '...', 'me@example.com', 'x'.repeat(41)])
+    assert.equal(makerName({ login, name }), undefined)
+  assert.equal(makerName({ login, name: '墨塵' }), '墨塵')
 })
