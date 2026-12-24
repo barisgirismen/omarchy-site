@@ -254,9 +254,9 @@ function Column({ children }: { children: ReactNode }) {
 }
 
 /**
- * Who the maker is, in the left column: their picture, name, location and bio, then
- * their themes and plugins with how many of each, and their links. It stays
- * in place while their work scrolls. Its text starts where the links' does,
+ * Who the maker is, in the left column: their picture, name, location, bio and
+ * links, then their themes and plugins with how many of each, as on a phone.
+ * It stays in place while their work scrolls. Its text starts where the links' does,
  * half a rem in from their hover fill.
  */
 export function MakerSidebar({ maker }: { maker: Maker }) {
@@ -272,11 +272,11 @@ export function MakerSidebar({ maker }: { maker: Maker }) {
           </p>
         ) : null}
       </div>
-      <div className="mt-5">
-        <SectionLinks maker={maker} />
+      <div className="mt-3">
+        <OutsideLinks maker={maker} />
       </div>
       <div className={dividedClass}>
-        <OutsideLinks maker={maker} />
+        <SectionLinks maker={maker} />
       </div>
       <div className={dividedClass}>
         <AllMakers />
