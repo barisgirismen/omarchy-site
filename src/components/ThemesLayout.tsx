@@ -142,7 +142,7 @@ export function ThemesNav({
         className={sideListClass}
       >
         <ScrollArea
-          className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
+          className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem-var(--player-foot,0px))] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem-var(--player-foot,0px))]"
           scrollFade
         >
           <div className="pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
