@@ -65,14 +65,15 @@ type ThemeProps = { theme: ThemeCard; showAuthor?: boolean }
  * A theme in a grid: its preview, name, author and colors. The name is the
  * link to its page, stretched over the tile, so the preview is a target
  * too but a screen reader hears only the name. The author sits above that,
- * a link of its own to their maker's page.
+ * a link of its own to their maker's page. On that page there's only the
+ * name, in a box as tall as the navbar.
  */
 export function ThemeTile({ theme, showAuthor = true }: ThemeProps) {
   return (
     <article
       className={cn(
-        'group relative flex h-full flex-col bg-surface pb-3 ring-1 ring-text/15 hover:ring-brand',
-        !showAuthor && 'max-sm:pb-2.5',
+        'group relative flex h-full flex-col bg-surface ring-1 ring-text/15 hover:ring-brand',
+        showAuthor ? 'pb-3' : 'max-sm:pb-2.5',
       )}
     >
       <div
@@ -92,9 +93,10 @@ export function ThemeTile({ theme, showAuthor = true }: ThemeProps) {
       <Swatches colors={theme.strip} ribbon />
       <div
         className={cn(
-          'flex items-center justify-between gap-2 px-4 pt-3.5',
-          !showAuthor &&
-            'flex-1 max-sm:flex-col max-sm:items-start max-sm:justify-center max-sm:gap-1 max-sm:px-3 max-sm:pt-2',
+          'flex items-center justify-between gap-2 px-4',
+          showAuthor
+            ? 'pt-3.5'
+            : 'flex-1 py-1 sm:min-h-(--nav-h) max-sm:pb-0 max-sm:flex-col max-sm:items-start max-sm:justify-center max-sm:gap-1 max-sm:px-3 max-sm:pt-2',
         )}
       >
         <h3 className={tileTitleClass(!showAuthor)}>
