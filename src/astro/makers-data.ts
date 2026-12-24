@@ -1,6 +1,7 @@
 import biosJson from '../data/maker-bios.json'
 import linksJson from '../data/maker-links.json'
 import locationsJson from '../data/maker-locations.json'
+import namesJson from '../data/maker-names.json'
 import { pluginEntries, pluginRecords } from './plugins-data'
 import { themes } from './themes-data'
 import { shardOf } from '../lib/plugin-catalogue'
@@ -15,6 +16,7 @@ import type { Maker, MakerSummary, MakerWork } from '../lib/makers'
 
 const bios: Record<string, string> = biosJson
 const locations: Record<string, string> = locationsJson
+const profileNames: Record<string, string> = namesJson
 const profileLinks: Record<string, Maker['links']> = linksJson
 
 let makers: Map<string, Maker> | null = null
@@ -22,8 +24,8 @@ let makers: Map<string, Maker> | null = null
 /**
  * Every maker of a listed theme or a community plugin, by lowercased
  * login. Omarchy's own themes and built-in plugins have no maker here.
- * A maker's name is the one most of their plugins' bylines give
- * (makerName), if it says more than the login.
+ * A maker's name is the one on their GitHub profile, or else the one most
+ * of their plugins' bylines give (makerName), if it says more than the login.
  */
 export function allMakers(): Map<string, Maker> {
   if (makers) return makers
@@ -34,7 +36,7 @@ export function allMakers(): Map<string, Maker> {
     if (!found) {
       found = {
         login,
-        name: null,
+        name: Object.hasOwn(profileNames, key) ? profileNames[key] : null,
         bio: Object.hasOwn(bios, key) ? bios[key] : undefined,
         location: Object.hasOwn(locations, key) ? locations[key] : undefined,
         links: Object.hasOwn(profileLinks, key) ? profileLinks[key] : undefined,
@@ -68,7 +70,7 @@ export function allMakers(): Map<string, Maker> {
   for (const [key, tally] of names) {
     const [name] = [...tally].sort((a, b) => b[1] - a[1])[0]
     const found = makers.get(key)!
-    if (makerKey(name) !== key) found.name = name
+    if (makerKey(name) !== key) found.name ??= name
   }
   for (const found of makers.values()) {
     found.themes.sort(

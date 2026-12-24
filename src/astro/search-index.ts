@@ -105,16 +105,19 @@ export async function buildSearchIndex(): Promise<Array<SearchEntry>> {
     slug: string
     name: string
     author: string | null
+    authorName?: string
     stock?: boolean
     tags: string[]
   }>) {
-    const meta = theme.stock ? 'Omarchy' : (theme.author ?? '')
+    const meta = theme.stock
+      ? 'Omarchy'
+      : (theme.authorName ?? theme.author ?? '')
     rest.push({
       kind: 'theme',
       slug: theme.slug,
       title: theme.name,
       meta,
-      text: [meta, ...theme.tags].join(' '),
+      text: [meta, theme.author ?? '', ...theme.tags].join(' '),
     })
   }
   return [...manualPart, ...news, ...rest]

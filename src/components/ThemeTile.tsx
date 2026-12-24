@@ -14,7 +14,7 @@ function Author({ theme }: { theme: ThemeCard }) {
   return (
     <a href={makerHref(theme.author)} className={makerLinkClass}>
       <MakerAvatar login={theme.author} size={16} />
-      <span className="truncate">{theme.author}</span>
+      <span className="truncate">{theme.authorName ?? theme.author}</span>
     </a>
   )
 }
