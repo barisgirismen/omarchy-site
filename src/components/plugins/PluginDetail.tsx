@@ -37,6 +37,7 @@ import {
 } from '@/components/plugins/plugin-data'
 import { Skeleton } from '@/components/ui/skeleton'
 import { MakerLink } from '@/components/makers/MakerAvatar'
+import { useImageFailed } from '@/lib/use-image-failed'
 import { cn } from '@/lib/utils'
 import { ownerOf as repoOwner } from '@/lib/makers'
 import { number } from '@/i18n/format'
@@ -95,6 +96,7 @@ export function PluginDetail({
   const community = !plugin.builtIn
   const entry = toEntry(plugin)
   const image = imageUrl(plugin)
+  const [imageFailed, picture] = useImageFailed(image)
   const repo = plugin.repo?.replace(/\/+$/, '')
   // A built-in plugin's source is a folder in Omarchy's repository.
   const source = plugin.source ?? repo
@@ -223,8 +225,9 @@ export function PluginDetail({
             repo={source}
           />
 
-          {image ? (
+          {image && !imageFailed ? (
             <img
+              {...picture}
               src={image}
               alt={`${plugin.name}: ${t('preview')}`}
               width={plugin.imageW ?? 1600}

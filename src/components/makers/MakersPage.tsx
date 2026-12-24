@@ -37,6 +37,7 @@ import type {
   MakerSummary,
   RankedMaker,
 } from '@/lib/makers'
+import { useImageFailed } from '@/lib/use-image-failed'
 
 /** Makers shown at first, and added by each "Show more". */
 const PAGE = 50
@@ -91,10 +92,12 @@ const picturesOf = (maker: MakerSummary, kind: MakerKind) =>
     .map(workUrl)
 
 function Picture({ src }: { src?: string }) {
+  const [failed, picture] = useImageFailed(src)
   return (
     <span className="block aspect-video overflow-hidden bg-bg-deep">
-      {src ? (
+      {src && !failed ? (
         <img
+          {...picture}
           src={src}
           alt=""
           width={480}
