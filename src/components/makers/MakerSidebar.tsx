@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   ArrowLeftIcon,
@@ -14,95 +13,15 @@ import { dividedClass } from '@/components/DirectoryToolbar'
 import { sideLinkClass, sideListClass } from '@/components/ManualLayout'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
-import { MakerFactsRow, sectionsOf } from '@/components/makers/MakerFacts'
-import type { MakerSection } from '@/components/makers/MakerFacts'
-import { number } from '@/i18n/format'
+import {
+  MakerFactsRow,
+  SectionLinks,
+  sectionsOf,
+} from '@/components/makers/MakerFacts'
 import { t } from '@/i18n/site'
 import { avatarUrl, githubUrl } from '@/lib/makers'
 import type { Maker } from '@/lib/makers'
 import { cn } from '@/lib/utils'
-
-/**
- * The section on show: the last whose heading has come up past the middle
- * of the window, or the first. One picked from the list stays marked until
- * the page is next scrolled, as a short last section may not reach that far.
- */
-function useSectionOnShow(sections: Array<MakerSection>) {
-  const ids = sections.map((section) => section.id).join()
-  const [active, setActive] = useState(sections[0]?.id)
-  const picked = useRef(false)
-  useEffect(() => {
-    let frame = 0
-    let settle = 0
-    const update = () => {
-      frame = 0
-      if (picked.current) {
-        clearTimeout(settle)
-        settle = window.setTimeout(() => (picked.current = false), 150)
-        return
-      }
-      const [first, ...rest] = ids.split(',') as Array<MakerSection['id']>
-      setActive(
-        rest.reverse().find((id) => {
-          const heading = document.getElementById(id)
-          return heading
-            ? heading.getBoundingClientRect().top < innerHeight / 2
-            : false
-        }) ?? first,
-      )
-    }
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    addEventListener('scroll', schedule, { passive: true })
-    addEventListener('resize', schedule)
-    return () => {
-      cancelAnimationFrame(frame)
-      clearTimeout(settle)
-      removeEventListener('scroll', schedule)
-      removeEventListener('resize', schedule)
-    }
-  }, [ids])
-  const pick = (id: MakerSection['id']) => {
-    picked.current = true
-    setActive(id)
-  }
-  return [active, pick] as const
-}
-
-/** Their themes and plugins, each with how many, linking to its section. */
-function SectionLinks({ maker }: { maker: Maker }) {
-  const sections = sectionsOf(maker)
-  const [active, pick] = useSectionOnShow(sections)
-  return (
-    <nav aria-label={t('On this page')}>
-      <ol className="max-lg:flex max-lg:gap-2">
-        {sections.map(({ id, label, count }) => {
-          const on = id === active
-          return (
-            <li key={id} className="max-lg:flex-1">
-              <a
-                href={`#${id}`}
-                aria-current={on ? 'location' : undefined}
-                onClick={() => pick(id)}
-                className={cn(
-                  sideLinkClass,
-                  'flex items-baseline justify-between gap-3 max-lg:min-h-11 max-lg:items-center max-lg:border max-lg:border-border-subtle max-lg:px-3 max-lg:text-text',
-                  on && 'lg:bg-surface-2 lg:font-medium lg:text-text',
-                )}
-              >
-                <span className="truncate">{label}</span>
-                <span className="shrink-0 font-mono text-[11px] font-normal text-text-muted tabular-nums">
-                  {number(count)}
-                </span>
-              </a>
-            </li>
-          )
-        })}
-      </ol>
-    </nav>
-  )
-}
 
 function OutsideLink({
   href,
