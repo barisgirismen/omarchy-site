@@ -175,23 +175,25 @@ function OutsideLinks({ maker }: { maker: Maker }) {
   )
 }
 
-/** In the left column the picture is as tall as puts the name on the same
- *  line as the first section's title, across from it: 120px, less what the
+/** In the left column the picture takes all the room there is over the name,
+ *  which is on the same line as the first section's title, across from it:
+ *  from the top of the column, 158px, less what the
  *  wordmark over that title loses in a window too narrow for all of it. The
  *  wordmark is 59.5% of the middle column, up to 26.775rem (PageWordmark),
  *  and 0.23 as tall; the column is styles.css' --side-center-w. */
 const avatarClass =
-  'size-18 shrink-0 lg:size-[calc(7.5rem-(26.775rem-min(26.775rem,(100vw-var(--nav-split-right,1.5rem)-var(--manual-toc-w,16rem)-4rem)*0.595))*0.23)]'
+  'size-18 shrink-0 lg:size-[calc(9.875rem-(26.775rem-min(26.775rem,(100vw-var(--nav-split-right,1.5rem)-var(--manual-toc-w,16rem)-4rem)*0.595))*0.23)]'
 
-/** Back to the list, whichever way they came, where the list's own column
- *  starts. */
-function AllMakers() {
+/** Back to the list, whichever way they came: last in the left column, as
+ *  what isn't about the page is on the directories, and on a phone after the
+ *  maker's work, as All news is after a post. */
+export function AllMakers() {
   return (
     <a
       href="/makers/"
       className={cn(
         sideLinkClass,
-        'flex items-center gap-2 max-lg:mb-2 max-lg:min-h-11 max-lg:w-fit max-lg:px-0 max-lg:hover:bg-transparent',
+        'flex items-center gap-2 max-lg:min-h-11 max-lg:w-fit max-lg:px-0 max-lg:hover:bg-transparent',
       )}
     >
       <ArrowLeftIcon className="size-4 shrink-0 rtl:-scale-x-100" />
@@ -203,10 +205,10 @@ function AllMakers() {
 function Avatar({ login }: { login: string }) {
   return (
     <img
-      src={avatarUrl(login, 240)}
+      src={avatarUrl(login, 320)}
       alt=""
-      width={120}
-      height={120}
+      width={158}
+      height={158}
       decoding="async"
       className={cn(avatarClass, 'img-outlined bg-surface-2 object-cover')}
     />
@@ -244,7 +246,6 @@ function Column({ children }: { children: ReactNode }) {
         scrollFade
       >
         <div className="pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
-          <AllMakers />
           {children}
         </div>
       </ScrollArea>
@@ -253,7 +254,7 @@ function Column({ children }: { children: ReactNode }) {
 }
 
 /**
- * The way back to the list, then who the maker is: their picture, name, location and bio, then
+ * Who the maker is, in the left column: their picture, name, location and bio, then
  * their themes and plugins with how many of each, and their links. It stays
  * in place while their work scrolls. Its text starts where the links' does,
  * half a rem in from their hover fill.
@@ -261,7 +262,7 @@ function Column({ children }: { children: ReactNode }) {
 export function MakerSidebar({ maker }: { maker: Maker }) {
   return (
     <Column>
-      <div className="px-2 pt-2">
+      <div className="px-2">
         <Avatar login={maker.login} />
         <h1 className={cn(nameClass, 'mt-4')}>{maker.name ?? maker.login}</h1>
         {maker.location ? <Location>{maker.location}</Location> : null}
@@ -277,6 +278,9 @@ export function MakerSidebar({ maker }: { maker: Maker }) {
       <div className={dividedClass}>
         <OutsideLinks maker={maker} />
       </div>
+      <div className={dividedClass}>
+        <AllMakers />
+      </div>
     </Column>
   )
 }
@@ -286,7 +290,6 @@ export function MakerSidebar({ maker }: { maker: Maker }) {
 export function MakerHeader({ maker }: { maker: Maker }) {
   return (
     <div className="mb-8 lg:hidden">
-      <AllMakers />
       <div className="flex items-center gap-4">
         <Avatar login={maker.login} />
         <div className="min-w-0">
@@ -315,7 +318,7 @@ export function MakerHeader({ maker }: { maker: Maker }) {
 export function MakerSidebarSkeleton() {
   return (
     <Column>
-      <div className="px-2 pt-2">
+      <div className="px-2">
         <Skeleton className={avatarClass} />
         <Skeleton className="mt-4 h-7 w-3/4" />
         <Skeleton className="mt-3 h-4 w-full" />
@@ -329,7 +332,6 @@ export function MakerSidebarSkeleton() {
 export function MakerHeaderSkeleton() {
   return (
     <div className="mb-8 lg:hidden">
-      <AllMakers />
       <div className="flex items-center gap-4">
         <Skeleton className={avatarClass} />
         <Skeleton className="h-7 w-44" />

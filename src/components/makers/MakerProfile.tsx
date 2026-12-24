@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { ManualHeading } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
 import {
+  AllMakers,
   MakerHeader,
   MakerHeaderSkeleton,
   MakerSidebar,
@@ -204,6 +205,9 @@ export function MakerProfile({ maker }: { maker: Maker }) {
               </ol>
             </>
           ) : null}
+        </div>
+        <div className="mt-8 lg:hidden">
+          <AllMakers />
         </div>
       </article>
     </>
