@@ -205,18 +205,19 @@ export function SiteFooter({ path }: { path: string }) {
             {t('. All rights reserved.')}
           </p>
           <div className="contents lg:flex lg:min-w-0 lg:flex-1 lg:items-center lg:gap-x-6 xl:gap-x-10">
-            <p data-quiet className="lg:min-w-0 lg:flex-1">
+            <p data-quiet className="lg:min-w-0 lg:flex-1 lg:pe-6">
               {t('Partner inquiries:')}{' '}
               <a href="mailto:foundation@omarchy.org" className={footerLink}>
                 foundation@omarchy.org
               </a>
             </p>
-            {/* As wide as a column above. A longer name takes the room it
+            {/* As wide as a column above and the globe, which hangs before it,
+                so the name is in line with the links. A longer one takes the room it
                 needs from the line before it, not from past the footer's edge.
                 The button is taller than the row, for touch. */}
             <div
               data-quiet
-              className="flex sm:-my-3 lg:min-w-[calc((100%-4.5rem)/4)] lg:shrink-0 xl:min-w-[calc((100%-7.5rem)/4)]"
+              className="flex sm:-my-3 lg:-ms-6 lg:min-w-[calc((100%-4.5rem)/4+1.5rem)] lg:shrink-0 xl:min-w-[calc((100%-7.5rem)/4+1.5rem)]"
             >
               <LanguageSwitcher path={pathname} footer />
             </div>
