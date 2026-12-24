@@ -1,19 +1,21 @@
-import { useMemo } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { detailLinkClass, shortDay } from '@/components/DirectoryToolbar'
 import {
-  OnThisPage,
   SideFact,
   SideFacts,
+  jumpToNextAnchor,
   sectionsClass,
+  sideLinkClass,
 } from '@/components/ManualLayout'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import type { Maker } from '@/lib/makers'
 import { cn } from '@/lib/utils'
 
-export type MakerSection = {
+type MakerSection = {
   id: 'themes' | 'plugins'
   label: string
   count: number
@@ -27,6 +29,100 @@ export const sectionsOf = (maker: Maker) =>
       { id: 'plugins', label: t('Plugins'), count: maker.plugins.length },
     ] satisfies Array<MakerSection>
   ).filter((section) => section.count > 0)
+
+/**
+ * The section on show: the last whose heading has come up past the middle
+ * of the window, or the first. One picked from the list stays marked until
+ * the page is next scrolled, as a short last section may not reach that far.
+ */
+function useSectionOnShow(sections: Array<MakerSection>) {
+  const ids = sections.map((section) => section.id).join()
+  const [active, setActive] = useState(sections[0]?.id)
+  const picked = useRef(false)
+  useEffect(() => {
+    let frame = 0
+    let settle = 0
+    const update = () => {
+      frame = 0
+      if (picked.current) {
+        clearTimeout(settle)
+        settle = window.setTimeout(() => (picked.current = false), 150)
+        return
+      }
+      const [first, ...rest] = ids.split(',') as Array<MakerSection['id']>
+      setActive(
+        rest.reverse().find((id) => {
+          const heading = document.getElementById(id)
+          return heading
+            ? heading.getBoundingClientRect().top < innerHeight / 2
+            : false
+        }) ?? first,
+      )
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    addEventListener('scroll', schedule, { passive: true })
+    addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(settle)
+      removeEventListener('scroll', schedule)
+      removeEventListener('resize', schedule)
+    }
+  }, [ids])
+  const pick = (id: MakerSection['id']) => {
+    picked.current = true
+    setActive(id)
+  }
+  return [active, pick] as const
+}
+
+/** Their themes and plugins, each with how many, linking to its section, the
+ *  one on show marked as the side lists mark theirs. */
+export function SectionLinks({
+  maker,
+  className,
+}: {
+  maker: Maker
+  /** Adjusts a link to where the list is. */
+  className?: string
+}) {
+  const sections = sectionsOf(maker)
+  const [active, pick] = useSectionOnShow(sections)
+  return (
+    <nav aria-label={t('On this page')}>
+      <ol className="max-lg:flex max-lg:gap-2">
+        {sections.map(({ id, label, count }) => {
+          const on = id === active
+          return (
+            <li key={id} className="max-lg:flex-1">
+              <a
+                href={`#${id}`}
+                aria-current={on ? 'location' : undefined}
+                onClick={() => {
+                  pick(id)
+                  jumpToNextAnchor()
+                }}
+                className={cn(
+                  sideLinkClass,
+                  'flex items-baseline justify-between gap-3 max-lg:min-h-11 max-lg:items-center max-lg:border max-lg:border-border-subtle max-lg:px-3 max-lg:text-text',
+                  on && 'lg:bg-surface-2 lg:font-medium lg:text-text',
+                  className,
+                )}
+              >
+                <span className="truncate">{label}</span>
+                <span className="shrink-0 font-mono text-[11px] font-normal text-text-muted tabular-nums">
+                  {number(count)}
+                </span>
+              </a>
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
+  )
+}
 
 type Fact = { term: string; value: ReactNode; mono?: boolean }
 
@@ -58,46 +154,33 @@ function factsOf(maker: Maker): Array<Fact> {
   return facts
 }
 
-/** The facts as a theme's or a plugin's page lists its details, with how
- *  many they've made of each kind. */
-function MakerDetails({ maker }: { maker: Maker }) {
-  const facts = factsOf(maker)
-  facts.splice(
-    -1,
-    0,
-    ...sectionsOf(maker).map(({ label, count }) => ({
-      term: label,
-      value: number(count),
-      mono: true,
-    })),
-  )
-  return (
-    <SideFacts label={t('Details')}>
-      {facts.map(({ term, value, mono }) => (
-        <SideFact key={term} term={term} mono={mono}>
-          {value}
-        </SideFact>
-      ))}
-    </SideFacts>
-  )
-}
-
-/** The right column, as on a theme's or a plugin's page: the sections, where
- *  there are two to go between, then the details. */
+/** The right column, as on a theme's or a plugin's page: the page's sections,
+ *  here with how many are in each, then the details. */
 export function MakerFactsColumn({ maker }: { maker: Maker }) {
-  const headings = useMemo(
-    () =>
-      sectionsOf(maker).map(({ id, label }) => ({
-        id,
-        text: label,
-        level: 2 as const,
-      })),
-    [maker],
-  )
   return (
-    <OnThisPage headings={headings}>
-      <MakerDetails maker={maker} />
-    </OnThisPage>
+    <aside data-manual-sections className={sectionsClass}>
+      <ScrollArea
+        className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
+        scrollFade
+      >
+        <p
+          aria-hidden="true"
+          className="mb-2 py-1.5 pl-3 font-mono text-[13px] leading-[18px] text-text-muted"
+        >
+          {t('On this page')}
+        </p>
+        <SectionLinks maker={maker} className="pl-3" />
+        <div className="mt-8">
+          <SideFacts label={t('Details')}>
+            {factsOf(maker).map(({ term, value, mono }) => (
+              <SideFact key={term} term={term} mono={mono}>
+                {value}
+              </SideFact>
+            ))}
+          </SideFacts>
+        </div>
+      </ScrollArea>
+    </aside>
   )
 }
 

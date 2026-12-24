@@ -355,7 +355,7 @@ export function OnThisPage({
  * not a table of contents: a click should land on the section. Scrolling
  * goes instant for the jump the click is about to make, then back.
  */
-function jumpToNextAnchor() {
+export function jumpToNextAnchor() {
   const root = document.documentElement
   root.style.scrollBehavior = 'auto'
   requestAnimationFrame(() => root.style.removeProperty('scroll-behavior'))
