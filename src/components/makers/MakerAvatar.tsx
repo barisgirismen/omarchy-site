@@ -36,9 +36,11 @@ export function MakerAvatar({
 }
 
 /** A maker's picture and name on a card, one link to their page. It sits
- *  above the card's stretched link, so it's a target of its own. */
+ *  above the card's stretched link, so it's a target of its own, and pointing
+ *  at it underlines its name, not the card's (DirectoryTile). The line is near
+ *  enough the letters to be inside the name's box, which cuts long ones off. */
 export const makerLinkClass =
-  'relative flex min-w-0 items-center gap-1.5 text-text-muted decoration-border-strong underline-offset-4 transition-colors duration-150 ease-out hover:text-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+  'maker-link relative flex min-w-0 items-center gap-1.5 text-text-muted decoration-border-strong underline-offset-2 transition-colors duration-150 ease-out hover:text-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
 /** A maker in a page's details: their picture and name, one link to their
  *  maker's page, as in the byline. */
