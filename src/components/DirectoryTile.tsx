@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { StarIcon, VerifiedIcon } from '@/components/icons'
+import { StarIcon } from '@/components/icons'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import { cn } from '@/lib/utils'
@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils'
 export function DirectoryTile({
   href,
   name,
-  verified = false,
+  marks,
   stars,
   picture,
   maker,
@@ -27,8 +27,8 @@ export function DirectoryTile({
 }: {
   href: string
   name: string
-  /** Marked beside its maker, or its name where that's all there is. */
-  verified?: boolean
+  /** Beside its maker, or its name where that's all there is. */
+  marks?: ReactNode
   stars: number
   /** Drawn from edge to edge, over the text. */
   picture: ReactNode
@@ -38,12 +38,6 @@ export function DirectoryTile({
   about: ReactNode
   profile?: boolean
 }) {
-  const badge = verified ? (
-    <span title={t('Verified')} className="shrink-0 text-brand">
-      <VerifiedIcon className="size-4" />
-      <span className="sr-only">{t('Verified')}</span>
-    </span>
-  ) : null
   return (
     <article className="group relative flex h-full flex-col bg-surface ring-1 ring-text/15 hover:ring-brand">
       {picture}
@@ -67,9 +61,9 @@ export function DirectoryTile({
               </a>
             </h3>
             {/* On the first line of a name that takes two. */}
-            {maker || !badge ? null : (
+            {maker || !marks ? null : (
               <span className="flex h-[18px] shrink-0 items-center sm:h-5">
-                {badge}
+                {marks}
               </span>
             )}
           </div>
@@ -84,7 +78,7 @@ export function DirectoryTile({
         {maker ? (
           <div className="flex min-w-0 items-center justify-between gap-2 font-mono text-xs leading-4 text-text-muted">
             {maker}
-            {badge}
+            {marks}
           </div>
         ) : null}
       </div>

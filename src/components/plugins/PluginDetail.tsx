@@ -22,12 +22,7 @@ import {
   SideFacts,
 } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
-import {
-  InstallMark,
-  PluginTile,
-  STATS,
-  VerifiedMark,
-} from '@/components/plugins/PluginRow'
+import { PluginMarks, PluginTile, STATS } from '@/components/plugins/PluginRow'
 import {
   announceCollection,
   categoryLabel,
@@ -219,10 +214,11 @@ export function PluginDetail({
             title={plugin.name}
             maker={maker}
             credit={entry.author ?? t('Unknown')}
-            marks={[
-              entry.verified ? <VerifiedMark key="verified" /> : null,
-              entry.installable ? <InstallMark key="install" /> : null,
-            ]}
+            marks={
+              entry.verified || entry.installable ? (
+                <PluginMarks plugin={entry} iconClass="size-6" />
+              ) : null
+            }
             description={plugin.description}
             repo={source}
           />
