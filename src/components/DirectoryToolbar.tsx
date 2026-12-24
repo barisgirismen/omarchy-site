@@ -1,4 +1,3 @@
-import { Children } from 'react'
 import type { ReactNode, SVGProps } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import { Select } from '@base-ui/react/select'
@@ -452,6 +451,7 @@ export function RefineOption({
   count,
   mono,
   swatch,
+  mark,
   children,
 }: {
   on: boolean
@@ -461,6 +461,8 @@ export function RefineOption({
   mono?: boolean
   /** A colour to show in place of the box. */
   swatch?: string
+  /** The icon that says this on a card, after the name as it is there. */
+  mark?: ReactNode
   children: ReactNode
 }) {
   const empty = count === 0 && !on
@@ -518,6 +520,7 @@ export function RefineOption({
             {children}
           </span>
         </span>
+        {mark}
         <span className="ms-auto shrink-0 font-mono text-[11px] text-text-muted tabular-nums">
           {number(count)}
         </span>
@@ -578,32 +581,6 @@ export function ExternalLink({
         <ArrowUpRightIcon className="ms-1 inline size-3.5 -translate-y-px align-middle text-text-muted rtl:-scale-x-100" />
       </span>
     </a>
-  )
-}
-
-/**
- * A line of facts set apart by dots, in the mono face. Every item carries
- * the dot before it, and the line is drawn a dot's width to the left of
- * its box and clipped there, so a line that wraps never starts with a dot.
- */
-export function MetaLine({
-  className,
-  children,
-}: {
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <div
-      className={cn(
-        'min-w-0 overflow-hidden font-mono leading-snug text-text-muted',
-        className,
-      )}
-    >
-      <div className="-ms-[1.5em] flex flex-wrap items-center gap-y-0.5 [&>*]:flex [&>*]:min-w-0 [&>*]:items-center [&>*]:before:w-[1.5em] [&>*]:before:shrink-0 [&>*]:before:text-center [&>*]:before:content-['·']">
-        {Children.toArray(children)}
-      </div>
-    </div>
   )
 }
 

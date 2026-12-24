@@ -277,10 +277,10 @@ export function ConsoleIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
       <path
-        d="M7.25 7.75L9 9.5L7.25 11.25M10.75 11.25H12.75M3.75 3.75H20.25V20.25H3.75V3.75Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="square"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M3 3H21V21H3V3ZM8.20711 8.29289L11.9142 12L8.20711 15.7071L6.79289 14.2929L9.08579 12L6.79289 9.70711L8.20711 8.29289ZM12.5 14H17V16H12.5V14Z"
+        fill="currentColor"
       />
     </svg>
   )

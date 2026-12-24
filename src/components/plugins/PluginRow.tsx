@@ -69,25 +69,31 @@ export function PluginThumb({
   )
 }
 
-/** The marks a plugin earns: verified by the marketplace, and installed
- *  with one command. A plugin without either has neither mark. The icon
- *  is spaced by its own margin, not a gap: in a MetaLine the separating
- *  dot is part of the item, and a gap would push the icon off the line's
- *  edge whenever the mark starts a line. */
-export function VerifiedMark() {
+/** The marks a plugin earns, after its name wherever it's listed and on its
+ *  own page: verified by the marketplace, and installed with one command.
+ *  Each says which it is on hover; nothing if it has neither. */
+export function PluginMarks({
+  plugin,
+  iconClass = 'size-4',
+}: {
+  plugin: Pick<PluginEntry, 'verified' | 'installable'>
+  iconClass?: string
+}) {
+  if (!plugin.verified && !plugin.installable) return null
   return (
-    <span className="flex items-center text-brand">
-      <VerifiedIcon className="me-1 size-3.5 shrink-0" />
-      {t('Verified')}
-    </span>
-  )
-}
-
-export function InstallMark() {
-  return (
-    <span className="flex items-center text-text-secondary">
-      <ConsoleIcon className="me-1 size-3.5 shrink-0" />
-      {t('One-command install')}
+    <span className="relative inline-flex shrink-0 items-center gap-1">
+      {plugin.verified ? (
+        <span title={t('Verified')} className="text-brand">
+          <VerifiedIcon className={iconClass} />
+          <span className="sr-only">{t('Verified')}</span>
+        </span>
+      ) : null}
+      {plugin.installable ? (
+        <span title={t('One-command install')} className="text-text-secondary">
+          <ConsoleIcon className={iconClass} />
+          <span className="sr-only">{t('One-command install')}</span>
+        </span>
+      ) : null}
     </span>
   )
 }
@@ -162,7 +168,7 @@ export function PluginTile({
     <DirectoryTile
       href={pluginHref(plugin)}
       name={plugin.name}
-      verified={plugin.verified}
+      marks={<PluginMarks plugin={plugin} />}
       stars={plugin.stars}
       picture={<PluginThumb plugin={plugin} className="w-full" />}
       maker={profile ? null : <Author plugin={plugin} />}

@@ -19,6 +19,7 @@ import {
   refineClass,
   searchPlaceholder,
 } from '@/components/DirectoryToolbar'
+import { ConsoleIcon, VerifiedIcon } from '@/components/icons'
 import { PluginTile } from '@/components/plugins/PluginRow'
 import {
   LOCATION_EVENT,
@@ -376,6 +377,7 @@ function Refine({
             on={query.verified}
             count={facets.verified}
             onClick={() => change({ verified: !query.verified })}
+            mark={<VerifiedIcon className="size-3.5 shrink-0 text-brand" />}
           >
             {t('Verified')}
           </RefineOption>
@@ -383,6 +385,9 @@ function Refine({
             on={query.installable}
             count={facets.installable}
             onClick={() => change({ installable: !query.installable })}
+            mark={
+              <ConsoleIcon className="size-3.5 shrink-0 text-text-secondary" />
+            }
           >
             {t('One-command install')}
           </RefineOption>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { MetaLine, detailLinkClass } from '@/components/DirectoryToolbar'
+import { detailLinkClass } from '@/components/DirectoryToolbar'
 import { ArrowUpRightIcon, GithubIcon } from '@/components/icons'
 import { MakerAvatar } from '@/components/makers/MakerAvatar'
 import { t } from '@/i18n/site'
@@ -43,6 +43,7 @@ export function DetailIntro({
   maker?: string | null
   /** Who made it, where that isn't a maker with a page. */
   credit?: ReactNode
+  /** After its name. */
   marks?: ReactNode
   description?: string | null
   repo?: string | null
@@ -51,29 +52,29 @@ export function DetailIntro({
     <div className="grid gap-x-6 sm:grid-cols-[minmax(0,1fr)_auto]">
       <h1 className="text-[32px] leading-tight font-semibold tracking-tight text-balance wrap-anywhere text-text">
         {title}
+        {marks ? (
+          // Joined to the last word, so a long name never leaves them alone
+          // on a line.
+          <>
+            {'\u2060\u00a0'}
+            {marks}
+          </>
+        ) : null}
       </h1>
-      <MetaLine className="mt-3 text-[13px] sm:col-span-2 [&>div]:gap-y-2">
+      <p className="mt-3 flex font-mono text-[16px] leading-snug text-text-secondary sm:col-span-2">
         {maker ? (
-          <span>
-            <a
-              href={makerHref(maker)}
-              className={cn(
-                detailLinkClass,
-                'inline-flex min-w-0 items-center text-[16px] focus-visible:-outline-offset-2',
-              )}
-            >
-              <MakerAvatar login={maker} size={40} className="me-3" />
-              <span className="sr-only">{t('by')} </span>
-              <span className="truncate">{maker}</span>
-            </a>
-          </span>
+          <a
+            href={makerHref(maker)}
+            className={cn(detailLinkClass, 'flex min-w-0 items-center')}
+          >
+            <MakerAvatar login={maker} size={40} className="me-3" />
+            <span className="sr-only">{t('by')} </span>
+            <span className="truncate">{maker}</span>
+          </a>
         ) : (
-          <span>
-            <span className="text-[16px] text-text-secondary">{credit}</span>
-          </span>
+          credit
         )}
-        {marks}
-      </MetaLine>
+      </p>
       {description ? (
         <p className="mt-4 text-[15px] leading-relaxed text-text-secondary sm:col-span-2">
           {description}
