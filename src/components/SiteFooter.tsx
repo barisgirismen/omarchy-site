@@ -103,7 +103,11 @@ export function SiteFooter({ path }: { path: string }) {
             </Link>
             <p
               data-quiet
-              className="mt-4 text-sm leading-relaxed text-text-muted [text-wrap:pretty]"
+              // Beside the columns, the lines here take their links' rows, 26px
+              // each: this under the titles' row, a row between, the hosts, then
+              // the language a row below them. A longer translation wraps onto
+              // the next row, not between two.
+              className="mt-4 text-sm leading-relaxed text-text-muted [text-wrap:pretty] lg:mt-[7px] lg:leading-[26px]"
             >
               <span className="block">
                 {ideographic ? (
@@ -130,7 +134,7 @@ export function SiteFooter({ path }: { path: string }) {
               </span>
             </p>
 
-            <div className="mt-4 flex flex-col text-sm leading-relaxed text-text-muted [text-wrap:pretty]">
+            <div className="mt-4 flex flex-col text-sm leading-relaxed text-text-muted [text-wrap:pretty] lg:mt-[26px] lg:leading-[26px]">
               <p data-quiet>
                 {t('Incubated at')}{' '}
                 {/* Keep the link inline to preserve the paragraph baseline. */}
@@ -154,7 +158,7 @@ export function SiteFooter({ path }: { path: string }) {
                 </a>
               </p>
             </div>
-            <div className="mt-4 self-start" data-quiet>
+            <div className="mt-4 self-start lg:mt-[17px]" data-quiet>
               <LanguageSwitcher path={pathname} footer />
             </div>
           </div>
