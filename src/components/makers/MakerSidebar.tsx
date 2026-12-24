@@ -132,14 +132,9 @@ function OutsideLinks({ maker }: { maker: Maker }) {
   )
 }
 
-/** In the left column the picture takes the room there is over the name, which
- *  is on the same line as the first section's title, across from it: from the
- *  top of the column, 158px, less what the wordmark over that title loses in a
- *  window too narrow for all of it. The wordmark is 59.5% of the middle column,
- *  up to 26.775rem (PageWordmark), and 0.23 as tall; the column is styles.css'
- *  --side-center-w. */
-const avatarClass =
-  'size-18 shrink-0 lg:size-[calc(9.875rem-(26.775rem-min(26.775rem,(100vw-var(--nav-split-right,1.5rem)-var(--manual-toc-w,16rem)-4rem)*0.595))*0.23)]'
+/** In the left column the picture is as wide as the column's text, from where
+ *  the names start to where the counts end. */
+const avatarClass = 'size-18 shrink-0 lg:aspect-square lg:h-auto lg:w-full'
 
 /** Back to the list, whichever way they came: at the foot of the left column,
  *  and on a phone after the maker's work, as All news is after a post. */
@@ -161,10 +156,10 @@ export function AllMakers() {
 function Avatar({ login }: { login: string }) {
   return (
     <img
-      src={avatarUrl(login, 320)}
+      src={avatarUrl(login, 560)}
       alt=""
-      width={158}
-      height={158}
+      width={280}
+      height={280}
       decoding="async"
       className={cn(avatarClass, 'img-outlined bg-surface-2 object-cover')}
     />
@@ -202,19 +197,24 @@ function Column({ children }: { children: ReactNode }) {
       aria-label={t('Makers')}
       data-manual-toc
       suppressHydrationWarning
-      className={cn(sideListClass, 'lg:flex lg:flex-col')}
+      className={cn(
+        sideListClass,
+        'lg:flex lg:flex-col',
+        '[--foot:7.5rem] in-[:root:has(.music-seek)]:[--foot:10.5rem]',
+      )}
     >
       {/* The way back is at the foot of the column, in reach however long the
-          rest is, which scrolls above it. */}
+          rest is, which scrolls above it. While the music card is in that
+          corner, the foot is above the card. */}
       <ScrollArea
-        className="h-auto flex-initial [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-7.5rem)]"
+        className="h-auto flex-initial [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-var(--foot))]"
         scrollFade
       >
         <div className="pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
           {children}
         </div>
       </ScrollArea>
-      <div className="mt-auto pt-3 pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
+      <div className="mt-auto pt-3 pb-[calc(var(--foot)-7.5rem)] pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
         <AllMakers />
       </div>
     </aside>
