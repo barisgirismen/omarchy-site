@@ -1,9 +1,12 @@
 import { Link } from '@tanstack/react-router'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import type { getManualToc } from '@/astro/data'
+import { t } from '@/i18n/site'
+import type { chapterHeadings, getManualToc } from '@/astro/data'
 
 type Toc = Awaited<ReturnType<typeof getManualToc>>
+type Headings = ReturnType<typeof chapterHeadings>
 
 export function chapterLink(slug: string) {
   return slug === 'index'
@@ -35,10 +38,10 @@ export function ManualToc({
     <nav
       aria-label="Manual chapters"
       data-manual-toc
-      className="hidden self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+3rem)] lg:block"
+      className="hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block"
     >
       {/* The scroll viewport needs a definite height to constrain its contents. */}
-      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-6rem)]" scrollFade>
+      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-5rem)]" scrollFade>
         <ol className="flex flex-col pr-6">
           {toc.map((entry) => (
             <li key={entry.slug}>
@@ -64,38 +67,202 @@ export function ManualToc({
   )
 }
 
-/** The chapter column: the phone's chapter picker, then the chapter. */
+/**
+ * The chapter column (the phone's chapter picker, then the chapter) and,
+ * beside it on wide screens, the chapter's own sections.
+ */
 export function ManualContent({
   toc,
+  headings,
   children,
 }: {
   toc: Toc
+  headings: Headings
   children: ReactNode
 }) {
   return (
-    <div className="min-w-0 lg:ml-auto lg:w-full lg:max-w-(--measure)">
-      {/* Mobile chapter picker */}
-      <details className="mb-8 border border-border-subtle lg:hidden">
-        <summary className="cursor-pointer px-4 py-2.5 font-mono text-[13px] text-text-secondary select-none">
-          Chapters
-        </summary>
-        <ol className="scroll-accent max-h-80 overflow-y-auto border-t border-border-subtle p-2">
-          {toc.map((entry) => (
-            <li key={entry.slug}>
-              <Link
-                {...chapterLink(entry.slug)}
-                className="block px-2 py-1.5 text-[13px] text-text-secondary"
-                activeProps={{ className: 'text-text font-medium' }}
-                activeOptions={{ exact: true }}
+    <>
+      <div className="min-w-0 lg:mx-auto lg:w-full lg:max-w-(--measure)">
+        {/* Mobile chapter picker */}
+        <details className="mb-8 border border-border-subtle lg:hidden">
+          <summary className="cursor-pointer px-4 py-2.5 font-mono text-[13px] text-text-secondary select-none">
+            Chapters
+          </summary>
+          <ol className="scroll-accent max-h-80 overflow-y-auto border-t border-border-subtle p-2">
+            {toc.map((entry) => (
+              <li key={entry.slug}>
+                <Link
+                  {...chapterLink(entry.slug)}
+                  className="block px-2 py-1.5 text-[13px] text-text-secondary"
+                  activeProps={{ className: 'text-text font-medium' }}
+                  activeOptions={{ exact: true }}
+                >
+                  {entry.title}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </details>
+
+        {children}
+      </div>
+      <OnThisPage headings={headings} />
+    </>
+  )
+}
+
+/**
+ * The chapter's sections, the right column on wide screens. The section
+ * you're reading is set in a heavier weight: the last heading that has
+ * reached its scroll-margin line below the bar, or the last one once the
+ * page can't scroll further. Clicking a section jumps straight to it, its
+ * title level with the side columns' first lines. Chapters with fewer than
+ * two sections leave the column empty, so the chapter stays centred.
+ */
+function OnThisPage({ headings }: { headings: Headings }) {
+  const [active, setActive] = useState<string | null>(null)
+  const list = useRef<HTMLOListElement>(null)
+  // A clicked section stays marked after the jump, even when the page can't
+  // scroll it all the way up.
+  const pinned = useRef(false)
+  const settleList = useRef(0)
+
+  useEffect(() => {
+    const targets = headings
+      .map((heading) => document.getElementById(heading.id))
+      .filter((el): el is HTMLElement => el !== null)
+    if (targets.length < 2) return
+    const line = parseFloat(getComputedStyle(targets[0]).scrollMarginTop) + 4
+    let frame = 0
+    let settle = 0
+    const update = () => {
+      frame = 0
+      if (pinned.current) {
+        clearTimeout(settle)
+        settle = window.setTimeout(() => (pinned.current = false), 150)
+        return
+      }
+      const root = document.documentElement
+      if (root.scrollTop + innerHeight >= root.scrollHeight - 2) {
+        setActive(targets[targets.length - 1].id)
+        return
+      }
+      let current: string | null = null
+      for (const el of targets) {
+        if (el.getBoundingClientRect().top > line) break
+        current = el.id
+      }
+      setActive(current)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    addEventListener('scroll', schedule, { passive: true })
+    addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(settle)
+      removeEventListener('scroll', schedule)
+      removeEventListener('resize', schedule)
+    }
+  }, [headings])
+
+  // Keep the marked section in view when the list is taller than the window.
+  // Only the list scrolls: scrollIntoView would also nudge the page.
+  useEffect(() => {
+    const item = list.current?.querySelector<HTMLElement>('[aria-current]')
+    const viewport = item?.closest<HTMLElement>(
+      '[data-slot="scroll-area-viewport"]',
+    )
+    if (!item || !viewport) return
+    // A row's margin keeps the item clear of the list's faded edges.
+    const margin = item.offsetHeight
+    const top = item.getBoundingClientRect().top
+    const bottom = top + item.offsetHeight
+    const box = viewport.getBoundingClientRect()
+    const by =
+      top - margin < box.top
+        ? top - margin - box.top
+        : bottom + margin > box.bottom
+          ? bottom + margin - box.bottom
+          : 0
+    if (!by) return
+    const nav = viewport.closest<HTMLElement>('[data-manual-sections]')
+    nav?.setAttribute('data-settling', '')
+    viewport.scrollTop += by
+    clearTimeout(settleList.current)
+    settleList.current = window.setTimeout(
+      () => nav?.removeAttribute('data-settling'),
+      900,
+    )
+  }, [active])
+
+  if (headings.length < 2) return null
+
+  return (
+    <nav
+      aria-labelledby="on-this-page"
+      data-manual-sections
+      className="sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block"
+    >
+      <p
+        id="on-this-page"
+        className="mb-2 py-1.5 pl-3 font-mono text-[13px] leading-snug text-text-muted"
+      >
+        {t('On this page')}
+      </p>
+      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-7.5rem)]" scrollFade>
+        <ol ref={list}>
+          {headings.map((heading) => (
+            <li key={heading.id}>
+              <a
+                href={`#${heading.id}`}
+                aria-current={heading.id === active ? 'location' : undefined}
+                onClick={() => {
+                  pinned.current = true
+                  setActive(heading.id)
+                  jumpToNextAnchor()
+                }}
+                className={`block py-1.5 pr-2 text-[13px] leading-snug transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
+                  heading.level === 3 ? 'pl-6' : 'pl-3'
+                } ${
+                  heading.id === active
+                    ? 'text-text'
+                    : 'text-text-secondary hover:text-text'
+                }`}
               >
-                {entry.title}
-              </Link>
+                {/* A bold copy, hidden, holds the row's width and wrapping,
+                    so the title doesn't reflow as it gets heavier. */}
+                <span className="grid">
+                  <span
+                    aria-hidden="true"
+                    className="invisible col-start-1 row-start-1 font-medium"
+                  >
+                    {heading.text}
+                  </span>
+                  <span
+                    className={`col-start-1 row-start-1 ${heading.id === active ? 'font-medium' : ''}`}
+                  >
+                    {heading.text}
+                  </span>
+                </span>
+              </a>
             </li>
           ))}
         </ol>
-      </details>
-
-      {children}
-    </div>
+      </ScrollArea>
+    </nav>
   )
+}
+
+/**
+ * The page scrolls smoothly (styles.css), which suits the hero's buttons but
+ * not a table of contents: a click should land on the section. Scrolling
+ * goes instant for the jump the click is about to make, then back.
+ */
+function jumpToNextAnchor() {
+  const root = document.documentElement
+  root.style.scrollBehavior = 'auto'
+  requestAnimationFrame(() => root.style.removeProperty('scroll-behavior'))
 }

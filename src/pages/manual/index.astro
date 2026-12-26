@@ -7,13 +7,17 @@ import { getManualChapter } from '../../astro/data'
 import { headProps } from '../../astro/head'
 import { manualIndexSeo } from '../../astro/page-seo'
 
-const data = getManualChapter('index')
+const data = await getManualChapter('index')
 const head = headProps(manualIndexSeo(), '/manual/')
 if (!locale.manual) return Astro.redirect(locales.en.domain + Astro.url.pathname, 302)
 
 ---
 <Base {...head}>
-  <ManualFrame toc={data.toc} activePath="/manual/">
+  <ManualFrame
+    toc={data.toc}
+    headings={data.chapter?.headings ?? []}
+    activePath="/manual/"
+  >
     <ManualChapterView data={data} />
   </ManualFrame>
 </Base>
