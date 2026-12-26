@@ -201,7 +201,7 @@ export function SearchPalette() {
         to: '/news/$year/$month/$slug/',
         params: { year: hit.year, month: hit.month, slug: hit.slug },
       })
-    } else void navigate({ to: '/themes/' })
+    } else void navigate({ to: '/themes/$slug/', params: { slug: hit.slug } })
   }
 
   const onKeyDown = (event: React.KeyboardEvent) => {

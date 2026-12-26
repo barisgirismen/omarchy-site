@@ -15,6 +15,7 @@ import { PixelSnap } from '@/components/PixelSnap'
 import { MusicControl } from '@/components/MusicControl'
 import { DEFAULT_THEME, themeInitScript } from '@/lib/theme'
 import { themeColor, themeFaviconHref } from '@/astro/theme-head'
+import { directoryViewScript } from '@/lib/directory-view'
 import { etchInitScript } from '@/lib/etch'
 import { heroIntroInitScript } from '@/lib/hero-intro'
 import { NAV_GRID_STYLE, PIXEL_DPR_STYLE, pixelDprScript } from '@/lib/pixel-grid'
@@ -158,6 +159,7 @@ const fontPreloads = __FONT_FILES__.map((file) => fontUrl[file]).filter(Boolean)
         setTimeout(show, 1500)
       })()
     </script>
+    <script is:inline data-astro-rerun set:html={directoryViewScript} />
   </head>
   <body>
     <Fragment set:html={maskDefs(BRAND_MASKS)} />
@@ -200,6 +202,7 @@ const fontPreloads = __FONT_FILES__.map((file) => fontUrl[file]).filter(Boolean)
       import { watchBrandDownloads } from '@/lib/brand-downloads'
       import { watchManualTocScroll } from '@/lib/manual-toc-scroll'
       import { fitCell, fitHeroToGrid, fitPitch, gridRule } from '@/lib/pixel-grid'
+      import { markDirectoryViews } from '@/lib/directory-view'
 
       watchBrandDownloads()
       watchManualTocScroll()
@@ -227,6 +230,7 @@ const fontPreloads = __FONT_FILES__.map((file) => fontUrl[file]).filter(Boolean)
       // Restore the selected palette before the incoming page is painted.
       document.addEventListener('astro:after-swap', () => {
         document.documentElement.dataset.theme = readTheme()
+        markDirectoryViews()
       })
       // Put an incoming hero on the grid in the swap itself. Its inline fit
       // script does this on a full load, but after a client navigation Astro
