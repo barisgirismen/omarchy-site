@@ -701,6 +701,7 @@ export function HomePage({ data }: { data: HomeData }) {
             }
             background={WORDMARK_BANDS}
             mask={WORDMARK_MASK}
+            around
           />
           <div
             data-hero-quiet

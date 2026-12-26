@@ -4,6 +4,8 @@ import {
   NOT_FOUND_ROWS,
   NOT_FOUND_WIDTH,
 } from '@/data/not-found-bitmap'
+import { WORDMARK_HEIGHT, WORDMARK_WIDTH } from '@/data/wordmark-bitmap'
+import { WORD_MARGIN } from '@/lib/word-margin'
 import { bitmapSvg, maskCss, maskElements } from '@/lib/page-masks'
 import { cn } from '@/lib/utils'
 
@@ -228,6 +230,9 @@ type WordmarkProps = {
   /** A CSS mask image to draw the word through instead of the brand SVG. */
   mask?: string
   'data-hero-wordmark'?: boolean
+  /** Draw what the flag sets around the word too, outside its box. Not for
+   *  the smallest words, where it would be specks. */
+  around?: boolean
   /** The word's size in cells, "columns rows", for fitHeroToGrid. */
   'data-hero-cells'?: string
 }
@@ -242,8 +247,18 @@ export function OmarchyWordmark({
   background,
   // The file is the fallback for a page without the layout's copy.
   mask = 'var(--omarchy-wordmark, url(/brand/omarchy-wordmark.svg))',
+  around,
   ...rest
 }: WordmarkProps) {
+  // A flag's emblem (--t-word-emblem) lies over the word's colours, and
+  // joins its shape where it crosses a gap between letters.
+  const emblem = background === WORDMARK_BANDS && 'var(--t-word-emblem, none), '
+  const shape = `${emblem || ''}${mask} 0 0 / 100% 100% no-repeat`
+  const word = {
+    background: `${emblem || ''}${background ?? ''} currentColor`,
+    mask: shape,
+    WebkitMask: shape,
+  }
   return (
     <div
       role={label ? 'img' : undefined}
@@ -252,17 +267,27 @@ export function OmarchyWordmark({
       className={className}
       style={{
         aspectRatio: '4131 / 950',
-        backgroundColor: 'currentColor',
-        backgroundImage: background,
-        maskImage: mask,
-        maskRepeat: 'no-repeat',
-        maskSize: '100% 100%',
-        WebkitMaskImage: mask,
-        WebkitMaskRepeat: 'no-repeat',
-        WebkitMaskSize: '100% 100%',
+        ...(around ? { position: 'relative' } : word),
       }}
       {...rest}
-    />
+    >
+      {/* The mask would cut off what's outside the word's box, so with that
+          drawn too, the word is a layer of its own beside it. */}
+      {around ? (
+        <>
+          <div style={{ position: 'absolute', inset: 0, ...word }} />
+          <div
+            style={{
+              position: 'absolute',
+              inset: `${(-100 * WORD_MARGIN) / WORDMARK_HEIGHT}% ${(-100 * WORD_MARGIN) / WORDMARK_WIDTH}%`,
+              background:
+                'var(--t-word-around, none) 0 0 / 100% 100% no-repeat',
+              pointerEvents: 'none',
+            }}
+          />
+        </>
+      ) : null}
+    </div>
   )
 }
 

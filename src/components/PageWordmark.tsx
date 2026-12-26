@@ -35,6 +35,7 @@ export function PageWordmark({
       label="Omarchy"
       className="mx-auto mb-3 w-[59.5%] max-w-[26.775rem] lg:w-full text-[color:var(--t-field-lit)]"
       background={WORDMARK_BANDS}
+      around
     />
   )
 }
