@@ -48,6 +48,30 @@ const { toc, headings, activePath } = Astro.props
       toc={toc}
       activePath={activePath}
     />
+    {/*
+      Bring the current chapter into view in the list before the page first
+      paints, so the list doesn't open at the top and then jump. It runs
+      as soon as the list is parsed; the rest of the page waits for it.
+      Chapter changes do the same in lib/manual-toc-scroll.ts, so a kept
+      list (data-revealed) is left alone if Astro runs this again.
+    */}
+    <script is:inline>
+      ;(() => {
+        const toc = document.querySelector('[data-manual-toc]')
+        if (!toc || toc.hasAttribute('data-revealed')) return
+        toc.setAttribute('data-revealed', '')
+        const viewport = toc.querySelector('[data-slot="scroll-area-viewport"]')
+        const link = viewport?.querySelector('[aria-current="page"]')
+        if (!link) return
+        // The list opens at its top, so the link can only be below the
+        // view. It lands a row in from the edge, clear of the scroll fade,
+        // as in manual-toc-scroll.
+        const view = viewport.getBoundingClientRect()
+        const rect = link.getBoundingClientRect()
+        const overflow = rect.bottom + rect.height - view.bottom
+        if (overflow > 0) viewport.scrollTop += overflow
+      })()
+    </script>
     <ManualIsland
       client:load
       toc={toc}
