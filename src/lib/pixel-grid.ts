@@ -710,10 +710,10 @@ export function fitNavToGrid() {
       `${bar}>.nav-row>*{pointer-events:auto}` +
       `${bar}::before,${bar}::after{content:'';position:absolute;top:0;bottom:0;z-index:-1;pointer-events:auto;${surface}}` +
       `${bar}::before{left:0;width:${at(leftLaid.end + 1) / dpr}px}` +
-      `${bar}::after{right:0;width:${(across - at(rightLaid.start - 1)) / dpr}px}` +
+      `${bar}::after{right:0;width:calc(${(across - at(rightLaid.start - 1)) / dpr}px + var(--bar-player,0px))}` +
       `[data-nav-under][data-nav-under]::before,[data-nav-under][data-nav-under]::after{content:'';position:absolute;top:0;bottom:0;background-color:transparent;backdrop-filter:blur(12px)}` +
       `[data-nav-under][data-nav-under]::before{left:0;right:auto;width:${at(leftLaid.end + 1) / dpr}px}` +
-      `[data-nav-under][data-nav-under]::after{left:auto;right:0;width:${(across - at(rightLaid.start - 1)) / dpr}px}` +
+      `[data-nav-under][data-nav-under]::after{left:auto;right:0;width:calc(${(across - at(rightLaid.start - 1)) / dpr}px + var(--bar-player,0px))}` +
       // The logo and Install answer out to the window's edges, so the
       // panel past each is theirs. Tripled to outrank styles.css.
       `.nav-row .nav-mark.nav-mark.nav-mark::after{left:${-edge / dpr}px}` +
@@ -763,16 +763,22 @@ export const navFitScript = `try{(window.__fitNav=${fitNavToGrid})();if(document
  * cut row at least half a cell high reads as a cell, so it counts as one
  * of the two; a thinner sliver doesn't, so two whole rows follow it. That
  * way the card looks two cells from both edges whatever the window's size.
- * Self-contained, since musicFitScript inlines its source.
+ * It's placed on the page, not the window, so it scrolls away with the hero.
+ * Where the hero's own text and buttons would be under it, the player is in
+ * the navbar instead (lib/player-place.ts). Self-contained, since
+ * musicFitScript inlines its source.
  */
 export function fitMusicCard(el: HTMLElement) {
   const cover = el.firstElementChild as HTMLElement | null
   if (!cover) return
-  for (const prop of ['width', 'height', 'left', 'bottom'] as const)
+  for (const prop of ['width', 'height', 'left', 'top'] as const)
     el.style[prop] = ''
   cover.style.width = ''
   cover.style.height = ''
+  const place = document.documentElement.dataset
+  place.player = 'bar'
   if (!matchMedia('(width >= 40rem)').matches) return
+  place.player = 'hero'
   const dpr = window.devicePixelRatio || 1
   const root = getComputedStyle(document.documentElement)
   const pitch = parseFloat(root.getPropertyValue('--pxc-fit')) * dpr
@@ -798,12 +804,26 @@ export function fitMusicCard(el: HTMLElement) {
   // the card is two of them up from that edge.
   const hero = document.querySelector<HTMLElement>('[data-hero-sentinel]')
   const box = hero?.getBoundingClientRect()
-  if (hero && box && Math.abs(box.height * dpr - high) < 1) {
-    el.style.bottom = `${(2 * cell) / dpr}px`
-    return
-  }
   const cut = high % cell
-  el.style.bottom = `${(cut + (cut * 2 >= cell ? 1 : 2) * cell) / dpr}px`
+  const under =
+    hero && box && Math.abs(box.height * dpr - high) < 1
+      ? 2 * cell
+      : cut + (cut * 2 >= cell ? 1 : 2) * cell
+  el.style.top = `${(high - under - 5 * cell) / dpr}px`
+  const card = el.getBoundingClientRect()
+  for (const quiet of document.querySelectorAll('[data-hero-quiet]'))
+    if (quiet !== el)
+      for (const item of quiet.children) {
+        const own = item.getBoundingClientRect()
+        if (
+          own.width &&
+          own.left < card.right + 2 * cell &&
+          own.right > card.left &&
+          own.top < card.bottom &&
+          own.bottom > card.top - cell
+        )
+          place.player = 'bar'
+      }
 }
 
 /**
