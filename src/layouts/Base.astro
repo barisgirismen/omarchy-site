@@ -16,7 +16,7 @@ import { DEFAULT_THEME, themeInitScript } from '@/lib/theme'
 import { themeColor, themeFaviconHref } from '@/astro/theme-head'
 import { etchInitScript } from '@/lib/etch'
 import { heroIntroInitScript } from '@/lib/hero-intro'
-import { PIXEL_DPR_STYLE, pixelDprScript } from '@/lib/pixel-grid'
+import { NAV_GRID_STYLE, PIXEL_DPR_STYLE, pixelDprScript } from '@/lib/pixel-grid'
 import { socialImage, SITE_DESCRIPTION, SITE_URL } from '@/lib/seo'
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
 import geistCyrillic from '@fontsource-variable/geist/files/geist-cyrillic-wght-normal.woff2?url'
@@ -114,6 +114,7 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />
     ))}
     <style is:inline data-astro-transition-persist={PIXEL_DPR_STYLE}></style>
+    <style is:inline data-astro-transition-persist={NAV_GRID_STYLE}></style>
     <script is:inline set:html={pixelDprScript} />
     <script is:inline data-astro-rerun set:html={themeInitScript} />
     <script is:inline data-astro-rerun set:html={etchInitScript} />
