@@ -62,7 +62,8 @@ function bandStops(bands: Bands) {
   })
 }
 const BAND_STOPS = bandStops(BRAND_BANDS)
-const MARK_STOPS = bandStops(MARK_BANDS)
+/** The square mark's band edges, shared with the favicon (src/lib/favicon.ts). */
+export const MARK_STOPS = bandStops(MARK_BANDS)
 
 export function OmarchyMarkDrawn({ className }: { className?: string }) {
   return (
