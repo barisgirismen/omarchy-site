@@ -525,7 +525,7 @@ const NEWS_PATH = /^\/news\/(\d{4})\/(\d{2})\/([^/]+)\/?$/
 
 function HeroCallout({ href, html }: { href: string; html: string }) {
   const className =
-    'group inline-flex max-w-full items-center gap-2 border border-brand/40 bg-bg/60 px-3.5 py-1.5 text-left font-mono text-[13px] leading-snug text-brand transition-colors duration-150 ease-out hover:border-brand hover:bg-brand hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+    'group inline-flex max-w-full items-center gap-2 border border-brand/40 bg-bg/60 supports-backdrop-filter:backdrop-blur-md pl-3.5 pr-3 py-1.5 text-left font-mono text-[13px] leading-snug text-brand transition-colors duration-150 ease-out hover:border-brand hover:bg-brand hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
   const inner = (
     <>
       <span
