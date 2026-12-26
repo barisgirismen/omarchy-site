@@ -53,6 +53,27 @@ function Preview({ id, name }: { id: string; name: string }) {
   )
 }
 
+/**
+ * Four of a theme's own pixels, the colours the hero's field draws in that
+ * theme (dim, mid, lit and crest, on its ground), so each name shows what it
+ * looks like before it's picked. data-theme scopes the theme's variables to
+ * just this strip, so it's drawn from the first paint with no script.
+ */
+function Swatch({ id }: { id: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-theme={id}
+      className="inline-flex shrink-0 gap-px bg-(--t-field-bg) p-px"
+    >
+      <span className="size-[7px] bg-(--t-field-dim)" />
+      <span className="size-[7px] bg-(--t-field-mid)" />
+      <span className="size-[7px] bg-(--t-field-lit)" />
+      <span className="size-[7px] bg-(--t-field-crest)" />
+    </span>
+  )
+}
+
 /** The selected desktop above a compact list of theme alternatives. */
 export function ThemeShowcase() {
   const worn = useWornTheme()
@@ -85,27 +106,23 @@ export function ThemeShowcase() {
         </div>
       </figure>
       <ul
-        className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono text-sm leading-relaxed lg:mt-6"
+        className="mt-4 flex flex-wrap gap-x-5 gap-y-2.5 font-mono text-sm leading-relaxed lg:mt-6"
         aria-label={t('Choose a theme')}
       >
-        {SITE_THEMES.map((theme, index) => {
+        {SITE_THEMES.map((theme) => {
           return (
-            <li key={theme.id} className="inline-flex items-baseline gap-2">
+            <li key={theme.id}>
               {/* The worn theme's colour and underline come from wornStyles. */}
               <button
                 type="button"
                 data-showcase-theme={theme.id}
                 aria-pressed={theme.id === worn}
                 onClick={() => switchTheme(theme.id)}
-                className="whitespace-nowrap text-text-secondary underline-offset-4 hover:text-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                className="flex items-center gap-2 whitespace-nowrap text-text-secondary underline-offset-4 hover:text-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               >
+                <Swatch id={theme.id} />
                 {theme.name}
               </button>
-              {index < SITE_THEMES.length - 1 && (
-                <span aria-hidden="true" className="text-text-muted">
-                  /
-                </span>
-              )}
             </li>
           )
         })}
