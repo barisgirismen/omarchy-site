@@ -8,6 +8,7 @@ import { countryOf, nationalThemeOf } from '../../src/lib/national-sites.ts'
 import { STOCK_THEMES } from '../../src/lib/site-themes.ts'
 import {
   contrast,
+  drawnWord,
   gridFromToken,
   luminance,
   problemsWith,
@@ -54,6 +55,34 @@ test('buttons wear the flag colour exactly, with a readable label', () => {
       `${theme.id}: button label`,
     )
   }
+})
+
+test("a drawn word's emblem lies whole on the word", () => {
+  let drawn = 0
+  for (const theme of NATIONAL_THEMES) {
+    const { '--t-word-emblem': emblem, '--t-word-grid': grid } =
+      drawnWord(theme)
+    if (!grid) continue
+    drawn++
+    const rows = gridFromToken(grid)
+    assert.equal(rows.length, 19, theme.id)
+    for (const row of rows) assert.equal(row.length, 81, theme.id)
+    const [, x, y, w, h] =
+      /^url\("data:image\/png;base64,[^"]+"\) ([\d.]+)% ([\d.]+)% \/ ([\d.]+)% ([\d.]+)% no-repeat$/.exec(
+        emblem,
+      )
+    for (const share of [x, y, w, h])
+      assert.ok(+share >= 0 && +share <= 100, `${theme.id}: ${share}`)
+    // Its box is whole cells, so it stays on the word's own lines.
+    for (const [share, of] of [
+      [w, 81],
+      [h, 19],
+    ])
+      assert.ok(
+        Math.abs((share / 100) * of - Math.round((share / 100) * of)) < 1e-3,
+      )
+  }
+  assert.equal(drawn, 25)
 })
 
 test('text, links and the word can all be read on their grounds', () => {
