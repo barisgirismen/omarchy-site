@@ -105,6 +105,7 @@ export async function buildSearchIndex(): Promise<Array<SearchEntry>> {
     slug: string
     name: string
     author: string | null
+    authorName?: string
     stock?: boolean
     tags: string[]
   }>) {
@@ -114,7 +115,7 @@ export async function buildSearchIndex(): Promise<Array<SearchEntry>> {
       slug: theme.slug,
       title: theme.name,
       meta,
-      text: [meta, ...theme.tags].join(' '),
+      text: [meta, theme.authorName ?? '', ...theme.tags].join(' '),
     })
   }
   return [...manualPart, ...news, ...rest]

@@ -19,21 +19,27 @@ const chapterPath = (slug: string) =>
   slug === 'index' ? '/manual/' : `/manual/${slug}/`
 
 /** The left column's place in the grid, and its links; the theme
- *  directory lists its collections the same way (ThemesLayout.tsx). Its
- *  rows, like the right column's below, are 18px of leading in py-1.5, a
- *  whole 30px, so each starts on a whole pixel (leading-snug's 17.875px
- *  wouldn't). */
+ *  directory lists its collections the same way (ThemesLayout.tsx). It
+ *  starts half a rem before the logo (its links' own padding) and ends at
+ *  --manual-toc-w past the page's padding, under the end of Themes' s
+ *  (styles.css). Its rows, like the right column's below, are 18px of
+ *  leading in py-1.5, a whole 30px, so each starts on a whole pixel
+ *  (leading-snug's 17.875px wouldn't). */
+/** The left column. However short its list, it's as tall as the window under
+ *  the navbar, less the page's 2rem at each end, and its divider runs on over
+ *  the lower 2rem: down to the window's edge, or to the footer once that's in
+ *  view. */
 export const sideListClass =
-  'hidden w-[var(--manual-sections-w,16rem)] self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block pinned:fixed pinned:left-[calc(var(--nav-split-left,2rem)-0.5rem)] pinned:ml-0'
+  'side-list hidden w-[calc(var(--manual-toc-w,16rem)+var(--nav-split-right,1.5rem)+0.5rem-var(--nav-split-left,2rem))] self-start border-r border-transparent after:absolute after:top-0 after:-right-px after:-bottom-8 after:w-px after:bg-border-subtle lg:sticky lg:h-[calc(100dvh-var(--nav-h)-4rem)] lg:top-[calc(var(--nav-h)+2rem)] lg:ml-[calc(var(--nav-split-left,2rem)-0.5rem-var(--nav-split-right,1.5rem))] lg:block pinned:fixed pinned:left-[calc(var(--nav-split-left,2rem)-0.5rem)] pinned:ml-0'
 export const sideLinkClass =
   'block truncate px-2 py-1.5 text-[13px] leading-[18px] text-text-secondary transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 export const sideLinkActiveClass = 'bg-surface-2 text-text font-medium'
 /** The right column's place in the grid. */
 export const sectionsClass =
-  'sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end xl:block pinned:fixed pinned:right-[var(--nav-split-right,1.5rem)]'
+  'sticky top-[calc(var(--nav-h)+2rem)] hidden w-[var(--manual-sections-w,16rem)] self-start justify-self-end sides:block pinned:fixed pinned:right-[var(--nav-split-right,1.5rem)]'
 /** The chapter column, between the two. */
 export const centerClass =
-  'min-w-0 lg:col-start-2 lg:mx-auto lg:w-full lg:max-w-(--measure)'
+  'side-center min-w-0 lg:col-start-2 lg:mx-auto lg:w-full lg:max-w-(--measure)'
 
 /**
  * The manual's sticky chapter list, the left column on desktop. On windows
@@ -76,7 +82,13 @@ export function ManualToc({
                 aria-current={
                   chapterPath(entry.slug) === activePath ? 'page' : undefined
                 }
-                title={entry.title}
+                // The full title as a tooltip only when the column cuts it
+                // short; on a title that shows whole it just repeats it.
+                onPointerEnter={(event) => {
+                  const link = event.currentTarget
+                  link.title =
+                    link.scrollWidth > link.clientWidth ? entry.title : ''
+                }}
               >
                 {entry.title}
               </Link>
@@ -335,7 +347,7 @@ export function OnThisPage({
  * not a table of contents: a click should land on the section. Scrolling
  * goes instant for the jump the click is about to make, then back.
  */
-function jumpToNextAnchor() {
+export function jumpToNextAnchor() {
   const root = document.documentElement
   root.style.scrollBehavior = 'auto'
   requestAnimationFrame(() => root.style.removeProperty('scroll-behavior'))

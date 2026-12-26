@@ -1,16 +1,34 @@
+import biosJson from '../data/maker-bios.json'
+import companiesJson from '../data/maker-companies.json'
+import linksJson from '../data/maker-links.json'
+import locationsJson from '../data/maker-locations.json'
+import namesJson from '../data/maker-names.json'
 import { pluginEntries, pluginRecords } from './plugins-data'
 import { themes } from './themes-data'
 import { shardOf } from '../lib/plugin-catalogue'
-import { makerKey, ownerOf } from '../lib/makers'
-import type { Maker, MakerSummary } from '../lib/makers'
+import {
+  MAKER_ORDERS,
+  WORK_SHOWN,
+  makerKey,
+  ownerOf,
+  pluginWork,
+  rankMakers,
+} from '../lib/makers'
+import type { Maker, MakerSummary, MakerWork } from '../lib/makers'
+
+const bios: Record<string, string> = biosJson
+const locations: Record<string, string> = locationsJson
+const profileNames: Record<string, string> = namesJson
+const companies: Record<string, string> = companiesJson
+const profileLinks: Record<string, Maker['links']> = linksJson
 
 let makers: Map<string, Maker> | null = null
 
 /**
  * Every maker of a listed theme or a community plugin, by lowercased
  * login. Omarchy's own themes and built-in plugins have no maker here.
- * A maker's name is the one most of their plugins' bylines give
- * (makerName), if it says more than the login.
+ * A maker's name is the one on their GitHub profile, or else the one most
+ * of their plugins' bylines give (makerName), if it says more than the login.
  */
 export function allMakers(): Map<string, Maker> {
   if (makers) return makers
@@ -19,7 +37,16 @@ export function allMakers(): Map<string, Maker> {
     const key = makerKey(login)
     let found = makers!.get(key)
     if (!found) {
-      found = { login, name: null, themes: [], plugins: [] }
+      found = {
+        login,
+        name: Object.hasOwn(profileNames, key) ? profileNames[key] : null,
+        bio: Object.hasOwn(bios, key) ? bios[key] : undefined,
+        location: Object.hasOwn(locations, key) ? locations[key] : undefined,
+        company: Object.hasOwn(companies, key) ? companies[key] : undefined,
+        links: Object.hasOwn(profileLinks, key) ? profileLinks[key] : undefined,
+        themes: [],
+        plugins: [],
+      }
       makers!.set(key, found)
     }
     return found
@@ -37,17 +64,17 @@ export function allMakers(): Map<string, Maker> {
     if (!login || !entry) continue
     const found = maker(login)
     found.plugins.push(entry)
-    if (entry.author) {
+    if (entry.credit) {
       const key = makerKey(login)
       const tally = names.get(key) ?? new Map<string, number>()
-      tally.set(entry.author, (tally.get(entry.author) ?? 0) + 1)
+      tally.set(entry.credit, (tally.get(entry.credit) ?? 0) + 1)
       names.set(key, tally)
     }
   }
   for (const [key, tally] of names) {
     const [name] = [...tally].sort((a, b) => b[1] - a[1])[0]
     const found = makers.get(key)!
-    if (makerKey(name) !== key) found.name = name
+    if (makerKey(name) !== key) found.name ??= name
   }
   for (const found of makers.values()) {
     found.themes.sort(
@@ -67,7 +94,14 @@ export function allMakers(): Map<string, Maker> {
  *  so a maker's page loads one small file. */
 export function makerShards(): Map<string, Record<string, Maker>> {
   const shards = new Map<string, Record<string, Maker>>()
-  for (const [key, found] of allMakers()) {
+  const ranks = new Map(
+    rankMakers(makerList(), 'stars', 'all').map(({ maker, rank }) => [
+      makerKey(maker.login),
+      rank,
+    ]),
+  )
+  for (const [key, maker] of allMakers()) {
+    const found = { ...maker, rank: ranks.get(key) ?? undefined }
     const shard = shardOf(key)
     if (!shards.has(shard)) shards.set(shard, {})
     shards.get(shard)![key] = found
@@ -75,23 +109,38 @@ export function makerShards(): Map<string, Record<string, Maker>> {
   return shards
 }
 
-/** Every maker in brief, those who've made the most first, for /makers/. */
+/** The pictures of a maker's work, their most starred first. */
+function workOf(maker: Maker): Array<MakerWork> {
+  const themeWork = maker.themes.slice(0, WORK_SHOWN).map((theme) => ({
+    stars: theme.stars,
+    work: { theme: `${encodeURIComponent(theme.slug)}/${theme.commit}` },
+  }))
+  const pluginsWork = maker.plugins
+    .filter((plugin) => plugin.thumb)
+    .sort((a, b) => b.stars - a.stars || b.hearts - a.hearts)
+    .slice(0, WORK_SHOWN)
+    .map((plugin) => ({ stars: plugin.stars, work: pluginWork(plugin.thumb!) }))
+  return [...themeWork, ...pluginsWork]
+    .sort((a, b) => b.stars - a.stars)
+    .map(({ work }) => work)
+}
+
+/** Every maker in brief, the most starred first, for /makers/. */
 export function makerList(): Array<MakerSummary> {
   return [...allMakers().values()]
-    .map((maker) => ({
-      login: maker.login,
-      name: maker.name,
-      themes: maker.themes.length,
-      plugins: maker.plugins.length,
-      stars:
-        maker.themes.reduce((sum, theme) => sum + theme.stars, 0) +
-        maker.plugins.reduce((sum, plugin) => sum + plugin.stars, 0),
-      hearts: maker.plugins.reduce((sum, plugin) => sum + plugin.hearts, 0),
-    }))
-    .sort(
-      (a, b) =>
-        b.themes + b.plugins - (a.themes + a.plugins) ||
-        b.stars + b.hearts - (a.stars + a.hearts) ||
-        a.login.localeCompare(b.login),
-    )
+    .map((maker) => {
+      const themeStars = maker.themes.reduce((sum, t) => sum + t.stars, 0)
+      return {
+        login: maker.login,
+        name: maker.name,
+        location: maker.location,
+        themes: maker.themes.length,
+        plugins: maker.plugins.length,
+        stars: maker.plugins.reduce((sum, p) => sum + p.stars, themeStars),
+        themeStars,
+        hearts: maker.plugins.reduce((sum, p) => sum + p.hearts, 0),
+        work: workOf(maker),
+      }
+    })
+    .sort(MAKER_ORDERS.stars)
 }

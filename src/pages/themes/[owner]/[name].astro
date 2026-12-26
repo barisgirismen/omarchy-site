@@ -2,7 +2,9 @@
 import Base from '../../../layouts/Base.astro'
 import ThemesFrame from '@/components/ThemesFrame.astro'
 import { InstallCommand } from '@/components/InstallCommand'
-import { OnThisPage, centerClass } from '@/components/ManualLayout'
+import { directoryColumnClass } from '@/components/DirectoryToolbar'
+import { OnThisPage } from '@/components/ManualLayout'
+import { MoreFrom } from '@/components/makers/MoreFrom'
 import { ThemesNav, ThemesNavPhone } from '@/components/ThemesLayout'
 import {
   PaletteSwatches,
@@ -39,19 +41,25 @@ export function getStaticPaths() {
 const { slug } = Astro.props as { slug: string }
 const data = getThemePage(slug)
 if (!data) throw new Error(`Theme not found: ${slug}`)
-const { theme, details, similar } = data
+const { theme, details, more, similar } = data
 const head = headProps(themeSeo(theme), themePath(theme))
 // Only a theme this site can wear itself: one of Omarchy's own, which the
 // site's picker has.
 const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.slug)
 ---
 <Base {...head}>
-  <ThemesFrame>
-    <ThemesNav active="all" within counts={themeCounts} />
-    <div class={centerClass}>
+  <ThemesFrame directory>
+    {/* Below the sides breakpoint there's no right column: its details
+        sit under the collections instead. */}
+    <ThemesNav active="all" within counts={themeCounts} rightColumn={false}>
+      <ThemeSideFacts theme={theme} details={details} />
+    </ThemesNav>
+    <div class={directoryColumnClass}>
       <ThemesNavPhone active="all" within counts={themeCounts} />
       <article class="manual-chapter">
         <ThemeIntro theme={theme} release={themesRelease} repo={details.repo} />
+
+        <ThemePreview theme={theme} />
 
         <SectionTitle id="install">{t('Install')}</SectionTitle>
         <InstallCommand client:visible command={installCommand(theme, details)} />
@@ -61,9 +69,6 @@ const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.s
             <TryOnSite client:visible id={theme.slug} />
           </div>
         ) : null}
-
-        <SectionTitle id="preview">{t('Preview')}</SectionTitle>
-        <ThemePreview theme={theme} />
 
         <SectionTitle id="palette">{t('Palette')}</SectionTitle>
         <PaletteNote />
@@ -80,8 +85,8 @@ const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.s
           </Fragment>
         ) : null}
 
-        {/* On a wide screen the details are in the right column instead. */}
-        <div class="xl:hidden">
+        {/* With side columns, the details are in one of them instead. */}
+        <div class="lg:hidden">
           <SectionTitle id="details">{t('Details')}</SectionTitle>
           <ThemeFacts theme={theme} details={details} />
         </div>
@@ -92,6 +97,8 @@ const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.s
             <ThemeTags tags={theme.tags} />
           </Fragment>
         ) : null}
+
+        {more ? <MoreFrom client:visible more={more} /> : null}
 
         {similar.length ? (
           <Fragment>

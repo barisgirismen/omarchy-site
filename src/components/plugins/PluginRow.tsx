@@ -1,12 +1,19 @@
-import type { SVGProps } from 'react'
-import { MetaLine } from '@/components/DirectoryToolbar'
+import type { ReactNode, SVGProps } from 'react'
+import { DirectoryTile } from '@/components/DirectoryTile'
+import { PixelLabel } from '@/components/PixelLabel'
 import { ConsoleIcon, CopyIcon, VerifiedIcon } from '@/components/icons'
-import { number } from '@/i18n/format'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { t } from '@/i18n/site'
 import { pluginHref } from '@/lib/plugin-catalogue'
 import type { PluginEntry } from '@/lib/plugin-catalogue'
 import { MakerAvatar, makerLinkClass } from '@/components/makers/MakerAvatar'
-import { makerHref, pluginMaker } from '@/lib/makers'
+import { makerHref } from '@/lib/makers'
+import { useImageFailed } from '@/lib/use-image-failed'
 import { cn } from '@/lib/utils'
 
 /** The marketplace's accent names, in the theme's own colours. */
@@ -19,7 +26,8 @@ export const accentText: Record<string, string> = {
   amber: 'text-tn-yellow',
 }
 
-/** A plugin's picture, or its initials in its accent where it has none. */
+/** A plugin's picture, or its initials in its accent where it has none or it
+ *  doesn't load. */
 export function PluginThumb({
   plugin,
   className,
@@ -27,6 +35,10 @@ export function PluginThumb({
   plugin: Pick<PluginEntry, 'thumb' | 'accent' | 'initials' | 'name'>
   className?: string
 }) {
+  const initials =
+    plugin.initials ||
+    Array.from(plugin.name).slice(0, 2).join('').toUpperCase()
+  const [failed, picture] = useImageFailed(plugin.thumb)
   return (
     <div
       className={cn(
@@ -34,8 +46,9 @@ export function PluginThumb({
         className,
       )}
     >
-      {plugin.thumb ? (
+      {plugin.thumb && !failed ? (
         <img
+          {...picture}
           src={plugin.thumb}
           alt=""
           loading="lazy"
@@ -48,36 +61,88 @@ export function PluginThumb({
         <div
           aria-hidden="true"
           className={cn(
-            'img-outlined flex size-full items-center justify-center font-mono text-lg font-semibold',
+            'img-outlined flex size-full items-center justify-center bg-[linear-gradient(90deg,var(--grid-ink)_1px,transparent_1px),linear-gradient(var(--grid-ink)_1px,transparent_1px)] bg-size-[12px_12px] bg-center font-mono text-lg font-semibold [--grid-ink:color-mix(in_srgb,var(--t-text)_4%,transparent)]',
             accentText[plugin.accent ?? ''] ?? 'text-text-muted',
           )}
         >
-          {plugin.initials ?? plugin.name.slice(0, 2).toUpperCase()}
+          {/^[A-Z0-9]{1,3}$/i.test(initials) ? (
+            <PixelLabel
+              text={initials}
+              className="h-[30%] w-auto [mask-image:linear-gradient(black_20%,rgb(0_0_0/40%))]"
+            />
+          ) : (
+            initials
+          )}
         </div>
       )}
     </div>
   )
 }
 
-/** The marks a plugin earns: verified by the marketplace, and installed
- *  with one command. A plugin without either has neither mark. The icon
- *  is spaced by its own margin, not a gap: in a MetaLine the separating
- *  dot is part of the item, and a gap would push the icon off the line's
- *  edge whenever the mark starts a line. */
-export function VerifiedMark() {
+/** One of a plugin's marks: what it says is in the site's tooltip, as the
+ *  navbar's icons have it, and there for a screen reader. */
+function Mark({
+  label,
+  href,
+  className,
+  children,
+}: {
+  label: string
+  href?: string
+  className: string
+  children: ReactNode
+}) {
   return (
-    <span className="flex items-center text-brand">
-      <VerifiedIcon className="me-1 size-3.5 shrink-0" />
-      {t('Verified')}
-    </span>
+    <>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            href ? <a href={href} tabIndex={-1} aria-hidden="true" /> : <span />
+          }
+          className={cn('block', className)}
+        >
+          {children}
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{label}</TooltipContent>
+      </Tooltip>
+      <span className="sr-only">{label}</span>
+    </>
   )
 }
 
-export function InstallMark() {
+/** The marks a plugin earns, after its name wherever it's listed and on its
+ *  own page: verified by the marketplace, and installed with one command.
+ *  Nothing if it has neither. */
+export function PluginMarks({
+  plugin,
+  href,
+  iconClass = 'size-4',
+}: {
+  plugin: Pick<PluginEntry, 'verified' | 'installable'>
+  /** On a card, where the card leads: they're over its link, so they go
+   *  there too. */
+  href?: string
+  iconClass?: string
+}) {
+  if (!plugin.verified && !plugin.installable) return null
   return (
-    <span className="flex items-center text-text-secondary">
-      <ConsoleIcon className="me-1 size-3.5 shrink-0" />
-      {t('One-command install')}
+    <span className="relative inline-flex shrink-0 items-center gap-1">
+      <TooltipProvider delay={300}>
+        {plugin.verified ? (
+          <Mark label={t('Verified')} href={href} className="text-brand">
+            <VerifiedIcon className={iconClass} />
+          </Mark>
+        ) : null}
+        {plugin.installable ? (
+          <Mark
+            label={t('One-command install')}
+            href={href}
+            className="text-text-secondary"
+          >
+            <ConsoleIcon className={iconClass} />
+          </Mark>
+        ) : null}
+      </TooltipProvider>
     </span>
   )
 }
@@ -125,128 +190,39 @@ export const STATS = [
   ['hearts', t('Hearts'), HeartIcon],
 ] as const
 
-export function PluginStats({
+/** Who made a plugin, with their GitHub picture, a link to their maker's
+ *  page, by their username as everywhere they're credited: not every maker
+ *  has given a name. A built-in plugin's is Omarchy, with no page. */
+function Author({ plugin }: { plugin: PluginEntry }) {
+  if (plugin.builtIn || !plugin.author)
+    return <span className="truncate">{plugin.author}</span>
+  return (
+    <a href={makerHref(plugin.author)} className={makerLinkClass}>
+      <MakerAvatar login={plugin.author} size={16} />
+      <span className="truncate">{plugin.author}</span>
+    </a>
+  )
+}
+
+/** A plugin's card (DirectoryTile). */
+export function PluginTile({
   plugin,
-  className,
+  profile = false,
 }: {
-  plugin: Pick<PluginEntry, 'views' | 'copies' | 'hearts'>
-  className?: string
+  plugin: PluginEntry
+  /** On its maker's own page. */
+  profile?: boolean
 }) {
   return (
-    <span
-      className={cn(
-        'flex shrink-0 items-center gap-3 font-mono text-[11px] leading-snug text-text-muted tabular-nums',
-        className,
-      )}
-    >
-      {STATS.map(([key, label, Icon]) => (
-        <span key={key} title={label} className="flex items-center gap-1">
-          <Icon className="size-3.5 shrink-0" />
-          {number(plugin[key])}
-          <span className="sr-only">{label}</span>
-        </span>
-      ))}
-    </span>
-  )
-}
-
-/** Who made a plugin, with their GitHub picture, a link to their maker's
- *  page. A built-in plugin's is Omarchy, with no page. */
-function PluginAuthor({ plugin }: { plugin: PluginEntry }) {
-  return (
-    <p className="flex min-w-0 font-mono text-[11px] leading-snug text-text-muted">
-      {pluginMaker(plugin) ? (
-        <a href={makerHref(pluginMaker(plugin)!)} className={makerLinkClass}>
-          <MakerAvatar login={pluginMaker(plugin)!} size={14} />
-          <span className="truncate">{plugin.author}</span>
-        </a>
-      ) : (
-        <span className="truncate">{plugin.author}</span>
-      )}
-    </p>
-  )
-}
-
-/**
- * One plugin in a listing: its picture, name, author under it, up to two
- * lines of its description, its marks and its counts. The name is the link, and
- * stretches over the whole row, so the row is the hit area while its text
- * stays selectable.
- */
-export function PluginRow({ plugin }: { plugin: PluginEntry }) {
-  return (
-    <article className="group relative flex items-center gap-4 py-3.5 sm:gap-5">
-      <PluginThumb plugin={plugin} className="w-24 shrink-0 sm:w-32" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 className="min-w-0 truncate text-[15px] leading-snug font-medium text-text">
-          <a
-            href={pluginHref(plugin)}
-            className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
-          >
-            <span className="absolute inset-0" aria-hidden="true" />
-            {plugin.name}
-          </a>
-        </h3>
-        {plugin.author ? <PluginAuthor plugin={plugin} /> : null}
-        <p className="line-clamp-2 text-[13px] leading-snug text-text-secondary">
-          {plugin.description}
-        </p>
-        <div className="flex min-w-0 items-center gap-4">
-          <MetaLine className="flex-1 text-[11px]">
-            {plugin.verified ? <VerifiedMark /> : null}
-            {plugin.installable ? <InstallMark /> : null}
-          </MetaLine>
-          <PluginStats plugin={plugin} />
-        </div>
-      </div>
-      {/* The stretched link's focus ring, drawn around the whole row. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-2 inset-y-0 group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:-outline-offset-2 group-has-[a:focus-visible]:outline-ring"
-      />
-    </article>
-  )
-}
-
-/**
- * One plugin in the grid view: its picture on top, then the row's name on
- * one line, author, two lines of description, counts and marks, in the
- * row's sizes. The name is the link and stretches over the whole card, as
- * in the row.
- */
-export function PluginTile({ plugin }: { plugin: PluginEntry }) {
-  return (
-    <article className="group relative flex flex-col gap-3">
-      <PluginThumb plugin={plugin} className="w-full" />
-      <div className="flex min-w-0 flex-col gap-1">
-        <h3 className="min-w-0 truncate text-[15px] leading-snug font-medium text-text">
-          <a
-            href={pluginHref(plugin)}
-            className="decoration-border-strong underline-offset-3 group-hover:underline focus-visible:outline-none"
-          >
-            <span className="absolute inset-0" aria-hidden="true" />
-            {plugin.name}
-          </a>
-        </h3>
-        {plugin.author ? <PluginAuthor plugin={plugin} /> : null}
-        {/* Two lines of description, kept two lines tall, so the counts
-            below line up across a row of cards. */}
-        <p className="line-clamp-2 min-h-[2lh] text-[13px] leading-snug text-text-secondary">
-          {plugin.description}
-        </p>
-        <PluginStats plugin={plugin} className="mt-1" />
-        {plugin.verified || plugin.installable ? (
-          <MetaLine className="text-[11px]">
-            {plugin.verified ? <VerifiedMark /> : null}
-            {plugin.installable ? <InstallMark /> : null}
-          </MetaLine>
-        ) : null}
-      </div>
-      {/* The stretched link's focus ring, drawn around the whole card. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-2 group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:-outline-offset-2 group-has-[a:focus-visible]:outline-ring"
-      />
-    </article>
+    <DirectoryTile
+      href={pluginHref(plugin)}
+      name={plugin.name}
+      marks={<PluginMarks plugin={plugin} href={pluginHref(plugin)} />}
+      stars={plugin.stars}
+      picture={<PluginThumb plugin={plugin} className="w-full" />}
+      maker={profile ? null : <Author plugin={plugin} />}
+      about={plugin.description}
+      profile={profile}
+    />
   )
 }
