@@ -1537,8 +1537,9 @@ header [data-nav-glyph]:hover {
    divider to where "On this page" starts. The columns are the same width,
    so it sits in the middle, and the list's divider meets its top edge, so
    it reads as the bottom of the same page rather than a box of its own.
-   Its content keeps the 72rem container it has elsewhere, without the
-   navbar's alignment padding, which is for full-width containers. Only
+   Its content sits where it does on every other page (--page-left and
+   --page-right, less the column beside it), or 2rem in where the columns
+   leave less than that. Only
    with the navbar split, as the columns are fixed only then (the pinned
    variant above). Narrower, or with the bar not yet split, the middle is
    too tight for the footer's desktop layout, and the page scrolls the
@@ -1584,8 +1585,17 @@ header [data-nav-glyph]:hover {
     body:has([data-manual-toc])
     footer:not(#main footer)
     .mx-auto.max-w-6xl {
-    max-width: 72rem;
-    padding-inline: 2rem;
+    max-width: none;
+    padding-inline: max(
+        2rem,
+        var(--page-left, 2rem) - var(--nav-split-right, 1.5rem) -
+          var(--manual-toc-w, 16rem)
+      )
+      max(
+        2rem,
+        var(--page-right, 2rem) - var(--nav-split-right, 1.5rem) -
+          var(--manual-sections-w, 16rem)
+      );
   }
 }
 
