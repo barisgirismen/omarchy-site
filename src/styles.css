@@ -1461,6 +1461,49 @@ h6 {
   mix-blend-mode: plus-lighter;
 }
 
+/* The navbar's labels, in colours worked out from each theme's own text and
+   brand rather than picked theme by theme, so a new theme needs nothing
+   here. Only lightness moves; hue and chroma stay the theme's. A label at
+   rest is the theme's text, held to a lightness that reads at the bar's
+   15px (APCA Lc 75 or more); the one under the pointer moves on from it,
+   lighter on a dark theme and darker on a light one; the current section
+   is the brand, its lightness moved until it clears 6:1 on the bar.
+   light-dark() reads the theme's color-scheme. */
+:root {
+  --nav-idle: light-dark(
+    oklch(from var(--t-text) clamp(0.2, l, 0.25) c h),
+    oklch(from var(--t-text) clamp(0.87, l, 0.89) c h)
+  );
+  --nav-hover: light-dark(
+    oklch(from var(--t-text) clamp(0.06, calc(l - 0.15), 0.1) c h),
+    oklch(from var(--t-text) clamp(0.96, calc(l + 0.08), 0.99) c h)
+  );
+  --t-nav-idle: var(--nav-idle);
+  --t-nav-active: light-dark(
+    oklch(from var(--t-brand) min(l, 0.42) c h),
+    oklch(from var(--t-brand) clamp(0.78, l, 0.88) c h)
+  );
+}
+/* A theme with no colour apart from its text has a grey brand, which would
+   read as one more label at rest: its current section takes the pointer's
+   colour instead. */
+[data-theme='kanagawa'],
+[data-theme='vantablack'],
+[data-theme='white'],
+[data-theme='solitude'],
+[data-theme='last-horizon'],
+[data-theme='nord'] {
+  --t-nav-active: var(--nav-hover);
+}
+/* The bar's icons rest and answer the pointer in the same colours as its
+   links. */
+header [data-nav-glyph] {
+  color: var(--nav-idle);
+}
+header [data-nav-glyph]:hover {
+  color: var(--nav-hover);
+}
+
 /* Theme switches must not animate: every color would tween independently */
 .no-transitions,
 .no-transitions * {
