@@ -103,6 +103,24 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
     ))}
     <script is:inline data-astro-rerun set:html={themeInitScript} />
     <script is:inline data-astro-rerun set:html={etchInitScript} />
+    {/* A reload (or back or forward from another site) puts the reader back
+        where they were, but the browser paints the top of the page before it
+        has read far enough to scroll there. So when there's a place to go
+        back to, the page stays unpainted until the script at the end of the
+        body has scrolled to it; the browser keeps showing the old page
+        meanwhile. It shows anyway once the document is read, or after 1.5 s. */}
+    <script is:inline>
+      ;(() => {
+        const state = history.state
+        if (!state || !(state.scrollY > 0)) return
+        const root = document.documentElement
+        const show = () => root.style.removeProperty('visibility')
+        root.style.visibility = 'hidden'
+        window.__showPlaced = show
+        document.addEventListener('DOMContentLoaded', show)
+        setTimeout(show, 1500)
+      })()
+    </script>
   </head>
   <body>
     <a
@@ -120,6 +138,20 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
     <SearchPalette client:load />
     <MusicControl client:load path={Astro.url.pathname} transition:persist="music-control" />
     <PixelSnap client:load />
+    {/* Puts the reader back where they were on that first load, then lets
+        the page paint (see the head). Astro's router does it too, but from
+        a module script that runs after the first paint. Within the site the
+        router places the page itself. */}
+    <script is:inline>
+      ;(() => {
+        if (window.__placedOnLoad) return
+        window.__placedOnLoad = true
+        const state = history.state
+        if (state && typeof state.scrollY === 'number')
+          scrollTo({ left: state.scrollX, top: state.scrollY, behavior: 'instant' })
+        window.__showPlaced?.()
+      })()
+    </script>
     <script>
       import type { TransitionBeforeSwapEvent } from 'astro:transitions/client'
       import { readTheme } from '@/lib/theme'
@@ -130,6 +162,21 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
       watchBrandDownloads()
       watchManualTocScroll()
       watchOutbound()
+      // Astro's router puts the reader back where they were on a reload, back
+      // or forward with a plain scrollTo, which the page's smooth
+      // scroll-behavior would turn into a glide down from the top. So smooth
+      // scrolling is off from just before a page comes in until it's in
+      // place (the swap also drops the attribute with the old root's), and
+      // back on for the links and keys used on it.
+      const root = document.documentElement
+      document.addEventListener('astro:before-swap', () => {
+        root.removeAttribute('data-smooth-scroll')
+      })
+      document.addEventListener('astro:page-load', () => {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => root.setAttribute('data-smooth-scroll', '')),
+        )
+      })
       // Navigation should paint live text, not briefly rasterize it through
       // the snapshot animation used for palette changes.
       document.addEventListener('astro:before-swap', (event) => {

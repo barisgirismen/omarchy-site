@@ -1054,11 +1054,14 @@
   box-sizing: border-box;
 }
 
-html {
+/* Smooth only once the page is in place (Base.astro sets the attribute
+   after each load and swap), so putting a reader back where they were on a
+   reload, back or forward is a jump rather than a glide down from the top. */
+html[data-smooth-scroll] {
   scroll-behavior: smooth;
 }
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html[data-smooth-scroll] {
     scroll-behavior: auto;
   }
 }
