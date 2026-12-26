@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon, PlayIcon } from '@/components/icons'
 import { OmarchyMark } from '@/components/Brand'
 import { Button } from '@/components/ui/button'
-import { RailBar, useRail } from '@/components/Rail'
+import { RAIL_LEAD, RailBar, useRail } from '@/components/Rail'
 import { SectionActions, SectionHeading } from '@/components/SectionHeading'
 import { cn } from '@/lib/utils'
 import { useIsNarrow } from '@/lib/use-media-query'
@@ -30,11 +30,14 @@ export function VideoCarousel({
   anchor?: string
 }) {
   const narrow = useIsNarrow()
-  const rail = useRail({ count: videos.length, align: 'center' })
+  const rail = useRail({ count: videos.length, align: 'center', loop: true })
   const { index, glideTo } = rail
   const [playing, setPlaying] = useState<string | null>(null)
 
-  const goTo = (i: number) => glideTo((i + videos.length) % videos.length)
+  // Looping, -1 and `videos.length` are the copies either side, so the rail
+  // goes the short way round.
+  const goTo = (i: number) =>
+    glideTo(rail.looping ? i : (i + videos.length) % videos.length)
 
   // The play button is replaced by the player. When the button had focus,
   // focus follows into the player rather than dropping to the page, where a
@@ -83,7 +86,7 @@ export function VideoCarousel({
         aria-label={t('Previous video')}
         onClick={() => goTo(index - 1)}
       >
-        <ChevronLeftIcon className="size-5" />
+        <ChevronLeftIcon className="size-5 rtl:-scale-x-100" />
       </Button>
       <Button
         variant="outline"
@@ -91,7 +94,7 @@ export function VideoCarousel({
         aria-label={t('Next video')}
         onClick={() => goTo(index + 1)}
       >
-        <ChevronRightIcon className="size-5" />
+        <ChevronRightIcon className="size-5 rtl:-scale-x-100" />
       </Button>
     </div>
   )
@@ -111,22 +114,36 @@ export function VideoCarousel({
       <div
         ref={rail.scroller}
         {...rail.scrollerProps}
-        className="rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-4 overflow-x-auto select-none active:cursor-grabbing motion-reduce:scroll-auto"
+        // A slide's width and the gap, for the slides and for the loop's
+        // first paint (RAIL_LEAD).
+        className={cn(
+          'rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-(--rail-gap) overflow-x-auto select-none [--rail-card:100%] [--rail-gap:1rem] active:cursor-grabbing motion-reduce:scroll-auto',
+          RAIL_LEAD,
+        )}
         aria-roledescription="carousel"
         aria-label={title}
       >
-        {videos.map((video, i) => (
+        {rail.slides(videos).map(({ item: video, i, at, pos, clone }) => (
           <div
-            key={video.id}
+            key={clone ? `${video.id}:${pos}` : video.id}
+            // Lit by how much of it is in the column, as the gaming rail's
+            // cards are: a copy and the real slide it stands in for always
+            // look the same, so the loop never shows its seam.
             className={cn(
-              'w-full shrink-0 snap-center transition-[opacity,filter] duration-300 ease-out',
-              i !== index && 'opacity-40 brightness-75',
+              'w-(--rail-card) shrink-0 snap-center',
+              rail.measured
+                ? 'opacity-[calc(0.4+0.6*var(--rail-lit,1))] brightness-[calc(0.75+0.25*var(--rail-lit,1))]'
+                : at !== index && 'opacity-40 brightness-75',
             )}
-            data-slide={i}
-            aria-roledescription="slide"
-            aria-label={`${i + 1} of ${videos.length}: ${video.title}`}
+            data-slide={pos}
+            aria-hidden={clone || undefined}
+            aria-roledescription={clone ? undefined : 'slide'}
+            aria-label={
+              clone ? undefined : `${i + 1} of ${videos.length}: ${video.title}`
+            }
           >
-            {playing === video.id || (narrow && near && i === index) ? (
+            {!clone &&
+            (playing === video.id || (narrow && near && i === index)) ? (
               <iframe
                 src={`https://www.youtube-nocookie.com/embed/${video.id}?${new URLSearchParams(
                   {
@@ -145,11 +162,12 @@ export function VideoCarousel({
               <button
                 type="button"
                 onClick={(event) => {
-                  if (i !== index) return goTo(i)
+                  if (i !== index || clone) return goTo(at)
                   focusPlayer.current =
                     document.activeElement === event.currentTarget
                   setPlaying(video.id)
                 }}
+                tabIndex={clone ? -1 : undefined}
                 className="group relative block w-full cursor-grab text-left active:cursor-grabbing"
                 aria-label={
                   i === index
@@ -162,7 +180,7 @@ export function VideoCarousel({
                   alt=""
                   width={1280}
                   height={720}
-                  loading="lazy"
+                  loading={rail.near ? 'eager' : 'lazy'}
                   fetchPriority="low"
                   decoding="async"
                   draggable={false}
