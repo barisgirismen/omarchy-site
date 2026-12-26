@@ -11,7 +11,11 @@ import {
   SearchIcon,
   XIcon,
 } from '@/components/icons'
-import { OmarchyMarkDrawn, OmarchyWordmark } from '@/components/Brand'
+import {
+  OmarchyMarkDrawn,
+  OmarchyWordmark,
+  WORDMARK_BANDS,
+} from '@/components/Brand'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { MusicBarControl, MusicMenuControl } from '@/components/MusicControl'
 import { Button } from '@/components/ui/button'
@@ -342,7 +346,10 @@ export function SiteHeader({
           turns it around from wherever it is. Plain fades with less
           motion. */}
       <OmarchyMarkDrawn className="size-[22px] shrink-0 origin-left transition-[opacity,scale,filter] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-opacity max-md:group-data-[nav-past-hero]/bar:scale-90 max-md:group-data-[nav-past-hero]/bar:opacity-0 max-md:group-data-[nav-past-hero]/bar:blur-[2px] motion-reduce:max-md:group-data-[nav-past-hero]/bar:scale-100 motion-reduce:max-md:group-data-[nav-past-hero]/bar:blur-none lg:size-[calc(var(--pxc)*2)]" />
-      <OmarchyWordmark className="absolute top-1/2 left-0 w-28 origin-left -translate-y-1/2 scale-95 text-brand opacity-0 blur-[2px] transition-[opacity,scale,filter] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[nav-past-hero]/bar:scale-100 group-data-[nav-past-hero]/bar:opacity-100 group-data-[nav-past-hero]/bar:blur-none motion-reduce:scale-100 motion-reduce:blur-none motion-reduce:transition-opacity md:hidden" />
+      <OmarchyWordmark
+        className="absolute top-1/2 left-0 w-28 origin-left -translate-y-1/2 scale-95 text-[color:var(--t-field-lit)] opacity-0 blur-[2px] transition-[opacity,scale,filter] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[nav-past-hero]/bar:scale-100 group-data-[nav-past-hero]/bar:opacity-100 group-data-[nav-past-hero]/bar:blur-none motion-reduce:scale-100 motion-reduce:blur-none motion-reduce:transition-opacity md:hidden"
+        background={WORDMARK_BANDS}
+      />
     </Link>
   )
 
