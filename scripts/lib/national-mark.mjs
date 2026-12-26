@@ -314,5 +314,9 @@ export function markImage(grid) {
     }
   }
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${N} ${N}' shape-rendering='crispEdges'>${rects.join('')}</svg>`
-  return `url("data:image/svg+xml,${svg.replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E')}")`
+  return svgUrl(svg)
 }
+
+/** An SVG as a CSS url(). It must quote its attributes with '. */
+export const svgUrl = (svg) =>
+  `url("data:image/svg+xml,${svg.replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E')}")`

@@ -20,6 +20,7 @@ import {
 } from './national-palette.mjs'
 import { wordGrid } from './word-shade.ts'
 import { WORDMARK_ROWS } from '../../src/data/wordmark-bitmap.ts'
+import { WORD_MARGIN } from '../../src/lib/word-margin.ts'
 
 test('every language site but the English one has a national theme', () => {
   for (const code of Object.keys(locales)) {
@@ -83,6 +84,28 @@ test("a drawn word's emblem lies whole on the word", () => {
       )
   }
   assert.equal(drawn, 25)
+})
+
+test('what a flag sets around the word keeps clear of its letters', () => {
+  const korea = NATIONAL_THEMES.find((theme) => theme.id === 'hanguk')
+  const around = decodeURIComponent(drawnWord(korea)['--t-word-around'])
+  const [columns, rows] = [81 + 2 * WORD_MARGIN, 19 + 2 * WORD_MARGIN]
+  assert.ok(around.includes(`viewBox='0 0 ${columns} ${rows}'`))
+  // Four signs, one off each corner: every one whole in the picture, and
+  // the four mirrored on the word's middle.
+  const signs = [...around.matchAll(/translate\(([\d.]+) ([\d.]+)\)/g)].map(
+    (m) => [+m[1], +m[2]],
+  )
+  assert.equal(signs.length, 4)
+  for (const [x, y] of signs) {
+    assert.ok(Math.abs(x - columns / 2) > 81 / 2, 'beside the word')
+    assert.ok(x > 2.2 && x < columns - 2.2 && y > 2.4 && y < rows - 2.4)
+    assert.ok(
+      signs.some(
+        ([u, v]) => Math.abs(u + x - columns) < 1e-6 && Math.abs(v - y) < 1e-6,
+      ),
+    )
+  }
 })
 
 test('text, links and the word can all be read on their grounds', () => {

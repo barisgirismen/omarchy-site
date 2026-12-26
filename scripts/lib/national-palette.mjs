@@ -41,7 +41,7 @@ import {
   WORD_COLUMNS,
   WORD_ROWS,
 } from './word-shade.ts'
-import { markGrid, markImage, oneColourMark } from './national-mark.mjs'
+import { markGrid, markImage, oneColourMark, svgUrl } from './national-mark.mjs'
 import { TAB_CONTRAST, TAB_GROUNDS } from '../../src/lib/favicon.ts'
 export { WORD_COLUMNS, WORD_ROWS }
 
@@ -656,7 +656,9 @@ const DRAWN = new URL('../national-words/', import.meta.url)
  * the theme's `word` describes: its cells, and over them one picture of all
  * that is finer than a cell, the flag's emblem. The picture is written as a
  * CSS background, its box in shares of the word's, so a page can lay it on
- * the word and the hero's canvas can read where it goes.
+ * the word and the hero's canvas can read where it goes. What stands around
+ * the word (Korea's four signs) is an SVG of its own, <id>-around.svg, whose
+ * box is the word's and five cells more on every side (src/lib/word-margin.ts).
  */
 export function drawnWord(theme) {
   const file = new URL(`${theme.id}.json`, DRAWN)
@@ -668,6 +670,9 @@ export function drawnWord(theme) {
     '--t-word': gridCss(gridFromToken(grid)),
     '--t-word-grid': grid,
   }
+  const around = new URL(`${theme.id}-around.svg`, DRAWN)
+  if (existsSync(around))
+    tokens['--t-word-around'] = svgUrl(readFileSync(around, 'utf8').trim())
   if (!at) return tokens
   const [x, y, w, h] = at
   const pct = (n, of) => `${of ? Math.round((n / of) * 1e6) / 1e4 : 0}%`
