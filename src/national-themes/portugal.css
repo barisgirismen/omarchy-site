@@ -33,5 +33,4 @@ html[data-theme='portugal'],
   --t-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='6' height='4' fill='%232b824e'/%3E%3Crect x='6' y='0' width='9' height='4' fill='%23f74a39'/%3E%3Crect x='0' y='4' width='6' height='2' fill='%231b7643'/%3E%3Crect x='6' y='4' width='9' height='2' fill='%23e93a2b'/%3E%3Crect x='0' y='6' width='6' height='3' fill='%23046a38'/%3E%3Crect x='6' y='6' width='9' height='3' fill='%23da291c'/%3E%3Crect x='0' y='9' width='6' height='2' fill='%23005e30'/%3E%3Crect x='6' y='9' width='9' height='2' fill='%23cb1107'/%3E%3Crect x='0' y='11' width='6' height='4' fill='%23005129'/%3E%3Crect x='6' y='11' width='9' height='4' fill='%23b90500'/%3E%3C/svg%3E");
   --t-mark-bands: transparent;
   color-scheme: dark;
-  --t-hdr-text-2: #cce6d2;
 }

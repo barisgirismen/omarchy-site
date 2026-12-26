@@ -33,5 +33,4 @@ html[data-theme='sverige'],
   --t-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='4' height='4' fill='%232a82c1'/%3E%3Crect x='4' y='0' width='3' height='15' fill='%23fecc02'/%3E%3Crect x='7' y='0' width='8' height='4' fill='%232a82c1'/%3E%3Crect x='0' y='4' width='4' height='2' fill='%231a76b4'/%3E%3Crect x='7' y='4' width='8' height='2' fill='%231a76b4'/%3E%3Crect x='0' y='6' width='4' height='3' fill='%23fecc02'/%3E%3Crect x='7' y='6' width='8' height='3' fill='%23fecc02'/%3E%3Crect x='0' y='9' width='4' height='2' fill='%23005f96'/%3E%3Crect x='7' y='9' width='8' height='2' fill='%23005f96'/%3E%3Crect x='0' y='11' width='4' height='4' fill='%23005385'/%3E%3Crect x='7' y='11' width='8' height='4' fill='%23005385'/%3E%3C/svg%3E");
   --t-mark-bands: transparent;
   color-scheme: dark;
-  --t-hdr-text-2: #cae1f8;
 }
