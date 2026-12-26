@@ -634,6 +634,7 @@ export function HomePage({ data }: { data: HomeData }) {
               (painted ? ' invisible' : '')
             }
             background={WORDMARK_BANDS}
+            around
           />
           <div
             data-hero-quiet
