@@ -336,5 +336,9 @@
   "105": {
     "area": "Music",
     "text": "The player is never over the page"
+  },
+  "106": {
+    "area": "Themes",
+    "text": "25 national words drawn like their flags"
   }
 }

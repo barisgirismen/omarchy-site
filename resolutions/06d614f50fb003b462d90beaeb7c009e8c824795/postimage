@@ -46,7 +46,7 @@ export function NotFoundHero() {
         {/* The bar's ground over the hero (see HeroNavGhost in SiteHeader). */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] hidden md:block"
+          className="pointer-events-none absolute inset-0 z-[2] hidden md:block"
         >
           <div data-nav-under className="sticky top-0 h-(--nav-h)" />
         </div>

@@ -794,5 +794,13 @@
       "label": "Music player",
       "how": "Turn the sound on on the home page, then open pages and resize the window: it moves to the left column, the corner or the navbar"
     }
+  ],
+  "106": [
+    {
+      "path": "/",
+      "selector": "#home",
+      "label": "Hero word",
+      "how": "On a national edition (e.g. Indian or Mexican), pick the language: the word wears the flag, emblem and all"
+    }
   ]
 }
