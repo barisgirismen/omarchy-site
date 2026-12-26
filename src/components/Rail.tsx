@@ -33,6 +33,24 @@ const capture = (el: Element, pointerId: number) => {
   }
 }
 
+/**
+ * The rail counts from where it starts reading, so everything below works
+ * the same in a right-to-left language, where the first slide is on the
+ * right and `scrollLeft` runs from 0 down. `way` is which way it reads (1,
+ * or -1 from right to left), `scrolled` how far it has scrolled from its
+ * start, and `startOf` how far in from there a slide begins.
+ */
+const way = (el: HTMLElement) =>
+  getComputedStyle(el).direction === 'rtl' ? -1 : 1
+const scrolled = (el: HTMLElement) => el.scrollLeft * way(el)
+const scrollTo = (el: HTMLElement, to: number) => {
+  el.scrollLeft = to * way(el)
+}
+const startOf = (el: HTMLElement, slide: HTMLElement) =>
+  way(el) > 0
+    ? slide.offsetLeft
+    : el.clientWidth - slide.offsetLeft - slide.offsetWidth
+
 export type RailAlign = 'center' | 'start'
 
 /** One slide as a looping rail draws it: the item, its place among the real
@@ -109,7 +127,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     active: false,
     id: -1,
     startX: 0,
-    startLeft: 0,
+    startAt: 0,
     moved: 0,
     startIndex: 0,
     lastX: 0,
@@ -120,7 +138,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     active: false,
     id: -1,
     startX: 0,
-    startLeft: 0,
+    startAt: 0,
     room: 0,
     reach: 0,
   })
@@ -131,8 +149,8 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       const first = el.children[0] as HTMLElement | undefined
       const raw =
         align === 'center'
-          ? slide.offsetLeft - (el.clientWidth - slide.clientWidth) / 2
-          : slide.offsetLeft - (first?.offsetLeft ?? 0)
+          ? startOf(el, slide) - (el.clientWidth - slide.clientWidth) / 2
+          : startOf(el, slide) - (first ? startOf(el, first) : 0)
       return Math.max(0, Math.min(el.scrollWidth - el.clientWidth, raw))
     },
     [align],
@@ -143,16 +161,16 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     const el = scroller.current
     if (!el) return 0
     const first = el.children[0] as HTMLElement | undefined
-    const at =
-      align === 'center' ? el.scrollLeft + el.clientWidth / 2 : el.scrollLeft
+    const from = scrolled(el)
+    const at = align === 'center' ? from + el.clientWidth / 2 : from
     let best = 0
     let bestDist = Infinity
     for (let i = 0; i < el.children.length; i++) {
       const child = el.children[i] as HTMLElement
       const pos =
         align === 'center'
-          ? child.offsetLeft + child.clientWidth / 2
-          : child.offsetLeft - (first?.offsetLeft ?? 0)
+          ? startOf(el, child) + child.clientWidth / 2
+          : startOf(el, child) - (first ? startOf(el, first) : 0)
       const dist = Math.abs(pos - at)
       if (dist < bestDist) {
         bestDist = dist
@@ -170,7 +188,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
   const setWidth = (el: HTMLElement) => {
     const a = el.children[0] as HTMLElement | undefined
     const b = el.children[count] as HTMLElement | undefined
-    return a && b ? b.offsetLeft - a.offsetLeft : 0
+    return a && b ? startOf(el, b) - startOf(el, a) : 0
   }
 
   /**
@@ -190,7 +208,8 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     for (const end of ends) end?.style.removeProperty('margin-inline-end')
     const a = el.children[0]?.getBoundingClientRect().left ?? 0
     const b = el.children[count]?.getBoundingClientRect().left ?? 0
-    const extra = Math.ceil(b - a - 0.01) - (b - a)
+    const round = Math.abs(b - a)
+    const extra = Math.ceil(round - 0.01) - round
     if (extra > 0.01)
       for (const end of ends)
         end?.style.setProperty('margin-inline-end', `${extra}px`)
@@ -203,10 +222,10 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     const second = el?.children[1] as HTMLElement | undefined
     if (!el || !first) return 1
     const step = second
-      ? second.offsetLeft - first.offsetLeft
+      ? startOf(el, second) - startOf(el, first)
       : first.clientWidth
     const gap = Math.max(0, step - first.clientWidth)
-    const room = el.clientWidth - first.offsetLeft * 2 + gap
+    const room = el.clientWidth - startOf(el, first) * 2 + gap
     // A hair of tolerance, so four cards sized to fill the column exactly
     // never round down to three.
     return Math.max(1, Math.floor(room / Math.max(1, step) + 0.05))
@@ -227,18 +246,15 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
    */
   const light = (el: HTMLElement) => {
     const first = el.children[0] as HTMLElement | undefined
-    const pad = first?.offsetLeft ?? 0
-    const left = el.scrollLeft + pad
-    const right = el.scrollLeft + el.clientWidth - pad
+    const pad = first ? startOf(el, first) : 0
+    const from = scrolled(el) + pad
+    const to = scrolled(el) + el.clientWidth - pad
     for (let i = 0; i < el.children.length; i++) {
       const child = el.children[i] as HTMLElement
       const width = Math.max(1, child.offsetWidth)
+      const at = startOf(el, child)
       const inside =
-        Math.max(
-          0,
-          Math.min(right, child.offsetLeft + width) -
-            Math.max(left, child.offsetLeft),
-        ) / width
+        Math.max(0, Math.min(to, at + width) - Math.max(from, at)) / width
       // The sliver a peeking card shows inside the column stays dark, and
       // a card nearly all the way in is already fully lit.
       const lit = Math.min(1, Math.max(0, (inside - 0.15) / 0.7))
@@ -264,7 +280,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       const round = Math.max(1, setWidth(el))
       const first = el.children[offset] as HTMLElement | undefined
       const home = first ? targetFor(el, first) : 0
-      const progress = mod(el.scrollLeft - home, round) / round
+      const progress = mod(scrolled(el) - home, round) / round
       // In whole device pixels: a thumb at a fraction of one leaves a
       // hairline where it meets the track's edge. The second half only
       // shows while the thumb runs past the track's end, so a thumb that
@@ -276,14 +292,14 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       const x = progress * across
       if (bar) {
         bar.style.width = px(width)
-        bar.style.transform = `translateX(${px(x)})`
+        bar.style.transform = `translateX(${px(x * way(el))})`
         bar.style.opacity = '1'
       }
       const rest = wrap.current
       if (rest) {
         const past = x + width - across > 0.5
         rest.style.width = px(width)
-        rest.style.transform = `translateX(${px(x - across)})`
+        rest.style.transform = `translateX(${px((x - across) * way(el))})`
         rest.style.opacity = past ? '1' : '0'
         rest.style.visibility = past ? 'visible' : 'hidden'
       }
@@ -306,16 +322,16 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       1,
       (el.clientWidth - pad) / Math.max(1, el.scrollWidth - pad),
     )
-    const progress = reach > 0 ? el.scrollLeft / reach : 0
+    const progress = reach > 0 ? scrolled(el) / reach : 0
     bar.style.width = `${ratio * 100}%`
     // Percentages here are of the thumb's own width, so the travel is
     // expressed relative to it rather than to the track.
-    bar.style.transform = `translateX(${(progress * (1 - ratio) * 100) / ratio}%)`
+    bar.style.transform = `translateX(${(way(el) * progress * (1 - ratio) * 100) / ratio}%)`
     // Hidden until now: before it is measured the thumb would fill the
     // whole track, then visibly shrink to its real size.
     bar.style.opacity = '1'
-    const start = el.scrollLeft <= 1
-    const end = el.scrollLeft >= reach - 1
+    const start = scrolled(el) <= 1
+    const end = scrolled(el) >= reach - 1
     setEdges((was) =>
       was.start === start && was.end === end ? was : { start, end },
     )
@@ -335,7 +351,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       return
     const at = nearestPos()
     if (at >= count && at < count * 2) return
-    el.scrollLeft += (at < count ? 1 : -1) * setWidth(el)
+    scrollTo(el, scrolled(el) + (at < count ? 1 : -1) * setWidth(el))
     // Light the real slides now, not on the scroll event: that comes a
     // frame after the move is painted, and for that frame the slides now
     // in view would still be dimmed from when they were out of it.
@@ -359,13 +375,13 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       if (!slide) return
       stopGlide()
       setIndex(looping ? mod(at - offset, count) : at)
-      const from = el.scrollLeft
+      const from = scrolled(el)
       const to = targetFor(el, slide)
       const still = window.matchMedia(
         '(prefers-reduced-motion: reduce)',
       ).matches
       if (still || Math.abs(to - from) < 1) {
-        el.scrollLeft = to
+        scrollTo(el, to)
         el.style.scrollSnapType = ''
         settle()
         return
@@ -376,7 +392,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       const frame = (now: number) => {
         if (start === null) start = now
         const t = Math.min(1, Math.max(0, (now - start) / GLIDE_MS))
-        el.scrollLeft = from + (to - from) * EASE_OUT(t)
+        scrollTo(el, from + (to - from) * EASE_OUT(t))
         if (t < 1) {
           glide.current = requestAnimationFrame(frame)
           return
@@ -400,7 +416,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
 
   /** Brings slide `i` (counted as for `glideTo`) into view when it's dimmed,
    *  the short way: centred, or lined up at the start of the column when it
-   *  peeks in from the left and at its end when it peeks in from the right.
+   *  peeks in before it and at its end when it peeks in after it.
    *  A slide already wholly in view stays put. */
   const reveal = useCallback(
     (i: number) => {
@@ -412,8 +428,8 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       if (lit >= 1) return
       if (align === 'center') return glidePos(pos)
       const pad = parseFloat(getComputedStyle(el).paddingLeft) || 0
-      const fromLeft = slide.offsetLeft < el.scrollLeft + pad
-      glidePos(fromLeft ? pos : pos - perView() + 1)
+      const before = startOf(el, slide) < scrolled(el) + pad
+      glidePos(before ? pos : pos - perView() + 1)
     },
     [align, glidePos, offset, perView],
   )
@@ -427,7 +443,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       active: true,
       id: e.pointerId,
       startX: e.clientX,
-      startLeft: el.scrollLeft,
+      startAt: scrolled(el),
       moved: 0,
       startIndex: nearestPos(),
       lastX: e.clientX,
@@ -456,7 +472,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     const wasClick = d.moved <= DRAG_SLOP
     d.moved = Math.max(d.moved, Math.abs(dx))
     if (wasClick && d.moved > DRAG_SLOP) capture(el, d.id)
-    el.scrollLeft = d.startLeft - dx
+    scrollTo(el, d.startAt - dx * way(el))
   }
 
   const endDrag = () => {
@@ -469,11 +485,11 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     const second = el.children[1] as HTMLElement | undefined
     const step =
       first && second
-        ? second.offsetLeft - first.offsetLeft
+        ? startOf(el, second) - startOf(el, first)
         : el.clientWidth || 1
     const coasting = performance.now() - d.lastT < STALE_MS
     const travelled =
-      el.scrollLeft - d.startLeft + (coasting ? -d.speed * FLICK_MS : 0)
+      scrolled(el) - d.startAt + (coasting ? -d.speed * way(el) * FLICK_MS : 0)
     const pages = travelled / step
     const turned =
       Math.abs(pages) < TURN_AT
@@ -509,7 +525,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       active: true,
       id: e.pointerId,
       startX: e.clientX,
-      startLeft: el.scrollLeft,
+      startAt: scrolled(el),
       room,
       reach,
     }
@@ -520,16 +536,16 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     const d = thumbDrag.current
     const el = scroller.current
     if (!d.active || e.pointerId !== d.id || !el || d.room <= 0) return
-    const to = d.startLeft + ((e.clientX - d.startX) * d.reach) / d.room
+    const to = d.startAt + ((e.clientX - d.startX) * way(el) * d.reach) / d.room
     if (!looping) {
-      el.scrollLeft = to
+      scrollTo(el, to)
       return
     }
     // Kept within one round of the real slides: past either end, the copies
     // show exactly what the real slides would.
     const first = el.children[offset] as HTMLElement | undefined
     const home = first ? targetFor(el, first) : 0
-    el.scrollLeft = home + mod(to - home, d.reach)
+    scrollTo(el, home + mod(to - home, d.reach))
     syncThumb()
   }
 
@@ -574,7 +590,7 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     if (!looping || !placed || !el) return
     evenRounds()
     const slide = el.children[offset] as HTMLElement | undefined
-    if (slide) el.scrollLeft = targetFor(el, slide)
+    if (slide) scrollTo(el, targetFor(el, slide))
     setIndex(0)
     syncThumb()
   }, [placed])
@@ -774,7 +790,7 @@ export function RailBar({
         <div
           ref={rail.wrap}
           {...rail.thumbProps}
-          className={cn(part, 'absolute inset-y-0 left-0')}
+          className={cn(part, 'absolute inset-y-0 start-0')}
         />
       )}
     </div>
