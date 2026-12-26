@@ -2,8 +2,8 @@
 # hand. Everything else the site shows comes from this repository's own
 # files and needs no refreshing: the news the Ruby build renders, the manual
 # the bot regenerates, the themes page contributors edit, the assets. The
-# catalogue, cut down to what the site's plugin pages show, comes from the
-# marketplace repository, the release version from the OS repository's releases and the
+# catalogue and the similarity map derived from it come from the marketplace
+# repository, the release version from the OS repository's releases and the
 # Mac installer from its signed stable catalog, so they are fetched here on a
 # schedule and committed.
 #
@@ -43,7 +43,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Refresh the plugin catalogue, the release, the figures and the meetups map
+      - name: Refresh the catalogue, the similarity map, the release and the figures
         # The figures come from GitHub's own API. Unauthenticated, a runner
         # shares an hourly allowance of sixty requests with every other job
         # on its address, and a refused request means the figures quietly
@@ -63,7 +63,7 @@ jobs:
 
       - name: Commit what changed
         run: |
-          git add src/data public/images/meetups public/images/plugins patrons
+          git add src/data public/data public/images/meetups public/images/plugins patrons
           if git diff --cached --quiet; then
             echo "Nothing changed upstream."
             exit 0
