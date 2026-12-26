@@ -1,4 +1,9 @@
-import { NOT_FOUND_HEIGHT, NOT_FOUND_WIDTH } from '@/data/not-found-bitmap'
+import {
+  NOT_FOUND_HEIGHT,
+  NOT_FOUND_ROWS,
+  NOT_FOUND_WIDTH,
+} from '@/data/not-found-bitmap'
+import { bitmapSvg, maskCss, maskElements } from '@/lib/page-masks'
 import { cn } from '@/lib/utils'
 
 /** The square-spiral glyph from public/brand/omarchy-logo.svg, inlined. The
@@ -105,9 +110,8 @@ type WordmarkProps = {
 }
 
 /**
- * The pixel wordmark as a mask over currentColor. Masking the shipped SVG
- * keeps one source of truth for the 211 rects while letting the fill be a
- * theme token.
+ * The pixel wordmark as a mask over currentColor, so the fill can be a theme
+ * token. The shape is the layout's --omarchy-wordmark (see page-masks.ts).
  */
 export function OmarchyWordmark({
   className,
@@ -125,10 +129,12 @@ export function OmarchyWordmark({
         aspectRatio: '4131 / 950',
         backgroundColor: 'currentColor',
         backgroundImage: background,
-        maskImage: 'url(/brand/omarchy-wordmark.svg)',
+        // The file is the fallback for a page without the layout's copy.
+        maskImage: 'var(--omarchy-wordmark, url(/brand/omarchy-wordmark.svg))',
         maskRepeat: 'no-repeat',
         maskSize: '100% 100%',
-        WebkitMaskImage: 'url(/brand/omarchy-wordmark.svg)',
+        WebkitMaskImage:
+          'var(--omarchy-wordmark, url(/brand/omarchy-wordmark.svg))',
         WebkitMaskRepeat: 'no-repeat',
         WebkitMaskSize: '100% 100%',
       }}
@@ -137,24 +143,45 @@ export function OmarchyWordmark({
   )
 }
 
+/** The 404 page's word, in the page like the wordmark but only on that
+ *  page, so it can't blink in after the text either. */
+const NOT_FOUND_MASK = [
+  {
+    name: 'not-found-wordmark',
+    svg: bitmapSvg(NOT_FOUND_ROWS, NOT_FOUND_WIDTH),
+  },
+]
+const NOT_FOUND_CSS = maskCss(NOT_FOUND_MASK)
+const NOT_FOUND_DEFS = maskElements(NOT_FOUND_MASK)
+
 export function NotFoundWordmark({ className, label, ...rest }: WordmarkProps) {
   return (
-    <div
-      role={label ? 'img' : undefined}
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
-      className={className}
-      style={{
-        aspectRatio: `${NOT_FOUND_WIDTH * 51} / ${NOT_FOUND_HEIGHT * 50}`,
-        backgroundColor: 'currentColor',
-        maskImage: 'url(/brand/not-found-wordmark.svg)',
-        maskRepeat: 'no-repeat',
-        maskSize: '100% 100%',
-        WebkitMaskImage: 'url(/brand/not-found-wordmark.svg)',
-        WebkitMaskRepeat: 'no-repeat',
-        WebkitMaskSize: '100% 100%',
-      }}
-      {...rest}
-    />
+    <>
+      <style dangerouslySetInnerHTML={{ __html: NOT_FOUND_CSS }} />
+      <svg
+        aria-hidden="true"
+        width="0"
+        height="0"
+        style={{ position: 'absolute' }}
+        dangerouslySetInnerHTML={{ __html: NOT_FOUND_DEFS }}
+      />
+      <div
+        role={label ? 'img' : undefined}
+        aria-label={label}
+        aria-hidden={label ? undefined : true}
+        className={className}
+        style={{
+          aspectRatio: `${NOT_FOUND_WIDTH * 51} / ${NOT_FOUND_HEIGHT * 50}`,
+          backgroundColor: 'currentColor',
+          maskImage: 'var(--not-found-wordmark)',
+          maskRepeat: 'no-repeat',
+          maskSize: '100% 100%',
+          WebkitMaskImage: 'var(--not-found-wordmark)',
+          WebkitMaskRepeat: 'no-repeat',
+          WebkitMaskSize: '100% 100%',
+        }}
+        {...rest}
+      />
+    </>
   )
 }
