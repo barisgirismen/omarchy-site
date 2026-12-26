@@ -236,25 +236,35 @@ export function fitHeroToGrid(
       el.style.width = `${(n * cw) / dpr}px`
       return n
     })
-    // The column each starts on: the nearest line, or for a button after
-    // another, two columns past it.
+    // The column each starts on, from its left: the nearest line, or for a
+    // button after another, two columns past it. Read right to left, the
+    // first is the right one and lines up by its right edge, and the next
+    // goes two columns to its left.
+    const rtl = getComputedStyle(section).direction === 'rtl'
     const from: number[] = []
     fits.forEach((el, i) => {
-      const x = (el.getBoundingClientRect().left - box.left) * dpr
+      const r = el.getBoundingClientRect()
+      const x = ((rtl ? r.right : r.left) - box.left) * dpr
       const after = i > 0 && fits[i - 1] === el.previousElementSibling
-      from[i] = after ? from[i - 1] + cols[i - 1] + 2 : Math.round(x / cw)
+      if (rtl)
+        from[i] = (after ? from[i - 1] - 2 : Math.round(x / cw)) - cols[i]
+      else from[i] = after ? from[i - 1] + cols[i - 1] + 2 : Math.round(x / cw)
       el.style.width = `${(line(from[i] + cols[i]) - line(from[i])) / dpr}px`
     })
     // What the whole columns add goes half to each side, the odd px to the
     // text's, so the icon side keeps the padding its own class sets (an
-    // icon's edge reads further out than a letter's, so it has less).
+    // icon's edge reads further out than a letter's, so it has less). The
+    // classes give the left and right of a left-to-right button, so read
+    // right to left, where the icon is on the other side, they trade places.
     fits.forEach((el, i) => {
       const extra = el.getBoundingClientRect().width - natural[i]
       const box = getComputedStyle(el)
       const iconFirst = el.firstElementChild?.tagName.toLowerCase() === 'svg'
       const half = Math.floor(extra / 2)
-      el.style.paddingLeft = `${parseFloat(box.paddingLeft) + (iconFirst ? half : extra - half)}px`
-      el.style.paddingRight = `${parseFloat(box.paddingRight) + (iconFirst ? extra - half : half)}px`
+      const start = `${parseFloat(box.paddingLeft) + (iconFirst ? half : extra - half)}px`
+      const end = `${parseFloat(box.paddingRight) + (iconFirst ? extra - half : half)}px`
+      el.style.paddingLeft = rtl ? end : start
+      el.style.paddingRight = rtl ? start : end
     })
     fits.forEach((el, i) => {
       const r = el.getBoundingClientRect()
