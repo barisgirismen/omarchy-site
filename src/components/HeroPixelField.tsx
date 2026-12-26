@@ -22,6 +22,8 @@ import {
   startEtch,
 } from '@/lib/etch'
 import { BANDS, loadMusic, music } from '@/lib/music'
+import { bandsForRows } from '@/lib/brand-bands'
+import { mixOklab } from '@/lib/oklab'
 import type { Etch } from '@/lib/etch'
 
 export type FieldGlyph = {
@@ -192,6 +194,14 @@ const LOGO_ROWS = [
   '100000010000001',
   '111111110111111',
 ]
+
+/** The band each logo row wears, as the navbar mark's gradient falls on it. */
+const LOGO_ROW_BANDS = bandsForRows(LOGO_SIZE)
+/** A stamp wears its bands in full down to this strength, then steps to
+ * the field's dim by this one, where the dither has all but taken it. */
+const STAMP_FULL = 0.34
+const STAMP_GONE = 0.1
+const STAMP_FADE_STEPS = 8
 
 const CHARGE_TIME = 1.1
 const CHARGE_FROM = 0.45
@@ -410,6 +420,29 @@ export function HeroPixelField({
       }
     }
     buildRestInks()
+    /** The logo's inks row by row, at each step of its fade: the bands in
+     *  full, then mixed toward the field's dim in OKLab, so each step
+     *  looks as far from the last. Built per theme, never per cell. */
+    let stampInks: string[][] = []
+    const buildStampInks = () => {
+      const dim = parse(palette.dim)
+      stampInks = Array.from({ length: STAMP_FADE_STEPS + 1 }, (_, step) =>
+        LOGO_ROW_BANDS.map((band) => {
+          const ink = palette[band]
+          const rgb = parse(ink)
+          if (step === 0 || !rgb || !dim) return ink
+          const [r, g, b] = mixOklab(rgb, dim, step / STAMP_FADE_STEPS)
+          return `rgb(${r},${g},${b})`
+        }),
+      )
+    }
+    buildStampInks()
+    /** The ink of a logo row at a stamp's strength. */
+    const stampInk = (amp: number, row: number) => {
+      const gone = (STAMP_FULL - amp) / (STAMP_FULL - STAMP_GONE)
+      const step = Math.round(Math.max(0, Math.min(1, gone)) * STAMP_FADE_STEPS)
+      return stampInks[step][row]
+    }
     /** The resting ink at a device-px point within the word. */
     const restInkAt = (cx: number, cy: number) => {
       const clamp = (n: number, length: number) =>
@@ -485,6 +518,7 @@ export function HeroPixelField({
       palette = readPalette()
       buildRamp()
       buildRestInks()
+      buildStampInks()
       if (reducedMotion) draw(lastDraw)
       else if (isHero) {
         if (pickerOpen) etchPending = true
@@ -1220,7 +1254,9 @@ export function HeroPixelField({
             specAmount * SPECTRUM_HEAT,
           )
           // A click's stamp on a national theme is its flag, each block in
-          // its own colour, fading into the field's dim as it dies.
+          // its own colour, fading into the field's dim as it dies. On any
+          // other theme it wears the logo's band for its row, as the navbar
+          // mark does. Anything else takes the field's inks.
           const block =
             palette.mark && waveAmount >= heat
               ? palette.mark[stampBlock.row][stampBlock.col]
@@ -1229,11 +1265,13 @@ export function HeroPixelField({
             ? heat >= 0.85
               ? block
               : mix(palette.dim, block, heat / 0.85)
-            : heat > 0.34
-              ? palette.lit
-              : heat > 0.1
-                ? palette.mid
-                : palette.dim
+            : waveAmount > 0 && waveAmount === heat
+              ? stampInk(waveAmount, stampBlock.row)
+              : heat > 0.34
+                ? palette.lit
+                : heat > 0.1
+                  ? palette.mid
+                  : palette.dim
           const x = Math.round(xLeft)
           ctx.fillRect(x, y, Math.round(xLeft + wmCW) - x, cellH)
         }
