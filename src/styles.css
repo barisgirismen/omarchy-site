@@ -2637,9 +2637,16 @@ h6 {
 .music-bar {
   display: none;
 }
+/* One of the hero's own things: over its field, and under the strip that's
+   the navbar's ground there (HeroNavGhost, 2), so it goes behind the bar as
+   the word and the buttons do. The card is beside the page, not in it, so the
+   page can't be a layer of its own for the card to sit between the two. */
+:root[data-player='hero'] #main {
+  z-index: auto;
+}
 :root[data-player='hero'] .music-card {
   position: absolute;
-  z-index: var(--z-dropdown);
+  z-index: 1;
   display: flex;
 }
 /* Between the page and the footer, taking no height of its own: it sticks to
@@ -2651,7 +2658,7 @@ h6 {
   position: sticky;
   bottom: 1.25rem;
   left: 1.25rem;
-  z-index: var(--z-dropdown);
+  z-index: calc(var(--z-nav) - 1);
   display: flex;
   order: 2;
   align-self: self-start;

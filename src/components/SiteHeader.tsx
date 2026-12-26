@@ -655,10 +655,12 @@ export function HeroNavGhost() {
           pushes the strip up with it, ending at the hero's border in the
           same frame, where a strip moved from a scroll handler would trail
           a frame behind and cover the line. The hero has to clip rather
-          than hide its overflow, or it would be the strip's scroller. */}
+          than hide its overflow, or it would be the strip's scroller. It's
+          over the music card (1), which goes behind the bar as the rest of
+          the hero does. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] hidden md:block"
+        className="pointer-events-none absolute inset-0 z-[2] hidden md:block"
       >
         <div data-nav-under className="sticky top-0 h-(--nav-h)" />
       </div>
