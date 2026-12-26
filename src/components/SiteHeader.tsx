@@ -432,9 +432,19 @@ function useNavSurface(
   }, [sheetOpen, blended, bar, pathname])
 }
 
-export function SiteHeader({ path = '/' }: { path?: string }) {
+export function SiteHeader({
+  path = '/',
+  hero = false,
+}: {
+  path?: string
+  /** The page opens on a hero, so the bar starts out blended over it. Every
+   *  other page starts with the bar in its past-the-hero state: the frosted
+   *  surface, and on a phone the wordmark in place of the mark. Left to the
+   *  first scroll check, those painted as the hero state and then changed. */
+  hero?: boolean
+}) {
   const { pathname } = useLocation({ serverPath: path })
-  const heroInView = useHeroInView(pathname === '/')
+  const heroInView = useHeroInView(hero)
   const [menuOpen, setMenuOpen] = useState(false)
   const installLink = useHashLink('install')
   const homeLink = useTopLink()
@@ -517,6 +527,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
       <div
         ref={bar}
         data-nav-blend={transparent ? '' : undefined}
+        data-nav-past-hero={hero ? undefined : ''}
         // With the sheet down, the bar is the top of the sheet and wears its
         // ground rather than the section's: taking a colour from the page
         // behind it would put a seam across the one surface being looked at.
@@ -527,11 +538,11 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
           paddingTop: 'env(safe-area-inset-top)',
           backgroundColor: menuOpen
             ? undefined
-            : 'color-mix(in srgb, var(--nav-ground, var(--color-bg)) calc(var(--nav-surface, 0) * var(--nav-fill, 1) * 90%), transparent)',
+            : `color-mix(in srgb, var(--nav-ground, var(--color-bg)) calc(var(--nav-surface, ${hero ? 0 : 1}) * var(--nav-fill, 1) * 90%), transparent)`,
           // Keep blur off over the hero so its pixels stay sharp.
           backdropFilter: menuOpen
             ? undefined
-            : 'blur(calc(var(--nav-surface, 0) * 12px))',
+            : `blur(calc(var(--nav-surface, ${hero ? 0 : 1}) * 12px))`,
         }}
       >
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
