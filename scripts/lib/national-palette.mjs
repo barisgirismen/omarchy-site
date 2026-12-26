@@ -652,18 +652,35 @@ function tokensWith(theme, lifts) {
 const DRAWN = new URL('../national-words/', import.meta.url)
 
 /**
+ * Boxes of cells drawn as the wordmark's own SVG is, so their edges round to
+ * the same pixels. Each ends 3 of a cell's 50 units inside its rows: the
+ * colours are another layer, and where the two round apart a line of the
+ * next row's colour would show.
+ */
+const fillSvg = (boxes) =>
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${WORD_COLUMNS * 51} ${WORD_ROWS * 50}' shape-rendering='crispEdges'><path d='${boxes
+    .map(
+      ([x, y, w, h]) =>
+        `M${x * 51} ${y * 50 + 3}h${w * 51}v${h * 50 - 6}h-${w * 51}z`,
+    )
+    .join('')}'/></svg>`
+
+/**
  * A word drawn by hand (scripts/national-words/<id>.json) in place of the one
  * the theme's `word` describes: its cells, and over them one picture of all
  * that is finer than a cell, the flag's emblem. The picture is written as a
  * CSS background, its box in shares of the word's, so a page can lay it on
- * the word and the hero's canvas can read where it goes. What stands around
+ * the word and the hero's canvas can read where it goes. Where the emblem
+ * lies over a gap between letters the flag's field may fill that gap: `fill`
+ * lists those boxes of whole cells, and the word takes their shape on too,
+ * in the colours it has there already. What stands around
  * the word (Korea's four signs) is an SVG of its own, <id>-around.svg, whose
  * box is the word's and five cells more on every side (src/lib/word-margin.ts).
  */
 export function drawnWord(theme) {
   const file = new URL(`${theme.id}.json`, DRAWN)
   if (!existsSync(file)) return {}
-  const { ground, grid, at } = JSON.parse(readFileSync(file, 'utf8'))
+  const { ground, grid, at, fill } = JSON.parse(readFileSync(file, 'utf8'))
   if (ground !== theme.ground)
     throw new Error(`${theme.id}: its word is drawn for a ${ground} ground`)
   const tokens = {
@@ -673,6 +690,9 @@ export function drawnWord(theme) {
   const around = new URL(`${theme.id}-around.svg`, DRAWN)
   if (existsSync(around))
     tokens['--t-word-around'] = svgUrl(readFileSync(around, 'utf8').trim())
+  if (fill)
+    tokens['--t-word-fill'] =
+      `${svgUrl(fillSvg(fill))} 0 0 / 100% 100% no-repeat`
   if (!at) return tokens
   const [x, y, w, h] = at
   const pct = (n, of) => `${of ? Math.round((n / of) * 1e6) / 1e4 : 0}%`

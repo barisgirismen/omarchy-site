@@ -163,11 +163,14 @@ export function OmarchyWordmark({
   ...rest
 }: WordmarkProps) {
   // A flag's emblem (--t-word-emblem) lies over the word's colours, and
-  // joins its shape where it crosses a gap between letters.
-  const emblem = background === WORDMARK_BANDS && 'var(--t-word-emblem, none), '
-  const shape = `${emblem || ''}url(/brand/omarchy-wordmark.svg) 0 0 / 100% 100% no-repeat`
+  // joins its shape where it crosses a gap between letters, as do the gaps
+  // its field fills behind it (--t-word-fill).
+  const flag = background === WORDMARK_BANDS
+  const emblem = flag ? 'var(--t-word-emblem, none), ' : ''
+  const fill = flag ? 'var(--t-word-fill, none), ' : ''
+  const shape = `${emblem}${fill}url(/brand/omarchy-wordmark.svg) 0 0 / 100% 100% no-repeat`
   const word = {
-    background: `${emblem || ''}${background ?? ''} currentColor`,
+    background: `${emblem}${background ?? ''} currentColor`,
     mask: shape,
     WebkitMask: shape,
   }

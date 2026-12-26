@@ -56,6 +56,8 @@ function readPalette() {
     word: wordGrid(style.getPropertyValue('--t-word-grid').trim()),
     /** The flag's emblem over the word, in pixels finer than its cells. */
     emblem: wordEmblem(style.getPropertyValue('--t-word-emblem').trim()),
+    /** The gaps between letters that the flag's field fills behind it. */
+    fill: wordFill(style.getPropertyValue('--t-word-fill')),
     /** What the flag sets around the word, outside its box. */
     around: wordAround(style.getPropertyValue('--t-word-around').trim()),
     /** A national theme's flag on the square mark, block by block, as the
@@ -108,6 +110,25 @@ function wordEmblem(value: string) {
     width,
     height,
   }
+}
+
+/** Reads `--t-word-fill`, an SVG of boxes on the word's cells, 51 by 50 each
+ *  and a hair short of their rows: the cells of them that no letter covers,
+ *  as [column, row]. */
+function wordFill(value: string) {
+  const svg = /url\("?([^"]+)"?\)/.exec(value)?.[1] ?? ''
+  const boxes = decodeURIComponent(svg).matchAll(/M(\d+) (\d+)h(\d+)v(\d+)/g)
+  const cells = new Map<string, [number, number]>()
+  for (const box of boxes) {
+    const [x, y, w, h] = box
+      .slice(1)
+      .map((n, i) => Math.round(+n / (i % 2 ? 50 : 51)))
+    for (let row = y; row < y + h; row++)
+      for (let col = x; col < x + w; col++)
+        if (WORDMARK_GLYPH.rows[row][col] !== '1')
+          cells.set(`${col} ${row}`, [col, row])
+  }
+  return [...cells.values()]
 }
 
 /** Reads `--t-word-around`: a picture of the word's box and WORD_MARGIN
@@ -478,9 +499,25 @@ export function HeroPixelField({
         next.image.src = box.src
       }
     }
-    /** The pictures over the word, coming in as an effect settles into it. */
+    /** The gaps the flag's field fills and the pictures over the word,
+     *  coming in as an effect settles into it. */
     const drawPictures = (alpha: number) => {
       if (alpha <= 0) return
+      if (pictures.length > 0) {
+        ctx.globalAlpha = alpha
+        for (const [col, row] of palette.fill) {
+          const x = Math.round(wmX + col * wmCW)
+          const y = Math.round(wmY + row * wmCH)
+          ctx.fillStyle = restInks[row][col]
+          ctx.fillRect(
+            x,
+            y,
+            Math.round(wmX + (col + 1) * wmCW) - x,
+            Math.round(wmY + (row + 1) * wmCH) - y,
+          )
+        }
+        ctx.globalAlpha = 1
+      }
       for (const picture of pictures) {
         if (!picture.ready) continue
         const { box } = picture

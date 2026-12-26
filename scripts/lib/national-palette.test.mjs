@@ -86,6 +86,29 @@ test("a drawn word's emblem lies whole on the word", () => {
   assert.equal(drawn, 25)
 })
 
+test("a flag's field fills the gaps behind its emblem, in whole cells", () => {
+  let filled = 0
+  for (const theme of NATIONAL_THEMES) {
+    const { '--t-word-fill': fill, '--t-word-emblem': emblem } =
+      drawnWord(theme)
+    if (!fill) continue
+    filled++
+    assert.ok(emblem, theme.id)
+    const [, url] = /^url\("([^"]+)"\) 0 0 \/ 100% 100% no-repeat$/.exec(fill)
+    const svg = decodeURIComponent(url)
+    assert.ok(svg.includes(`viewBox='0 0 ${81 * 51} ${19 * 50}'`), theme.id)
+    const boxes = [...svg.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)h-\d+z/g)]
+    assert.ok(boxes.length > 0, theme.id)
+    for (const box of boxes) {
+      const [x, y, w, h] = box.slice(1).map(Number)
+      const cells = [x / 51, (y - 3) / 50, w / 51, (h + 6) / 50]
+      for (const n of cells) assert.ok(Number.isInteger(n), theme.id)
+      assert.ok(cells[0] + cells[2] <= 81 && cells[1] + cells[3] <= 19)
+    }
+  }
+  assert.equal(filled, 13)
+})
+
 test('what a flag sets around the word keeps clear of its letters', () => {
   const korea = NATIONAL_THEMES.find((theme) => theme.id === 'hanguk')
   const around = decodeURIComponent(drawnWord(korea)['--t-word-around'])
