@@ -26,6 +26,10 @@ import {
  * arrows move a cursor down the rows while typing continues, and Enter goes
  * where the cursor is; the rows are still real links for Tab and the pointer.
  */
+/** The names in Geist cut down to their letters, so opening the menu does
+ *  not fetch whole font files for a few words (scripts/lang-name-fonts.mjs). */
+const nameFont = { fontFamily: "'Geist Names', var(--font-sans), system-ui" }
+
 export function LanguageSwitcher({ path }: { path: string }) {
   const [open, setOpen] = useState(false)
   const [suffix, setSuffix] = useState('')
@@ -298,6 +302,7 @@ export function LanguageSwitcher({ path }: { path: string }) {
                                   </span>
                                   <span
                                     dir="auto"
+                                    style={nameFont}
                                     className="min-w-0 flex-1 truncate"
                                   >
                                     {entry.name}
