@@ -97,12 +97,15 @@ export function MeetupMap({
     const at = PIN_AT.get(pin.id)
     return at ? [{ ...pin, x: at.x, y: at.y }] : []
   })
-  // Shown pins over past ones. The order never changes after that: a dot
+  // Past pins first, so the upcoming ones are drawn over them (SVG paints
+  // in order, the last on top): a city that has had a meetup before would
+  // otherwise cover its next one with the grey dot of the last. Then
+  // shown pins over hidden ones. The order never changes after that: a dot
   // moved in the tree would restart its arrival and blink. The dot the
   // reader is on is drawn again on top instead, further down.
   placed.sort(
     (a, b) =>
-      Number(a.past) - Number(b.past) || Number(a.shown) - Number(b.shown),
+      Number(b.past) - Number(a.past) || Number(a.shown) - Number(b.shown),
   )
   const scale = W / box.width
   const k = 1 / Math.sqrt(scale)
