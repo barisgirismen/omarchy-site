@@ -341,7 +341,7 @@ function ContestRail({
             disabled={rail.atStart}
             onClick={() => turn(-1)}
           >
-            <ChevronLeftIcon className="size-5" />
+            <ChevronLeftIcon className="size-5 rtl:-scale-x-100" />
           </Button>
           <Button
             variant="outline"
@@ -350,7 +350,7 @@ function ContestRail({
             disabled={rail.atEnd}
             onClick={() => turn(1)}
           >
-            <ChevronRightIcon className="size-5" />
+            <ChevronRightIcon className="size-5 rtl:-scale-x-100" />
           </Button>
         </div>
       </div>
