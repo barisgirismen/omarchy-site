@@ -7,6 +7,7 @@ export type SiteTheme = {
 
 /** The themes Omarchy itself ships, in the order the picker walks them. */
 export const STOCK_THEMES: SiteTheme[] = [
+  { id: 'afterglow', name: 'Afterglow' },
   { id: 'catppuccin', name: 'Catppuccin' },
   { id: 'catppuccin-latte', name: 'Catppuccin Latte', light: true },
   { id: 'ethereal', name: 'Ethereal' },
@@ -22,7 +23,6 @@ export const STOCK_THEMES: SiteTheme[] = [
   { id: 'matte-black', name: 'Matte Black' },
   { id: 'miasma', name: 'Miasma' },
   { id: 'nord', name: 'Nord' },
-  { id: 'retro-82', name: 'Retro 82' },
   { id: 'ristretto', name: 'Ristretto' },
   { id: 'rose-pine', name: 'Rose Pine', light: true },
   { id: 'solitude', name: 'Solitude' },
@@ -31,6 +31,13 @@ export const STOCK_THEMES: SiteTheme[] = [
   { id: 'vantablack', name: 'Vantablack' },
   { id: 'white', name: 'White', light: true },
 ]
+
+/** Themes Omarchy has replaced, and what with. Whoever chose one here keeps
+ *  its replacement, not the default. */
+export const REPLACED_THEMES: Record<string, string | undefined> = {
+  'osaka-jade': 'jade-horse',
+  'retro-82': 'afterglow',
+}
 
 /** This site's own national theme, if it has one, worked out by the build
  *  from the site's language (src/lib/national-sites.ts). */
