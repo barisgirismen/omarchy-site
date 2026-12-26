@@ -6,6 +6,8 @@ import { language, locale, locales, hasTranslation, t } from '../i18n/site'
 import { ClientRouter } from 'astro:transitions'
 import { SiteHeader } from '@/components/SiteHeader'
 import { SiteFooter } from '@/components/SiteFooter'
+import { BRAND_MASKS } from '@/astro/brand-masks'
+import { maskCss, maskDefs } from '@/lib/page-masks'
 import { ThemePicker } from '@/components/ThemePicker'
 import { SearchPalette } from '@/components/SearchPalette'
 import { PixelSnap } from '@/components/PixelSnap'
@@ -97,7 +99,7 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
     ))}
     <link rel="alternate" hreflang="x-default" href={`${locales.en.domain}${path}`} />
     <meta property="og:locale" content={locale.ogLocale} />
-    <link rel="preload" href="/brand/omarchy-wordmark.svg" as="image" type="image/svg+xml" crossorigin="anonymous" />
+    <style is:inline set:html={maskCss(BRAND_MASKS)} />
     {fontPreloads.map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />
     ))}
@@ -105,6 +107,7 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
     <script is:inline data-astro-rerun set:html={etchInitScript} />
   </head>
   <body>
+    <Fragment set:html={maskDefs(BRAND_MASKS)} />
     <a
       href="#main"
       class="bg-bg text-text focus-visible:outline-ring absolute left-4 z-(--z-modal) -translate-y-[120%] px-3 py-2 text-sm font-medium underline outline-offset-2 focus:translate-y-4 focus-visible:outline-2"
