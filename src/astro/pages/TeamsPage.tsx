@@ -50,7 +50,7 @@ export function TeamsPage() {
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <PageHeading title={t('Teams')} />
 
-      {teams.map((team) => (
+      {teams.map((team, teamIndex) => (
         <section
           key={team.id}
           id={team.id}
@@ -75,7 +75,7 @@ export function TeamsPage() {
             </p>
           </div>
           <ul className="mt-7 grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]">
-            {team.members.map((member) => {
+            {team.members.map((member, memberIndex) => {
               const face = (
                 <>
                   {member.avatar ? (
@@ -84,8 +84,16 @@ export function TeamsPage() {
                       alt=""
                       width={240}
                       height={240}
-                      loading="lazy"
-                      decoding="async"
+                      // The first team fills the first screen; its faces
+                      // load and decode with the page so they paint with the
+                      // text.
+                      loading={teamIndex === 0 ? 'eager' : 'lazy'}
+                      fetchPriority={
+                        teamIndex === 0 && memberIndex === 0
+                          ? 'high'
+                          : undefined
+                      }
+                      decoding={teamIndex === 0 ? undefined : 'async'}
                       className="aspect-square w-full object-cover ring-1 ring-border-subtle"
                     />
                   ) : null}
