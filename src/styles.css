@@ -2721,6 +2721,82 @@ header [data-nav-glyph]:hover {
   }
 }
 
+/* The music player is never over the page. lib/player-place.ts says on the
+   root where it is, and only one of the two is there at a time: the card, or
+   the small one in the navbar. */
+.music-card,
+.music-bar {
+  display: none;
+}
+/* One of the hero's own things: over its field, and under the strip that's
+   the navbar's ground there (HeroNavGhost, 2), so it goes behind the bar as
+   the word and the buttons do. The card is beside the page, not in it, so the
+   page can't be a layer of its own for the card to sit between the two. */
+:root[data-player='hero'] #main {
+  z-index: auto;
+}
+:root[data-player='hero'] .music-card {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+}
+/* Between the page and the footer, taking no height of its own: it sticks to
+   the window's bottom while the page goes by and stops above the footer. */
+#main {
+  order: 1;
+}
+:root:is([data-player='foot'], [data-player='corner']) .music-card {
+  position: sticky;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  z-index: calc(var(--z-nav) - 1);
+  display: flex;
+  order: 2;
+  align-self: self-start;
+  direction: ltr;
+  margin-top: calc(-46px - 1.25rem);
+  margin-bottom: 1.25rem;
+}
+:root[data-player='corner'] .music-card {
+  margin-left: 1.25rem;
+}
+footer#footer {
+  order: 3;
+}
+/* The left column's lists end above it, and it stays with a column that's
+   fixed to the window. */
+:root[data-player='foot'] {
+  --player-foot: 3rem;
+}
+@media (width >= 100rem) {
+  html[data-player='foot']:has(header[data-nav-split])
+    body:has([data-manual-toc])
+    .music-card {
+    position: fixed;
+    margin: 0;
+  }
+}
+:root[data-player='bar'] .music-bar,
+:root[data-player-away] .music-bar {
+  display: flex;
+}
+/* A phone's bar has it once the sound has been turned on; before that, the
+   menu does. The narrowest have no room for it. */
+@media (width < 48rem) {
+  .music-bar[data-untouched] {
+    display: none !important;
+  }
+}
+@media (width < 20rem) {
+  .music-bar {
+    display: none !important;
+  }
+}
+/* The split bar's right panel reaches past it. */
+:root:is([data-player='bar'], [data-player-away]) {
+  --bar-player: calc(var(--pxc-fit, 10px) * 7);
+}
+
 /* The music card's seek range: a transparent track over the painted
    progress line, and no handle to speak of - the end of the line is the
    handle. The thumb is kept a sliver wide and invisible so dragging works

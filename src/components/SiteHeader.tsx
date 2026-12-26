@@ -13,7 +13,7 @@ import {
 } from '@/components/icons'
 import { OmarchyMarkDrawn, OmarchyWordmark } from '@/components/Brand'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
-import { MusicMenuControl } from '@/components/MusicControl'
+import { MusicBarControl, MusicMenuControl } from '@/components/MusicControl'
 import { Button } from '@/components/ui/button'
 import {
   Tooltip,
@@ -455,7 +455,8 @@ export function SiteHeader({
             )}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2.5">
+          <div className="relative ml-auto flex items-center gap-2.5">
+            <MusicBarControl path={pathname} />
             <div className="nav-icons hidden items-center gap-1 md:flex">
               <TooltipProvider delay={300}>
                 <NavTooltip label={t('Search Omarchy')} shortcut="⌘K / Ctrl+K">
@@ -694,10 +695,12 @@ export function HeroNavGhost() {
           pushes the strip up with it, ending at the hero's border in the
           same frame, where a strip moved from a scroll handler would trail
           a frame behind and cover the line. The hero has to clip rather
-          than hide its overflow, or it would be the strip's scroller. */}
+          than hide its overflow, or it would be the strip's scroller. It's
+          over the music card (1), which goes behind the bar as the rest of
+          the hero does. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] hidden md:block"
+        className="pointer-events-none absolute inset-0 z-[2] hidden md:block"
       >
         <div data-nav-under className="sticky top-0 h-(--nav-h)" />
       </div>
