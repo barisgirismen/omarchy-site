@@ -40,7 +40,7 @@ export function MeetupShowcase({ action }: { action?: ReactNode }) {
         disabled={rail.atStart}
         onClick={() => turn(-1)}
       >
-        <ChevronLeftIcon className="size-5" />
+        <ChevronLeftIcon className="size-5 rtl:-scale-x-100" />
       </Button>
       <Button
         variant="outline"
@@ -49,7 +49,7 @@ export function MeetupShowcase({ action }: { action?: ReactNode }) {
         disabled={rail.atEnd}
         onClick={() => turn(1)}
       >
-        <ChevronRightIcon className="size-5" />
+        <ChevronRightIcon className="size-5 rtl:-scale-x-100" />
       </Button>
     </div>
   )
