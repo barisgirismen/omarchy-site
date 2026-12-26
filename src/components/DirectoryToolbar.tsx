@@ -1,4 +1,3 @@
-import { Children } from 'react'
 import type { ReactNode, SVGProps } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import { Select } from '@base-ui/react/select'
@@ -9,17 +8,16 @@ import {
   CheckIcon,
   ChevronDownIcon,
   CrossIcon,
-  GithubIcon,
 } from '@/components/icons'
 import { fieldClass } from '@/components/SearchField'
 import { cn } from '@/lib/utils'
 
 /**
- * The bar above a directory's results, shared by the plugin and theme
- * directories so the two read as one: the search, then the sort and the
- * view on the same row, then the count. On a phone the search takes the
- * row, the controls move to the row below with Filters, and the count to
- * a line of its own under them.
+ * The bar above a directory's results, shared by the plugin, theme and maker
+ * directories so they read as one: the search, then the sort and, where the
+ * left column hides, Filters, all on one row. Narrower than md the
+ * search takes the row and the others the one below. The results start right
+ * under it: how many there are is said in the search field (SearchHits).
  *
  * Every control is the search field's box (fieldClass): the same height,
  * border, ground and type, 8 px apart.
@@ -27,58 +25,43 @@ import { cn } from '@/lib/utils'
 export function DirectoryToolbar({
   search,
   sort,
-  view,
   count,
   filters,
-  countRef,
+  toolbarRef,
 }: {
   /** The SearchField, which takes the rest of the row. */
   search: ReactNode
   sort: ReactNode
-  view: ReactNode
   /** A DirectoryCount. */
   count: ReactNode
-  /** The phone's Filters button, shown below lg, where the left column hides. */
+  /** The Filters button, shown below lg, where the left column hides. */
   filters?: ReactNode
-  countRef?: React.Ref<HTMLDivElement>
+  toolbarRef?: React.Ref<HTMLDivElement>
 }) {
   return (
-    <>
-      <div className="flex gap-2">
-        <div className="min-w-0 flex-1">{search}</div>
-        <div className="hidden gap-2 sm:flex">
-          {sort}
-          {view}
-        </div>
+    <div ref={toolbarRef} className="flex flex-wrap gap-2">
+      {/* The clear button is SearchHits', so not the browser's too, and the
+          field's text stops short of it. */}
+      <div className="min-w-0 basis-full max-sm:[&_input]:h-11 md:flex-1 md:basis-0 [&:has([data-search-hits])_input]:pe-24 sm:[&:has([data-search-hits])_input]:pe-36 [&_input::-webkit-search-cancel-button]:hidden">
+        {search}
       </div>
-      {/* On a phone the search takes the row above, so the sort, the view
-          and Filters share this row and the count drops to a line of its
-          own below them, where it has the width to say what's showing. */}
-      <div
-        ref={countRef}
-        className="mt-3 flex flex-wrap items-center gap-2 border-b border-border-subtle pb-3 sm:min-h-10"
-      >
-        <div className="order-last min-w-0 basis-full sm:order-none sm:me-auto sm:basis-auto">
-          {count}
-        </div>
-        <div className="flex gap-2 sm:hidden">
-          {sort}
-          {view}
-        </div>
-        {filters ? (
-          <div className="ms-auto flex lg:hidden">{filters}</div>
-        ) : null}
-      </div>
-    </>
+      <div className="flex min-w-0 flex-1 gap-2 sm:flex-none">{sort}</div>
+      {filters ? <div className="ms-auto flex lg:hidden">{filters}</div> : null}
+      {count}
+    </div>
   )
 }
 
 /** A control in the search field's box. */
-export const directoryControlClass = cn(fieldClass, 'flex shrink-0 font-mono')
+export const directoryControlClass = cn(
+  fieldClass,
+  'flex shrink-0 font-mono max-sm:h-11',
+)
 
 /**
  * How many results there are, and in which group when one is picked:
- * "980 plugins · Widgets". Announced as it changes.
+ * "980 plugins · Widgets". For screen readers, announced as it changes; on
+ * screen the search field says how many, and the left column which.
  */
 export function DirectoryCount({
   text,
@@ -89,13 +72,43 @@ export function DirectoryCount({
   group?: string | null
 }) {
   return (
-    <p
-      aria-live="polite"
-      className="truncate font-mono text-[12px] leading-snug text-text-muted tabular-nums"
-    >
+    <p aria-live="polite" className="sr-only">
       {text}
-      {group ? <span className="text-text-secondary"> · {group}</span> : null}
+      {group ? ` · ${group}` : null}
     </p>
+  )
+}
+
+/** The search field's placeholder: how many it searches ("Search 516
+ *  themes"), or just what, when there are none or they're still loading. */
+export const searchPlaceholder = (total: number, text: string, none: string) =>
+  total > 0 ? `${t('Search')} ${text}` : none
+
+/** At the end of a directory's search field once there's something in it,
+ *  as the placeholder is gone: how many it found, and the button to clear
+ *  it. On a phone the number alone. */
+export function SearchHits({
+  total,
+  text,
+  onClear,
+}: {
+  total: number | null
+  text: string
+  onClear: () => void
+}) {
+  return (
+    <span data-search-hits className="flex items-center gap-2.5">
+      {total === null ? null : (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none font-mono text-xs text-text-muted tabular-nums"
+        >
+          <span className="sm:hidden">{number(total)}</span>
+          <span className="max-sm:hidden">{text}</span>
+        </span>
+      )}
+      <SearchClear onClear={onClear} />
+    </span>
   )
 }
 
@@ -136,7 +149,7 @@ export function DirectorySort<T extends string>({
         aria-label={t('Sort by')}
         className={cn(
           directoryControlClass,
-          'relative min-w-51 cursor-pointer items-center ps-3 pe-9 text-start select-none hover:bg-surface-2 data-popup-open:bg-surface-2',
+          'relative min-w-0 flex-1 cursor-pointer items-center ps-2.5 pe-6 text-start max-sm:text-sm max-[350px]:ps-1.5 max-[350px]:pe-5 max-[350px]:text-[13px] sm:min-w-51 sm:flex-none sm:ps-3 sm:pe-9 select-none hover:bg-surface-2 data-popup-open:bg-surface-2',
         )}
       >
         {/* Every order's name in the same cell, all but the one in use
@@ -153,14 +166,14 @@ export function DirectorySort<T extends string>({
               <span
                 key={label}
                 aria-hidden="true"
-                className="invisible col-start-1 row-start-1 whitespace-nowrap"
+                className="invisible col-start-1 row-start-1 hidden whitespace-nowrap sm:block"
               >
                 {label}
               </span>
             ),
           )}
         </span>
-        <ChevronDownIcon className="pointer-events-none absolute end-2.5 top-1/2 size-5 -translate-y-1/2 text-text-muted" />
+        <ChevronDownIcon className="pointer-events-none absolute end-1 top-1/2 size-4 sm:end-2.5 sm:size-5 -translate-y-1/2 text-text-muted" />
       </Select.Trigger>
       <Select.Portal>
         <Select.Positioner
@@ -176,7 +189,7 @@ export function DirectorySort<T extends string>({
                 <Select.Item
                   key={option.value}
                   value={option.value}
-                  className="flex h-10 cursor-pointer items-center gap-3 ps-3 pe-3 whitespace-nowrap outline-none select-none data-highlighted:bg-surface-2"
+                  className="flex h-11 cursor-pointer items-center gap-3 sm:h-10 ps-3 pe-3 whitespace-nowrap outline-none select-none data-highlighted:bg-surface-2"
                 >
                   <Select.ItemText className="flex-1">
                     {option.label}
@@ -194,114 +207,30 @@ export function DirectorySort<T extends string>({
   )
 }
 
-export type DirectoryView = 'list' | 'grid'
-
-/**
- * Before a directory's island is up, the view the head script marked on
- * <html> (markDirectoryViews): the page the server built holds both views,
- * and these show the one picked, and press its button, from the first
- * paint, where the default view used to show and then switch. Each
- * directory's default needs no mark; the other view is `data-<dir>-view`.
- */
-export const pendingView = {
-  plugins: {
-    list: '[html[data-plugins-view=grid]_&]:hidden',
-    grid: 'hidden [html[data-plugins-view=grid]_&]:grid',
-    more: 'mt-2 [html[data-plugins-view=grid]_&]:mt-10',
-    press: {
-      list: '[html[data-plugins-view=grid]_&]:bg-transparent [html[data-plugins-view=grid]_&]:text-text-muted',
-      grid: '[html[data-plugins-view=grid]_&]:bg-surface-2 [html[data-plugins-view=grid]_&]:text-text',
-    },
-  },
-  themes: {
-    list: 'hidden [html[data-themes-view=list]_&]:block',
-    grid: '[html[data-themes-view=list]_&]:hidden',
-    more: 'mt-10 [html[data-themes-view=list]_&]:mt-2',
-    press: {
-      list: '[html[data-themes-view=list]_&]:bg-surface-2 [html[data-themes-view=list]_&]:text-text',
-      grid: '[html[data-themes-view=list]_&]:bg-transparent [html[data-themes-view=list]_&]:text-text-muted',
-    },
-  },
-} as const
-
-/** The view: list or grid, two squares in the search field's box. Until
- *  the directory is up, `pending` presses the one the head script read. */
-export function DirectoryViewToggle({
-  value,
-  onChange,
-  pending,
-}: {
-  value: DirectoryView
-  onChange: (value: DirectoryView) => void
-  pending?: Record<DirectoryView, string>
-}) {
-  const option = (view: DirectoryView, label: string, icon: ReactNode) => (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-pressed={value === view}
-      onClick={() => onChange(view)}
-      className={cn(
-        'relative flex w-10 items-center justify-center text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-text',
-        pending?.[view],
-      )}
-    >
-      {icon}
-    </button>
-  )
-  return (
-    <div
-      role="group"
-      aria-label={t('View')}
-      className={cn(directoryControlClass, 'divide-x divide-border-strong')}
-    >
-      {option('list', t('List'), <ListIcon className="size-5" />)}
-      {option('grid', t('Grid'), <GridIcon className="size-5" />)}
-    </div>
-  )
-}
-
 /**
  * A directory page's columns: the manual's three (ManualFrame.astro), so
  * its wordmark and title sit where the manual's and the news's do, in the
  * middle of the window. The middle column is wider than a chapter's
- * measure, up to 72rem, for the results; the right one stays empty.
+ * measure, up to 72rem, for the results. The right one stays empty, so
+ * the results take the space it would have where the window is narrow
+ * (.side-grid in styles.css).
  */
 export const directoryFrameClass =
-  'grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,72rem)_minmax(16rem,1fr)]'
+  'side-grid grid gap-12 lg:grid-cols-[var(--manual-toc-w,16rem)_minmax(0,1fr)] lg:gap-x-8 sides:grid-cols-[minmax(var(--manual-toc-w,16rem),1fr)_minmax(0,72rem)_minmax(var(--manual-sections-w,16rem),1fr)]'
 
 /** Where a directory's results sit in that frame: the middle column. */
-export const directoryColumnClass = 'min-w-0 lg:col-start-2'
+export const directoryColumnClass =
+  'side-center min-w-0 [--side-center-max:72rem] lg:col-start-2'
 
-/** The grid view's columns: as many as fit at 15rem or wider, the same in
- *  both directories. */
+/** The cards' columns (DirectoryTile): three at most, fewer where a column
+ *  would be narrower than 15rem, and two on a phone. The same wherever themes
+ *  and plugins are listed. */
 export const directoryGridClass =
-  'grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-x-6 gap-y-10'
-
-/** Keeps a directory's view across visits, by directory. */
-export function rememberedView(
-  directory: string,
-  fallback: DirectoryView,
-): DirectoryView {
-  if (typeof window === 'undefined') return fallback
-  try {
-    const kept = localStorage.getItem(`omarchy-directory-view:${directory}`)
-    return kept === 'list' || kept === 'grid' ? kept : fallback
-  } catch {
-    return fallback
-  }
-}
-
-export function rememberView(directory: string, view: DirectoryView) {
-  try {
-    localStorage.setItem(`omarchy-directory-view:${directory}`, view)
-  } catch {}
-}
+  'grid max-sm:grid-cols-2 max-sm:gap-3 grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-2.5rem)/3)),1fr))] gap-5'
 
 /** The search field's clear button, once something's typed: 24px in the
  *  field, with a hit area past its edges. */
-export function SearchClear({ onClear }: { onClear: () => void }) {
+function SearchClear({ onClear }: { onClear: () => void }) {
   return (
     <button
       type="button"
@@ -347,7 +276,7 @@ export function DirectoryEmpty({
 export const dividedClass = 'mt-3 border-t border-border-subtle pt-3'
 
 /**
- * The phone's Filters: a button in the search field's box, with how many
+ * The phone's Filters: a funnel in the search field's box, with how many
  * things narrow the list (the collection picked counts as one), that opens
  * a sheet from the bottom. The sheet holds the left column (children), and
  * a button that closes it, saying how many results it leaves (show).
@@ -370,13 +299,16 @@ export function DirectoryFilters({
       <Dialog.Trigger
         className={cn(
           directoryControlClass,
-          'items-center gap-2 px-3 transition-[border-color,scale] duration-150 ease-out active:scale-[0.96]',
-          refined > 0 && 'border-text',
+          'min-w-11 items-center justify-center gap-1.5 text-text-muted transition-[border-color,scale] duration-150 ease-out hover:text-text active:scale-[0.96] sm:min-w-10',
+          refined > 0 &&
+            'border-text px-2.5 text-[var(--t-nav-active,var(--t-brand))]',
         )}
+        title={t('Filters')}
       >
-        {t('Filters')}
+        <FilterIcon className="size-5 shrink-0" />
+        <span className="sr-only">{t('Filters')}</span>
         {refined > 0 ? (
-          <span className="text-brand tabular-nums">{number(refined)}</span>
+          <span className="text-sm tabular-nums">{number(refined)}</span>
         ) : null}
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -519,6 +451,7 @@ export function RefineOption({
   count,
   mono,
   swatch,
+  mark,
   children,
 }: {
   on: boolean
@@ -528,6 +461,8 @@ export function RefineOption({
   mono?: boolean
   /** A colour to show in place of the box. */
   swatch?: string
+  /** The icon that says this on a card, after the name as it is there. */
+  mark?: ReactNode
   children: ReactNode
 }) {
   const empty = count === 0 && !on
@@ -585,6 +520,7 @@ export function RefineOption({
             {children}
           </span>
         </span>
+        {mark}
         <span className="ms-auto shrink-0 font-mono text-[11px] text-text-muted tabular-nums">
           {number(count)}
         </span>
@@ -616,7 +552,7 @@ export const detailLinkClass =
 /** A tag on a plugin's or a theme's page, a link to the directory showing
  *  it: 44px tall on a touch screen. */
 export const tagChipClass =
-  'flex min-h-8 items-center border border-border-subtle px-2.5 font-mono text-[12px] text-text-secondary transition-colors duration-150 ease-out hover:border-border-strong hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11'
+  'flex min-h-8 items-center border border-text/15 bg-surface px-2.5 font-mono text-[12px] text-text-secondary transition-colors duration-150 ease-out hover:border-brand hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11'
 
 /** A day, short ("Mar 4, 2026"), from a date or a full timestamp. */
 export const shortDay = (value: string) =>
@@ -645,32 +581,6 @@ export function ExternalLink({
         <ArrowUpRightIcon className="ms-1 inline size-3.5 -translate-y-px align-middle text-text-muted rtl:-scale-x-100" />
       </span>
     </a>
-  )
-}
-
-/**
- * A line of facts set apart by dots, in the mono face. Every item carries
- * the dot before it, and the line is drawn a dot's width to the left of
- * its box and clipped there, so a line that wraps never starts with a dot.
- */
-export function MetaLine({
-  className,
-  children,
-}: {
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <div
-      className={cn(
-        'min-w-0 overflow-hidden font-mono leading-snug text-text-muted',
-        className,
-      )}
-    >
-      <div className="-ms-[1.5em] flex flex-wrap items-center gap-y-0.5 [&>*]:flex [&>*]:min-w-0 [&>*]:items-center [&>*]:before:w-[1.5em] [&>*]:before:shrink-0 [&>*]:before:text-center [&>*]:before:content-['·']">
-        {Children.toArray(children)}
-      </div>
-    </div>
   )
 }
 
@@ -710,52 +620,14 @@ export function DetailFact({
   )
 }
 
-// The owner's list and grid glyphs, filled, on the icon set's 24 grid.
-function ListIcon(props: SVGProps<SVGSVGElement>) {
+/** IconFilter1, from the Central Icon System's filled square set. */
+function FilterIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
       <path
-        d="M3 3V7.67H21V3H3ZM3 9.67V14.33H21V9.67H3ZM3 16.33V21H21V16.33H3Z"
+        d="M3 3V8.41421L9 14.4142V22.2808L15 20.7808V14.4142L21 8.41421V3H3Z"
         fill="currentColor"
       />
     </svg>
-  )
-}
-
-function GridIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
-      <path
-        d="M3 3V11H11V3H3ZM13 3V11H21V3H13ZM3 13V21H11V13H3ZM13 13V21H21V13H13Z"
-        fill="currentColor"
-      />
-    </svg>
-  )
-}
-
-/**
- * A theme's or plugin's repository, under what it says about itself: the
- * GitHub mark and the repository's owner/name, opening it on GitHub. The
- * first place to look for its code, so it's a button, not a fact among
- * the details.
- */
-export function RepoLink({ href }: { href: string }) {
-  const name = new URL(href).pathname
-    .split('/')
-    .filter(Boolean)
-    .slice(0, 2)
-    .join('/')
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="mt-5 inline-flex min-h-10 max-w-full items-center gap-2 border border-border-strong px-3 font-mono text-[13px] text-text transition-[background-color,scale] duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.96]"
-    >
-      <GithubIcon className="size-4 shrink-0" />
-      <span className="truncate">{name}</span>
-      <span className="sr-only"> {t('on GitHub (opens in a new tab)')}</span>
-      <ArrowUpRightIcon className="size-3.5 shrink-0 text-text-muted rtl:-scale-x-100" />
-    </a>
   )
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { PageHeading } from '@/components/PageHeading'
+import { ListingHeading } from '@/components/ListingHeading'
 import { SearchField } from '@/components/SearchField'
 import {
   DirectoryCount,
@@ -7,23 +7,20 @@ import {
   DirectoryFilters,
   DirectorySort,
   DirectoryToolbar,
-  DirectoryViewToggle,
   RefineGroup,
   RefineOption,
   RefineReset,
-  SearchClear,
+  SearchHits,
   SheetCollections,
   SheetLink,
   directoryColumnClass,
   directoryGridClass,
   dividedClass,
-  pendingView,
-  rememberView,
-  rememberedView,
   refineClass,
+  searchPlaceholder,
 } from '@/components/DirectoryToolbar'
-import type { DirectoryView } from '@/components/DirectoryToolbar'
-import { PluginRow, PluginTile } from '@/components/plugins/PluginRow'
+import { ConsoleIcon, VerifiedIcon } from '@/components/icons'
+import { PluginTile } from '@/components/plugins/PluginRow'
 import {
   LOCATION_EVENT,
   PluginsNav,
@@ -108,9 +105,6 @@ export function PluginDirectory({
   const [all, setAll] = useState<Array<PluginEntry> | null>(null)
   const [failed, setFailed] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
-  // A list until the page is up, as the build renders it; then the
-  // address's view, or the one last picked here.
-  const [view, setView] = useState<DirectoryView>('list')
   const [mounted, setMounted] = useState(false)
   const results = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLOListElement>(null)
@@ -122,7 +116,6 @@ export function PluginDirectory({
     const kept = history.state as Kept
     setQuery(readQuery(location.search))
     setShown(Math.max(PAGE_SIZE, kept?.pluginsShown ?? PAGE_SIZE))
-    setView(rememberedView('plugins', 'list'))
     setMounted(true)
     restore.current = kept?.scrollY || null
     let live = true
@@ -146,8 +139,7 @@ export function PluginDirectory({
   }, [])
 
   // The address follows the query, a search once typing pauses, anything
-  // else at once. The view isn't in it: it's kept for the next visit
-  // instead (rememberView).
+  // else at once.
   const typing = useRef(false)
   useEffect(() => {
     if (!mounted) return
@@ -159,12 +151,6 @@ export function PluginDirectory({
     const wait = window.setTimeout(write, 300)
     return () => window.clearTimeout(wait)
   }, [query, mounted])
-
-  const pickView = (next: DirectoryView) => {
-    typing.current = false
-    setView(next)
-    rememberView('plugins', next)
-  }
 
   const listing = useMemo(
     () =>
@@ -238,31 +224,39 @@ export function PluginDirectory({
         active={{ key: listingKey(query.category), current: true }}
         onCategory={pickCategory}
       >
-        <div className={cn(dividedClass, 'pb-3')}>{refine}</div>
+        {refine}
       </PluginsNav>
 
       {/* The results, in the middle column, under a title where the
           manual's is (DirectoryToolbar.tsx). */}
       <div className={directoryColumnClass}>
-        <PageHeading title={t('Plugins')} to="/plugins/">
-          <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
+        <ListingHeading title={t('Plugins')} to="/plugins/">
+          <p>
             {t(
               'Community plugins for Omarchy’s shell, from the plugin marketplace.',
             )}
           </p>
-        </PageHeading>
+        </ListingHeading>
 
         <DirectoryToolbar
-          countRef={results}
+          toolbarRef={results}
           search={
             <SearchField
               value={query.q}
               onChange={(q) => change({ q })}
-              placeholder={t('Search plugins')}
+              placeholder={searchPlaceholder(
+                listing ? total : 0,
+                counted(total),
+                t('Search plugins'),
+              )}
               label={t('Search plugins by name, author, tag or description')}
               trailing={
                 query.q ? (
-                  <SearchClear onClear={() => change({ q: '' })} />
+                  <SearchHits
+                    total={listing ? total : null}
+                    text={counted(total)}
+                    onClear={() => change({ q: '' })}
+                  />
                 ) : null
               }
             />
@@ -272,13 +266,6 @@ export function PluginDirectory({
               value={query.sort}
               options={SORT_OPTIONS}
               onChange={(sort) => change({ sort })}
-            />
-          }
-          view={
-            <DirectoryViewToggle
-              value={view}
-              onChange={pickView}
-              pending={mounted ? undefined : pendingView.plugins.press}
             />
           }
           count={
@@ -335,63 +322,21 @@ export function PluginDirectory({
             onReset={reset}
           />
         ) : (
-          <>
-            {/* Until the page is up, both views, as the build renders them:
-                the head script's mark shows the one picked (pendingView). */}
-            {mounted ? null : (
-              <ol
-                aria-hidden="true"
-                className={cn(
-                  directoryGridClass,
-                  'pt-6',
-                  pendingView.plugins.grid,
-                )}
-              >
-                {items.map((plugin) => (
-                  <li key={plugin.id}>
-                    <PluginTile plugin={plugin} />
-                  </li>
-                ))}
-              </ol>
-            )}
-            <ol
-              ref={list}
-              aria-label={t('Plugins')}
-              className={
-                !mounted
-                  ? cn(
-                      'divide-y divide-border-subtle',
-                      pendingView.plugins.list,
-                    )
-                  : view === 'grid'
-                    ? cn(directoryGridClass, 'pt-6')
-                    : 'divide-y divide-border-subtle'
-              }
-            >
-              {items.map((plugin) => (
-                <li key={plugin.id}>
-                  {view === 'grid' ? (
-                    <PluginTile plugin={plugin} />
-                  ) : (
-                    <PluginRow plugin={plugin} />
-                  )}
-                </li>
-              ))}
-            </ol>
-          </>
+          <ol
+            ref={list}
+            aria-label={t('Plugins')}
+            className={cn(directoryGridClass, 'pt-5')}
+          >
+            {items.map((plugin) => (
+              <li key={plugin.id}>
+                <PluginTile plugin={plugin} />
+              </li>
+            ))}
+          </ol>
         )}
 
         {listing && total > items.length ? (
-          <div
-            className={cn(
-              'flex flex-col items-center gap-3 border-t border-border-subtle pt-8',
-              !mounted
-                ? pendingView.plugins.more
-                : view === 'grid'
-                  ? 'mt-10'
-                  : 'mt-2',
-            )}
-          >
+          <div className="mt-10 flex flex-col items-center gap-3 border-t border-border-subtle pt-8">
             <button
               type="button"
               onClick={showMore}
@@ -432,6 +377,7 @@ function Refine({
             on={query.verified}
             count={facets.verified}
             onClick={() => change({ verified: !query.verified })}
+            mark={<VerifiedIcon className="size-3.5 shrink-0 text-brand" />}
           >
             {t('Verified')}
           </RefineOption>
@@ -439,6 +385,9 @@ function Refine({
             on={query.installable}
             count={facets.installable}
             onClick={() => change({ installable: !query.installable })}
+            mark={
+              <ConsoleIcon className="size-3.5 shrink-0 text-text-secondary" />
+            }
           >
             {t('One-command install')}
           </RefineOption>
@@ -473,15 +422,16 @@ function Loading() {
     <ol
       aria-busy="true"
       aria-label={t('Loading plugins…')}
-      className="divide-y divide-border-subtle"
+      className={cn(directoryGridClass, 'pt-5')}
     >
       {Array.from({ length: 6 }, (_, i) => (
-        <li key={i} className="flex items-center gap-4 py-3.5 sm:gap-5">
-          <Skeleton className="aspect-video w-24 shrink-0 sm:w-32" />
-          <div className="flex flex-1 flex-col gap-2">
-            <Skeleton className="h-4 w-2/5" />
+        <li key={i} className="ring-1 ring-text/15">
+          <Skeleton className="aspect-video w-full" />
+          <div className="flex h-31 flex-col gap-2.5 px-4 pt-4">
+            <Skeleton className="h-4 w-3/5" />
+            <Skeleton className="h-3 w-2/5" />
+            <Skeleton className="mt-1 h-3 w-full" />
             <Skeleton className="h-3 w-4/5" />
-            <Skeleton className="h-3 w-1/4" />
           </div>
         </li>
       ))}

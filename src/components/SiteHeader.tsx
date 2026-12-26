@@ -1,6 +1,6 @@
 import { t } from '@/i18n/site'
 import { Link, useLocation } from '@tanstack/react-router'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactElement, RefObject } from 'react'
 import {
   DownloadIcon,
@@ -27,6 +27,7 @@ import { useHashLink } from '@/lib/hash-scroll'
 import { OPEN_PICKER_EVENT, THEME_EVENT, groundOf } from '@/lib/theme'
 import { OPEN_SEARCH_EVENT } from '@/lib/search'
 import { cn } from '@/lib/utils'
+import { fitNavToGrid, navFitScript } from '@/lib/pixel-grid'
 
 function NavTooltip({
   children,
@@ -61,129 +62,6 @@ const navLinks: Array<{ label: string } & ({ to: string } | { href: string })> =
     { to: '/themes/', label: t('Themes') },
   ]
 
-/** Observe the live hero sentinel; the header and blended labels share this state. */
-/** Choose the visible label layer before paint to prevent a navigation flash. */
-const useBeforePaint =
-  typeof document === 'undefined' ? useEffect : useLayoutEffect
-
-function useHeroInView(seed: boolean) {
-  const [heroInView, setHeroInView] = useState(seed)
-
-  useBeforePaint(() => {
-    let observer: IntersectionObserver | null = null
-    let sizeWatcher: ResizeObserver | null = null
-    let settling = 0
-    /** The sentinel currently being observed - the element, not the route.
-     *  On a client-side navigation the pathname changes before the DOM does:
-     *  the outgoing page is still mounted, so an effect keyed on the route
-     *  attaches to the outgoing page's sentinel, and when that node is
-     *  removed a moment later its observer fires one last time with
-     *  isIntersecting false. That false was permanent - the route never
-     *  changes again, so nothing re-attached, and the bar arrived at every
-     *  hero page unblended. Tracking the element makes the swap visible:
-     *  the live sentinel is no longer the watched one, so watch it instead.
-     */
-    let watched: Element | null | undefined
-
-    // The same question the observer answers, asked directly: is the hero's
-    // bottom edge still below the bar's? Asking it at once matters because
-    // the answer is needed on the first frame, and an observer's first
-    // callback is not guaranteed to have arrived by then - or at all, while
-    // the tab is not being rendered. The observer then keeps it current.
-    //
-    // null where nothing has been laid out: an unrendered tab measures every
-    // box at zero, and zero is not "the hero has scrolled away", it is "no
-    // one has asked yet". Answering it would put the bar in the wrong state
-    // with no second measurement coming to correct it.
-    const covers = (hero: Element, bar: Element) => {
-      const barBox = bar.getBoundingClientRect()
-      if (barBox.height === 0) return null
-      return hero.getBoundingClientRect().bottom > barBox.height
-    }
-
-    /**
-     * Take the measurement, and if there is nothing to measure yet, come back
-     * for it. Bounded, because a tab that is never rendered never lays
-     * anything out and would otherwise be asked forever; the observer is
-     * still watching either way, and answers as soon as it is shown.
-     */
-    const settle = (hero: Element, bar: Element, tries = 3) => {
-      const covered = covers(hero, bar)
-      if (covered !== null) {
-        setHeroInView(covered)
-        return
-      }
-      if (tries > 0)
-        settling = requestAnimationFrame(() => settle(hero, bar, tries - 1))
-    }
-
-    const watch = (hero: Element, bar: Element) => {
-      observer?.disconnect()
-      // The moment to swap is when the bar's bottom edge meets the hero's,
-      // which is the one border the hero and the section under it share.
-      // Inset the root by the bar's measured height so the two edges are
-      // compared directly: hardcoding it went off by the bar's border, and
-      // by a whole row on the narrow layout where the nav wraps under.
-      const height = bar.getBoundingClientRect().height
-      observer = new IntersectionObserver(
-        ([entry]) => setHeroInView(entry.isIntersecting),
-        { rootMargin: `-${height}px 0px 0px 0px` },
-      )
-      observer.observe(hero)
-    }
-
-    /**
-     * Point everything at whatever sentinel the page has right now. A no-op
-     * while the watched one is still the live one; a teardown-and-reattach
-     * the moment it is not, whether the page swapped its hero for another or
-     * for nothing. Disconnecting the old observer first also discards any
-     * report it has queued about the node that just left.
-     */
-    const sync = () => {
-      const hero = document.querySelector('[data-hero-sentinel]')
-      if (hero === watched) return
-      observer?.disconnect()
-      sizeWatcher?.disconnect()
-      cancelAnimationFrame(settling)
-      watched = hero
-      const bar = document.querySelector('header')
-      if (!hero || !bar) {
-        // Nothing over the bar right now - which is the right answer both on
-        // a page with no hero and on one whose chunk is still loading, since
-        // the arrivals watcher below re-runs this when a hero does mount.
-        setHeroInView(false)
-        return
-      }
-      settle(hero, bar)
-      watch(hero, bar)
-      // The bar grows a second row of links on narrow screens, so the edge
-      // it is measured against moves with the layout.
-      sizeWatcher = new ResizeObserver(() => watch(hero, bar))
-      sizeWatcher.observe(bar)
-    }
-
-    // Every arrival and departure funnels through sync, which is what lets
-    // this run once for the life of the header instead of once per route:
-    // the DOM says when the hero changes, and the DOM is what is being
-    // watched, so there is nothing for the route to add.
-    const arrivals = new MutationObserver(sync)
-    arrivals.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-    })
-    sync()
-
-    return () => {
-      cancelAnimationFrame(settling)
-      observer?.disconnect()
-      sizeWatcher?.disconnect()
-      arrivals.disconnect()
-    }
-  }, [])
-
-  return heroInView
-}
-
 /** Write surface opacity to CSS while scrolling; measure section geometry once per layout. */
 function useNavSurface(
   sheetOpen: boolean,
@@ -211,7 +89,12 @@ function useNavSurface(
       if (ghost) ghost.style.opacity = on ? '0' : '1'
     }
 
-    type Ground = { top: number; bottom: number; colour: string }
+    type Ground = {
+      top: number
+      bottom: number
+      colour: string
+      hero: boolean
+    }
     let grounds: Ground[] = []
     let height = 0
     /** The hero bottom in page coordinates. */
@@ -250,16 +133,17 @@ function useNavSurface(
       const footer = document.querySelector<HTMLElement>('footer')
       if (footer) nodes.push(footer)
 
-      grounds = nodes
-        .filter((node) => !node.hasAttribute('data-hero-sentinel'))
-        .map((node) => {
-          const box = node.getBoundingClientRect()
-          return {
-            top: box.top + window.scrollY,
-            bottom: box.bottom + window.scrollY,
-            colour: groundOf(node) ?? 'var(--color-bg)',
-          }
-        })
+      // The hero is a ground like any other, with its own colour (the
+      // field's), so the bar wears it over the hero too.
+      grounds = nodes.map((node) => {
+        const box = node.getBoundingClientRect()
+        return {
+          top: box.top + window.scrollY,
+          bottom: box.bottom + window.scrollY,
+          colour: groundOf(node) ?? 'var(--color-bg)',
+          hero: node.hasAttribute('data-hero-sentinel'),
+        }
+      })
       return grounds.length > 0
     }
 
@@ -300,10 +184,23 @@ function useNavSurface(
       const top = groundAt(y)
       const bottom = groundAt(y + height)
       const whole = top && top === bottom ? top : null
-      const here = phone.matches ? (top ?? bottom) : whole
+      const crossing = top !== bottom && !sheetOpen
+      // On a desktop the bar is bare over the hero and while the hero's edge
+      // crosses it: the hero paints the bar's colour and blur itself, on a
+      // strip that sticks to the top of the window inside it (HeroNavGhost),
+      // so the hero's own border is where the strip ends, in step with the
+      // scroll. At any other edge the bar goes bare while the edge crosses:
+      // one plain colour shows above it and another below.
+      const here = phone.matches
+        ? (top ?? bottom)
+        : whole && !whole.hero
+          ? whole
+          : null
       let image = ''
       let fill = '1'
-      if (phone.matches && !sheetOpen && top !== bottom) {
+      if (phone.matches && crossing) {
+        // Where the edge is, down the bar. Only the two colours meet there:
+        // the sections' own border lines stay out of a phone's bar.
         const edge =
           top && bottom
             ? Math.min(top.bottom, bottom.top > y ? bottom.top : Infinity)
@@ -412,12 +309,31 @@ function useNavSurface(
 
 export function SiteHeader({ path = '/' }: { path?: string }) {
   const { pathname } = useLocation({ serverPath: path })
-  const heroInView = useHeroInView(pathname === '/')
   const [menuOpen, setMenuOpen] = useState(false)
   const installLink = useHashLink('install')
-  const transparent = heroInView
+  // The bar wears its surface over the hero too, so the labels are always
+  // the real ones: the blended copy over the hero only reads through a
+  // bare bar.
+  const transparent = false
 
   useEffect(() => setMenuOpen(false), [pathname])
+  // Keep the desktop bar on the pixel grid as the window, zoom or fonts
+  // change (navFitScript placed it before first paint).
+  useEffect(() => {
+    const fonts = document.fonts
+    fitNavToGrid()
+    window.addEventListener('resize', fitNavToGrid)
+    fonts?.addEventListener('loadingdone', fitNavToGrid)
+    // The header is kept across pages, and whether it splits depends on the
+    // page (data-side-columns), so it's fitted again as each page swaps in,
+    // before that page paints.
+    document.addEventListener('astro:after-swap', fitNavToGrid)
+    return () => {
+      window.removeEventListener('resize', fitNavToGrid)
+      fonts?.removeEventListener('loadingdone', fitNavToGrid)
+      document.removeEventListener('astro:after-swap', fitNavToGrid)
+    }
+  }, [])
   useEffect(() => {
     if (!menuOpen) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
@@ -455,7 +371,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
         event.preventDefault()
         window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT))
       }}
-      className="mark-draw-trigger relative flex items-center"
+      className="mark-draw-trigger nav-mark relative flex items-center"
     >
       <OmarchyMarkDrawn className="size-[22px] shrink-0 transition-opacity duration-150 ease-out max-md:group-data-[nav-past-hero]/bar:opacity-0 lg:size-[calc(var(--pxc)*2)]" />
       <OmarchyWordmark className="absolute top-1/2 left-0 w-28 -translate-y-1/2 text-brand opacity-0 transition-opacity duration-150 ease-out group-data-[nav-past-hero]/bar:opacity-100 md:hidden" />
@@ -475,9 +391,13 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
     </Button>
   )
 
+  // Padded like the text links beside it, and at least as wide as the pair
+  // of rail arrows below it (two size-10 buttons and their gap-2). On
+  // desktop, fitNavToGrid rounds it up to whole cells of the hero's grid.
   const install = (
     <Button
-      className="relative h-8 px-4 before:absolute before:-inset-y-1.5 lg:h-[calc(var(--pxr)*3)]"
+      data-nav-install
+      className="relative h-8 min-w-22 px-3 before:absolute before:-inset-y-1.5 lg:h-[calc(var(--pxr)*3)]"
       nativeButton={false}
       onClick={installLink}
       render={<Link to="/" hash="install" />}
@@ -502,17 +422,17 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
           backgroundColor: menuOpen
             ? undefined
             : 'color-mix(in srgb, var(--nav-ground, var(--color-bg)) calc(var(--nav-surface, 0) * var(--nav-fill, 1) * 90%), transparent)',
-          // Keep blur off over the hero so its pixels stay sharp.
           backdropFilter: menuOpen
             ? undefined
             : 'blur(calc(var(--nav-surface, 0) * 12px))',
         }}
       >
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <div className="nav-row mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
           {glyph}
 
           <nav
             data-nav-links
+            data-nav-cells
             aria-label={t('Main')}
             className="hidden items-center md:flex"
           >
@@ -539,7 +459,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-2.5">
-            <div className="hidden items-center gap-1 md:flex">
+            <div className="nav-icons hidden items-center gap-1 md:flex">
               <TooltipProvider delay={300}>
                 <NavTooltip label={t('Change website theme')} shortcut="T">
                   {theme}
@@ -585,7 +505,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                   </Button>
                 </NavTooltip>
               </TooltipProvider>
-              <span className="ml-2 flex">{install}</span>
+              <span className="nav-install ml-2 flex">{install}</span>
             </div>
             <div className="flex items-center gap-1 md:hidden">
               {theme}
@@ -713,6 +633,11 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
           </div>
         </nav>
       </div>
+      {/* Lays the desktop bar on the hero's pixel grid before first paint. */}
+      <script
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: navFitScript }}
+      />
     </header>
   )
 }
@@ -721,82 +646,99 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
 export function HeroNavGhost() {
   // Use the header's shared hero state to keep both label layers synchronized.
   return (
-    <div
-      aria-hidden="true"
-      dir="ltr"
-      data-nav-ghost
-      className="pointer-events-none fixed inset-x-0 top-0 z-(--z-nav) mix-blend-difference"
-      // The header hydrates before the hero does, and its effect writes this
-      // node's opacity in between - 1 with the hero up, 0 with the page
-      // reloaded further down, or the pointer already resting on the bar, or
-      // on a phone. React then hydrates this node against whichever value it
-      // found. Declaring the property keeps React from reporting an inline
-      // style it never rendered; suppressing the warning covers the loads
-      // where the effect's answer was 0. React does not patch attributes on
-      // a mismatch, so the effect's value, the right one, is what stays.
-      style={{ paddingTop: 'env(safe-area-inset-top)', opacity: 1 }}
-      suppressHydrationWarning
-    >
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
-        <span className="flex items-center">
-          <span className="block size-[22px] shrink-0 lg:size-[calc(var(--pxc)*2)]" />
-        </span>
+    <>
+      {/* The bar's colour and blur over the hero, on a desktop. A strip the
+          bar's height sticks to the top of the window inside the hero, and
+          the bar above it is bare. Being sticky, the strip can't leave the
+          hero, so as the hero's edge rises through the bar the browser
+          pushes the strip up with it, ending at the hero's border in the
+          same frame, where a strip moved from a scroll handler would trail
+          a frame behind and cover the line. The hero has to clip rather
+          than hide its overflow, or it would be the strip's scroller. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] hidden md:block"
+      >
+        <div data-nav-under className="sticky top-0 h-(--nav-h)" />
+      </div>
+      <div
+        aria-hidden="true"
+        dir="ltr"
+        data-nav-ghost
+        className="pointer-events-none fixed inset-x-0 top-0 z-(--z-nav) mix-blend-difference"
+        // The header hydrates before the hero does, and its effect writes this
+        // node's opacity in between - 1 with the hero up, 0 with the page
+        // reloaded further down, or the pointer already resting on the bar, or
+        // on a phone. React then hydrates this node against whichever value it
+        // found. Declaring the property keeps React from reporting an inline
+        // style it never rendered; suppressing the warning covers the loads
+        // where the effect's answer was 0. React does not patch attributes on
+        // a mismatch, so the effect's value, the right one, is what stays.
+        style={{ paddingTop: 'env(safe-area-inset-top)', opacity: 0 }}
+        suppressHydrationWarning
+      >
+        <div className="nav-row mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
+          <span className="nav-mark flex items-center">
+            <span className="block size-[22px] shrink-0 lg:size-[calc(var(--pxc)*2)]" />
+          </span>
 
-        <span className="hidden items-center md:flex">
-          {navLinks.map((link) => (
+          <span data-nav-cells className="hidden items-center md:flex">
+            {navLinks.map((link) => (
+              <span
+                key={link.label}
+                className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3"
+                style={{ color: 'var(--t-hdr-text-2)' }}
+              >
+                {link.label}
+              </span>
+            ))}
+          </span>
+
+          <span className="ml-auto flex items-center gap-2.5">
             <span
-              key={link.label}
-              className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3"
+              className="nav-icons hidden items-center gap-1 md:flex"
               style={{ color: 'var(--t-hdr-text-2)' }}
             >
-              {link.label}
-            </span>
-          ))}
-        </span>
-
-        <span className="ml-auto flex items-center gap-2.5">
-          <span
-            className="hidden items-center gap-1 md:flex"
-            style={{ color: 'var(--t-hdr-text-2)' }}
-          >
-            <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
-              <PaletteIcon className="size-5" />
-            </span>
-            <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
-              <GlobeIcon className="size-5" />
-            </span>
-            <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
-              <RssIcon className="size-5" />
-            </span>
-            <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
-              <GithubIcon className="size-5" />
-            </span>
-            <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
-              <XIcon className="size-5" />
-            </span>
-            {/* Install holds its own colours, so the ghost only holds its
+              <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
+                <PaletteIcon className="size-5" />
+              </span>
+              <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
+                <GlobeIcon className="size-5" />
+              </span>
+              <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
+                <RssIcon className="size-5" />
+              </span>
+              <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
+                <GithubIcon className="size-5" />
+              </span>
+              <span className="flex h-8 w-8 items-center justify-center lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]">
+                <XIcon className="size-5" />
+              </span>
+              {/* Install holds its own colours, so the ghost only holds its
                 place - same box, same type metrics, nothing painted. The
                 border is part of the box: the real button wears a 1px
                 transparent one, and without it here the ghost's icons sat
                 2px to the right of the real ones, so every swap between
                 the two layers read as a wiggle. */}
+              <span
+                aria-hidden="true"
+                data-nav-install
+                className="nav-install ml-2 inline-flex h-8 min-w-22 items-center justify-center border border-transparent px-3 text-sm font-medium lg:h-[calc(var(--pxr)*3)]"
+                style={{ color: 'transparent' }}
+              >
+                {t('Install')}
+              </span>
+            </span>
+
             <span
-              aria-hidden="true"
-              className="ml-2 inline-flex h-8 items-center border border-transparent px-4 text-sm font-medium lg:h-[calc(var(--pxr)*3)]"
-              style={{ color: 'transparent' }}
+              className="flex size-8 items-center justify-center md:hidden"
+              style={{ color: 'var(--t-hdr-text-2)' }}
             >
-              {t('Install')}
+              <MenuBarsIcon className="size-[22px]" />
             </span>
           </span>
-
-          <span
-            className="flex size-8 items-center justify-center md:hidden"
-            style={{ color: 'var(--t-hdr-text-2)' }}
-          >
-            <MenuBarsIcon className="size-[22px]" />
-          </span>
-        </span>
+        </div>
       </div>
-    </div>
+    </>
   )
 }

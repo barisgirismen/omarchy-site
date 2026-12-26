@@ -125,10 +125,15 @@ test('collections: featured, stock, and new this month without bulk imports', ()
     stock: 1,
     new: 3,
   })
-  const imported = Array.from({ length: 21 }, (_, i) =>
+  const imported = Array.from({ length: 101 }, (_, i) =>
     theme(`old-${i}`, { added: '2026-12-10' }),
   )
   assert.equal(newThemes(imported, '2026-12-17T00:00:00Z').size, 0)
+  // A busy day of the registry's own is still new.
+  assert.equal(
+    newThemes(imported.slice(0, 47), '2026-12-17T00:00:00Z').size,
+    47,
+  )
 })
 
 test('a listed theme installs from its repository; a stock one is set', () => {
