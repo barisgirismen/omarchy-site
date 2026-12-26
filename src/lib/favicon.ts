@@ -139,7 +139,11 @@ export function readTabTones(value: string) {
   const tones = new Map<string, { light: string; dark: string }>()
   for (const entry of value.split(',')) {
     const [hex, light, dark] = entry.trim().split(/\s+/)
-    if (hex && light && dark) tones.set(hex.toLowerCase(), { light, dark })
+    if (!hex || !light || !dark) continue
+    // The build shortens a stylesheet's #ffffff to #fff; the blocks, in
+    // their image, keep all six digits.
+    const key = hex.toLowerCase().replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3')
+    tones.set(key, { light, dark })
   }
   return tones
 }

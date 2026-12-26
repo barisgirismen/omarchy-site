@@ -363,6 +363,7 @@ test('a mark drawn by hand shows every colour it names on its strokes', async ()
   const drawn = NATIONAL_THEMES.filter((t) => t.mark)
   assert.deepEqual(drawn.map((t) => t.id).sort(), [
     'bosna',
+    'israel',
     'srilanka',
     'taiwan',
   ])
@@ -394,6 +395,13 @@ test('a favicon tones only the whites and blacks a tab would swallow', async () 
     '#ffffff #cfcfcf #ffffff, #000000 #000000 #404040',
   )
   assert.equal(tabTones(svg('#c8102e')), '')
+})
+
+test("a favicon's pure white is toned from a minified stylesheet too", async () => {
+  const { blocksFaviconSvg } = await import('../../src/lib/favicon.ts')
+  const blocks = "<svg viewBox='0 0 15 15'><rect fill='#ffffff'/></svg>"
+  for (const tones of ['#ffffff #cfcfcf #ffffff', '#fff #cfcfcf #fff'])
+    assert.match(blocksFaviconSvg(blocks, tones, 'M0 0'), /fill='#cfcfcf'/)
 })
 
 test("a favicon's own field stands off a light tab and a dark one", async () => {
