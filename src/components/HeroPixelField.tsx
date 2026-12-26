@@ -13,6 +13,7 @@ import {
   startEtch,
 } from '@/lib/etch'
 import { BANDS, loadMusic, music } from '@/lib/music'
+import { WORD_MARGIN } from '@/lib/word-margin'
 import type { Etch } from '@/lib/etch'
 
 export type FieldGlyph = {
@@ -53,6 +54,10 @@ function readPalette() {
     crest: token('--t-field-crest', '#daecc6'),
     /** A national theme's flag on the word, cell by cell. */
     word: wordGrid(style.getPropertyValue('--t-word-grid').trim()),
+    /** The flag's emblem over the word, in pixels finer than its cells. */
+    emblem: wordEmblem(style.getPropertyValue('--t-word-emblem').trim()),
+    /** What the flag sets around the word, outside its box. */
+    around: wordAround(style.getPropertyValue('--t-word-around').trim()),
     /** A national theme's flag on the square mark, block by block, as the
      *  navbar's mark and the favicon wear it: a click's stamp wears it too. */
     mark: markBlocks(style.getPropertyValue('--t-mark')),
@@ -84,6 +89,54 @@ function wordGrid(value: string) {
   const inks = colours.map(sixDigit)
   const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
   return rows.map((row) => [...row].map((l) => inks[LETTERS.indexOf(l)]))
+}
+
+/** Reads `--t-word-emblem` (scripts/lib/national-palette.mjs), written as a
+ *  CSS background: the picture, and its box as shares of the word's. */
+function wordEmblem(value: string) {
+  const [, src, ...shares] =
+    /^url\("?(data:image\/png[^")]+)"?\) ([\d.]+)% ([\d.]+)% ?\/ ?([\d.]+)% ([\d.]+)%/.exec(
+      value,
+    ) ?? []
+  if (!src) return null
+  // A background's position is a share of the room its size leaves.
+  const [left, top, width, height] = shares.map((share) => +share / 100)
+  return {
+    src,
+    x: left * (1 - width),
+    y: top * (1 - height),
+    width,
+    height,
+  }
+}
+
+/** Reads `--t-word-around`: a picture of the word's box and WORD_MARGIN
+ *  cells more on every side. */
+function wordAround(value: string) {
+  const src = /^url\("?(data:image\/svg[^"]+)"?\)$/.exec(value)?.[1]
+  if (!src) return null
+  const [x, y] = [WORD_MARGIN / WORDMARK_WIDTH, WORD_MARGIN / WORDMARK_HEIGHT]
+  return { src, x: -x, y: -y, width: 1 + 2 * x, height: 1 + 2 * y }
+}
+
+/** A picture at another size, halved on the way so a large step down keeps
+ *  its thin lines. */
+function resized(image: HTMLImageElement, width: number, height: number) {
+  let from: HTMLImageElement | HTMLCanvasElement = image
+  let [w, h] = [image.naturalWidth, image.naturalHeight]
+  do {
+    w = Math.max(width, Math.ceil(w / 2))
+    h = Math.max(height, Math.ceil(h / 2))
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return image
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(from, 0, 0, w, h)
+    from = canvas
+  } while (w > width || h > height)
+  return from
 }
 
 /** Classic 8x8 ordered dither matrix, 0..63. */
@@ -396,6 +449,55 @@ export function HeroPixelField({
       }
     }
     buildRestInks()
+    /** The flag's pictures, its emblem and what it sets around the word:
+     *  each once it's in, with the copy last drawn. */
+    type FlagPicture = {
+      box: NonNullable<typeof palette.emblem>
+      image: HTMLImageElement
+      ready: boolean
+      copy?: { key: string; picture: CanvasImageSource }
+    }
+    let pictures: FlagPicture[] = []
+    const loadPictures = () => {
+      pictures = []
+      if (!isHero || glyph !== WORDMARK_GLYPH) return
+      for (const box of [palette.emblem, palette.around]) {
+        if (!box) continue
+        const next: FlagPicture = { box, image: new Image(), ready: false }
+        pictures.push(next)
+        const done = () => {
+          next.ready = true
+          if (reducedMotion && !disposed) draw(lastDraw)
+        }
+        next.image.onload = done
+        // Without it the word still stands: never hold the hero back for it.
+        next.image.onerror = () => {
+          pictures = pictures.filter((picture) => picture !== next)
+          done()
+        }
+        next.image.src = box.src
+      }
+    }
+    /** The pictures over the word, coming in as an effect settles into it. */
+    const drawPictures = (alpha: number) => {
+      if (alpha <= 0) return
+      for (const picture of pictures) {
+        if (!picture.ready) continue
+        const { box } = picture
+        const x = Math.round(wmX + box.x * glyph.width * wmCW)
+        const y = Math.round(wmY + box.y * glyph.height * wmCH)
+        const w = Math.round(wmX + (box.x + box.width) * glyph.width * wmCW) - x
+        const h =
+          Math.round(wmY + (box.y + box.height) * glyph.height * wmCH) - y
+        if (w < 1 || h < 1) continue
+        const key = `${w} ${h}`
+        if (picture.copy?.key !== key)
+          picture.copy = { key, picture: resized(picture.image, w, h) }
+        ctx.globalAlpha = alpha
+        ctx.drawImage(picture.copy.picture, x, y, w, h)
+        ctx.globalAlpha = 1
+      }
+    }
     /** The resting ink at a device-px point within the word. */
     const restInkAt = (cx: number, cy: number) => {
       const clamp = (n: number, length: number) =>
@@ -471,6 +573,7 @@ export function HeroPixelField({
       palette = readPalette()
       buildRamp()
       buildRestInks()
+      loadPictures()
       if (reducedMotion) draw(lastDraw)
       else if (isHero) {
         if (pickerOpen) etchPending = true
@@ -1113,7 +1216,13 @@ export function HeroPixelField({
         }
       }
 
-      if (!paintedRef.current) {
+      drawPictures(etching ? (etch?.settle() ?? 0) : 1)
+
+      // The server's word stays until this one is as complete.
+      if (
+        !paintedRef.current &&
+        (etching || pictures.every((picture) => picture.ready))
+      ) {
         paintedRef.current = true
         onPainted?.()
       }
@@ -1228,6 +1337,7 @@ export function HeroPixelField({
       logoPending = false
     }
 
+    loadPictures()
     // Keep observing zero-size hosts so drawing can start when they become visible.
     let drawing = false
     const startDrawing = () => {

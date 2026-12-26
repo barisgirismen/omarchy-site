@@ -32,6 +32,7 @@ export const wordFloor = (hex) =>
  *  than the word. */
 const REST_CONTRAST = 3.5
 
+import { existsSync, readFileSync } from 'node:fs'
 /** The wordmark's grid. */
 import {
   tone,
@@ -40,7 +41,7 @@ import {
   WORD_COLUMNS,
   WORD_ROWS,
 } from './word-shade.ts'
-import { markGrid, markImage, oneColourMark } from './national-mark.mjs'
+import { markGrid, markImage, oneColourMark, svgUrl } from './national-mark.mjs'
 import { TAB_CONTRAST, TAB_GROUNDS } from '../../src/lib/favicon.ts'
 export { WORD_COLUMNS, WORD_ROWS }
 
@@ -262,7 +263,8 @@ const GREYS = {
     surface2: 0.955,
     borderSubtle: 0.915,
     borderStrong: 0.78,
-    field: 0.93,
+    // A flag that is white stays white behind its word.
+    field: 1,
     text: 0.22,
     secondary: 0.32,
     muted: 0.43,
@@ -629,6 +631,7 @@ function tokensWith(theme, lifts) {
       : mix(fieldLit, '#000000', 0.45),
     '--t-word': word,
     '--t-word-grid': gridToken(grid),
+    ...drawnWord(theme),
     '--t-mark': mark,
     '--t-mark-bands': 'transparent',
     ...(favicon && { '--t-favicon': favicon }),
@@ -644,6 +647,39 @@ function tokensWith(theme, lifts) {
   ]
   // The mark's cells are held to the same floors as the word's.
   return { tokens, grid: [...grid, ...marked], fieldBg, dark, colors }
+}
+
+const DRAWN = new URL('../national-words/', import.meta.url)
+
+/**
+ * A word drawn by hand (scripts/national-words/<id>.json) in place of the one
+ * the theme's `word` describes: its cells, and over them one picture of all
+ * that is finer than a cell, the flag's emblem. The picture is written as a
+ * CSS background, its box in shares of the word's, so a page can lay it on
+ * the word and the hero's canvas can read where it goes. What stands around
+ * the word (Korea's four signs) is an SVG of its own, <id>-around.svg, whose
+ * box is the word's and five cells more on every side (src/lib/word-margin.ts).
+ */
+export function drawnWord(theme) {
+  const file = new URL(`${theme.id}.json`, DRAWN)
+  if (!existsSync(file)) return {}
+  const { ground, grid, at } = JSON.parse(readFileSync(file, 'utf8'))
+  if (ground !== theme.ground)
+    throw new Error(`${theme.id}: its word is drawn for a ${ground} ground`)
+  const tokens = {
+    '--t-word': gridCss(gridFromToken(grid)),
+    '--t-word-grid': grid,
+  }
+  const around = new URL(`${theme.id}-around.svg`, DRAWN)
+  if (existsSync(around))
+    tokens['--t-word-around'] = svgUrl(readFileSync(around, 'utf8').trim())
+  if (!at) return tokens
+  const [x, y, w, h] = at
+  const pct = (n, of) => `${of ? Math.round((n / of) * 1e6) / 1e4 : 0}%`
+  const png = readFileSync(new URL(`${theme.id}.png`, DRAWN), 'base64')
+  tokens['--t-word-emblem'] =
+    `url("data:image/png;base64,${png}") ${pct(x, WORD_COLUMNS - w)} ${pct(y, WORD_ROWS - h)} / ${pct(w, WORD_COLUMNS)} ${pct(h, WORD_ROWS)} no-repeat`
+  return tokens
 }
 
 /** Checks a theme's own description before any tokens are made from it. */

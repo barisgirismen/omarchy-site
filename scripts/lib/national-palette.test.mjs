@@ -8,6 +8,7 @@ import { countryOf, nationalThemeOf } from '../../src/lib/national-sites.ts'
 import { STOCK_THEMES } from '../../src/lib/site-themes.ts'
 import {
   contrast,
+  drawnWord,
   gridFromToken,
   luminance,
   problemsWith,
@@ -19,6 +20,7 @@ import {
 } from './national-palette.mjs'
 import { wordGrid } from './word-shade.ts'
 import { WORDMARK_ROWS } from '../../src/data/wordmark-bitmap.ts'
+import { WORD_MARGIN } from '../../src/lib/word-margin.ts'
 
 test('every language site but the English one has a national theme', () => {
   for (const code of Object.keys(locales)) {
@@ -52,6 +54,56 @@ test('buttons wear the flag colour exactly, with a readable label', () => {
       contrast(tokens['--t-brand-ink'], tokens['--t-brand-fill']) >=
         TEXT_CONTRAST,
       `${theme.id}: button label`,
+    )
+  }
+})
+
+test("a drawn word's emblem lies whole on the word", () => {
+  let drawn = 0
+  for (const theme of NATIONAL_THEMES) {
+    const { '--t-word-emblem': emblem, '--t-word-grid': grid } =
+      drawnWord(theme)
+    if (!grid) continue
+    drawn++
+    const rows = gridFromToken(grid)
+    assert.equal(rows.length, 19, theme.id)
+    for (const row of rows) assert.equal(row.length, 81, theme.id)
+    const [, x, y, w, h] =
+      /^url\("data:image\/png;base64,[^"]+"\) ([\d.]+)% ([\d.]+)% \/ ([\d.]+)% ([\d.]+)% no-repeat$/.exec(
+        emblem,
+      )
+    for (const share of [x, y, w, h])
+      assert.ok(+share >= 0 && +share <= 100, `${theme.id}: ${share}`)
+    // Its box is whole cells, so it stays on the word's own lines.
+    for (const [share, of] of [
+      [w, 81],
+      [h, 19],
+    ])
+      assert.ok(
+        Math.abs((share / 100) * of - Math.round((share / 100) * of)) < 1e-3,
+      )
+  }
+  assert.equal(drawn, 25)
+})
+
+test('what a flag sets around the word keeps clear of its letters', () => {
+  const korea = NATIONAL_THEMES.find((theme) => theme.id === 'hanguk')
+  const around = decodeURIComponent(drawnWord(korea)['--t-word-around'])
+  const [columns, rows] = [81 + 2 * WORD_MARGIN, 19 + 2 * WORD_MARGIN]
+  assert.ok(around.includes(`viewBox='0 0 ${columns} ${rows}'`))
+  // Four signs, one off each corner: every one whole in the picture, and
+  // the four mirrored on the word's middle.
+  const signs = [...around.matchAll(/translate\(([\d.]+) ([\d.]+)\)/g)].map(
+    (m) => [+m[1], +m[2]],
+  )
+  assert.equal(signs.length, 4)
+  for (const [x, y] of signs) {
+    assert.ok(Math.abs(x - columns / 2) > 81 / 2, 'beside the word')
+    assert.ok(x > 2.2 && x < columns - 2.2 && y > 2.4 && y < rows - 2.4)
+    assert.ok(
+      signs.some(
+        ([u, v]) => Math.abs(u + x - columns) < 1e-6 && Math.abs(v - y) < 1e-6,
+      ),
     )
   }
 })
