@@ -1,0 +1,30 @@
+---
+/*
+ * The manual's two columns. The chapter list is its own island, kept across
+ * chapter changes (transition:persist), so its scroll position and
+ * scrollbar stay put while the chapter column beside it is swapped. Astro's
+ * island wrappers are display: contents, so both still sit in the grid.
+ */
+import { ManualIsland, ManualTocIsland } from '@/astro/ManualIsland'
+import type { getManualToc } from '@/astro/data'
+
+interface Props {
+  toc: ReturnType<typeof getManualToc>
+  activePath: string
+}
+
+const { toc, activePath } = Astro.props
+---
+<main class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+  <div class="grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8">
+    <ManualTocIsland
+      client:load
+      transition:persist="manual-toc"
+      toc={toc}
+      activePath={activePath}
+    />
+    <ManualIsland client:load toc={toc} activePath={activePath}>
+      <slot />
+    </ManualIsland>
+  </div>
+</main>

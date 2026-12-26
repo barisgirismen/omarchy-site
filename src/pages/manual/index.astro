@@ -1,7 +1,7 @@
 ---
 import { locale, locales } from '@/i18n/site'
 import Base from '../../layouts/Base.astro'
-import { ManualIsland } from '@/astro/ManualIsland'
+import ManualFrame from '@/components/ManualFrame.astro'
 import { ManualChapterView } from '@/components/ManualChapterView'
 import { getManualChapter } from '../../astro/data'
 import { headProps } from '../../astro/head'
@@ -13,11 +13,7 @@ if (!locale.manual) return Astro.redirect(locales.en.domain + Astro.url.pathname
 
 ---
 <Base {...head}>
-  <ManualIsland
-    client:load
-    toc={data.toc}
-    activePath="/manual/"
-  >
+  <ManualFrame toc={data.toc} activePath="/manual/">
     <ManualChapterView data={data} />
-  </ManualIsland>
+  </ManualFrame>
 </Base>
