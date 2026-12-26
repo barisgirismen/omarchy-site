@@ -285,6 +285,21 @@ export function oneColourMark(color, field, inner = color) {
 }
 
 /**
+ * The mark as a theme draws it by hand (its `mark`), each block's colour as
+ * `ink` gives it by name, stepping down through the stock mark's five bands.
+ */
+export function drawnMark({ inks, rows }, ink, field) {
+  return rows.map((line, row) => {
+    const step = MARK_RAMP_EDGES.findIndex(
+      ([from, to]) => row >= from && row < to,
+    )
+    return [...line].map((letter) =>
+      tone(ink(inks[letter]), step, MARK_RAMP.length, field),
+    )
+  })
+}
+
+/**
  * The mark's grid as a CSS image: an SVG of 15 by 15 blocks, each run of
  * one colour a single rect, run on down while the rows below repeat it.
  */

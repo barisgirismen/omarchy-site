@@ -41,7 +41,13 @@ import {
   WORD_COLUMNS,
   WORD_ROWS,
 } from './word-shade.ts'
-import { markGrid, markImage, oneColourMark, svgUrl } from './national-mark.mjs'
+import {
+  drawnMark,
+  markGrid,
+  markImage,
+  oneColourMark,
+  svgUrl,
+} from './national-mark.mjs'
 import { TAB_CONTRAST, TAB_GROUNDS } from '../../src/lib/favicon.ts'
 export { WORD_COLUMNS, WORD_ROWS }
 
@@ -581,20 +587,28 @@ function tokensWith(theme, lifts) {
   )
 
   // The square mark wears the flag in its own 15 by 15 blocks, or, where
-  // the flag names one, its field round its emblem; the favicon is drawn
-  // from that, or from its own one-colour image.
+  // the flag names one, its field round its emblem, or a drawing of its
+  // own; the favicon is drawn from that, or from its own one-colour image.
   const faviconInks = theme.favicon && [theme.favicon].flat().map(color)
-  const marked = Array.isArray(theme.favicon)
-    ? oneColourMark(
-        wordColour(faviconInks[0], fieldBg, dark, lifts),
-        fieldBg,
-        wordColour(faviconInks[1], fieldBg, dark, lifts),
-      )
-    : markGrid({ ...theme, fieldBg }, shown)
+  const lifted = (name) => wordColour(color(name), fieldBg, dark, lifts)
+  const marked = theme.mark
+    ? drawnMark(theme.mark, lifted, fieldBg)
+    : Array.isArray(theme.favicon)
+      ? oneColourMark(
+          wordColour(faviconInks[0], fieldBg, dark, lifts),
+          fieldBg,
+          wordColour(faviconInks[1], fieldBg, dark, lifts),
+        )
+      : markGrid({ ...theme, fieldBg }, shown)
   const mark = markImage(marked)
-  const favicon =
-    faviconInks &&
-    markImage(oneColourMark(onTabs(faviconInks[0]), fieldBg, faviconInks[1]))
+  // On a tab a drawing's base colour is held to a field's floor; the rest
+  // sit among the flag's other colours.
+  const onTab = (name) =>
+    name === theme.base ? onTabs(color(name)) : lifted(name)
+  const favicon = theme.mark
+    ? markImage(drawnMark(theme.mark, onTab, fieldBg))
+    : faviconInks &&
+      markImage(oneColourMark(onTabs(faviconInks[0]), fieldBg, faviconInks[1]))
   const tones = tabTones(favicon || mark)
 
   const [elevation, elevationHover, imgOutline, scrollThumb] =
@@ -643,7 +657,11 @@ function tokensWith(theme, lifts) {
   // may not wear them at all (Bosnia's blue), so they are lifted with the
   // word's colours.
   const colors = [
-    ...new Set([...[...shown.keys()].map(color), ...(faviconInks || [])]),
+    ...new Set([
+      ...[...shown.keys()].map(color),
+      ...(faviconInks || []),
+      ...Object.values(theme.mark?.inks ?? {}).map(color),
+    ]),
   ]
   // The mark's cells are held to the same floors as the word's.
   return { tokens, grid: [...grid, ...marked], fieldBg, dark, colors }
@@ -711,6 +729,14 @@ export function problemsWith(theme) {
     problems.push(`word has ${cells.length} ${axis}, wants ${want}`)
   for (const name of cells)
     if (!theme.colors[name]) problems.push(`word uses unknown colour ${name}`)
+  if (theme.mark) {
+    const { inks, rows } = theme.mark
+    if (rows.length !== 15 || rows.some((row) => row.length !== 15))
+      problems.push('mark is not 15 by 15 blocks')
+    for (const letter of new Set(rows.join('')))
+      if (!theme.colors[inks[letter]])
+        problems.push(`mark uses unknown colour ${letter}`)
+  }
   if ('bands' in theme.word)
     for (const [name, rows, firstTone] of theme.word.bands)
       if (firstTone !== undefined && !(firstTone > 0 && firstTone < rows))

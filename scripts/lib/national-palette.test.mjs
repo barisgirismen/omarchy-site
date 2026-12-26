@@ -358,6 +358,33 @@ test('the mark wears its flag in whole blocks, shaded down the mark', async () =
   assert.ok(new Set(turkiye.match(/%23[0-9a-f]{6}/g)).size > 1)
 })
 
+test('a mark drawn by hand shows every colour it names on its strokes', async () => {
+  const { MARK_BLOCKS } = await import('./national-mark.mjs')
+  const drawn = NATIONAL_THEMES.filter((t) => t.mark)
+  assert.deepEqual(drawn.map((t) => t.id).sort(), [
+    'bosna',
+    'srilanka',
+    'taiwan',
+  ])
+  // The outer frame and the inner square, by row and column.
+  const onStroke = (row, col) =>
+    [row, col].some((at) => at === 0 || at === MARK_BLOCKS - 1) ||
+    ([row, col].some((at) => at === 2 || at === 12) &&
+      [row, col].every((at) => at >= 2 && at <= 12))
+  for (const { id, mark, colors } of drawn) {
+    assert.equal(mark.rows.length, MARK_BLOCKS, id)
+    const seen = new Set()
+    mark.rows.forEach((line, row) => {
+      assert.equal(line.length, MARK_BLOCKS, id)
+      ;[...line].forEach((letter, col) => {
+        if (onStroke(row, col)) seen.add(letter)
+      })
+    })
+    assert.deepEqual([...seen].sort(), Object.keys(mark.inks).sort(), id)
+    for (const name of Object.values(mark.inks)) assert.ok(colors[name], id)
+  }
+})
+
 test('a favicon tones only the whites and blacks a tab would swallow', async () => {
   const { tabTones } = await import('./national-palette.mjs')
   const svg = (...fills) =>
