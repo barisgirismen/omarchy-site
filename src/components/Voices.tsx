@@ -118,56 +118,61 @@ function VoiceCard({ post }: { post: (typeof voices)[number] }) {
   const images = 'images' in post ? post.images : undefined
   const video = 'video' in post && post.video
   return (
-    <article className="ring-elevation ring-elevation-hover group relative mb-4 flex w-full flex-col break-inside-avoid gap-4 rounded-xl bg-surface p-6">
-      {/* Keep inline links above the stretched card link. */}
-      <header className="flex items-center gap-3">
-        <img
-          src={post.avatar}
-          alt=""
-          width={96}
-          height={96}
-          loading="lazy"
-          decoding="async"
-          className="size-9 shrink-0 rounded-full bg-surface-2 object-cover"
-        />
-        <span className="flex min-w-0 flex-col leading-tight">
-          <span className="truncate text-sm font-medium text-text">
-            {post.name}
-          </span>
-          <span className="truncate font-mono text-xs text-text-muted">
-            @{post.handle} · {shortDate(post.date)}
-          </span>
-        </span>
-        <a
-          href={post.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Open the post by ${post.name} on X`}
-          className="ml-auto flex size-8 shrink-0 items-center justify-center text-text-muted transition-colors duration-150 ease-out group-hover:text-text before:absolute before:inset-0 before:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          <XIcon className="size-5" />
-        </a>
-      </header>
-      <p className="line-clamp-6 font-sans text-[15px] leading-snug whitespace-pre-line text-text-secondary [text-wrap:pretty]">
-        {post.text.split(/\n{2,}/).map((paragraph, i) => (
-          <span key={i} className={i ? 'mt-2 block' : 'block'}>
-            {linkify(paragraph)}
-          </span>
-        ))}
-      </p>
-      {images && images.length ? (
-        <span className="relative block overflow-hidden rounded-lg">
-          <Gallery images={images} />
-          {video ? (
-            <span className="absolute inset-0 flex items-center justify-center">
-              <span className="flex size-11 items-center justify-center rounded-full bg-black/55 text-white">
-                <PlayIcon className="ml-0.5 size-5" />
-              </span>
+    // A pixel of room above and below the card, inside what the columns
+    // keep together: a column cuts off whatever pokes past its top and
+    // bottom, which took the card's outline there.
+    <div className="mb-3.5 break-inside-avoid py-px">
+      <article className="ring-elevation ring-elevation-hover group relative flex w-full flex-col gap-4 rounded-xl bg-surface p-6">
+        {/* Keep inline links above the stretched card link. */}
+        <header className="flex items-center gap-3">
+          <img
+            src={post.avatar}
+            alt=""
+            width={96}
+            height={96}
+            loading="lazy"
+            decoding="async"
+            className="size-9 shrink-0 rounded-full bg-surface-2 object-cover"
+          />
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate text-sm font-medium text-text">
+              {post.name}
             </span>
-          ) : null}
-        </span>
-      ) : null}
-    </article>
+            <span className="truncate font-mono text-xs text-text-muted">
+              @{post.handle} · {shortDate(post.date)}
+            </span>
+          </span>
+          <a
+            href={post.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open the post by ${post.name} on X`}
+            className="ml-auto flex size-8 shrink-0 items-center justify-center text-text-muted transition-colors duration-150 ease-out group-hover:text-text before:absolute before:inset-0 before:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <XIcon className="size-5" />
+          </a>
+        </header>
+        <p className="line-clamp-6 font-sans text-[15px] leading-snug whitespace-pre-line text-text-secondary [text-wrap:pretty]">
+          {post.text.split(/\n{2,}/).map((paragraph, i) => (
+            <span key={i} className={i ? 'mt-2 block' : 'block'}>
+              {linkify(paragraph)}
+            </span>
+          ))}
+        </p>
+        {images && images.length ? (
+          <span className="relative block overflow-hidden rounded-lg">
+            <Gallery images={images} />
+            {video ? (
+              <span className="absolute inset-0 flex items-center justify-center">
+                <span className="flex size-11 items-center justify-center rounded-full bg-black/55 text-white">
+                  <PlayIcon className="ml-0.5 size-5" />
+                </span>
+              </span>
+            ) : null}
+          </span>
+        ) : null}
+      </article>
+    </div>
   )
 }
 
