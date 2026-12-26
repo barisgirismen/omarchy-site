@@ -1,4 +1,5 @@
 import { FEATURED_PLUGIN_IDS } from './featured-plugins.ts'
+import { ownerOf } from './makers.ts'
 
 /**
  * The plugin directory's data and the rules for querying it, shared by the
@@ -237,8 +238,7 @@ export function makerName(
   p: Pick<PluginRecord, 'author' | 'repo'>,
 ): string | null {
   if (!p.author) return null
-  const login =
-    /^https:\/\/github\.com\/([^/]+)\//i.exec(p.repo ?? '')?.[1] ?? null
+  const login = ownerOf(p.repo)
   const name = p.author
     .split(/[(<;]|, | based on| (?:and|&) (?:\S+ )?contributors/i)[0]
     .trim()

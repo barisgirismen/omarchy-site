@@ -39,6 +39,9 @@ import {
   loadSimilarPlugins,
 } from '@/components/plugins/plugin-data'
 import { Skeleton } from '@/components/ui/skeleton'
+import { MakerAvatar, MakerLink } from '@/components/makers/MakerAvatar'
+import { cn } from '@/lib/utils'
+import { makerHref, ownerOf as repoOwner } from '@/lib/makers'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import {
@@ -46,7 +49,6 @@ import {
   MARKETPLACE_REPO,
   categorySlug,
   imageUrl,
-  makerName,
   toEntry,
 } from '@/lib/plugin-catalogue'
 import type { PluginEntry, PluginRecord } from '@/lib/plugin-catalogue'
@@ -102,9 +104,11 @@ export function PluginDetail({
   const collection = listingHref(collectionOf(plugin))
   const installHeading = plugin.builtIn ? t('Turn it on') : t('Install')
   const owner = ownerOf(plugin)
+  // The byline leads to everything its maker has made here.
+  const maker = plugin.builtIn ? null : repoOwner(plugin.repo)
   // The details give the author's credit whole (co-makers, whose work it's
-  // based on), less any email address in it: the byline and the side fact
-  // name the maker alone.
+  // based on), less any email address in it: the side fact above names the
+  // maker alone.
   const credit = plugin.author
     ?.replace(/\s*<[^<>]*@[^<>]*>/g, '')
     .replace(/\s*\S+@\S+\.\S+/g, '')
@@ -140,8 +144,14 @@ export function PluginDetail({
           <MetaLine className="mt-3 text-[12px]">
             <span>
               {t('by')}&nbsp;
-              {owner ? (
-                <ExternalLink href={owner.href}>{owner.name}</ExternalLink>
+              {maker ? (
+                <a
+                  href={makerHref(maker)}
+                  className={cn(detailLinkClass, 'inline-flex items-center')}
+                >
+                  <MakerAvatar login={maker} size={16} className="me-1.5" />
+                  {entry.author ?? maker}
+                </a>
               ) : (
                 (entry.author ?? t('an unknown author'))
               )}
@@ -188,13 +198,11 @@ export function PluginDetail({
               <DetailFact term={t('License')}>
                 {plugin.license ?? t('Not specified')}
               </DetailFact>
-              <DetailFact term={t('Owner')}>
-                {owner ? (
-                  <ExternalLink href={owner.href}>
-                    {(!plugin.builtIn && credit) || owner.name}
-                  </ExternalLink>
+              <DetailFact term={t('Maker')}>
+                {maker ? (
+                  <MakerLink login={maker} name={credit || maker} />
                 ) : (
-                  (entry.author ?? t('Unknown'))
+                  (owner?.name ?? entry.author ?? t('Unknown'))
                 )}
               </DetailFact>
               <DetailFact term={t('Category')}>
@@ -322,11 +330,11 @@ export function PluginDetail({
           <SideFact term={t('License')}>
             {plugin.license ?? t('Not specified')}
           </SideFact>
-          <SideFact term={t('Owner')}>
-            {owner ? (
-              <ExternalLink href={owner.href}>{owner.name}</ExternalLink>
+          <SideFact term={t('Maker')}>
+            {maker ? (
+              <MakerLink login={maker} name={entry.author ?? maker} />
             ) : (
-              (entry.author ?? '–')
+              (owner?.name ?? entry.author ?? '–')
             )}
           </SideFact>
           <SideFact term={t('Category')}>
@@ -431,7 +439,7 @@ function ownerOf(plugin: PluginRecord) {
   const login = /^https:\/\/github\.com\/([\w.-]+)/.exec(plugin.repo ?? '')?.[1]
   if (!login) return null
   return {
-    name: plugin.builtIn ? 'Omarchy' : (makerName(plugin) ?? login),
+    name: plugin.builtIn ? 'Omarchy' : (plugin.author ?? login),
     href: `https://github.com/${login}`,
   }
 }
