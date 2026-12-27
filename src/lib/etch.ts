@@ -103,12 +103,12 @@ export const ETCH_EVENT = 'omarchy-etch'
  * play, the server-rendered word is kept out of sight from the very start,
  * so the first the reader sees of the word is the effect making it, not
  * the whole word followed by a reveal of what they just saw. Reduced
- * motion keeps the word. If no effect has begun after five seconds (a file
- * that failed or hangs, a slow line, an old browser), the class goes: the
- * word comes back, and the field gives up on the entrance (see wordHeld in
- * HeroPixelField). A tab opened in the background has its five seconds from
- * when it's first looked at. The timer is the window's, so a page left early
- * can't end the next one's.
+ * motion keeps the word, and a slow line gets it at once (Base.astro). If
+ * no effect has begun after five seconds (a file that failed or hangs, an
+ * old browser), the class goes: the word comes back, and the field gives up
+ * on the entrance (see wordHeld in HeroPixelField). A tab opened in the
+ * background has its five seconds from when it's first looked at. The timer
+ * is the window's, so a page left early can't end the next one's.
  */
 export const etchInitScript = `(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var w=window,d=document,c=d.documentElement.classList;c.add('etch-pending');clearTimeout(w.etchTimer);(function wait(){if(d.hidden)d.addEventListener('visibilitychange',wait,{once:true});else w.etchTimer=setTimeout(function(){c.remove('etch-pending')},5000)})()}catch(e){}})()`
 /**
