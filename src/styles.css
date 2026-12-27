@@ -990,6 +990,11 @@ body,
 :root {
   --nav-h: calc(3.5rem + env(safe-area-inset-top, 0px));
 }
+@media (width >= 64rem) {
+  :root {
+    --nav-h: calc(var(--pxr-fit, 0.7rem) * 5 + env(safe-area-inset-top, 0px));
+  }
+}
 
 /* Home sections alternate their ground by position, so adding, removing, or
    reordering one never leaves two neighbours on the same ground. The hero
@@ -1036,6 +1041,92 @@ body {
   --pxc: var(--pxc-fit, calc(min((100cqw - 48px) * 0.88, 896px) / 81));
   /* Rows are 50/51 of a column: the wordmark's units are 51x50. */
   --pxr: var(--pxr-fit, calc(var(--pxc) * 50 / 51));
+}
+
+/* On a desktop the bar is five rows of the hero's grid and its items the
+   three in the middle, whole columns wide. The logo's square is a row from
+   the window's corner, the logo itself a row and a half, and Install a
+   column from the right edge. fitNav in lib/pixel-grid.ts fits the labels. */
+@media (width >= 64rem) {
+  [data-nav-row] {
+    --edge: var(--nav-edge, calc(var(--pxr) * 1.5));
+  }
+  [data-nav-mark] {
+    width: calc(var(--pxr) * 3);
+    height: calc(var(--pxr) * 3);
+    align-items: flex-start;
+    padding: calc(var(--edge) - var(--pxr));
+  }
+  [data-nav-links] {
+    gap: 5px;
+    margin-left: calc(var(--edge) * 1.5 - var(--pxr) * 2 + 2.5px);
+  }
+  [data-nav-links] > * {
+    position: relative;
+  }
+  /* A pixel less where the square is odd, so the space round it is even. */
+  [data-nav-icons] svg {
+    width: calc(var(--pxr) * 2 - mod(var(--pxr), 2px));
+    height: calc(var(--pxr) * 2 - mod(var(--pxr), 2px));
+  }
+  [data-nav-icons] :is(a, button) {
+    background-clip: border-box;
+  }
+  /* A press would take them off the grid. */
+  [data-nav-icons] :is(a, button):active {
+    scale: none;
+  }
+  /* Every item answers in the empty cells around it, out to the edges. */
+  [data-nav-row] :is(a, button)::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--pxr) * -1 - 1px) -1px;
+  }
+  [data-nav-row] [data-nav-links] > *::before {
+    inset: calc(var(--pxr) * -1) 0;
+  }
+  [data-nav-row] [data-nav-links] > :first-child::before {
+    left: calc(var(--pxc) / -2);
+  }
+  [data-nav-row] [data-nav-links] > :last-child::before {
+    right: calc(var(--pxc) * -1);
+  }
+  [data-nav-row] [data-nav-mark]::before {
+    left: calc(var(--pxr) * -1);
+  }
+  [data-nav-row] [data-nav-icons] > :first-child::before {
+    left: calc(var(--pxc) * -1 - 1px);
+  }
+  [data-nav-icons] > :has(+ span [data-nav-install])::before {
+    right: calc(var(--pxc) / -2 - 1px);
+  }
+  [data-nav-row] [data-nav-install]::before {
+    left: calc(var(--pxc) / -2 - 1px);
+    right: calc(var(--pxc) * -1 - 1px);
+  }
+}
+
+/* Split, the bar is cut to a panel behind each group. The page shows and
+   takes clicks between them. The hero keeps its cells dark under them, so
+   there they only blur. */
+[data-nav-split] header.pixel-container {
+  pointer-events: none;
+}
+[data-nav-split] header.pixel-container > :first-child {
+  pointer-events: auto;
+  clip-path: polygon(
+    0 0,
+    var(--nav-left) 0,
+    var(--nav-left) 100%,
+    calc(100% - var(--nav-right)) 100%,
+    calc(100% - var(--nav-right)) 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+[data-nav-split] [data-nav-over-hero] {
+  --nav-wash: 0%;
 }
 
 /* On a dark theme the headline adds its light to the field, so a stamp that

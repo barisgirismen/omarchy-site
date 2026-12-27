@@ -73,7 +73,12 @@ function useNavSurface(
     const el = bar.current
     if (!el) return
 
-    type Ground = { top: number; bottom: number; colour: string }
+    type Ground = {
+      top: number
+      bottom: number
+      colour: string
+      hero: boolean
+    }
     let grounds: Ground[] = []
     let height = 0
     /** The hero bottom in page coordinates. */
@@ -109,20 +114,19 @@ function useNavSurface(
       const footer = document.querySelector<HTMLElement>('footer')
       if (footer) nodes.push(footer)
 
-      grounds = nodes
-        .filter((node) => !node.hasAttribute('data-hero-sentinel'))
-        .map((node) => {
-          const box = node.getBoundingClientRect()
-          // Without its borders: under the bar at #install, the line you see
-          // is the bottom border of the section above.
-          const style = getComputedStyle(node)
-          return {
-            top: box.top + window.scrollY + parseFloat(style.borderTopWidth),
-            bottom:
-              box.bottom + window.scrollY - parseFloat(style.borderBottomWidth),
-            colour: groundOf(node) ?? 'var(--color-bg)',
-          }
-        })
+      grounds = nodes.map((node) => {
+        const box = node.getBoundingClientRect()
+        // Without its borders: under the bar at #install, the line you see
+        // is the bottom border of the section above.
+        const style = getComputedStyle(node)
+        return {
+          top: box.top + window.scrollY + parseFloat(style.borderTopWidth),
+          bottom:
+            box.bottom + window.scrollY - parseFloat(style.borderBottomWidth),
+          colour: groundOf(node) ?? 'var(--color-bg)',
+          hero: node === hero,
+        }
+      })
       return grounds.length > 0
     }
 
@@ -184,6 +188,7 @@ function useNavSurface(
       if (here) el.style.setProperty('--nav-ground', here.colour)
       else if (!heroUp) el.style.setProperty('--nav-ground', 'var(--color-bg)')
       el.style.setProperty('--nav-surface', here || !heroUp ? '1' : '0')
+      el.toggleAttribute('data-nav-over-hero', !!here?.hero)
       el.toggleAttribute(
         'data-nav-past-hero',
         !heroUp || (phone.matches ? y + height : y) >= heroBottom,
@@ -308,6 +313,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
         event.preventDefault()
         window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT))
       }}
+      data-nav-mark
       className="mark-draw-trigger relative flex items-center"
     >
       {/* On a phone the mark gives way to the wordmark past the hero. The
@@ -327,7 +333,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
       size="icon"
       aria-label={t('Change website theme')}
       data-theme-trigger
-      className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+      className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxc)*3)]"
       onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PICKER_EVENT))}
     >
       <PaletteIcon className="size-5" />
@@ -336,7 +342,8 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
 
   const install = (
     <Button
-      className="relative h-8 px-4 before:absolute before:-inset-y-1.5 lg:h-[calc(var(--pxr)*3)]"
+      data-nav-install
+      className="relative h-8 min-w-22 px-3 before:absolute before:-inset-y-1.5 lg:ml-[var(--pxc)] lg:h-[calc(var(--pxr)*3)]"
       nativeButton={false}
       onClick={installLink}
       render={<Link to="/" hash="install" />}
@@ -362,23 +369,29 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
           paddingTop: 'env(safe-area-inset-top)',
           backgroundColor: menuOpen
             ? undefined
-            : `color-mix(in srgb, var(--nav-ground, var(--color-bg)) calc(var(--nav-surface, ${hero ? 0 : 1}) * var(--nav-fill, 1) * 90%), transparent)`,
-          // Keep blur off over the hero so its pixels stay sharp.
+            : `color-mix(in srgb, var(--nav-ground, var(--color-bg)) calc(var(--nav-surface, ${hero ? 0 : 1}) * var(--nav-fill, 1) * var(--nav-wash, 90%)), transparent)`,
           backdropFilter: menuOpen
             ? undefined
             : `blur(calc(var(--nav-surface, ${hero ? 0 : 1}) * 12px))`,
         }}
       >
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <div
+          data-nav-row
+          className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6 lg:h-[calc(var(--pxr)*5)] lg:max-w-none lg:gap-0 lg:pr-[var(--pxc)] lg:pl-[var(--pxr)]"
+        >
           {glyph}
 
-          <nav aria-label={t('Main')} className="hidden items-center md:flex">
+          <nav
+            data-nav-links
+            aria-label={t('Main')}
+            className="hidden items-center md:flex"
+          >
             {navLinks.map((link) =>
               'href' in link ? (
                 <a
                   key={link.label}
                   href={link.href}
-                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 lg:leading-[calc(var(--pxr)*3)] lg:py-0 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {link.label}
                 </a>
@@ -392,7 +405,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                     if (!(metaKey || ctrlKey || shiftKey || altKey))
                       setGoing(link.to)
                   }}
-                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text data-marked:bg-surface-2 data-marked:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 lg:leading-[calc(var(--pxr)*3)] lg:py-0 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text data-marked:bg-surface-2 data-marked:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {link.label}
                 </Link>
@@ -401,7 +414,10 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-2.5">
-            <div className="hidden items-center gap-1 md:flex">
+            <div
+              data-nav-icons
+              className="hidden items-center gap-1 md:flex lg:gap-0"
+            >
               <TooltipProvider delay={300}>
                 <NavTooltip label={t('Change website theme')} shortcut="T">
                   {theme}
@@ -412,7 +428,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                     variant="ghost"
                     size="icon"
                     aria-label={t('Omarchy RSS feed')}
-                    className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+                    className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxc)*3)]"
                     nativeButton={false}
                     render={<a href="/news/rss.xml" />}
                   >
@@ -424,7 +440,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                     variant="ghost"
                     size="icon"
                     aria-label={t('Omarchy on GitHub')}
-                    className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+                    className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxc)*3)]"
                     nativeButton={false}
                     render={<a href="https://github.com/omacom/omarchy" />}
                   >
@@ -436,7 +452,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                     variant="ghost"
                     size="icon"
                     aria-label={t('Omarchy on X')}
-                    className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+                    className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxc)*3)]"
                     nativeButton={false}
                     render={<a href="https://x.com/omarchy" />}
                   >
@@ -444,7 +460,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                   </Button>
                 </NavTooltip>
               </TooltipProvider>
-              <span className="ml-2 flex">{install}</span>
+              <span className="ml-2 flex lg:ml-0">{install}</span>
             </div>
             <div className="flex items-center gap-1 md:hidden">
               {theme}
