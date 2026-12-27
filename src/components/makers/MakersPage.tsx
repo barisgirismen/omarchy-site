@@ -22,7 +22,7 @@ import {
   kindLabel,
 } from '@/components/makers/MakersNav'
 import { number } from '@/i18n/format'
-import { t } from '@/i18n/site'
+import { searchable, t } from '@/i18n/site'
 import {
   MAKER_KINDS,
   WORK_SHOWN,
@@ -251,6 +251,8 @@ export function MakersPage({
     if (y < 0) window.scrollTo(0, window.scrollY + y - 96)
   }
 
+  // As in the other directories: every word, in any order, accents or not.
+  const terms = searchable(q).split(/\s+/).filter(Boolean)
   // Until the whole list loads, the build's first makers are all there is.
   const ranked = useMemo(
     () => rankMakers(all ?? top, sort, kind),
@@ -259,8 +261,10 @@ export function MakersPage({
   const needle = q.trim().toLowerCase()
   const found = needle
     ? ranked.filter(({ maker }) =>
-        [maker.login, maker.name, maker.location].some((text) =>
-          text?.toLowerCase().includes(needle),
+        terms.every((term) =>
+          searchable(
+            [maker.login, maker.name, maker.location].join(' '),
+          ).includes(term),
         ),
       )
     : ranked
