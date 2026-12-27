@@ -47,6 +47,7 @@ import {
 } from '@/components/SectionHeading'
 import { TeamClusters } from '@/components/TeamClusters'
 import { PatronHighlights } from '@/components/PatronHighlights'
+import { FoundationWork } from '@/components/FoundationWork'
 import { MeetupShowcase } from '@/components/MeetupShowcase'
 import { ThemeShowcase } from '@/components/ThemeShowcase'
 import { VideoCarousel } from '@/components/VideoCarousel'
@@ -639,6 +640,12 @@ export function HomePage({ data }: { data: HomeData }) {
       <ArrowRightIcon className="rtl:-scale-x-100" />
     </Link>
   )
+  const aboutFoundation = (
+    <Link to="/$/" params={{ _splat: 'foundation' }} className={sectionLink}>
+      {t('About the foundation')}
+      <ArrowRightIcon className="rtl:-scale-x-100" />
+    </Link>
+  )
   const allMeetups = (
     <Link to="/meetups/" className={sectionLink}>
       {t('All meetups')}
@@ -1195,6 +1202,21 @@ export function HomePage({ data }: { data: HomeData }) {
           />
           <PatronHighlights />
           <SectionActions>{allPatrons}</SectionActions>
+        </div>
+      </section>
+
+      <section id="foundation" className="border-t border-border-subtle">
+        <div className="mx-auto max-w-6xl px-4 py-12 lg:py-24 sm:px-6">
+          <SectionHeading
+            anchor="foundation"
+            title={t('Putting the money to work')}
+            description={t(
+              'The Omacom Foundation pays great people to work on hard problems for the benefit of everyone: on staff, through sponsorships, and in residence.',
+            )}
+            action={aboutFoundation}
+          />
+          <FoundationWork />
+          <SectionActions>{aboutFoundation}</SectionActions>
         </div>
       </section>
 
