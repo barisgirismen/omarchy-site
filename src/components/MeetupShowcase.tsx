@@ -7,24 +7,28 @@ import { MeetupCover } from '@/components/MeetupCover'
 import { RailBar, useRail } from '@/components/Rail'
 import { Button } from '@/components/ui/button'
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons'
-import meetups from '@/data/meetups.json'
+import { events } from '@/data/meetups.json'
 import { cn } from '@/lib/utils'
-
-declare const __BUILT_AT__: number
 
 /** A meetup that has started since the build: the meetups page's grey for
  *  past ones, lifted on hover. */
 const ended =
   'opacity-70 grayscale transition-[filter,opacity] duration-200 ease-out group-hover:opacity-100 group-hover:grayscale-0'
 
-export function MeetupShowcase({ action }: { action?: ReactNode }) {
+export function MeetupShowcase({
+  action,
+  builtAt,
+}: {
+  action?: ReactNode
+  builtAt: number
+}) {
   // The build decides which meetups the strip holds, so hydrating never adds
   // or drops a card. The visitor's own clock then greys out, in place, the
   // ones that have started since.
-  const [now, setNow] = useState(__BUILT_AT__)
+  const [now, setNow] = useState(builtAt)
   useEffect(() => setNow(Date.now()), [])
-  const upcoming = meetups.events
-    .filter((event) => Date.parse(event.start) >= __BUILT_AT__)
+  const upcoming = events
+    .filter((event) => Date.parse(event.start) >= builtAt)
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
     .slice(0, 15)
 

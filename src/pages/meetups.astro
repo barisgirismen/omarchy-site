@@ -5,6 +5,8 @@ import { getPortedPage } from '../astro/data'
 import { headProps } from '../astro/head'
 import { meetupsSeo } from '../astro/page-seo'
 
+declare const __BUILT_AT__: number
+
 const page = getPortedPage('meetups')
 const rules = (page ? page.html : '').replace(
   /<div class="meetups__calendar">[\s\S]*?<\/div>\s*/,
@@ -13,5 +15,5 @@ const rules = (page ? page.html : '').replace(
 const head = headProps(meetupsSeo(), '/meetups/')
 ---
 <Base {...head}>
-  <MeetupsPage client:load rules={rules} />
+  <MeetupsPage client:load rules={rules} builtAt={__BUILT_AT__} />
 </Base>

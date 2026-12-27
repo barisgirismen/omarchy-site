@@ -7,7 +7,7 @@ import { MeetupMap, PIN_AT, WHOLE_MAP, boxAround } from '@/components/MeetupMap'
 import { SectionActions } from '@/components/SectionHeading'
 import { SearchField } from '@/components/SearchField'
 import { ArrowRightIcon } from '@/components/icons'
-import meetups from '@/data/meetups.json'
+import { events as listed } from '@/data/meetups.json'
 import { REGIONS, regionOf } from '@/lib/regions'
 import type { Region } from '@/lib/regions'
 import { cn } from '@/lib/utils'
@@ -28,9 +28,7 @@ type Meetup = {
   coverHeight?: number
   geo: { lat: number; lon: number; approximate?: boolean } | null
 }
-const events: Meetup[] = meetups.events
-
-declare const __BUILT_AT__: number
+const events: Meetup[] = listed
 
 const CALENDAR_URL = 'https://luma.com/omarchy'
 
@@ -149,18 +147,24 @@ function MeetupCard({
   )
 }
 
-export function MeetupsPage({ rules }: { rules: string }) {
+export function MeetupsPage({
+  rules,
+  builtAt,
+}: {
+  rules: string
+  builtAt: number
+}) {
   // The build decides what is upcoming and what has passed, so hydrating
   // moves no card. The visitor's own clock then greys out, in place, the
   // cards and dots of meetups that have started since, the same way the
   // home page's strip does.
-  const [now, setNow] = useState(__BUILT_AT__)
+  const [now, setNow] = useState(builtAt)
   useEffect(() => setNow(Date.now()), [])
   const allUpcoming = events
-    .filter((event) => Date.parse(event.start) >= __BUILT_AT__)
+    .filter((event) => Date.parse(event.start) >= builtAt)
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
   const allPast = events
-    .filter((event) => Date.parse(event.start) < __BUILT_AT__)
+    .filter((event) => Date.parse(event.start) < builtAt)
     .sort((a, b) => Date.parse(b.start) - Date.parse(a.start))
 
   // A search narrows everything at once: the upcoming cards, the past ones,
