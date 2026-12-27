@@ -3,7 +3,7 @@ import { inlineJson } from './inline-json'
 import { OMARCHY_MARK_PATH } from '@/components/Brand'
 import { runThemeViewTransition } from '@/lib/theme-transition'
 
-import { HOME_THEME, SITE_THEMES } from './site-themes.ts'
+import { HOME_THEME, REPLACED_THEMES, SITE_THEMES } from './site-themes.ts'
 export { SITE_THEMES, type SiteTheme } from './site-themes.ts'
 
 /** A national site opens in its own country's theme, any other in Tokyo Night. */
@@ -18,13 +18,14 @@ export const PICKER_STATE_EVENT = 'omarchy-picker-state'
 
 /** Apply the saved palette before paint, or the default for anyone who hasn't picked one.
  * The favicon is owned outside React so replacing it cannot break reconciliation. */
-export const themeInitScript = `(function(){var t=${inlineJson(DEFAULT_THEME)};try{var s=localStorage.getItem(${inlineJson(THEME_KEY)});if(${inlineJson(
+export const themeInitScript = `(function(){var t=${inlineJson(DEFAULT_THEME)};try{var s=localStorage.getItem(${inlineJson(THEME_KEY)});s=${inlineJson(REPLACED_THEMES)}[s]||s;if(${inlineJson(
   SITE_THEMES.map((t) => t.id),
 )}.indexOf(s)>=0)t=s}catch(e){}document.documentElement.dataset.theme=t;if(!document.querySelector('link[rel="icon"][data-theme-icon]')){var l=document.createElement('link');l.rel='icon';l.type='image/svg+xml';l.href='/brand/omarchy-logo.svg';l.setAttribute('data-theme-icon','');document.head.appendChild(l)}})()`
 
 export function readTheme(): string {
   try {
-    const stored = localStorage.getItem(THEME_KEY)
+    const saved = localStorage.getItem(THEME_KEY) ?? ''
+    const stored = REPLACED_THEMES[saved] ?? saved
     if (SITE_THEMES.some((t) => t.id === stored)) return stored as string
   } catch {
     /* storage unavailable */
