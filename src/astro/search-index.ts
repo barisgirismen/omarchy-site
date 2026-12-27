@@ -1,5 +1,5 @@
 import { manualChapters } from './manual-chapters'
-import directory from '../data/themes.json'
+import { directory } from './theme-directory-data'
 import { loadNews } from '../lib/news'
 import type { NewsPost } from '../lib/news'
 
@@ -101,14 +101,7 @@ export async function buildSearchIndex(): Promise<Array<SearchEntry>> {
   }
   const rest: SearchEntry[] = []
   // A theme is found by its name, its author and its tags.
-  for (const theme of directory.themes as Array<{
-    slug: string
-    name: string
-    author: string | null
-    authorName?: string
-    stock?: boolean
-    tags: string[]
-  }>) {
+  for (const theme of directory.themes) {
     const meta = theme.stock ? 'Omarchy' : (theme.author ?? '')
     rest.push({
       kind: 'theme',
