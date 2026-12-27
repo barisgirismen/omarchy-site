@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { ListingHeading } from '@/components/ListingHeading'
 import { SearchField } from '@/components/SearchField'
 import {
@@ -62,9 +62,14 @@ const SORT_OPTIONS = SORTS.map((value) => ({
 
 /** The scroll position and how many plugins were shown, kept with the
  *  page's history entry so Back from a plugin finds the list as it was. */
-type Kept = { scrollY?: number; pluginsShown?: number } | null
+type Kept = {
+  index: number
+  scrollY: number
+  pluginsShown?: number
+  pluginsY?: number
+}
 
-const keep = (patch: Kept) =>
+const keep = (patch: Partial<Kept>) =>
   history.replaceState({ ...(history.state as object), ...patch }, '')
 
 /** A jump, not the smooth scroll the page keeps for the hero's buttons. */
@@ -113,11 +118,11 @@ export function PluginDirectory({
   // The address's query, once the page is up: the first render has to be
   // the build's, or React throws the prerendered page away.
   useEffect(() => {
-    const kept = history.state as Kept
+    const kept = history.state as Kept | null
     setQuery(readQuery(location.search))
     setShown(Math.max(PAGE_SIZE, kept?.pluginsShown ?? PAGE_SIZE))
     setMounted(true)
-    restore.current = kept?.scrollY || null
+    restore.current = (kept?.pluginsY ?? kept?.scrollY) || null
     let live = true
     loadPluginList().then(
       (plugins) => live && setAll(plugins),
@@ -127,13 +132,25 @@ export function PluginDirectory({
     const follow = () => {
       setQuery(readQuery(location.search))
       setShown(PAGE_SIZE)
-      keep({ pluginsShown: PAGE_SIZE })
+      keep({ pluginsShown: PAGE_SIZE, pluginsY: 0 })
       const top = results.current?.getBoundingClientRect().top ?? 0
       if (top < 0) jump(window.scrollY + top - 96)
     }
+    // Astro can overwrite scrollY when Back first lands on the short,
+    // prerendered list. Keep our own position on the outgoing entry only.
+    const save = () => {
+      if ((history.state as Kept | null)?.index === kept?.index)
+        keep({ pluginsY: window.scrollY })
+    }
+    document.addEventListener('scrollend', save)
+    document.addEventListener('astro:before-preparation', save)
+    window.addEventListener('pagehide', save)
     window.addEventListener(LOCATION_EVENT, follow)
     return () => {
       live = false
+      document.removeEventListener('scrollend', save)
+      document.removeEventListener('astro:before-preparation', save)
+      window.removeEventListener('pagehide', save)
       window.removeEventListener(LOCATION_EVENT, follow)
     }
   }, [])
@@ -145,21 +162,31 @@ export function PluginDirectory({
     if (!mounted) return
     const search = writeQuery(query)
     if (search === location.search) return
-    const write = () =>
-      history.replaceState(history.state, '', `${location.pathname}${search}`)
+    const address = location.href
+    const write = () => {
+      if (location.href === address)
+        history.replaceState(history.state, '', `${location.pathname}${search}`)
+    }
     if (!typing.current) return write()
+    // A result can be opened before the last letter reaches the address.
     const wait = window.setTimeout(write, 300)
-    return () => window.clearTimeout(wait)
+    document.addEventListener('astro:before-preparation', write)
+    return () => {
+      window.clearTimeout(wait)
+      document.removeEventListener('astro:before-preparation', write)
+    }
   }, [query, mounted])
 
+  // Let the field paint the next letter before finding and drawing its cards.
+  const displayed = useDeferredValue(query)
   const listing = useMemo(
     () =>
       all
-        ? queryPlugins(all, query)
-        : isEmptyQuery(query)
+        ? queryPlugins(all, displayed)
+        : isEmptyQuery(displayed)
           ? { items: initial.items, facets: initial.facets }
           : null,
-    [all, query, initial],
+    [all, displayed, initial],
   )
   const total = all ? (listing?.items.length ?? 0) : initial.total
 
@@ -167,16 +194,16 @@ export function PluginDirectory({
   // it was scrolled. Astro restores the position on arrival, but the rows
   // below the build's first ones aren't there yet then.
   useEffect(() => {
-    if (!all || restore.current === null) return
+    if (!all || displayed !== query || restore.current === null) return
     const y = restore.current
     restore.current = null
     requestAnimationFrame(() => jump(y))
-  }, [all])
+  }, [all, displayed, query])
 
   const change = (patch: Partial<PluginQuery>) => {
     typing.current = Object.keys(patch).join() === 'q'
     setShown(PAGE_SIZE)
-    keep({ pluginsShown: PAGE_SIZE })
+    keep({ pluginsShown: PAGE_SIZE, pluginsY: 0 })
     setQuery((was) => ({ ...was, ...patch }))
   }
   // Clears the search and the filters, keeping the collection and the order.
@@ -315,8 +342,8 @@ export function PluginDirectory({
         ) : items.length === 0 ? (
           <DirectoryEmpty
             title={
-              query.q.trim()
-                ? `${t('No plugins match')} “${query.q.trim()}”`
+              displayed.q.trim()
+                ? `${t('No plugins match')} “${displayed.q.trim()}”`
                 : t('No plugins match these filters')
             }
             onReset={reset}
