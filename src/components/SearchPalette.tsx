@@ -153,7 +153,12 @@ export function SearchPalette() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (open) return
+      if (
+        open ||
+        event.defaultPrevented ||
+        document.activeElement?.closest('[role="dialog"]')
+      )
+        return
       if (typing(event.target as HTMLElement)) return
       const command = (event.metaKey || event.ctrlKey) && event.key === 'k'
       // Cmd-K belongs to the palette everywhere. A bare slash belongs to the
