@@ -882,7 +882,7 @@ class OmarchyLab extends HTMLElement {
   async poll() {
     clearTimeout(this.pollTimer)
     try {
-      const res = await fetch(API + '/api/state', { cache: 'no-store' })
+      const res = await fetch(API + '/api/state.json', { cache: 'no-store' })
       // Served publicly, what everyone shares is the owner's (lab.mjs).
       const viewOnly = window.__omarchyLabStatic === 1 || res.headers.get('x-lab-view-only') === '1'
       if (viewOnly !== this.viewOnly) {
