@@ -4,7 +4,12 @@ import { Link } from '@tanstack/react-router'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { BankIcon, DownloadIcon, GithubIcon } from '@/components/icons'
-import momentum from '@/data/momentum.json'
+
+export type Momentum = {
+  foundation: { total: number }
+  downloads: { total: number; post: string }
+  github: { stars: number }
+}
 
 /**
  * Counts a card's figure up from zero the first time the card scrolls into
@@ -92,7 +97,7 @@ const label = 'mt-1 block text-sm text-text-secondary'
 const more =
   'mt-auto self-start pt-4 before:absolute before:inset-0 text-[13px] font-medium text-brand underline decoration-transparent underline-offset-[3px] transition-colors duration-150 ease-out hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
-export function Figures() {
+export function Figures({ momentum }: { momentum: Momentum }) {
   const { foundation, downloads, github } = momentum
   const funding = useCountUp()
   const isos = useCountUp()

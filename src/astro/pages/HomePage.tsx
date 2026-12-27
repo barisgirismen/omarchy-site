@@ -64,6 +64,8 @@ import { useHashLink } from '@/lib/hash-scroll'
 import { HERO_INTRO_SEEN } from '@/lib/hero-intro'
 import { cn } from '@/lib/utils'
 import { isoArch, isoLinks, type ArchHints, type IsoArch } from '@/lib/iso-arch'
+import type { Momentum } from '@/components/Figures'
+import type meetups from '@/data/meetups.json'
 import bannerData from '@/data/banner.json'
 import type { PluginEntry } from '@/lib/plugin-catalogue'
 import type { NewsSummary } from '@/lib/news'
@@ -74,6 +76,9 @@ export interface HomeData {
   total: number
   community: PluginCommunity
   news: Array<NewsSummary>
+  momentum: Momentum
+  upcoming: typeof meetups.events
+  builtAt: number
 }
 import releaseData from '@/data/version.json'
 import { OPEN_PICKER_EVENT } from '@/lib/theme'
@@ -1157,7 +1162,7 @@ export function HomePage({ data }: { data: HomeData }) {
               'Donations, downloads, and contributions. Momentum is based on all of it.',
             )}
           />
-          <Figures />
+          <Figures momentum={data.momentum} />
         </div>
       </section>
 
@@ -1228,7 +1233,11 @@ export function HomePage({ data }: { data: HomeData }) {
         id="meetups"
         className="border-t border-border-subtle py-12 lg:py-24"
       >
-        <MeetupShowcase action={allMeetups} />
+        <MeetupShowcase
+          action={allMeetups}
+          upcoming={data.upcoming}
+          builtAt={data.builtAt}
+        />
       </section>
 
       {/* community */}
