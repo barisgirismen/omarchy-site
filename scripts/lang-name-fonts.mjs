@@ -1,12 +1,11 @@
 // A Vite plugin serving `virtual:lang-name-fonts.css`: the brand faces cut
 // down to the letters of the language names.
 //
-// The footer lists every language in its own name, and the language menu does
-// too. A page fetches every font subset its text touches, so those few names
-// would make every site fetch the whole Cyrillic, Greek and Vietnamese files
-// (and Latin Extended on English). Instead the names are set in
-// 'JetBrains Mono Names' (footer) and 'Geist Names' (menu): the same faces,
-// holding only the letters the names use beyond Latin, a few KB in all.
+// The language menu lists every language in its own name. A page fetches every
+// font subset its text touches, so those few names would make every site fetch
+// the whole Cyrillic, Greek and Vietnamese files (and Latin Extended on
+// English). Instead the names are set in 'Geist Names': the same face, holding
+// only the letters the names use beyond Latin, a few KB in all.
 //
 // Letters the site's own language already pulls in are left out, so a
 // Russian site keeps setting the Cyrillic names from the full Cyrillic file
@@ -29,10 +28,7 @@ import subsetFont from 'subset-font'
 const ID = 'virtual:lang-name-fonts.css'
 const root = fileURLToPath(new URL('..', import.meta.url))
 
-const FACES = [
-  { family: 'JetBrains Mono Names', pkg: 'jetbrains-mono' },
-  { family: 'Geist Names', pkg: 'geist' },
-]
+const FACES = [{ family: 'Geist Names', pkg: 'geist' }]
 
 /** The upright @font-face blocks of a @fontsource-variable package. */
 function subsetsOf(pkg) {
