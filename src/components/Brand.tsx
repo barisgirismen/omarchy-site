@@ -65,12 +65,26 @@ const BAND_STOPS = bandStops(BRAND_BANDS)
 /** The square mark's band edges, shared with the favicon (src/lib/favicon.ts). */
 export const MARK_STOPS = bandStops(MARK_BANDS)
 
+/** The drawn mark's strokes, in the order they draw. */
+const MARK_STROKES = [
+  'M640 1160H40V40H1160V1160H720',
+  'M600 40V200',
+  'M640 200H200V1000H1000V200H880',
+  'M600 1160V1040',
+  'M40 600H200',
+]
+
+/**
+ * The mark drawn in strokes, in the stock bands, or where a theme gives
+ * one (a national theme's flag, as `--t-mark`), in its own blocks: they
+ * show through the same strokes, so the mark draws itself the same way.
+ */
 export function OmarchyMarkDrawn({ className }: { className?: string }) {
+  const strokes = MARK_STROKES.map((d) => <path key={d} pathLength={1} d={d} />)
   return (
     <svg
       viewBox="0 0 1200 1200"
       fill="none"
-      stroke="url(#mark-bands)"
       strokeWidth="80"
       aria-hidden="true"
       className={cn('mark-draw', className)}
@@ -93,12 +107,28 @@ export function OmarchyMarkDrawn({ className }: { className?: string }) {
             <stop key={`${color}-to`} offset={`${to}%`} stopColor={color} />,
           ])}
         </linearGradient>
+        <mask
+          id="mark-strokes"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width="1200"
+          height="1200"
+        >
+          <g stroke="#fff">{strokes}</g>
+        </mask>
       </defs>
-      <path pathLength={1} d="M640 1160H40V40H1160V1160H720" />
-      <path pathLength={1} d="M600 40V200" />
-      <path pathLength={1} d="M640 200H200V1000H1000V200H880" />
-      <path pathLength={1} d="M600 1160V1040" />
-      <path pathLength={1} d="M40 600H200" />
+      <g className="mark-bands">{strokes}</g>
+      <foreignObject
+        x="0"
+        y="0"
+        width="1200"
+        height="1200"
+        mask="url(#mark-strokes)"
+        className="mark-blocks"
+      >
+        <div />
+      </foreignObject>
     </svg>
   )
 }
