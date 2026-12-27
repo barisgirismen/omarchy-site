@@ -146,13 +146,11 @@ export function PluginDirectory({
     }
     document.addEventListener('scrollend', save)
     document.addEventListener('astro:before-preparation', save)
-    window.addEventListener('pagehide', save)
     window.addEventListener(LOCATION_EVENT, follow)
     return () => {
       live = false
       document.removeEventListener('scrollend', save)
       document.removeEventListener('astro:before-preparation', save)
-      window.removeEventListener('pagehide', save)
       window.removeEventListener(LOCATION_EVENT, follow)
     }
   }, [])
