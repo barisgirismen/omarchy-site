@@ -482,19 +482,15 @@ function paintGlyphSpanRun(ctx, state, run, cellHeight) {
   run.w = 0;
   run.geometry = null;
 }
-var PAINT_STATE = {};
-function forgetContext() {
-  Object.assign(PAINT_STATE, {
-    spec: "",
-    fill: "",
-    stroke: "",
-    fillPacked: PACKED_NONE,
-    strokePacked: PACKED_NONE,
-    lineWidth: 0,
-    alpha: 1
-  });
-}
-forgetContext();
+var PAINT_STATE = {
+  spec: "",
+  fill: "",
+  stroke: "",
+  fillPacked: PACKED_NONE,
+  strokePacked: PACKED_NONE,
+  lineWidth: 0,
+  alpha: 1
+};
 var PAINT_CURSOR = { col: 0, x: 0, y: 0 };
 var PAINT_SPAN_RUN = {
   geometry: null,
@@ -609,7 +605,6 @@ export {
   emptyPaintWork,
   extendGlyphSpanRun,
   fontSpec,
-  forgetContext,
   lastPaintWork,
   paintFrame,
   paintGlyphSpanRun,
