@@ -46,6 +46,7 @@ export type MenuIcon =
 export type MenuItem = {
   id: string
   label: string
+  alias?: string
   icon: MenuIcon
   /** In-site destination, handed to the router. */
   to?: string
@@ -138,6 +139,7 @@ const ITEMS: Array<MenuItem> = [
   {
     id: 'foundation.about',
     label: t('About'),
+    alias: t('Foundation'),
     icon: 'foundation',
     to: '/foundation/',
   },
@@ -277,7 +279,9 @@ export function filterRows(rows: Array<MenuItem>, query: string) {
   return rows.filter((row) => {
     if (row.locale && matchesLocale(locales[row.locale], query, row.locale))
       return true
-    const label = searchable(row.label)
+    const label = searchable(
+      row.alias ? `${row.label} ${row.alias}` : row.label,
+    )
     return terms.every((term) => label.includes(term))
   })
 }
