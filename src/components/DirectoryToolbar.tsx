@@ -625,7 +625,7 @@ export const shortDay = (value: string) =>
     new Date(value.length === 10 ? `${value}T00:00:00Z` : value),
   )
 
-/** A link that leaves the site, in a new tab, with an arrow saying so. */
+/** An external link with an arrow. */
 export function ExternalLink({
   href,
   className = detailLinkClass,
@@ -636,9 +636,8 @@ export function ExternalLink({
   children: ReactNode
 }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={className}>
+    <a href={href} rel="noreferrer" className={className}>
       {children}
-      <span className="sr-only"> {t('(opens in a new tab)')}</span>
       {/* Joined to the text, so the arrow never wraps onto a line alone. */}
       <span className="whitespace-nowrap">
         &#8288;
@@ -748,13 +747,12 @@ export function RepoLink({ href }: { href: string }) {
   return (
     <a
       href={href}
-      target="_blank"
       rel="noreferrer"
       className="mt-5 inline-flex min-h-10 max-w-full items-center gap-2 border border-border-strong px-3 font-mono text-[13px] text-text transition-[background-color,scale] duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.96]"
     >
       <GithubIcon className="size-4 shrink-0" />
       <span className="truncate">{name}</span>
-      <span className="sr-only"> {t('on GitHub (opens in a new tab)')}</span>
+      <span className="sr-only"> {t('on GitHub')}</span>
       <ArrowUpRightIcon className="size-3.5 shrink-0 text-text-muted rtl:-scale-x-100" />
     </a>
   )
