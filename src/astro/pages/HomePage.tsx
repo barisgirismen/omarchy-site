@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { t, language, locale } from '@/i18n/site'
 import { Link } from '@tanstack/react-router'
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   AppleIcon,
   ArrowRightIcon,
@@ -21,7 +21,7 @@ import { OmarchyWordmark, WORDMARK_BANDS } from '@/components/Brand'
 import { HeroShader } from '@/components/HeroShader'
 import { EtchPicker } from '@/components/EtchPicker'
 import { CardRail } from '@/components/CardRail'
-import { Figures } from '@/components/Figures'
+import { Figures, type FigureValues } from '@/components/Figures'
 import { AgentShowcase } from '@/components/AgentShowcase'
 import { WindowsShowcase } from '@/components/WindowsShowcase'
 import { GamingShowcase } from '@/components/GamingShowcase'
@@ -48,6 +48,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { useHashLink } from '@/lib/hash-scroll'
+import { HERO_INTRO_SEEN } from '@/lib/hero-intro'
 import { cn } from '@/lib/utils'
 import { isoArch, isoLinks, type ArchHints, type IsoArch } from '@/lib/iso-arch'
 import bannerData from '@/data/banner.json'
@@ -57,6 +58,7 @@ import type { NewsSummary } from '@/lib/news'
 export interface HomeData {
   top: Array<CatalogueEntry>
   total: number
+  figures: FigureValues
   news: Array<NewsSummary>
 }
 import releaseData from '@/data/version.json'
@@ -507,7 +509,6 @@ function HeroCallout({ href, html }: { href: string; html: string }) {
 export function HomePage({ data }: { data: HomeData }) {
   const { top, news } = data
   const isos = useIsos()
-  const [intro, setIntro] = useState(false)
   const installLink = useHashLink('install')
   const watchLink = useHashLink('watch')
   const [painted, setPainted] = useState(false)
@@ -515,27 +516,13 @@ export function HomePage({ data }: { data: HomeData }) {
   useEffect(() => {
     setEtchAsked(new URLSearchParams(window.location.search).has('etch'))
   }, [])
-  // The canvas cuts the word in as an entrance, so when it is going to, the
-  // server-rendered word steps aside at once rather than showing whole and
-  // then vanishing to be redrawn. Reduced motion keeps the plain handover.
-  useEffect(() => {
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-      setPainted(true)
-  }, [])
-  // The class from the head kept the word hidden until now. It can only go
-  // once the word's own hidden class is in the DOM, before the next paint,
-  // or the word shows for a frame in between.
-  useLayoutEffect(() => {
-    if (painted) document.documentElement.classList.remove('etch-pending')
-  }, [painted])
 
-  // Intro stagger plays once per session; returning within the session
-  // renders the resting state immediately.
+  // The intro is decided in the head (heroIntroInitScript) and plays once
+  // per session.
   useEffect(() => {
-    if (!sessionStorage.getItem('omarchy-intro-seen')) {
-      sessionStorage.setItem('omarchy-intro-seen', 'true')
-      setIntro(true)
-    }
+    try {
+      sessionStorage.setItem(HERO_INTRO_SEEN, 'true')
+    } catch {}
   }, [])
 
   const allPlugins = (
@@ -607,10 +594,7 @@ export function HomePage({ data }: { data: HomeData }) {
       <section
         id="home"
         data-hero-sentinel
-        className={
-          'pixel-container relative -mt-(--nav-h) flex min-h-svh flex-col overflow-hidden border-b border-border-subtle pt-(--nav-h) select-none [-webkit-touch-callout:none]' +
-          (intro ? ' hero-intro' : '')
-        }
+        className="pixel-container relative -mt-(--nav-h) flex min-h-svh flex-col overflow-hidden border-b border-border-subtle pt-(--nav-h) select-none [-webkit-touch-callout:none]"
         style={{ background: 'var(--t-field-bg)' }}
       >
         <HeroShader onPainted={() => setPainted(true)} />
@@ -1058,7 +1042,7 @@ export function HomePage({ data }: { data: HomeData }) {
               'Donations, downloads, and contributions. Momentum is based on all of it.',
             )}
           />
-          <Figures />
+          <Figures {...data.figures} />
         </div>
       </section>
 
