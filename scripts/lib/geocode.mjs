@@ -7,6 +7,8 @@
  * is taken; a shop that happens to be called Meet is not. The answer is
  * marked approximate: it is the city, not the venue.
  */
+import { readFile, writeFile } from 'node:fs/promises'
+
 const NOISE =
   /omarch\w*|\bmeet ?ups?\b|\bmeet\b|\bnight\b|\bhack\b|\blinux\b|\bcommunity\b|\bedition\b|\bevent\b|\bv\d[\d.]*\b|#\d+|\b\d{3}\b|[\p{Emoji_Presentation}\p{Extended_Pictographic}]/giu
 
@@ -43,20 +45,27 @@ export function placeWords(title) {
     .filter((part) => /\P{ASCII}{2}|.{3}/u.test(part))
 }
 
+const PLACES = new URL('../../src/data/meetup-places.json', import.meta.url)
+const places = JSON.parse(await readFile(PLACES, 'utf8').catch(() => '{}'))
 let lastAsk = 0
 
-/** Asks OpenStreetMap where a title's place is. One request a second at
- *  most, as its terms ask, with a name to be reached at. */
+/** Asks OpenStreetMap where a title's place is. Its terms allow a scheduled
+ *  job four requests a minute and each question once, so every answer is
+ *  kept, "no such place" too.
+ *  https://operations.osmfoundation.org/policies/nominatim/ */
 export async function geocodeTitle(title) {
   for (const query of placeWords(title)) {
-    const found = await ask(query)
-    if (found) return found
+    if (!Object.hasOwn(places, query)) {
+      places[query] = await ask(query)
+      await writeFile(PLACES, JSON.stringify(places, null, 2) + '\n')
+    }
+    if (places[query]) return places[query]
   }
   return null
 }
 
 async function ask(query) {
-  const wait = lastAsk + 1100 - Date.now()
+  const wait = lastAsk + 16_000 - Date.now()
   if (wait > 0) await new Promise((r) => setTimeout(r, wait))
   lastAsk = Date.now()
   const url =
@@ -68,7 +77,7 @@ async function ask(query) {
         'omarchy-site meetups map (https://github.com/omacom/omarchy-site)',
     },
   })
-  if (!res.ok) return null
+  if (!res.ok) throw new Error(`Nominatim → ${res.status}`)
   const [hit] = await res.json()
   // A place by its type, or a boundary: a country's record can come back
   // as a historic boundary rather than a place.
