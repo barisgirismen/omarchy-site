@@ -6,6 +6,7 @@ import {
   decodeList,
   encodeList,
   makerName,
+  pageShardOf,
   pluginHref,
   pluginPaths,
   queryPlugins,
@@ -165,7 +166,9 @@ test('every plugin lands in one of the shards, the same way each time', () => {
   const seen = new Set(records.map((p) => shardOf(p.id)))
   for (const shard of seen) assert.match(shard, /^[0-9a-f]{2}$/)
   assert.ok([...seen].every((s) => parseInt(s, 16) < SHARDS))
-  assert.equal(shardOf('a.spotify'), shardOf('a.spotify'))
+  // The Worker and older pages still look up this plugin in 38.json.
+  assert.equal(shardOf('letsfg/flights'), '38')
+  assert.equal(pageShardOf('letsfg/flights'), 184)
 })
 
 test('a plugin lives at its owner and its name', () => {

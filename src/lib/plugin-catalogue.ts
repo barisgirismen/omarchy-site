@@ -7,11 +7,9 @@ import { ownerOf } from './makers.ts'
  * and the browser (which answers every search and filter after that).
  *
  * src/data/plugins.json is the marketplace's catalogue, cut down by
- * scripts/lib/plugin-snapshot.mjs. The build splits it in two:
- *   /data/plugins.json            the list: what a row shows and a filter
- *                                 reads, columns in arrays, about 1 MB
- *   /data/plugins/<shard>.json    every field, in SHARDS files by id, for
- *                                 the plugin pages rendered in the browser
+ * scripts/lib/plugin-snapshot.mjs. The directory reads /data/plugins.json,
+ * individual pages /data/plugins/pages/<shard>.json. The Worker and older
+ * tabs still read the original /data/plugins/<shard>.json files.
  */
 
 /** A plugin as src/data/plugins.json keeps it. Absent fields are empty. */
@@ -220,16 +218,23 @@ export function pluginPaths(
 
 export const SHARDS = 64
 
-/** The detail file a plugin is in: FNV-1a of its path, in SHARDS
- *  buckets. */
-export function shardOf(id: string): string {
+function fnv1a(id: string) {
   let hash = 0x811c9dc5
   for (let i = 0; i < id.length; i++) {
     hash ^= id.charCodeAt(i)
     hash = Math.imul(hash, 0x01000193)
   }
-  return ((hash >>> 0) % SHARDS).toString(16).padStart(2, '0')
+  return hash >>> 0
 }
+
+/** The Worker also uses these 64 shards for page titles. */
+export function shardOf(id: string): string {
+  return (fnv1a(id) % SHARDS).toString(16).padStart(2, '0')
+}
+
+/** A handful of complete pages per request, within the host's file limit. */
+export const PAGE_SHARDS = 512
+export const pageShardOf = (path: string) => fnv1a(path) % PAGE_SHARDS
 
 /**
  * Who made a plugin, as its byline names them. Its author is free text,

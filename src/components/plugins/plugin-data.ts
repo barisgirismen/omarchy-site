@@ -1,9 +1,6 @@
-import { decodeList, shardOf } from '@/lib/plugin-catalogue'
-import type {
-  EncodedList,
-  PluginEntry,
-  PluginRecord,
-} from '@/lib/plugin-catalogue'
+import type { PluginPage } from '@/astro/makers-data'
+import { decodeList, pageShardOf } from '@/lib/plugin-catalogue'
+import type { EncodedList, PluginEntry } from '@/lib/plugin-catalogue'
 
 /**
  * The plugin data the browser loads, once a visit: the directory's list,
@@ -30,36 +27,16 @@ export function loadPluginList() {
   return list
 }
 
-const shards = new Map<string, Promise<Array<PluginRecord>>>()
+const shards = new Map<number, Promise<Array<PluginPage>>>()
 
-const similarShards = new Map<
-  string,
-  Promise<Record<string, Array<PluginEntry>>>
->()
-
-/** The plugins like the one at `path`, worked out with the site's build
- *  (/data/plugins/similar/<shard>.json). */
-export async function loadSimilarPlugins(path: string) {
-  const key = shardOf(path)
-  let shard = similarShards.get(key)
-  if (!shard) {
-    shard = json<Record<string, Array<PluginEntry>>>(
-      `/data/plugins/similar/${key}.json`,
-    )
-    similarShards.set(key, shard)
-    shard.catch(() => similarShards.delete(key))
-  }
-  return (await shard)[path] ?? []
-}
-
-/** A plugin by its address under /plugins/, `<owner>/<name>`. */
-export async function loadPluginRecord(path: string) {
-  const key = shardOf(path)
+/** A plugin and its related cards by its address under /plugins/. */
+export async function loadPluginPage(path: string) {
+  const key = pageShardOf(path)
   let shard = shards.get(key)
   if (!shard) {
-    shard = json<Array<PluginRecord>>(`/data/plugins/${key}.json`)
+    shard = json<Array<PluginPage>>(`/data/plugins/pages/${key}.json`)
     shards.set(key, shard)
     shard.catch(() => shards.delete(key))
   }
-  return (await shard).find((p) => p.path === path) ?? null
+  return (await shard).find((page) => page.plugin.path === path) ?? null
 }
