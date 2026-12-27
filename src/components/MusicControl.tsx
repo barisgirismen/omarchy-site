@@ -46,8 +46,9 @@ function drawBars(
 }
 
 /** Calls `tick` every frame while `el` is on screen (not scrolled away, nor
- *  hidden by the styles) and the tab can be seen. Returns the stop. */
-function frameLoop(el: Element, tick: () => void) {
+ *  hidden by the styles) and the tab can be seen; `fresh` is after a rest.
+ *  Returns the stop. */
+function frameLoop(el: Element, tick: (fresh?: boolean) => void) {
   let frame = 0
   let seen = true
   const loop = () => {
@@ -67,7 +68,7 @@ function frameLoop(el: Element, tick: () => void) {
   // The observer only hears of it once it has been painted, so what comes
   // back is brought up to date here first.
   const stopLooking = onPlayerLook(() => {
-    if (!seen) tick()
+    if (!seen) tick(true)
   })
   document.addEventListener('visibilitychange', sync)
   return () => {
@@ -222,10 +223,11 @@ export function MusicBarControl({ path }: { path: string }) {
     const levels = new Float32Array(METER_BARS)
     const smoothed = new Float32Array(METER_BARS)
     const drawn = new Uint8Array(METER_BARS)
-    return frameLoop(meter, () => {
+    return frameLoop(meter, (fresh) => {
       if (line.current)
         line.current.style.transform = `scaleX(${Math.round(music.progress * 200) / 200})`
       music.meter(levels)
+      if (fresh) smoothed.set(levels)
       drawBars(bars.current, levels, smoothed, drawn)
     })
   }, [shown])
@@ -344,7 +346,7 @@ export function MusicControl({ path = '/' }: { path?: string }) {
     // line is a few hundred pixels long, so a finer step never shows, and
     // it lands on a new one about every third of a second.
     let drawnAt = -1
-    return frameLoop(card.current, () => {
+    return frameLoop(card.current, (fresh) => {
       if (scrubbing.current) drawnAt = -1
       else {
         const at = Math.round(music.progress * 1000)
@@ -357,16 +359,25 @@ export function MusicControl({ path = '/' }: { path?: string }) {
         tell(music.time)
       }
       music.meter(levels)
+      if (fresh) smoothed.set(levels)
       drawBars(bars.current, levels, smoothed, drawn)
     })
   }, [shown])
 
   /** The range rests with the loop while the card is out of sight, but the
-   *  keyboard can still be on it: it moves on from where the track is now. */
-  const catchUp = () => {
-    if (!range.current || scrubbing.current) return
-    range.current.value = String(Math.round(music.progress * 1000))
-    tell(music.time)
+   *  keyboard and a screen reader can still be on it: while it has the focus,
+   *  this keeps it with the track. */
+  const following = useRef(0)
+  const follow = () => {
+    clearTimeout(following.current)
+    const el = range.current
+    // Also when it's gone, or moved to the next page without the focus.
+    if (!el || el !== document.activeElement) return
+    if (!scrubbing.current) {
+      el.value = String(Math.round(music.progress * 1000))
+      tell(music.time)
+    }
+    following.current = window.setTimeout(follow, 500)
   }
 
   /** The range moved, by hand or key: show it at once, and go there. */
@@ -517,8 +528,9 @@ export function MusicControl({ path = '/' }: { path?: string }) {
             onPointerCancel={() => {
               scrubbing.current = false
             }}
-            onFocus={catchUp}
-            onKeyDown={catchUp}
+            onFocus={follow}
+            onBlur={() => clearTimeout(following.current)}
+            onKeyDown={follow}
             onInput={(event) => onScrub(Number(event.currentTarget.value))}
             className="music-seek absolute inset-x-0 -bottom-[6px] h-[14px] w-full cursor-pointer touch-none appearance-none bg-transparent focus-visible:outline-none"
           />

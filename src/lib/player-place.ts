@@ -126,7 +126,7 @@ export function watchPlayer() {
   }
   let scrolled = 0
   const onScroll = () => {
-    if (place === 'hero' && !scrolled)
+    if (place !== 'bar' && !scrolled)
       scrolled = requestAnimationFrame(() => {
         scrolled = 0
         look()
