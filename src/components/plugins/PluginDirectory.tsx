@@ -130,6 +130,7 @@ export function PluginDirectory({
     )
     // A collection picked in the left column swaps the address in place.
     const follow = () => {
+      restore.current = null
       setQuery(readQuery(location.search))
       setShown(PAGE_SIZE)
       keep({ pluginsShown: PAGE_SIZE, pluginsY: 0 })
@@ -139,6 +140,7 @@ export function PluginDirectory({
     // Astro can overwrite scrollY when Back first lands on the short,
     // prerendered list. Keep our own position on the outgoing entry only.
     const save = () => {
+      if (restore.current !== null) return
       if ((history.state as Kept | null)?.index === kept?.index)
         keep({ pluginsY: window.scrollY })
     }
@@ -178,7 +180,8 @@ export function PluginDirectory({
   }, [query, mounted])
 
   // Let the field paint the next letter before finding and drawing its cards.
-  const displayed = useDeferredValue(query)
+  const deferred = useDeferredValue(query)
+  const displayed = all ? deferred : query
   const listing = useMemo(
     () =>
       all
@@ -201,6 +204,7 @@ export function PluginDirectory({
   }, [all, displayed, query])
 
   const change = (patch: Partial<PluginQuery>) => {
+    restore.current = null
     typing.current = Object.keys(patch).join() === 'q'
     setShown(PAGE_SIZE)
     keep({ pluginsShown: PAGE_SIZE, pluginsY: 0 })
@@ -218,7 +222,8 @@ export function PluginDirectory({
     if (top < 0) jump(window.scrollY + top - 96)
   }
   const collection = navItems(nav).find(
-    (item) => item.category !== undefined && item.category === query.category,
+    (item) =>
+      item.category !== undefined && item.category === displayed.category,
   )
 
   const showMore = () => {
@@ -298,7 +303,7 @@ export function PluginDirectory({
           count={
             <DirectoryCount
               text={listing ? counted(total) : t('Loading plugins…')}
-              group={listing && query.category ? collection?.label : null}
+              group={listing && displayed.category ? collection?.label : null}
             />
           }
           filters={
