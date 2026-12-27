@@ -147,10 +147,13 @@ function useNavSurface(
       // The hero is a ground like any other, with its own colour (the
       // field's), so the bar wears it over the hero too.
       grounds = nodes.map((node) => {
+        // A section's border must remain visible as it passes under the bar.
         const box = node.getBoundingClientRect()
+        const style = getComputedStyle(node)
         return {
-          top: box.top + window.scrollY,
-          bottom: box.bottom + window.scrollY,
+          top: box.top + window.scrollY + parseFloat(style.borderTopWidth),
+          bottom:
+            box.bottom + window.scrollY - parseFloat(style.borderBottomWidth),
           colour: groundOf(node) ?? 'var(--color-bg)',
           hero: node.hasAttribute('data-hero-sentinel'),
         }
