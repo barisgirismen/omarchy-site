@@ -38,6 +38,13 @@ export function VideoCarousel({
   // goes the short way round.
   const goTo = (i: number) =>
     glideTo(rail.looping ? i : (i + videos.length) % videos.length)
+  // The arrows, pressed again while the rail is still on a copy, go on from
+  // there rather than all the way back to the slide it stands in for.
+  const turn = (dir: 1 | -1) => {
+    const to = index + dir
+    const rounds = Math.round((rail.nearest() - to) / videos.length)
+    goTo(to + rounds * videos.length)
+  }
 
   // Leaving a slide silences it, however you left.
   useEffect(() => {
@@ -52,7 +59,7 @@ export function VideoCarousel({
         variant="outline"
         size="icon"
         aria-label={t('Previous video')}
-        onClick={() => goTo(index - 1)}
+        onClick={() => turn(-1)}
       >
         <ChevronLeftIcon className="size-5 rtl:-scale-x-100" />
       </Button>
@@ -60,7 +67,7 @@ export function VideoCarousel({
         variant="outline"
         size="icon"
         aria-label={t('Next video')}
-        onClick={() => goTo(index + 1)}
+        onClick={() => turn(1)}
       >
         <ChevronRightIcon className="size-5 rtl:-scale-x-100" />
       </Button>
