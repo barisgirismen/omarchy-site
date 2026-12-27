@@ -6,6 +6,7 @@ import path from 'node:path'
 import { readFileSync } from 'node:fs'
 import { devPassthrough } from './scripts/dev-passthrough.mjs'
 import { langNameFonts, vietnameseFaces } from './scripts/lang-name-fonts.mjs'
+import { slimFonts } from './scripts/slim-fonts.mjs'
 import { nationalThemeCss } from './scripts/national-theme-css.mjs'
 import { nationalThemeOf } from './src/lib/national-sites.ts'
 import { intlData } from './src/i18n/intl-data.ts'
@@ -48,6 +49,7 @@ export default defineConfig({
     plugins: [
       nationalThemeCss(homeTheme?.id),
       langNameFonts(language),
+      slimFonts(),
       tailwindcss(),
       devPassthrough(),
     ],
