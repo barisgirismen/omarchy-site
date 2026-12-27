@@ -103,7 +103,11 @@ export function OnThisPage({ headings }: { headings: ChapterHeadings }) {
       >
         {t('On this page')}
       </p>
-      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-7.5rem)]" scrollFade>
+      {/* No taller than the list, or a short one slides away early at the end. */}
+      <ScrollArea
+        className="mb-8 h-auto max-h-(--most) [--most:calc(100dvh-var(--nav-h)-7.5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-(--most)"
+        scrollFade
+      >
         <ol ref={list}>
           {headings.map((heading) => (
             <li key={heading.id}>
