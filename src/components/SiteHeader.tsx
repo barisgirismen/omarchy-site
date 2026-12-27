@@ -326,6 +326,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
       variant="ghost"
       size="icon"
       aria-label={t('Change website theme')}
+      data-theme-trigger
       className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
       onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PICKER_EVENT))}
     >
@@ -530,6 +531,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
           </button>
           <button
             type="button"
+            data-theme-trigger
             onClick={() => {
               setMenuOpen(false)
               window.dispatchEvent(new CustomEvent(OPEN_PICKER_EVENT))
