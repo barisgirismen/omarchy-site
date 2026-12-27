@@ -168,7 +168,7 @@ test('every plugin lands in one of the shards, the same way each time', () => {
   assert.ok([...seen].every((s) => parseInt(s, 16) < SHARDS))
   // The Worker and older pages still look up this plugin in 38.json.
   assert.equal(shardOf('letsfg/flights'), '38')
-  assert.equal(pageShardOf('letsfg/flights'), 696)
+  assert.equal(pageShardOf('letsfg/flights'), 184)
 })
 
 test('a plugin lives at its owner and its name', () => {

@@ -233,7 +233,7 @@ export function shardOf(id: string): string {
 }
 
 /** A handful of complete pages per request, within the host's file limit. */
-export const PAGE_SHARDS = 1024
+export const PAGE_SHARDS = 512
 export const pageShardOf = (path: string) => fnv1a(path) % PAGE_SHARDS
 
 /**
