@@ -182,8 +182,6 @@ const fontPreloads = [...new Set([...own, ...extended, geistLatin, monoLatin])]
         const end = hero?.getBoundingClientRect().bottom ?? 0
         const blend = end > bar.offsetHeight
         const past = matchMedia("(max-width: 767.98px)").matches ? !blend : end <= 0
-        bar.toggleAttribute("data-nav-blend", blend)
-        document.querySelector("[data-nav-ghost]")?.style.setProperty("opacity", +blend)
         bar.toggleAttribute("data-nav-past-hero", past)
         bar.style.setProperty("--nav-surface", +past)
       }

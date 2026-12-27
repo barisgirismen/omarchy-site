@@ -137,7 +137,7 @@ export function ManualChapterBar({
           >
             {numbered(at)}/{toc.length}
           </span>
-          <ChevronDownIcon className="me-2 size-4 shrink-0 text-text-muted transition-transform duration-200 ease-out group-open:rotate-180 motion-reduce:transition-none" />
+          <ChevronDownIcon className="me-px size-4 shrink-0 text-text-muted transition-transform duration-200 ease-out group-open:rotate-180 motion-reduce:transition-none" />
         </summary>
 
         <nav
