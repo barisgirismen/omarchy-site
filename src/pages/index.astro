@@ -6,15 +6,13 @@ import { headProps } from '../astro/head'
 import { homeSeo } from '../astro/page-seo'
 import { foundation, downloads, github } from '../data/momentum.json'
 
-declare const __BUILT_AT__: number
-
 const [highlights, news] = await Promise.all([getPluginHighlights(), getNewsIndex()])
 const momentum = {
   foundation: { total: foundation.total },
   downloads: { total: downloads.total, post: downloads.post },
   github: { stars: github.stars },
 }
-const data = { ...highlights, news, momentum, builtAt: __BUILT_AT__ }
+const data = { ...highlights, news, momentum, builtAt: Date.now() }
 const head = headProps(homeSeo(), '/')
 ---
 <Base {...head}>
