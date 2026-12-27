@@ -254,6 +254,11 @@ function sample(field: Float32Array, x: number, y: number) {
 }
 
 const FIELD_DENSITY = 0.3
+/** How finely, in ms, the resting field looks ahead for its next change, and
+ *  how far. Drawn that often whatever happens, a canvas the system emptied
+ *  in the background fills again. */
+const REST_STEP = 16
+const REST_MOST = 2000
 
 /* Match the hero slot width when rendering a field without a wordmark. */
 const SLOT_INSET = 48
@@ -456,7 +461,7 @@ export function HeroPixelField({
       else if (isHero) {
         if (pickerOpen) etchPending = true
         else beginEtch()
-      }
+      } else wake()
     }
     window.addEventListener(THEME_EVENT, onTheme)
 
@@ -568,6 +573,59 @@ export function HeroPixelField({
 
     const between = ([lo, hi]: readonly [number, number]) =>
       lo + Math.random() * (hi - lo)
+
+    /** How bright a cell of the drifting field is, `t` seconds in. */
+    const restingLum = (row: number, col: number, shade: number, t: number) => {
+      const u = col / CELLS_PER_NOISE
+      const v = row / CELLS_PER_NOISE
+      const base =
+        0.6 * sample(noise, u + t * 0.14, v - t * 0.055) +
+        0.4 * sample(noise, u * 0.55 - t * 0.08, v * 0.55 + t * 0.06)
+
+      const twinkle =
+        0.5 +
+        0.5 * Math.sin(t * 1.1 + jitter[(row * 37 + col * 11) & 4095] * 6.283)
+
+      return shade * (0.3 + 0.52 * base * base + 0.18 * twinkle) * 0.62
+    }
+
+    /** How bright a cell has to be to light. */
+    const thresholdAt = (row: number, col: number) =>
+      // Pure Bayer would light the same low-index cells everywhere and
+      // read as a regular lattice at this density, so a fixed per-cell
+      // offset scatters the resting field while the ordered structure
+      // still shows up where the cursor pushes luminance high.
+      0.78 * ((BAYER[(row & 7) * 8 + (col & 7)] + 0.5) / 64) +
+      0.22 * jitter[(row & 63) * 64 + (col & 63)]
+
+    /** What the glows add to each cell, as last drawn. */
+    const glowed: number[] = []
+
+    /** Milliseconds until the field next lights or darkens a cell if nothing
+     *  touches it, in steps of a frame, and REST_MOST at the most. */
+    const restsFor = (time: number) => {
+      const cells: { lit: (at: number) => boolean; now: boolean }[] = []
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++) {
+          const [row, col, shade] = [rMin + r, cMin + c, ramp[r * cols + c]]
+          const glow = glowed[r * cols + c]
+          const threshold = thresholdAt(row, col)
+          // Most cells can't change: at its brightest the field is
+          // shade * 0.62.
+          if (shade <= 0.002 || glow > threshold) continue
+          if (shade * 0.62 + glow <= threshold) continue
+          const lit = (at: number) =>
+            restingLum(row, col, shade, at / 1000) + glow > threshold
+          cells.push({ lit, now: lit(time) })
+        }
+      let ms = 0
+      while (
+        ms < REST_MOST &&
+        cells.every(({ lit, now }) => lit(time + ms) === now)
+      )
+        ms += REST_STEP
+      return ms
+    }
 
     const measure = () => {
       const box = host.getBoundingClientRect()
@@ -834,18 +892,7 @@ export function HeroPixelField({
           let lum = 0
 
           if (shade > 0.002) {
-            const u = col / CELLS_PER_NOISE
-            const v = row / CELLS_PER_NOISE
-            const base =
-              0.6 * sample(noise, u + t * 0.14, v - t * 0.055) +
-              0.4 * sample(noise, u * 0.55 - t * 0.08, v * 0.55 + t * 0.06)
-
-            const twinkle =
-              0.5 +
-              0.5 *
-                Math.sin(t * 1.1 + jitter[(row * 37 + col * 11) & 4095] * 6.283)
-
-            lum = shade * (0.3 + 0.52 * base * base + 0.18 * twinkle) * 0.62
+            lum = restingLum(row, col, shade, t)
           }
 
           const xLeft = wmX + col * wmCW
@@ -863,6 +910,7 @@ export function HeroPixelField({
             }
           }
           lum += glowAmount * 0.6
+          glowed[r * cols + c] = glowAmount * 0.6
 
           let waveAmount = 0
           if (stamps.length > 0) {
@@ -891,14 +939,7 @@ export function HeroPixelField({
             }
           }
 
-          // Pure Bayer would light the same low-index cells everywhere and
-          // read as a regular lattice at this density, so a fixed per-cell
-          // offset scatters the resting field while the ordered structure
-          // still shows up where the cursor pushes luminance high.
-          const threshold =
-            0.78 * ((BAYER[(row & 7) * 8 + (col & 7)] + 0.5) / 64) +
-            0.22 * jitter[(row & 63) * 64 + (col & 63)]
-          if (lum <= threshold) continue
+          if (lum <= thresholdAt(row, col)) continue
 
           const heat = Math.max(
             glowAmount,
@@ -1089,7 +1130,27 @@ export function HeroPixelField({
       if (time - lastDraw < 25) return
       lastDraw = time
       draw(time)
+      // Untouched, a field with no word is still most of the time. It's
+      // drawn again when its picture next changes, not 30 times a second:
+      // the browser puts the whole canvas on screen anew at every draw,
+      // changed or not.
+      if (isHero || holding || pings.length > 0 || !glowSettled()) return
+      const still = restsFor(time) - REST_STEP
+      if (still < 2 * REST_STEP) return
+      cancelAnimationFrame(frame)
+      frame = 0
+      nap = window.setTimeout(wake, time + still - performance.now())
     }
+    /** The timer that ends a rest, 0 when there's none. */
+    let nap = 0
+    const wake = () => {
+      if (!nap) return
+      clearTimeout(nap)
+      nap = 0
+      if (visible && !disposed && frame === 0)
+        frame = requestAnimationFrame(loop)
+    }
+    const glowSettled = () => Math.abs(targetStrength - strength) < 1e-6
 
     /** Distance to the nearest text or control, used to attenuate the pointer glow. */
     const nearestTo = (
@@ -1138,6 +1199,7 @@ export function HeroPixelField({
       // matter where the cursor wanders; only a move after both are done
       // wakes it back up.
       if (!holding && !pickerOpen) targetStrength = inside ? level : 0
+      if (inside || !glowSettled()) wake()
       // Restore logo hover only after the picker closes and the pointer moves.
       const pressable = Boolean(press.current) || (isHero && !reducedMotion)
       const onLogo = pressable && !pickerOpen && inside && onLogoAt(x, y)
@@ -1162,6 +1224,7 @@ export function HeroPixelField({
       if (reducedMotion || onControl(event.target)) return
       targetStrength = 0
       holding = { x, y, start: performance.now() }
+      wake()
     }
 
     const onPointerUp = (event: PointerEvent) => {
@@ -1235,6 +1298,10 @@ export function HeroPixelField({
       startDrawing()
       // Repaint in the same tick as the resize. Waiting for the throttled
       // frame would leave a just-cleared buffer on screen mid-drag.
+      if (nap) {
+        lastDraw = performance.now()
+        wake()
+      }
       draw(reducedMotion ? 0 : lastDraw)
     })
     observer.observe(host)
