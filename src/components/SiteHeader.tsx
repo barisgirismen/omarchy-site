@@ -109,9 +109,13 @@ function useNavSurface(
         .filter((node) => !node.hasAttribute('data-hero-sentinel'))
         .map((node) => {
           const box = node.getBoundingClientRect()
+          // Without its borders: under the bar at #install, the line you see
+          // is the bottom border of the section above.
+          const style = getComputedStyle(node)
           return {
-            top: box.top + window.scrollY,
-            bottom: box.bottom + window.scrollY,
+            top: box.top + window.scrollY + parseFloat(style.borderTopWidth),
+            bottom:
+              box.bottom + window.scrollY - parseFloat(style.borderBottomWidth),
             colour: groundOf(node) ?? 'var(--color-bg)',
           }
         })
