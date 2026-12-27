@@ -206,7 +206,7 @@ export function TeamClusters({
                   <span
                     key={echo.name}
                     data-gone={!named || undefined}
-                    className="team-named absolute left-0 max-w-full wrap-break-word"
+                    className="team-named absolute start-0 max-w-full wrap-break-word"
                   >
                     {echo.href ? (
                       <a
