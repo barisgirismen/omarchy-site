@@ -306,23 +306,20 @@ export function ThemePicker() {
       img.decode?.().catch(() => {})
     }
   }, [])
-  // Fetch the previews around the current theme once someone heads for the
-  // navbar, where the picker opens from (the pointer over it, or focus in
-  // it, as the phone menu opens), rather than on every page anyone visits:
-  // that was some 800 KB of pictures for visitors who never open it.
+  // On touch screens pointerenter fires at first contact, before the click.
   useEffect(() => {
-    const header = document.querySelector('header')
-    if (!header) return
+    const controller = new AbortController()
+    const { signal } = controller
     const warm = () => {
+      controller.abort()
       const current = SITE_THEMES.findIndex((t) => t.id === readTheme())
       warmAround(SITE_THEMES, current >= 0 ? current : 0)
     }
-    header.addEventListener('pointerover', warm, { once: true })
-    header.addEventListener('focusin', warm, { once: true })
-    return () => {
-      header.removeEventListener('pointerover', warm)
-      header.removeEventListener('focusin', warm)
+    for (const trigger of document.querySelectorAll('[data-theme-trigger]')) {
+      trigger.addEventListener('pointerenter', warm, { signal })
+      trigger.addEventListener('focus', warm, { signal })
     }
+    return () => controller.abort()
   }, [warmAround])
   useEffect(() => {
     if (open) warmAround(themes, Math.max(0, at))
