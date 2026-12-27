@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from 'react'
 import { music } from '@/lib/music'
 import { fitMusicCard } from '@/lib/pixel-grid'
 
@@ -94,6 +93,7 @@ function look() {
     !!bar &&
     card.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom
   root().toggleAttribute('data-player-away', away)
+  for (const heard of listeners) heard()
 }
 
 export function placePlayer() {
@@ -102,7 +102,15 @@ export function placePlayer() {
   place = choose(card)
   root().dataset.player = place
   look()
-  for (const heard of listeners) heard()
+}
+
+/** Calls `heard` whenever the player may have come into sight, before it's
+ *  painted there. Returns the stop. */
+export function onPlayerLook(heard: () => void) {
+  listeners.add(heard)
+  return () => {
+    listeners.delete(heard)
+  }
 }
 
 /** Keeps it placed: as the window, the page and what's on it change. */
@@ -152,14 +160,3 @@ export function watchPlayer() {
     root().removeAttribute('data-player-away')
   }
 }
-
-/** The place, for what's only worth doing while the player is there. */
-export const usePlayerPlace = () =>
-  useSyncExternalStore(
-    (heard) => {
-      listeners.add(heard)
-      return () => listeners.delete(heard)
-    },
-    () => place,
-    () => 'hero' as const,
-  )

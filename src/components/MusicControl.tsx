@@ -10,7 +10,7 @@ import {
 import { MUSIC_EVENT, TRACK, loadMusic, music } from '@/lib/music'
 import type { MusicState } from '@/lib/music'
 import { musicFitScript } from '@/lib/pixel-grid'
-import { placePlayer, usePlayerPlace, watchPlayer } from '@/lib/player-place'
+import { onPlayerLook, placePlayer, watchPlayer } from '@/lib/player-place'
 import { cn } from '@/lib/utils'
 
 /** Bars in the little meter, and the pixel steps each can climb. */
@@ -45,21 +45,35 @@ function drawBars(
   }
 }
 
-/** Calls `tick` every frame while the tab can be seen. Returns the stop. */
-function frameLoop(tick: () => void) {
+/** Calls `tick` every frame while `el` is on screen (not scrolled away, nor
+ *  hidden by the styles) and the tab can be seen. Returns the stop. */
+function frameLoop(el: Element, tick: () => void) {
   let frame = 0
+  let seen = true
   const loop = () => {
     frame = requestAnimationFrame(loop)
     tick()
   }
   const sync = () => {
     cancelAnimationFrame(frame)
-    if (!document.hidden) frame = requestAnimationFrame(loop)
+    if (seen && !document.hidden) frame = requestAnimationFrame(loop)
   }
+  const watch = new IntersectionObserver((entries) => {
+    seen = entries[entries.length - 1].isIntersecting
+    sync()
+  })
   sync()
+  watch.observe(el)
+  // The observer only hears of it once it has been painted, so what comes
+  // back is brought up to date here first.
+  const stopLooking = onPlayerLook(() => {
+    if (!seen) tick()
+  })
   document.addEventListener('visibilitychange', sync)
   return () => {
     cancelAnimationFrame(frame)
+    watch.disconnect()
+    stopLooking()
     document.removeEventListener('visibilitychange', sync)
   }
 }
@@ -106,11 +120,12 @@ export function MusicMenuControl({
   const { state, on, shown } = useMusicState(path)
   const bars = useRef<Array<HTMLSpanElement | null>>([])
   useEffect(() => {
-    if (!open || !on) return
+    const meter = bars.current[0]
+    if (!open || !on || !meter) return
     const levels = new Float32Array(METER_BARS)
     const shownLevels = new Float32Array(METER_BARS)
     const drawn = new Uint8Array(METER_BARS)
-    return frameLoop(() => {
+    return frameLoop(meter, () => {
       music.meter(levels)
       drawBars(bars.current, levels, shownLevels, drawn)
     })
@@ -199,28 +214,21 @@ export function MusicMenuControl({
  *  beside them without being one, so the bar is laid out the same with it. */
 export function MusicBarControl({ path }: { path: string }) {
   const { state, on, shown, untouched } = useMusicState(path)
-  const place = usePlayerPlace()
   const bars = useRef<Array<HTMLSpanElement | null>>([])
   const line = useRef<HTMLSpanElement>(null)
   useEffect(() => {
-    // On the hero it's only here once the card has scrolled away, which the
-    // page says on its root, so the loop asks.
-    if (!shown || (place !== 'bar' && place !== 'hero')) return
+    const meter = bars.current[0]
+    if (!shown || !meter) return
     const levels = new Float32Array(METER_BARS)
     const smoothed = new Float32Array(METER_BARS)
     const drawn = new Uint8Array(METER_BARS)
-    return frameLoop(() => {
-      if (
-        place === 'hero' &&
-        !document.documentElement.hasAttribute('data-player-away')
-      )
-        return
+    return frameLoop(meter, () => {
       if (line.current)
         line.current.style.transform = `scaleX(${Math.round(music.progress * 200) / 200})`
       music.meter(levels)
       drawBars(bars.current, levels, smoothed, drawn)
     })
-  }, [shown, place])
+  }, [shown])
   if (!shown) return null
   return (
     <Tooltip>
@@ -327,10 +335,8 @@ export function MusicControl({ path = '/' }: { path?: string }) {
     return watchPlayer()
   }, [shown])
   useLayoutEffect(placePlayer, [state])
-  const place = usePlayerPlace()
   useEffect(() => {
-    // In the bar there's no card for the loop to move.
-    if (!shown || place === 'bar') return
+    if (!shown || !card.current) return
     const levels = new Float32Array(METER_BARS)
     const smoothed = new Float32Array(METER_BARS)
     const drawn = new Uint8Array(METER_BARS)
@@ -338,7 +344,7 @@ export function MusicControl({ path = '/' }: { path?: string }) {
     // line is a few hundred pixels long, so a finer step never shows, and
     // it lands on a new one about every third of a second.
     let drawnAt = -1
-    return frameLoop(() => {
+    return frameLoop(card.current, () => {
       if (scrubbing.current) drawnAt = -1
       else {
         const at = Math.round(music.progress * 1000)
@@ -353,7 +359,15 @@ export function MusicControl({ path = '/' }: { path?: string }) {
       music.meter(levels)
       drawBars(bars.current, levels, smoothed, drawn)
     })
-  }, [shown, place])
+  }, [shown])
+
+  /** The range rests with the loop while the card is out of sight, but the
+   *  keyboard can still be on it: it moves on from where the track is now. */
+  const catchUp = () => {
+    if (!range.current || scrubbing.current) return
+    range.current.value = String(Math.round(music.progress * 1000))
+    tell(music.time)
+  }
 
   /** The range moved, by hand or key: show it at once, and go there. */
   const onScrub = (value: number) => {
@@ -503,6 +517,8 @@ export function MusicControl({ path = '/' }: { path?: string }) {
             onPointerCancel={() => {
               scrubbing.current = false
             }}
+            onFocus={catchUp}
+            onKeyDown={catchUp}
             onInput={(event) => onScrub(Number(event.currentTarget.value))}
             className="music-seek absolute inset-x-0 -bottom-[6px] h-[14px] w-full cursor-pointer touch-none appearance-none bg-transparent focus-visible:outline-none"
           />
