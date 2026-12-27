@@ -449,6 +449,7 @@ export function HeroPixelField({
     window.addEventListener(ETCH_EVENT, onEtch)
 
     const onTheme = () => {
+      rest = null
       palette = readPalette()
       buildRamp()
       buildRestInks()
@@ -569,6 +570,31 @@ export function HeroPixelField({
     const between = ([lo, hi]: readonly [number, number]) =>
       lo + Math.random() * (hi - lo)
 
+    /** How bright a cell of the drifting field is, `t` seconds in. */
+    const restingLum = (row: number, col: number, shade: number, t: number) => {
+      const u = col / CELLS_PER_NOISE
+      const v = row / CELLS_PER_NOISE
+      const base =
+        0.6 * sample(noise, u + t * 0.14, v - t * 0.055) +
+        0.4 * sample(noise, u * 0.55 - t * 0.08, v * 0.55 + t * 0.06)
+
+      const twinkle =
+        0.5 +
+        0.5 * Math.sin(t * 1.1 + jitter[(row * 37 + col * 11) & 4095] * 6.283)
+
+      return shade * (0.3 + 0.52 * base * base + 0.18 * twinkle) * 0.62
+    }
+
+    /** The picture of a field that nothing touches: where the pointer was,
+     *  how long it may stand, and for each cell the drift can still light or
+     *  darken, whether it's the same `t` seconds in. */
+    let rest: {
+      x: number
+      y: number
+      until: number
+      same: ((t: number) => boolean)[]
+    } | null = null
+
     const measure = () => {
       const box = host.getBoundingClientRect()
       if (box.width < 1 || box.height < 1) return false
@@ -669,6 +695,7 @@ export function HeroPixelField({
           ramp[r * cols + c] = shape * clear * clearOf(x, y)
         }
       }
+      rest = null
       return true
     }
 
@@ -720,6 +747,27 @@ export function HeroPixelField({
       // the cells that light. Only the fade in and out of the field's
       // response is eased.
       strength += (targetStrength - strength) * 0.3
+
+      // A field with no word is still most of the time, but the browser puts
+      // the whole canvas on screen anew at every draw. So at rest it's only
+      // painted when a cell changes, and every two seconds in case the system
+      // has emptied the canvas.
+      if (!isHero && !reducedMotion) {
+        const { x, y } = pointer
+        const still =
+          !holding &&
+          pings.length === 0 &&
+          Math.abs(targetStrength - strength) < 1e-6
+        if (
+          still &&
+          rest?.x === x &&
+          rest.y === y &&
+          time < rest.until &&
+          rest.same.every((same) => same(t))
+        )
+          return
+        rest = still ? { x, y, until: time + 2000, same: [] } : null
+      }
 
       ctx.fillStyle = palette.bg
       ctx.fillRect(0, 0, width, height)
@@ -834,18 +882,7 @@ export function HeroPixelField({
           let lum = 0
 
           if (shade > 0.002) {
-            const u = col / CELLS_PER_NOISE
-            const v = row / CELLS_PER_NOISE
-            const base =
-              0.6 * sample(noise, u + t * 0.14, v - t * 0.055) +
-              0.4 * sample(noise, u * 0.55 - t * 0.08, v * 0.55 + t * 0.06)
-
-            const twinkle =
-              0.5 +
-              0.5 *
-                Math.sin(t * 1.1 + jitter[(row * 37 + col * 11) & 4095] * 6.283)
-
-            lum = shade * (0.3 + 0.52 * base * base + 0.18 * twinkle) * 0.62
+            lum = restingLum(row, col, shade, t)
           }
 
           const xLeft = wmX + col * wmCW
@@ -898,7 +935,17 @@ export function HeroPixelField({
           const threshold =
             0.78 * ((BAYER[(row & 7) * 8 + (col & 7)] + 0.5) / 64) +
             0.22 * jitter[(row & 63) * 64 + (col & 63)]
-          if (lum <= threshold) continue
+          const lit = lum > threshold
+          if (rest && shade > 0.002) {
+            const glow = glowAmount * 0.6
+            // The drift adds shade * 0.62 at the most.
+            if (glow <= threshold && shade * 0.62 + glow > threshold)
+              rest.same.push(
+                (at) =>
+                  restingLum(row, col, shade, at) + glow > threshold === lit,
+              )
+          }
+          if (!lit) continue
 
           const heat = Math.max(
             glowAmount,
