@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { ManualChapterBar } from '@/components/ManualChapterBar'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { t } from '@/i18n/site'
 import type { chapterHeadings, getManualToc } from '@/astro/data'
@@ -94,26 +95,7 @@ export function ManualContent({
       {/* The side columns can be fixed, out of the grid, so the chapter
           keeps its own column by name. */}
       <div className="min-w-0 lg:col-start-2 lg:mx-auto lg:w-full lg:max-w-(--measure)">
-        {/* Mobile chapter picker */}
-        <details className="mb-8 border border-border-subtle lg:hidden">
-          <summary className="cursor-pointer px-4 py-2.5 font-mono text-[13px] text-text-secondary select-none">
-            Chapters
-          </summary>
-          <ol className="scroll-accent max-h-80 overflow-y-auto border-t border-border-subtle p-2">
-            {toc.map((entry) => (
-              <li key={entry.slug}>
-                <Link
-                  {...chapterLink(entry.slug)}
-                  className="block px-2 py-1.5 text-[13px] text-text-secondary"
-                  activeProps={{ className: 'text-text font-medium' }}
-                  activeOptions={{ exact: true }}
-                >
-                  {entry.title}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </details>
+        <ManualChapterBar toc={toc} />
 
         {children}
       </div>

@@ -1402,6 +1402,19 @@ h6 {
   scroll-margin-top: calc(var(--nav-h) + 2rem + 0.125rem);
 }
 
+/* Below lg the chapter bar is the first thing in the manual's main and sits
+   flush under the navbar, so main gives up its top padding to it; the bar's
+   own bottom margin is the gap News and Themes leave above their wordmark. */
+@media (width < 64rem) {
+  main:has([data-manual-chapter-bar]) {
+    padding-top: 0;
+  }
+  /* A heading you jump to stops 1rem under the bar, which is 3.5rem tall. */
+  main .manual-chapter [id] {
+    scroll-margin-top: calc(var(--nav-h) + 4.5rem);
+  }
+}
+
 /* Theme switches must not animate: every color would tween independently */
 .no-transitions,
 .no-transitions * {
