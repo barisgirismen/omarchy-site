@@ -16,9 +16,8 @@ const MARKETPLACE_SITE = 'https://plugins.omarchy.org'
 
 function External({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer">
+    <a href={href} rel="noreferrer">
       {children}
-      <span className="sr-only"> {t('(opens in a new tab)')}</span>
       <ArrowUpRightIcon className="ms-1 inline size-3.5 -translate-y-px align-middle text-text-muted rtl:-scale-x-100" />
     </a>
   )
@@ -129,14 +128,8 @@ export function PublishPage({ nav }: { nav: PluginNav }) {
             {t(', and a maintainer then approves the listing.')}
           </p>
           <p>
-            <a
-              className="button"
-              href={SUBMIT_URL}
-              target="_blank"
-              rel="noreferrer"
-            >
+            <a className="button" href={SUBMIT_URL} rel="noreferrer">
               {t('Submit a plugin')}
-              <span className="sr-only"> {t('(opens in a new tab)')}</span>
               <ArrowUpRightIcon className="rtl:-scale-x-100" />
             </a>
           </p>
