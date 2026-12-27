@@ -55,7 +55,7 @@ function whereOf(meetup: Meetup) {
 /** Lower case with the accents taken off, so "sao paulo" finds São Paulo
  *  and "krakow" finds Kraków. */
 const fold = (text: string) =>
-  text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase()
+  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 /** Everything a search can find a meetup by: its name, and where it is,
  *  down to the country's code and its name in this site's language. */
