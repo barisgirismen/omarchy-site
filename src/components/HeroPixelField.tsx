@@ -260,6 +260,12 @@ const HUSH_REACH = 96
 const CLEAR_CURVE = 3
 /** The cells the hero's resting field leaves dark around its word and copy. */
 const HUSH_CELLS = 2
+/** Beside the split bar's panels the field is this strong, and full this many
+ *  CSS px away. */
+const PANEL_FLOOR = 0.45
+const PANEL_REACH = 200
+/** The rows the bar covers. */
+const PANEL_ROWS = 5
 
 type Props = {
   /** Fired once the field has painted, so the SSR wordmark can step aside. */
@@ -510,6 +516,8 @@ export function HeroPixelField({
         ? row * wmCH
         : evenTo * wmCH + Math.round((row - evenTo) * restCH))
     let ramp = new Float32Array(0)
+    /** The split bar's panels, in columns. Nothing lights under them. */
+    let panels: { left: number; right: number } | undefined
 
     // The quiet block's own box is much taller and wider than the words in
     // it, so the ramp is measured from each line of copy instead. Those
@@ -611,6 +619,7 @@ export function HeroPixelField({
       const grid = isHero
         ? window.pixelGrid.fitHero(sectionEl!)
         : { ...fitCells(width, windowHeight, dpr), left: 0, top: 0, below: 0 }
+      panels = 'panels' in grid ? grid.panels : undefined
       wmCW = grid.col
       wmCH = grid.row
       wmX = grid.left * wmCW
@@ -669,16 +678,30 @@ export function HeroPixelField({
       for (let r = 0; r < rows; r++) {
         const y = (rowTop(rMin + r) + rowTop(rMin + r + 1)) / 2
         const ny = (y / height) * 2 - 1
-        const clear = isHero
-          ? Math.min(1, Math.max(0.16, (y / dpr - 24) / 130))
-          : FIELD_DENSITY
+        const clear = panels
+          ? 1
+          : isHero
+            ? Math.min(1, Math.max(0.16, (y / dpr - 24) / 130))
+            : FIELD_DENSITY
+        const under = Math.max(0, y - PANEL_ROWS * wmCH)
         for (let c = 0; c < cols; c++) {
           const x = wmX + (cMin + c + 0.5) * wmCW
           const nx = (x / width) * 2 - 1
           const rr = Math.sqrt(nx * nx + ny * ny * 0.82)
           const eased = Math.min(1, Math.max(0, (rr - 0.42) / 0.85))
           const shape = isHero ? eased * eased : 1
-          ramp[r * cols + c] = shape * clear * clearOf(x, y)
+          const aside = panels
+            ? Math.max(
+                0,
+                Math.min(
+                  x - panels.left * wmCW,
+                  width - panels.right * wmCW - x,
+                ),
+              )
+            : Infinity
+          const far = Math.hypot(aside, under) / (PANEL_REACH * dpr)
+          const beside = PANEL_FLOOR + (1 - PANEL_FLOOR) * Math.min(1, far)
+          ramp[r * cols + c] = shape * clear * clearOf(x, y) * beside
         }
       }
       return true
@@ -842,6 +865,12 @@ export function HeroPixelField({
         const cellH = rowTop(row + 1) - y
         const cy = y + cellH / 2
         for (let c = 0; c < cols; c++) {
+          if (
+            panels &&
+            r < PANEL_ROWS &&
+            (c < panels.left || c >= cols - panels.right)
+          )
+            continue
           const col = cMin + c
           if (
             isHero &&
