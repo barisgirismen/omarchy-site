@@ -103,8 +103,8 @@ export function PluginDetail({
   const installHeading = plugin.builtIn ? t('Turn it on') : t('Install')
   const owner = ownerOf(plugin)
   // The details give the author's credit whole (co-makers, whose work it's
-  // based on), less any email address in it: the byline names the maker
-  // alone.
+  // based on), less any email address in it: the byline and the side fact
+  // name the maker alone.
   const credit = plugin.author
     ?.replace(/\s*<[^<>]*@[^<>]*>/g, '')
     .replace(/\s*\S+@\S+\.\S+/g, '')

@@ -114,8 +114,9 @@ export function pluginSimilarShards(): Map<
 
 /**
  * Where /plugins/<owner>/ leads, for every owner: the directory, searched
- * for the name their plugins give, or for Omarchy's own, its built-in
- * plugins. Owners named like the pages under /plugins/ keep those pages.
+ * for the name their plugins' bylines give (makerName), or for Omarchy's
+ * own, its built-in plugins. Owners named like the pages under /plugins/
+ * keep those pages.
  */
 export function pluginOwnerPages(): Array<{ owner: string; to: string }> {
   const names = new Map<string, Map<string, number>>()

@@ -33,14 +33,13 @@ import {
 import { HeroNavGhost } from '@/components/SiteHeader'
 import { HeroShader } from '@/components/HeroShader'
 import { EtchPicker } from '@/components/EtchPicker'
-import { CardRail } from '@/components/CardRail'
 import { Figures } from '@/components/Figures'
 import { AgentShowcase } from '@/components/AgentShowcase'
 import { WindowsShowcase } from '@/components/WindowsShowcase'
 import { GamingShowcase } from '@/components/GamingShowcase'
 import { DeveloperShowcase } from '@/components/DeveloperShowcase'
 import { TypewriterTail } from '@/components/TypewriterTail'
-import { PluginCard } from '@/components/PluginCard'
+import { PluginContests, PluginGrowth } from '@/components/PluginCommunity'
 import {
   SectionActions,
   SectionAnchor,
@@ -66,10 +65,12 @@ import { isoArch, isoLinks, type ArchHints, type IsoArch } from '@/lib/iso-arch'
 import bannerData from '@/data/banner.json'
 import type { PluginEntry } from '@/lib/plugin-catalogue'
 import type { NewsSummary } from '@/lib/news'
+import type { PluginCommunity } from '@/lib/plugin-community'
 
 export interface HomeData {
   top: Array<PluginEntry>
   total: number
+  community: PluginCommunity
   news: Array<NewsSummary>
 }
 import releaseData from '@/data/version.json'
@@ -556,7 +557,7 @@ function HeroCallout({ href, html }: { href: string; html: string }) {
 }
 
 export function HomePage({ data }: { data: HomeData }) {
-  const { top, news } = data
+  const { top, news, community } = data
   const isos = useIsos()
   const installLink = useHashLink('install')
   const watchLink = useHashLink('watch')
@@ -1007,7 +1008,7 @@ export function HomePage({ data }: { data: HomeData }) {
 
       {/* plugins */}
       <section id="plugins" className="border-t border-border-subtle">
-        <div className="mx-auto max-w-6xl px-4 py-12 lg:py-24 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 pt-12 lg:pt-24 sm:px-6">
           <SectionHeading
             anchor="plugins"
             title={t('A plugin for every dream, every desire')}
@@ -1016,11 +1017,10 @@ export function HomePage({ data }: { data: HomeData }) {
             )}
             action={allPlugins}
           />
-          <CardRail className="mt-6 lg:mt-10 sm:grid-cols-2 lg:grid-cols-3">
-            {top.map((plugin) => (
-              <PluginCard key={plugin.id} plugin={plugin} />
-            ))}
-          </CardRail>
+          <PluginGrowth community={community} />
+        </div>
+        <PluginContests plugins={top} />
+        <div className="mx-auto max-w-6xl px-4 pb-12 lg:pb-24 sm:px-6">
           <SectionActions>{allPlugins}</SectionActions>
         </div>
       </section>
