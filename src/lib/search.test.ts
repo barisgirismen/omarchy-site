@@ -20,7 +20,7 @@ test('search folds titles, headings, prose and queries the same way', () => {
   } as const
   assert.equal(searchAll([theme], 'creme')[0].title, theme.title)
   assert.equal(
-    searchAll([manual], 'ecran système bolussunler')[0].snippet?.match,
+    searchAll([manual], 'ecran systeme bolussunler')[0].snippet?.match,
     'bölüşsünler',
   )
   assert.equal(
@@ -28,6 +28,25 @@ test('search folds titles, headings, prose and queries the same way', () => {
     'İkincisini',
   )
   assert.deepEqual(searchAll([manual], '\u0301'), [])
+})
+
+test('typed accents and vowel signs have to match', () => {
+  const post = (text: string) =>
+    ({
+      kind: 'news',
+      title: 'Post',
+      slug: 'post',
+      year: '2026',
+      month: '12',
+      meta: '',
+      text,
+    }) as const
+  const find = (text: string, query: string) =>
+    searchAll([post(text)], query).length
+  assert.equal(find('cung cấp', 'cứng'), 0)
+  assert.equal(find('ổ cứng', 'cứng'), 1)
+  assert.equal(find('तल', 'टूल'), 0)
+  assert.equal(find('तेल', 'तल'), 1)
 })
 
 test('a highlight spans the original letters and combining marks', () => {
