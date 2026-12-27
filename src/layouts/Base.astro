@@ -20,10 +20,14 @@ import { NAV_GRID_STYLE, PIXEL_DPR_STYLE, pixelDprScript } from '@/lib/pixel-gri
 import { isoArchInitScript } from '@/lib/iso-arch'
 import { socialImage, SITE_DESCRIPTION, SITE_URL } from '@/lib/seo'
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
+import geistLatinExt from '@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2?url'
 import geistCyrillic from '@fontsource-variable/geist/files/geist-cyrillic-wght-normal.woff2?url'
+import geistCyrillicExt from '@fontsource-variable/geist/files/geist-cyrillic-ext-wght-normal.woff2?url'
 import geistVietnamese from '@fontsource-variable/geist/files/geist-vietnamese-wght-normal.woff2?url'
 import monoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url'
+import monoLatinExt from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2?url'
 import monoCyrillic from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-wght-normal.woff2?url'
+import monoCyrillicExt from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-ext-wght-normal.woff2?url'
 import monoGreek from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-greek-wght-normal.woff2?url'
 import monoVietnamese from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-vietnamese-wght-normal.woff2?url'
 
@@ -52,19 +56,32 @@ const chromeGround = hero ? 'field-bg' : 'bg'
 const ogImage = socialImage(path)
 
 // The font subsets this edition's own text is set in, preloaded ahead of the
-// stylesheet's discovery of them. Vietnamese is Latin script with tone letters
-// that live in a subset of their own; Geist has no Greek, so a Greek edition's
-// sans falls to the system while its mono still comes from the brand face.
-// Every edition also warms the Latin file: digits, commands and URLs are Latin
-// on every page. Scripts the faces do not carry preload Latin alone.
-const subsets: Record<string, [string, string]> = {
-  Cyrl: [geistCyrillic, monoCyrillic],
-  Grek: [geistLatin, monoGreek],
-  Latn: [geistLatin, monoLatin],
-  vietnamese: [geistVietnamese, monoVietnamese],
+// stylesheet's discovery of them, so a heading never paints a letter in the
+// system face and then swaps it. The config reads them off the stylesheet's
+// ranges for the letters of the edition's catalogue: Latin alone for English
+// and French, Latin Extended besides for Turkish ğ or Polish ę, Cyrillic for
+// Russian, the Vietnamese file for Vietnamese and for the Romanian ă and
+// Croatian đ it also claims. Geist has no Greek, so a Greek edition's sans
+// falls to the system while its mono still comes from the brand face. Scripts
+// the faces do not carry preload Latin alone.
+//
+// Every upright brand file the stylesheet declares, by name. (Imported one by
+// one: a glob of them here reorders the page's stylesheets in the build.)
+declare const __FONT_FILES__: string[]
+const fontUrl: Record<string, string> = {
+  'geist-latin-wght-normal.woff2': geistLatin,
+  'geist-latin-ext-wght-normal.woff2': geistLatinExt,
+  'geist-cyrillic-wght-normal.woff2': geistCyrillic,
+  'geist-cyrillic-ext-wght-normal.woff2': geistCyrillicExt,
+  'geist-vietnamese-wght-normal.woff2': geistVietnamese,
+  'jetbrains-mono-latin-wght-normal.woff2': monoLatin,
+  'jetbrains-mono-latin-ext-wght-normal.woff2': monoLatinExt,
+  'jetbrains-mono-cyrillic-wght-normal.woff2': monoCyrillic,
+  'jetbrains-mono-cyrillic-ext-wght-normal.woff2': monoCyrillicExt,
+  'jetbrains-mono-greek-wght-normal.woff2': monoGreek,
+  'jetbrains-mono-vietnamese-wght-normal.woff2': monoVietnamese,
 }
-const own = subsets[language === 'vi' ? 'vietnamese' : locale.script] ?? subsets.Latn
-const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
+const fontPreloads = __FONT_FILES__.map((file) => fontUrl[file]).filter(Boolean)
 ---
 
 <!doctype html>
