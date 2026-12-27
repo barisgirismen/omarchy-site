@@ -13,13 +13,11 @@ function RepoButton({ href }: { href: string }) {
   return (
     <a
       href={href}
-      target="_blank"
       rel="noreferrer"
       className="mt-5 inline-flex h-11 items-center justify-center gap-2 justify-self-start bg-text px-4 font-mono text-[14px] font-medium text-bg transition-[background-color,scale] duration-150 ease-out hover:bg-text/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.97] sm:col-start-2 sm:row-start-1 sm:mt-0 sm:h-10"
     >
       <GithubIcon className="size-[18px] shrink-0" />
       {t('GitHub')}
-      <span className="sr-only"> {t('(opens in a new tab)')}</span>
       <ArrowUpRightIcon className="size-3.5 shrink-0 rtl:-scale-x-100" />
     </a>
   )
