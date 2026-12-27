@@ -41,6 +41,12 @@ export default defineConfig({
           ),
         },
         {
+          find: '@locale',
+          replacement: path.resolve(
+            `./src/i18n/${locales[language].contentLocale ?? language}`,
+          ),
+        },
+        {
           find: '@/lib/content',
           replacement: path.resolve('./src/astro/content-client.ts'),
         },

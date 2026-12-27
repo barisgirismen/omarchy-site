@@ -22,11 +22,18 @@ const MIME = {
   '.zip': 'application/zip',
 }
 
-/** Serve only the files the static assembler publishes, including installers. */
+/** Configure the dev server and serve the files the static assembler publishes. */
 export function devPassthrough() {
   return {
     name: 'omarchy-passthrough',
     enforce: 'post',
+    apply: 'serve',
+    config: () => ({
+      // Skip Vite's script transform for large JSON imports like the plugin catalog.
+      json: { stringify: true, namedExports: false },
+      // Discover the router up front so Vite won't reload during first hydration.
+      optimizeDeps: { include: ['astro/virtual-modules/transitions-*.js'] },
+    }),
     async configureServer(server) {
       const root = await realpath(
         process.env.OMARCHY_SITE_DIR ?? server.config.root,
