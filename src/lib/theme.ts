@@ -198,7 +198,7 @@ function rememberChrome() {
   const grounds = ['bg', 'field-bg'].map((name) =>
     style.getPropertyValue(`--t-${name}`).trim().toLowerCase(),
   )
-  if (grounds.some((color) => !/^#[0-9a-f]{6}$/.test(color))) return
+  if (grounds.some((color) => !/^#(?:[0-9a-f]{3}){1,2}$/.test(color))) return
   try {
     localStorage.setItem(
       CHROME_KEY,
