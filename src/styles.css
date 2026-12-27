@@ -1358,9 +1358,14 @@ h6 {
   scroll-margin-top: var(--nav-h);
 }
 
-/* Manual headings retain the same 3rem gap below the bar as chapter titles. */
+/* A section you jump to lands with its title's cap height level with the
+   first lines of the manual's side columns, which stick 2rem under the bar.
+   An h3's line box is shorter than an h2's, so it lands 2px lower. */
 .manual-chapter [id] {
-  scroll-margin-top: calc(var(--nav-h) + 3rem);
+  scroll-margin-top: calc(var(--nav-h) + 2rem);
+}
+.manual-chapter h3[id] {
+  scroll-margin-top: calc(var(--nav-h) + 2rem + 0.125rem);
 }
 
 /* Theme switches must not animate: every color would tween independently */
@@ -1419,12 +1424,24 @@ h6 {
   background: var(--t-field-crest);
 }
 
+/* The width of the manual's side columns while the navbar is split out to
+   the window's edges: "On this page" runs from under the bar's first icon
+   (its labels are inset 0.75rem) to under Install, and the chapter list is
+   as wide, so the two columns frame the middle evenly. While the bar's
+   variables are unset this is invalid, and both keep their 16rem fallback. */
+:root {
+  --manual-sections-w: calc(
+    var(--nav-split-icons) - var(--nav-split-right) + 0.75rem
+  );
+}
+
 /* The manual's chapter list is kept across chapter changes, and a change
    moves it itself: its scroll position carried across the swap, the new
-   chapter brought into view (lib/manual-toc-scroll.ts). That isn't the
-   reader scrolling, so the scrollbar doesn't show for it, unless the
-   pointer is on the list, where it shows anyway. */
-[data-manual-toc][data-settling]
+   chapter brought into view (lib/manual-toc-scroll.ts). The "On this page"
+   list likewise follows the section you're reading. That isn't the reader
+   scrolling, so the scrollbar doesn't show for it, unless the pointer is on
+   the list, where it shows anyway. */
+:is([data-manual-toc], [data-manual-sections])[data-settling]
   [data-slot='scroll-area-scrollbar']:not([data-hovering]) {
   opacity: 0;
   transition: none;
