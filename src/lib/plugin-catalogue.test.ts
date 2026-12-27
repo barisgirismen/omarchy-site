@@ -13,6 +13,7 @@ import {
   shardOf,
   similarPlugins,
   thumbUrl,
+  toEntry,
   writeQuery,
 } from './plugin-catalogue.ts'
 import type { PluginRecord } from './plugin-catalogue.ts'
@@ -162,12 +163,7 @@ test('similar plugins share a category, then the rarer tags', () => {
 })
 
 test('a shared ranking leaves out just the requested plugin, even in a tie', () => {
-  const all = decodeList(
-    encodeList(
-      ['a', 'b', 'c', 'd'].map((id) => plugin(id)),
-      null,
-    ),
-  )
+  const all = ['a', 'b', 'c', 'd'].map((id) => toEntry(plugin(id)))
   const ids = (index: number, count = 2) =>
     similarPlugins(all[index], all, count).map((p) => p.id)
   assert.deepEqual(ids(0), ['b', 'c'])
