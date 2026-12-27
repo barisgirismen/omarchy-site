@@ -4,9 +4,9 @@ import { claimNextHashScroll, scrollToAnchor } from './anchor-scroll'
 /** Repeated same-page anchor clicks must scroll even when the URL is unchanged. */
 
 /**
- * A click handler for a link to an anchor. On the page that holds it, it takes
- * over and scrolls; anywhere else it stands aside and lets the router
- * navigate, and the anchor is reached on arrival.
+ * A click handler for a link to an anchor on the home page. There, it takes
+ * over and scrolls; anywhere else, whatever ids that page has, it stands aside
+ * and lets the router navigate, and the anchor is reached on arrival.
  */
 export function useHashLink(hash: string) {
   const navigate = useNavigate()
@@ -24,6 +24,7 @@ export function useHashLink(hash: string) {
     ) {
       return
     }
+    if (window.location.pathname !== '/') return
     const target = document.getElementById(hash)
     if (!target) return
 
@@ -62,24 +63,20 @@ export function useTopLink() {
       event.metaKey ||
       event.ctrlKey ||
       event.shiftKey ||
-      event.altKey
+      event.altKey ||
+      window.location.pathname !== '/'
     ) {
       return
     }
     event.preventDefault()
 
-    if (window.location.pathname === '/') {
-      window.scrollTo({
-        top: 0,
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'instant'
-          : 'smooth',
-      })
-      // Drops any #section from the address without a second scroll.
-      void navigate({ to: '/', replace: true, resetScroll: false })
-      return
-    }
-    void navigate({ to: '/' })
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'instant'
+        : 'smooth',
+    })
+    // Drops any #section from the address without a second scroll.
+    void navigate({ to: '/', replace: true, resetScroll: false })
   }
 }
