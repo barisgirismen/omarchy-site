@@ -1187,6 +1187,11 @@ h6 {
   box-shadow: var(--t-elevation-hover);
 }
 
+/* Hide the native scrollbar beside the search results' own thumb. */
+#search-results-panel [data-slot='scroll-area-viewport'] {
+  scrollbar-width: none;
+}
+
 .scroll-accent {
   scrollbar-width: thin;
   scrollbar-color: var(--t-brand)

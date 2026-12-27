@@ -1,4 +1,4 @@
-import { t, language, locale, scriptGroups } from '@/i18n/site'
+import { t, localeHref, language, locale, scriptGroups } from '@/i18n/site'
 import { Link } from '@tanstack/react-router'
 import { OmarchyWordmark } from '@/components/Brand'
 import { PixelBackdrop } from '@/components/HeroShader'
@@ -8,7 +8,6 @@ import {
   ThirtySevenSignalsMark,
 } from '@/components/PartnerLogos'
 import { useTopLink } from '@/lib/hash-scroll'
-import { localeHref } from '@/lib/menu'
 import { scriptName } from '@/lib/language-switcher'
 
 const columns = [
