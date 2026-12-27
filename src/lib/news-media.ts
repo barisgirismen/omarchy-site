@@ -54,23 +54,25 @@ const sizeCache = new Map<string, Promise<Size | undefined>>()
 /** The sizes of a post's own pictures and videos, read from their files. */
 export async function mediaSizes(html: string): Promise<Map<string, Size>> {
   const sizes = new Map<string, Size>()
-  for (const [, , attrs] of html.matchAll(MEDIA)) {
+  for (const [, tag, attrs] of html.matchAll(MEDIA)) {
     const src = attrs.match(LOCAL_SRC)?.[1]
     if (!src) continue
-    if (!sizeCache.has(src)) sizeCache.set(src, readSize(path.join(SITE, src)))
+    if (!sizeCache.has(src))
+      sizeCache.set(src, readSize(tag, path.join(SITE, src)))
     const size = await sizeCache.get(src)
     if (size) sizes.set(src, size)
   }
   return sizes
 }
 
-async function readSize(file: string): Promise<Size | undefined> {
-  if (file.endsWith('.mp4')) return videoSize(await readFile(file))
+async function readSize(tag: string, file: string): Promise<Size | undefined> {
+  if (tag === 'video') return videoSize(await readFile(file))
   const { width, height } = await sharp(file).metadata()
   return width && height ? { width, height } : undefined
 }
 
-/** An MP4's display size, from its first video track's header. */
+/** An MP4's or MOV's display size, from its first video track's header. A
+ *  WebM has no such header, so it goes without a size. */
 function videoSize(data: Buffer): Size | undefined {
   for (
     let at = data.indexOf('tkhd');
