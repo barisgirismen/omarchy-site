@@ -173,7 +173,6 @@ export function MeetupsPage({ rules }: { rules: string }) {
     const text = searchable(event)
     return words.every((word) => text.includes(word))
   }
-  const past = allPast.filter(found)
 
   // A region narrows what is shown: the cards, and
   // which dots on the map are lit. Meetups whose place the calendar keeps
@@ -186,6 +185,7 @@ export function MeetupsPage({ rules }: { rules: string }) {
     found(event) &&
     (!region || !event.country || regionOf(event.country) === region)
   const upcoming = allUpcoming.filter(matches)
+  const past = allPast.filter(matches)
   const pins = [...allUpcoming, ...allPast].map((event) => ({
     id: event.id,
     title: event.title,
