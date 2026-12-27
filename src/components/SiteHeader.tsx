@@ -249,6 +249,10 @@ function useNavSurface(
 }
 
 export function SiteHeader({ path = '/' }: { path?: string }) {
+  // Only home and the 404 page open on a hero. Elsewhere the bar has to start
+  // past it, or it changes once the scripts are in. After the first render
+  // the scroll handler owns this.
+  const [hero] = useState(() => /^\/(404\/?)?$/.test(path))
   const { pathname } = useLocation({ serverPath: path })
   const [menuOpen, setMenuOpen] = useState(false)
   const installLink = useHashLink('install')
@@ -325,6 +329,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
     <header dir="ltr" className="pixel-container sticky top-0 z-(--z-nav)">
       <div
         ref={bar}
+        data-nav-past-hero={hero ? undefined : ''}
         // With the sheet down, the bar is the top of the sheet and wears its
         // ground rather than the section's: taking a colour from the page
         // behind it would put a seam across the one surface being looked at.
@@ -335,11 +340,11 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
           paddingTop: 'env(safe-area-inset-top)',
           backgroundColor: menuOpen
             ? undefined
-            : 'color-mix(in srgb, var(--nav-ground, var(--color-bg)) calc(var(--nav-surface, 0) * var(--nav-fill, 1) * 90%), transparent)',
+            : `color-mix(in srgb, var(--nav-ground, var(--color-bg)) calc(var(--nav-surface, ${hero ? 0 : 1}) * var(--nav-fill, 1) * 90%), transparent)`,
           // Keep blur off over the hero so its pixels stay sharp.
           backdropFilter: menuOpen
             ? undefined
-            : 'blur(calc(var(--nav-surface, 0) * 12px))',
+            : `blur(calc(var(--nav-surface, ${hero ? 0 : 1}) * 12px))`,
         }}
       >
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
