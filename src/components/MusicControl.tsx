@@ -2,10 +2,16 @@ import { t } from '@/i18n/site'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from '@tanstack/react-router'
 import { VolumeIcon, VolumeOffIcon } from '@/components/icons'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { MUSIC_EVENT, TRACK, loadMusic, music } from '@/lib/music'
 import type { MusicState } from '@/lib/music'
-import { fitMusicCard, musicFitScript } from '@/lib/pixel-grid'
-import { useMediaQuery } from '@/lib/use-media-query'
+import { musicFitScript } from '@/lib/pixel-grid'
+import { placePlayer, usePlayerPlace, watchPlayer } from '@/lib/player-place'
+import { cn } from '@/lib/utils'
 
 /** Bars in the little meter, and the pixel steps each can climb. */
 const METER_BARS = 4
@@ -187,6 +193,101 @@ export function MusicMenuControl({
   )
 }
 
+/** The player in the navbar, for wherever the card would be over the page
+ *  (lib/player-place.ts): the cover, which is the whole button, and the
+ *  meter, three rows of the grid tall as the icons beside it are. It's placed
+ *  beside them without being one, so the bar is laid out the same with it. */
+export function MusicBarControl({ path }: { path: string }) {
+  const { state, on, shown, untouched } = useMusicState(path)
+  const place = usePlayerPlace()
+  const bars = useRef<Array<HTMLSpanElement | null>>([])
+  const line = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    // On the hero it's only here once the card has scrolled away, which the
+    // page says on its root, so the loop asks.
+    if (!shown || (place !== 'bar' && place !== 'hero')) return
+    const levels = new Float32Array(METER_BARS)
+    const smoothed = new Float32Array(METER_BARS)
+    const drawn = new Uint8Array(METER_BARS)
+    return frameLoop(() => {
+      if (
+        place === 'hero' &&
+        !document.documentElement.hasAttribute('data-player-away')
+      )
+        return
+      if (line.current)
+        line.current.style.transform = `scaleX(${Math.round(music.progress * 200) / 200})`
+      music.meter(levels)
+      drawBars(bars.current, levels, smoothed, drawn)
+    })
+  }, [shown, place])
+  if (!shown) return null
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            data-no-stamp
+            data-untouched={untouched ? '' : undefined}
+            onClick={() => music.toggle()}
+            aria-label={on ? t('Turn the sound off') : t('Turn the sound on')}
+          />
+        }
+        className="music-bar group/music absolute top-1/2 right-full h-8 -translate-y-1/2 items-stretch border border-border-subtle bg-bg/85 touch-manipulation transition-[border-color,opacity] duration-150 ease-out before:absolute before:-inset-1.5 hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring starting:opacity-0 max-md:mr-2 lg:mr-(--pxc-fit,10px) lg:h-[calc(var(--pxr)*3)] md:max-lg:mr-2.5"
+      >
+        <span
+          className="relative flex aspect-square h-full items-center justify-center bg-cover bg-center text-white"
+          style={{ backgroundImage: `url(${TRACK.art})` }}
+        >
+          <span
+            className={cn(
+              'absolute inset-0 flex items-center justify-center bg-black/45 transition-opacity duration-150 ease-out',
+              on && 'opacity-0 group-hover/music:opacity-100',
+            )}
+          >
+            {on ? (
+              <VolumeIcon className="size-4" />
+            ) : (
+              <VolumeOffIcon className="size-4" />
+            )}
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="flex items-center gap-[2px] self-center px-1.5"
+          style={{ height: METER_STEPS * 2 + 2 }}
+        >
+          {Array.from({ length: METER_BARS }, (_, i) => (
+            <span
+              key={i}
+              ref={(el) => {
+                bars.current[i] = el
+              }}
+              className="block w-[3px] shrink-0 origin-center bg-brand"
+              style={{
+                height: METER_STEPS * 2,
+                transform: `scaleY(${1 / METER_STEPS})`,
+              }}
+            />
+          ))}
+        </span>
+        <span
+          ref={line}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -bottom-px h-0.5 origin-left bg-brand"
+          style={{ transform: 'scaleX(0)' }}
+        />
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={10}>
+        {state === 'failed'
+          ? t('The sound could not start')
+          : `${TRACK.title.replace(/ \(.*\)$/, '')} – ${TRACK.artist}`}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
 export function MusicControl({ path = '/' }: { path?: string }) {
   const { state, on, shown, untouched } = useMusicState(path)
 
@@ -216,25 +317,20 @@ export function MusicControl({ path = '/' }: { path?: string }) {
     range.current?.setAttribute('aria-valuetext', `${now} / ${total}`)
   }
   const card = useRef<HTMLDivElement>(null)
-  // The card sits on the hero's pixel grid (fitMusicCard). The server-
-  // rendered card is put there before first paint by musicFitScript; this
-  // keeps it there on resize, once fonts load, and when the text changes.
+  // Kept where it's never over the page (lib/player-place.ts). The server-
+  // rendered card is put on the hero's grid before first paint by
+  // musicFitScript.
   useLayoutEffect(() => {
-    const el = card.current
-    if (!el) return
-    const fit = () => fitMusicCard(el)
-    // For the hero, which fits it again once its rows are known.
-    ;(window as { __fitMusic?: () => void }).__fitMusic = fit
-    fit()
-    void document.fonts?.ready.then(fit)
-    addEventListener('resize', fit)
-    return () => removeEventListener('resize', fit)
-  }, [shown, state])
-  // The card is only drawn from `sm` up (`hidden sm:flex`), so below that
-  // there is nothing for the loop to move.
-  const wide = useMediaQuery('(width >= 40rem)')
+    if (!shown) return
+    // For the hero, which places it again once its rows are known.
+    ;(window as { __fitMusic?: () => void }).__fitMusic = placePlayer
+    return watchPlayer()
+  }, [shown])
+  useLayoutEffect(placePlayer, [state])
+  const place = usePlayerPlace()
   useEffect(() => {
-    if (!shown || !wide) return
+    // In the bar there's no card for the loop to move.
+    if (!shown || place === 'bar') return
     const levels = new Float32Array(METER_BARS)
     const smoothed = new Float32Array(METER_BARS)
     const drawn = new Uint8Array(METER_BARS)
@@ -257,7 +353,7 @@ export function MusicControl({ path = '/' }: { path?: string }) {
       music.meter(levels)
       drawBars(bars.current, levels, smoothed, drawn)
     })
-  }, [shown, wide])
+  }, [shown, place])
 
   /** The range moved, by hand or key: show it at once, and go there. */
   const onScrub = (value: number) => {
@@ -289,7 +385,7 @@ export function MusicControl({ path = '/' }: { path?: string }) {
           if (target.closest('button, input')) return
           music.toggle()
         }}
-        className="group/card pointer-events-auto fixed bottom-5 left-5 z-(--z-dropdown) hidden h-[46px] cursor-pointer items-stretch select-none border border-border-subtle bg-bg/85 transition-colors duration-150 ease-out supports-backdrop-filter:backdrop-blur-sm hover:border-border-strong sm:flex"
+        className="music-card group/card pointer-events-auto h-[46px] cursor-pointer items-stretch select-none border border-border-subtle bg-bg/85 transition-colors duration-150 ease-out supports-backdrop-filter:backdrop-blur-sm hover:border-border-strong"
       >
         <button
           suppressHydrationWarning
@@ -332,7 +428,7 @@ export function MusicControl({ path = '/' }: { path?: string }) {
           {/* One grid cell in from the cover and the right edge (10 px without
             the grid), about what's left above and below the letters, so
             the card is inset the same all round. */}
-          <span className="flex flex-col justify-center px-[var(--pxc-fit,0.625rem)] leading-tight">
+          <span className="flex min-w-0 flex-col justify-center px-[var(--pxc-fit,0.625rem)] leading-tight whitespace-nowrap">
             <span className="font-sans text-[12px] font-medium text-text sm:text-[13px]">
               {state === 'failed' ? t('The sound could not start') : title}
             </span>
@@ -357,7 +453,7 @@ export function MusicControl({ path = '/' }: { path?: string }) {
           </span>
           <span
             aria-hidden="true"
-            className="mr-[var(--pxc-fit,0.625rem)] ml-auto flex w-[18px] items-center gap-[2px] self-center"
+            className="mr-[var(--pxc-fit,0.625rem)] ml-auto flex w-[18px] shrink-0 items-center gap-[2px] self-center"
             style={{ height: METER_STEPS * 2 + 2 }}
           >
             {Array.from({ length: METER_BARS }, (_, i) => (

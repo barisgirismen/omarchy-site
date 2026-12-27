@@ -200,24 +200,20 @@ function Column({ children }: { children: ReactNode }) {
       aria-label={t('Makers')}
       data-manual-toc
       suppressHydrationWarning
-      className={cn(
-        sideListClass,
-        'lg:flex lg:flex-col',
-        '[--foot:7.5rem] in-[:root:has(.music-seek)]:[--foot:10.5rem]',
-      )}
+      className={cn(sideListClass, 'lg:flex lg:flex-col')}
     >
       {/* The way back is at the foot of the column, in reach however long the
-          rest is, which scrolls above it. While the music card is in that
-          corner, the foot is above the card. */}
+          rest is, which scrolls above it, and above the music player while
+          that's in the column. */}
       <ScrollArea
-        className="h-auto flex-initial [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-var(--foot))]"
+        className="h-auto flex-initial [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-7.5rem-var(--player-foot,0px))]"
         scrollFade
       >
         <div className="pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
           {children}
         </div>
       </ScrollArea>
-      <div className="mt-auto pt-3 pb-[calc(var(--foot)-7.5rem)] pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
+      <div className="mt-auto pt-3 pb-[var(--player-foot,0px)] pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
         <AllMakers />
       </div>
     </aside>

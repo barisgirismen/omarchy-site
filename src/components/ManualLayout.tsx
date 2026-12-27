@@ -65,7 +65,7 @@ export function ManualToc({
     <nav aria-label="Manual chapters" data-manual-toc className={sideListClass}>
       {/* The scroll viewport needs a definite height to constrain its contents. */}
       <ScrollArea
-        className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
+        className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem-var(--player-foot,0px))] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem-var(--player-foot,0px))]"
         scrollFade
       >
         {/* With the bar split, as far from the column's rule as the column
