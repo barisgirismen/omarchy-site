@@ -5,8 +5,6 @@ import {
   scriptGroups,
   sortedLocales,
 } from '../i18n/site.ts'
-import type { MenuItem } from './menu.ts'
-import { languageMenuCopy } from './menu.ts'
 
 /**
  * The language switcher's list, worked out away from the DOM: which rows a
@@ -159,39 +157,4 @@ export function scriptName(script: string, displayLocale = language): string {
     // An Intl without DisplayNames, or a locale it cannot resolve.
   }
   return SCRIPT_NAMES[script] ?? script
-}
-
-/** How many language rows a root query lists before pointing at the submenu. */
-export const LANGUAGE_ROW_CAP = 5
-
-/** The id of the row that opens the full language list from a root query. */
-export const ALL_LANGUAGES_ID = 'language.all'
-
-/**
- * A root query's rows, with the languages taken out of the middle. A query
- * like "an" lands on a dozen languages that would bury Manual and the news
- * hits under them, so the palette lists the languages last, and only the
- * first few, with one row that opens the full list when more matched.
- */
-export function partitionLanguageRows(
-  rows: Array<MenuItem>,
-  cap = LANGUAGE_ROW_CAP,
-): { content: Array<MenuItem>; languages: Array<MenuItem>; more: boolean } {
-  const content = rows.filter((row) => !row.locale)
-  const languages = rows.filter((row) => row.locale)
-  const more = languages.length > cap
-  return {
-    content,
-    languages: more ? languages.slice(0, cap) : languages,
-    more,
-  }
-}
-
-/** The row that stands in for the languages a capped list left out. */
-export function allLanguagesRow(): MenuItem {
-  return {
-    id: ALL_LANGUAGES_ID,
-    label: languageMenuCopy.all,
-    icon: 'language',
-  }
 }

@@ -131,9 +131,3 @@ export function searchAll(
 
   return hits.sort((a, b) => b.score - a.score).slice(0, limit)
 }
-
-/** What each kind is called in a result row. */
-export const KIND_LABEL: Record<SearchEntry['kind'], string> = {
-  manual: 'Manual',
-  news: 'News',
-}
