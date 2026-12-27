@@ -34,9 +34,9 @@ export function ManualChapterView({ data }: { data: ChapterData }) {
             {...chapterLink(prev.slug)}
             className="group flex items-center gap-2 text-sm text-text-secondary transition-colors duration-150 ease-out hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            {/* The arrows are drawn 2.5px inside their box; pulled out by
+            {/* The arrows are drawn 2px inside their box; pulled out by
                 as much, they end where the rule above does. */}
-            <ArrowLeftIcon className="-ms-[2.5px] size-5 rtl:-scale-x-100" />
+            <ArrowLeftIcon className="-ms-0.5 size-5 rtl:-scale-x-100" />
             {prev.title}
           </Link>
         ) : (
@@ -48,7 +48,7 @@ export function ManualChapterView({ data }: { data: ChapterData }) {
             className="group ms-auto flex items-center gap-2 text-sm text-text-secondary transition-colors duration-150 ease-out hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {next.title}
-            <ArrowRightIcon className="-me-[2.5px] size-5 rtl:-scale-x-100" />
+            <ArrowRightIcon className="-me-0.5 size-5 rtl:-scale-x-100" />
           </Link>
         ) : null}
       </nav>
