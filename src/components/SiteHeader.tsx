@@ -301,8 +301,11 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
       }}
       className="mark-draw-trigger relative flex items-center"
     >
-      <OmarchyMarkDrawn className="size-[22px] shrink-0 transition-opacity duration-150 ease-out max-md:group-data-[nav-past-hero]/bar:opacity-0 lg:size-[calc(var(--pxc)*2)]" />
-      <OmarchyWordmark className="absolute top-1/2 left-0 w-28 -translate-y-1/2 text-brand opacity-0 transition-opacity duration-150 ease-out group-data-[nav-past-hero]/bar:opacity-100 md:hidden" />
+      {/* On a phone the mark gives way to the wordmark past the hero. The
+          blur keeps the two from showing as sharp pictures on top of each
+          other halfway. */}
+      <OmarchyMarkDrawn className="size-[22px] shrink-0 origin-left transition-[opacity,scale,filter] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] max-md:group-data-[nav-past-hero]/bar:opacity-0 max-md:motion-safe:group-data-[nav-past-hero]/bar:scale-90 max-md:motion-safe:group-data-[nav-past-hero]/bar:blur-[2px] lg:size-[calc(var(--pxc)*2)]" />
+      <OmarchyWordmark className="absolute top-1/2 left-0 w-28 origin-left -translate-y-1/2 text-brand opacity-0 transition-[opacity,scale,filter] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[nav-past-hero]/bar:opacity-100 motion-safe:not-group-data-[nav-past-hero]/bar:scale-95 motion-safe:not-group-data-[nav-past-hero]/bar:blur-[2px] md:hidden" />
     </Link>
   )
 
