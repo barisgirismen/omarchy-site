@@ -21,7 +21,7 @@ import { HeroNavGhost } from '@/components/SiteHeader'
 import { HeroShader } from '@/components/HeroShader'
 import { EtchPicker } from '@/components/EtchPicker'
 import { CardRail } from '@/components/CardRail'
-import { Figures } from '@/components/Figures'
+import { Figures, type FigureValues } from '@/components/Figures'
 import { AgentShowcase } from '@/components/AgentShowcase'
 import { WindowsShowcase } from '@/components/WindowsShowcase'
 import { GamingShowcase } from '@/components/GamingShowcase'
@@ -57,6 +57,7 @@ import type { NewsSummary } from '@/lib/news'
 export interface HomeData {
   top: Array<CatalogueEntry>
   total: number
+  figures: FigureValues
   news: Array<NewsSummary>
 }
 import releaseData from '@/data/version.json'
@@ -1039,7 +1040,7 @@ export function HomePage({ data }: { data: HomeData }) {
               'Donations, downloads, and contributions. Momentum is based on all of it.',
             )}
           />
-          <Figures />
+          <Figures {...data.figures} />
         </div>
       </section>
 
