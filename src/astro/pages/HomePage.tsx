@@ -986,10 +986,11 @@ export function HomePage({ data }: { data: HomeData }) {
         </div>
       </section>
 
-      <section id="gaming" className="border-t border-border-subtle">
-        <div className="mx-auto max-w-6xl px-4 py-12 lg:py-24 sm:px-6">
-          <GamingShowcase />
-        </div>
+      <section
+        id="gaming"
+        className="border-t border-border-subtle py-12 lg:py-24"
+      >
+        <GamingShowcase />
       </section>
 
       <section id="windows" className="border-t border-border-subtle">

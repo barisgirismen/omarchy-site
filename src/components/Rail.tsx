@@ -37,10 +37,9 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
   const thumb = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(0)
   const [edges, setEdges] = useState({ start: true, end: false })
-  // Which slides sit wholly inside the content column, as opposed to
-  // peeking in from the bleed. Null until measured, so the server's page
-  // and the first paint dim nothing rather than everything.
-  const [inColumn, setInColumn] = useState<Set<number> | null>(null)
+  // Whether the slides have been lit by measuring the rail yet. Until then
+  // each rail predicts its first view in CSS.
+  const [measured, setMeasured] = useState(false)
   const glide = useRef(0)
   const drag = useRef({
     active: false,
@@ -120,33 +119,34 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
   }
 
   /**
-   * The slides that sit wholly inside the content column once the rail is
-   * scrolled to `scrollLeft`. The column runs from the rail's padding to
-   * the same distance short of its far edge.
+   * Lights each slide by how much of it sits inside the content column, as
+   * `--rail-lit` from 0 (peeking in from the bleed) to 1 (wholly inside).
+   * Written straight onto the slides on every scroll frame, so a swipe
+   * hands the light from one card to the next under the finger instead of
+   * dimming every card while none of them is wholly in. The column runs
+   * from the rail's padding to the same distance short of its far edge.
    */
-  const columnAt = (el: HTMLElement, scrollLeft: number) => {
+  const light = (el: HTMLElement) => {
     const first = el.children[0] as HTMLElement | undefined
     const pad = first?.offsetLeft ?? 0
-    const left = scrollLeft + pad - 1
-    const right = scrollLeft + el.clientWidth - pad + 1
-    const inside = new Set<number>()
+    const left = el.scrollLeft + pad
+    const right = el.scrollLeft + el.clientWidth - pad
     for (let i = 0; i < el.children.length; i++) {
       const child = el.children[i] as HTMLElement
-      if (
-        child.offsetLeft >= left &&
-        child.offsetLeft + child.clientWidth <= right
-      )
-        inside.add(i)
+      const width = Math.max(1, child.offsetWidth)
+      const inside =
+        Math.max(
+          0,
+          Math.min(right, child.offsetLeft + width) -
+            Math.max(left, child.offsetLeft),
+        ) / width
+      // The sliver a peeking card shows inside the column stays dark, and
+      // a card nearly all the way in is already fully lit.
+      const lit = Math.min(1, Math.max(0, (inside - 0.15) / 0.7))
+      child.style.setProperty('--rail-lit', lit.toFixed(3))
     }
-    return inside
+    setMeasured(true)
   }
-
-  const showColumn = (next: Set<number>) =>
-    setInColumn((was) =>
-      was && was.size === next.size && [...next].every((i) => was.has(i))
-        ? was
-        : next,
-    )
 
   /**
    * Sizes and places the thumb, and notes whether the rail is at either
@@ -159,18 +159,30 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     const bar = thumb.current
     if (!el || !bar) return
     const reach = el.scrollWidth - el.clientWidth
-    const ratio = Math.min(1, el.clientWidth / el.scrollWidth)
+    // Measure the cards, not the bleed: the rail's side padding is in both
+    // widths, and counting it made the thumb claim far more of the rail was
+    // in view than the cards in the column show.
+    const style = getComputedStyle(el)
+    const pad =
+      parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) || 0
+    const ratio = Math.min(
+      1,
+      (el.clientWidth - pad) / Math.max(1, el.scrollWidth - pad),
+    )
     const progress = reach > 0 ? el.scrollLeft / reach : 0
     bar.style.width = `${ratio * 100}%`
     // Percentages here are of the thumb's own width, so the travel is
     // expressed relative to it rather than to the track.
     bar.style.transform = `translateX(${(progress * (1 - ratio) * 100) / ratio}%)`
+    // Hidden until now: before it is measured the thumb would fill the
+    // whole track, then visibly shrink to its real size.
+    bar.style.opacity = '1'
     const start = el.scrollLeft <= 1
     const end = el.scrollLeft >= reach - 1
     setEdges((was) =>
       was.start === start && was.end === end ? was : { start, end },
     )
-    if (!glide.current) showColumn(columnAt(el, el.scrollLeft))
+    light(el)
   }, [])
 
   /**
@@ -189,7 +201,6 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
       setIndex(i)
       const from = el.scrollLeft
       const to = targetFor(el, slide)
-      showColumn(columnAt(el, to))
       const still = window.matchMedia(
         '(prefers-reduced-motion: reduce)',
       ).matches
@@ -386,9 +397,10 @@ export function useRail<T extends HTMLElement = HTMLDivElement>({
     index,
     atStart: edges.start,
     atEnd: edges.end,
-    /** Whether slide `i` sits wholly inside the content column. True for
-     *  every slide until the rail has been measured. */
-    inColumn: (i: number) => inColumn === null || inColumn.has(i),
+    /** Whether the slides have been lit yet. Until they have, a rail that
+     *  dims what peeks in from the bleed predicts the first view in CSS;
+     *  after, it reads `--rail-lit` on each slide. */
+    measured,
     nearest,
     perView,
     glideTo,
@@ -426,7 +438,7 @@ export function RailBar({
       <div
         ref={rail.thumb}
         {...rail.thumbProps}
-        className="h-full cursor-grab bg-brand transition-colors duration-150 ease-out hover:bg-(--t-field-hover) active:cursor-grabbing active:bg-(--t-field-crest)"
+        className="h-full cursor-grab bg-brand opacity-0 transition-[background-color,opacity] duration-150 ease-out hover:bg-(--t-field-hover) active:cursor-grabbing active:bg-(--t-field-crest)"
       />
     </div>
   )

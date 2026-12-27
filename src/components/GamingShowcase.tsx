@@ -1,6 +1,13 @@
 import { t, localizedHref } from '@/i18n/site'
 import { SectionActions, SectionHeading } from '@/components/SectionHeading'
-import { ArrowRightIcon } from '@/components/icons'
+import { RailBar, useRail } from '@/components/Rail'
+import { Button } from '@/components/ui/button'
+import {
+  ArrowRightIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from '@/components/icons'
+import { cn } from '@/lib/utils'
 
 const games = [
   {
@@ -13,12 +20,12 @@ const games = [
     ),
   },
   {
-    name: 'RetroArch',
-    image: 'gaming-retroarch.webp',
-    alt: t('A classic arcade game running with RetroArch’s CRT shader'),
-    section: 'retroarch',
+    name: 'Fortnite',
+    image: 'gaming-fortnite.webp',
+    alt: t('Fortnite’s Battle Royale lobby on Omarchy'),
+    section: 'fortnite',
     description: t(
-      'Revisit the classics with a full set of emulator cores and the beautiful CRT Royale shader, already configured for that retro look.',
+      'Fortnite is here. Install Epic’s Linux launcher from the Omarchy gaming menu, set up Secure Boot, and jump into Battle Royale.',
     ),
   },
   {
@@ -30,77 +37,180 @@ const games = [
       'Build, explore, and make a world of your own. Install Minecraft straight from the Omarchy gaming menu and let your imagination run.',
     ),
   },
+  {
+    name: 'Battle.net',
+    image: 'gaming-starcraft.webp',
+    alt: t('StarCraft running through Battle.net on Omarchy'),
+    section: 'battlenet',
+    description: t(
+      'Diablo, StarCraft, and World of Warcraft, running under GE-Proton. Install them directly through Battle.net. No Steam needed.',
+    ),
+  },
+  {
+    name: 'RetroArch',
+    image: 'gaming-retroarch.webp',
+    alt: t('A classic arcade game running with RetroArch’s CRT shader'),
+    section: 'retroarch',
+    description: t(
+      'Revisit the classics with a collection of emulator cores and the beautiful CRT Royale shader, already configured for that retro look.',
+    ),
+  },
+  {
+    name: 'GeForce NOW',
+    image: 'gaming-geforce-now.webp',
+    alt: t('The NVIDIA GeForce NOW game library on Omarchy'),
+    section: 'nvidia-geforce-now',
+    description: t(
+      'Play games that don’t run locally on Linux, streamed straight from NVIDIA’s cloud.',
+    ),
+  },
+  {
+    name: 'Xbox Cloud Gaming',
+    image: 'gaming-xbox-cloud.webp',
+    alt: t('The Xbox Cloud Gaming library on Omarchy'),
+    section: 'xbox-cloud-gaming',
+    description: t(
+      'Stream Game Pass from a web app that launches in a blink and plays beautifully at 1080p.',
+    ),
+  },
 ]
 
 export function GamingShowcase() {
+  const rail = useRail<HTMLUListElement>({
+    count: games.length,
+    align: 'start',
+  })
+  // One card per press, so each game gets its moment.
+  const turn = (dir: 1 | -1) => {
+    const to = rail.nearest() + dir
+    rail.glideTo(Math.max(0, Math.min(games.length - 1, to)))
+  }
+
   const action = (
     <a
       href={localizedHref('/manual/gaming/')}
       className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 py-2 text-sm font-medium whitespace-nowrap text-text underline decoration-current underline-offset-4 transition-colors duration-150 hover:text-brand hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring [&_svg]:size-5 [&_svg]:shrink-0"
     >
-      {t('Get your game on')}
+      {t('Explore gaming')}
       <ArrowRightIcon className="rtl:-scale-x-100" aria-hidden="true" />
     </a>
   )
+
+  const arrows = (
+    <div className="flex items-center gap-2">
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label={t('Previous games')}
+        disabled={rail.atStart}
+        onClick={() => turn(-1)}
+      >
+        <ChevronLeftIcon className="size-5" />
+      </Button>
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label={t('Next games')}
+        disabled={rail.atEnd}
+        onClick={() => turn(1)}
+      >
+        <ChevronRightIcon className="size-5" />
+      </Button>
+    </div>
+  )
+
   return (
     <>
-      <SectionHeading
-        action={action}
-        anchor="gaming"
-        title={t('All work and all play is all good')}
-        description={t(
-          'Omarchy comes ready for Steam, RetroArch, and a whole world of gaming. Graphics drivers and configuration, including NVIDIA on supported hardware, are sorted during installation.',
-        )}
-      />
-      <div className="mt-6 grid gap-6 md:grid-cols-3 lg:mt-10 lg:gap-8">
-        {games.map((game) => (
-          <a
-            key={game.name}
-            href={localizedHref(`/manual/gaming/#${game.section}`)}
-            className="group block min-w-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-          >
-            <img
-              src={`/manual/images/${game.image}`}
-              alt={game.alt}
-              width={1600}
-              height={1200}
-              loading="lazy"
-              decoding="async"
-              className="aspect-4/3 w-full object-cover"
-            />
-            <h3 className="mt-4 text-lg font-medium tracking-tight text-text group-hover:text-brand">
-              {game.name}
-            </h3>
-            <p className="mt-2 text-[15px] leading-relaxed text-text-secondary [text-wrap:pretty]">
-              {game.description}
-            </p>
-          </a>
-        ))}
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <SectionHeading
+          anchor="gaming"
+          title={t('A whole world of gaming')}
+          description={t(
+            'Gaming is ready to go from the start. Graphics drivers and configuration, including NVIDIA on supported hardware, are taken care of during installation.',
+          )}
+          action={
+            <div className="flex flex-col items-end gap-3">
+              {action}
+              {arrows}
+            </div>
+          }
+        />
       </div>
-      <p className="mt-6 text-[15px] leading-relaxed text-text-secondary">
-        {t('Also available:')}{' '}
-        {[
-          ['Epic Games', 'epic-games'],
-          ['Battle.net', 'battlenet'],
-          ['Lutris', 'lutris-windows-games'],
-          ['Heroic', 'heroic-launcher'],
-          ['Moonlight', 'moonlight-game-streaming-from-a-pc'],
-          ['GeForce NOW', 'nvidia-geforce-now'],
-          ['Xbox Cloud Gaming', 'xbox-cloud-gaming'],
-        ].map(([name, section], index, list) => (
-          <span key={section}>
-            {index > 0 && (index === list.length - 1 ? t(', and ') : ', ')}
+
+      <ul
+        ref={rail.scroller}
+        {...rail.scrollerProps}
+        aria-label={t('Games on Omarchy')}
+        className="rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-6 overflow-x-auto select-none active:cursor-grabbing motion-reduce:scroll-auto lg:gap-8"
+      >
+        {games.map((game, i) => (
+          <li
+            key={game.name}
+            data-slide={i}
+            // Subtract gaps before dividing the content width into whole cards.
+            className={cn(
+              'w-[85%] shrink-0 snap-start sm:w-[calc((100%_-_1.5rem)/2)] lg:w-[calc((100%_-_4rem)/3)]',
+              rail.measured &&
+                'opacity-[calc(0.4+0.6*var(--rail-lit,1))] brightness-[calc(0.75+0.25*var(--rail-lit,1))]',
+              // Before the rail is measured, dim what the first view will:
+              // one card in the column on phones, two on tablets, three wide.
+              !rail.measured && [
+                i >= 1 && 'max-sm:opacity-40 max-sm:brightness-75',
+                i >= 2 && 'sm:max-lg:opacity-40 sm:max-lg:brightness-75',
+                i >= 3 && 'lg:opacity-40 lg:brightness-75',
+              ],
+            )}
+          >
             <a
-              href={localizedHref(`/manual/gaming/#${section}`)}
-              className="whitespace-nowrap underline decoration-border-strong underline-offset-4 hover:text-brand hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              href={localizedHref(`/manual/gaming/#${game.section}`)}
+              draggable={false}
+              className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
-              {name}
+              <img
+                src={`/manual/images/${game.image}`}
+                alt={game.alt}
+                width={1600}
+                height={1000}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                className="aspect-16/10 w-full object-cover"
+              />
+              <h3 className="mt-4 text-lg font-medium tracking-tight text-text group-hover:text-brand">
+                {game.name}
+              </h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-text-secondary [text-wrap:pretty]">
+                {game.description}
+              </p>
             </a>
-          </span>
+          </li>
         ))}
-        .
-      </p>
-      <SectionActions>{action}</SectionActions>
+      </ul>
+
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <RailBar rail={rail} />
+        <p className="mt-6 text-[15px] leading-relaxed text-text-secondary">
+          {t('Also available:')}{' '}
+          {[
+            ['Epic Games', 'epic-games'],
+            ['Lutris', 'lutris-windows-games'],
+            ['Heroic', 'heroic-launcher'],
+            ['Moonlight', 'moonlight-game-streaming-from-a-pc'],
+          ].map(([name, section], index, list) => (
+            <span key={section}>
+              {index > 0 && (index === list.length - 1 ? t(', and ') : ', ')}
+              <a
+                href={localizedHref(`/manual/gaming/#${section}`)}
+                className="whitespace-nowrap underline decoration-border-strong underline-offset-4 hover:text-brand hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              >
+                {name}
+              </a>
+            </span>
+          ))}
+          .
+        </p>
+        <SectionActions>{action}</SectionActions>
+      </div>
     </>
   )
 }
