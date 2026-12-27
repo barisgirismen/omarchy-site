@@ -103,9 +103,8 @@ const megabytes = (bytes: number) =>
 /** Wallpapers shown at first, before "Show all". */
 const FIRST = 6
 
-/** A video wallpaper's first frame, fetched once it nears the window: the
- *  video element only reads the start of the file for it. */
-function VideoStill({ url, file }: { url: string; file: string }) {
+/** Whether a tile has come near the window yet. */
+function useNear() {
   const box = useRef<HTMLDivElement>(null)
   const [near, setNear] = useState(false)
   useEffect(() => {
@@ -123,6 +122,51 @@ function VideoStill({ url, file }: { url: string; file: string }) {
     watch.observe(el)
     return () => watch.disconnect()
   }, [])
+  return { box, near }
+}
+
+/** A wallpaper, fetched once it nears the window. A browser starts lazy
+ *  pictures a screen or more ahead, too early for files this large, but not
+ *  while they're hidden. On paper and without JavaScript they never are. */
+function ImageStill({ url, file }: { url: string; file: string }) {
+  const { box, near } = useNear()
+  const img = useRef<HTMLImageElement>(null)
+  // The router swaps pages without unloading, so a picture still arriving
+  // would hold up the next page. Dropping its address stops it, except in
+  // Safari, which downloads it to the end.
+  useEffect(() => {
+    const stop = () => {
+      const el = img.current
+      if (!el || el.complete) return
+      el.hidden = true
+      el.removeAttribute('src')
+    }
+    document.addEventListener('astro:before-preparation', stop)
+    return () => document.removeEventListener('astro:before-preparation', stop)
+  }, [])
+  return (
+    <div ref={box} className="img-outlined aspect-video bg-bg-deep">
+      <img
+        ref={img}
+        src={url}
+        alt={file}
+        width={1920}
+        height={1080}
+        loading="lazy"
+        decoding="async"
+        className={cn(
+          'size-full object-cover',
+          !near && 'hidden noscript:block print:block',
+        )}
+      />
+    </div>
+  )
+}
+
+/** A video wallpaper's first frame, fetched once it nears the window: the
+ *  video element only reads the start of the file for it. */
+function VideoStill({ url, file }: { url: string; file: string }) {
+  const { box, near } = useNear()
   return (
     <div ref={box} className="img-outlined aspect-video bg-bg-deep">
       {near ? (
@@ -187,15 +231,7 @@ export function Wallpapers({
                     </span>
                   </>
                 ) : (
-                  <img
-                    src={url}
-                    alt={file}
-                    width={1920}
-                    height={1080}
-                    loading="lazy"
-                    decoding="async"
-                    className="img-outlined aspect-video w-full bg-bg-deep object-cover"
-                  />
+                  <ImageStill url={url} file={file} />
                 )}
               </a>
             </li>
