@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
 
-import { PROSE } from '../src/lib/prose.ts'
+import { meetupRules, PROSE } from '../src/lib/prose.ts'
 const literal = (node) =>
   node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
 const unwrap = (node) => {
@@ -65,16 +65,6 @@ export function collectSources(root = process.cwd()) {
           true,
           ts.ScriptKind.TSX,
         )
-        function withinManual(node) {
-          for (let parent = node.parent; parent; parent = parent.parent) {
-            if (
-              ts.isFunctionDeclaration(parent) &&
-              ['manualIndexSeo', 'chapterSeo'].includes(parent.name?.text)
-            )
-              return true
-          }
-          return false
-        }
         function visit(node) {
           if (
             ts.isCallExpression(node) &&
@@ -85,7 +75,6 @@ export function collectSources(root = process.cwd()) {
             add(node.arguments[0].text)
           if (
             relative === 'src/astro/page-seo.ts' &&
-            !withinManual(node) &&
             ts.isPropertyAssignment(node) &&
             ['title', 'description'].includes(node.name.getText(tree)) &&
             literal(node.initializer)
@@ -110,8 +99,10 @@ export function collectSources(root = process.cwd()) {
               for (const item of value.elements)
                 if (literal(item)) add(item.text)
             if (
-              relative === 'src/lib/search.ts' &&
-              node.name.text === 'KIND_LABEL' &&
+              ((relative === 'src/lib/search.ts' &&
+                node.name.text === 'KIND_LABEL') ||
+                (relative === 'src/astro/page-seo.ts' &&
+                  node.name.text === 'WRITTEN')) &&
               value &&
               ts.isObjectLiteralExpression(value)
             )
@@ -152,8 +143,15 @@ export function collectSources(root = process.cwd()) {
   for (const [slug, page] of Object.entries(
     readJson('src/data/pages.json', {}),
   )) {
-    // These routes render dedicated React pages, not the imported page HTML.
-    if (['teams', 'meetups'].includes(slug)) continue
+    if (slug === 'teams') continue
+    if (slug === 'meetups') {
+      // The existing rules are messages, one per text node in translateHtml.
+      for (const [, text] of meetupRules(page.html ?? '').matchAll(
+        />([^<>]+)</g,
+      ))
+        add(text.trim())
+      continue
+    }
     add(page.title)
     add(page.seoTitle)
     add(page.description)

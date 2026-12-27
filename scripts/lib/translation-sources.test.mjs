@@ -54,10 +54,13 @@ test('authored blocks preserve exact HTML and exclude people and product heading
       title: 'Our patrons',
       html: `<h2>Support us</h2><p>${block}</p><p><img src="/picture.webp"></p><p><strong> </strong></p><h3 class="member__name">Donor Name</h3><p class="member__meta">Product Name</p><ul class="patrons__supporters"><li>Another Donor</li></ul><h3 class="resident__name">Artist Name</h3><h2 class="sponsorship__name">Product</h2>`,
     },
-    meetups: { title: 'Unused imported title', html: '<p>Event Name</p>' },
+    meetups: {
+      title: 'Unused imported title',
+      html: '<div class="meetups__calendar"><p>Event Name</p></div><h2>Run a meetup</h2><li><p>First rule</p><p><a>Submit it</a></p></li>',
+    },
   })
   assert.deepEqual(collectSources(root), {
-    messages: ['Our patrons'],
+    messages: ['First rule', 'Our patrons', 'Run a meetup', 'Submit it'],
     blocks: [block, 'Support us'].sort(),
   })
 })
@@ -102,7 +105,7 @@ test('dynamic authored copy is extracted without donor, event, or plugin names',
   put('src/lib/seo.ts', "export const SITE_DESCRIPTION = 'Site summary'")
   put(
     'src/astro/page-seo.ts',
-    "function homeSeo() { return seo({title: 'Home title', description: 'Home summary'}) }; function manualIndexSeo(){ return seo({ title: 'English manual' }) }",
+    "function homeSeo() { return seo({title: 'Home title', description: 'Home summary'}) }; function manualIndexSeo(){ return seo({ title: 'Manual title', description: 'Manual summary' }) }; const WRITTEN = { faq: 'FAQ summary' }",
   )
   assert.deepEqual(
     collectSources(root).messages,
@@ -121,6 +124,9 @@ test('dynamic authored copy is extracted without donor, event, or plugin names',
       'Site summary',
       'Home title',
       'Home summary',
+      'Manual title',
+      'Manual summary',
+      'FAQ summary',
     ].sort(),
   )
 })

@@ -146,7 +146,13 @@ export function VideoCarousel({
             aria-hidden={clone || undefined}
             aria-roledescription={clone ? undefined : 'slide'}
             aria-label={
-              clone ? undefined : `${i + 1} of ${videos.length}: ${video.title}`
+              clone
+                ? undefined
+                : t('{position} of {count}: {title}', {
+                    position: i + 1,
+                    count: videos.length,
+                    title: video.title,
+                  })
             }
           >
             {!clone &&
@@ -158,7 +164,7 @@ export function VideoCarousel({
                     ...(playing === video.id ? { autoplay: '1' } : {}),
                   },
                 )}`}
-                title={`${video.title} by ${video.channel}`}
+                title={t('{title} by {channel}', video)}
                 allow="autoplay; encrypted-media; picture-in-picture"
                 allowFullScreen
                 data-player={video.id}
@@ -178,8 +184,8 @@ export function VideoCarousel({
                 className="group relative block w-full cursor-grab text-left active:cursor-grabbing"
                 aria-label={
                   i === index
-                    ? `Play: ${video.title} by ${video.channel}`
-                    : `Show: ${video.title} by ${video.channel}`
+                    ? t('Play: {title} by {channel}', video)
+                    : t('Show: {title} by {channel}', video)
                 }
                 // The player replaces a phone's thumbnail as it gets focus.
                 {...(narrow && { tabIndex: -1 })}

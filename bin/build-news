@@ -147,7 +147,7 @@ def build
 
   posts = files.map { |file| load_post(file) }.sort_by(&:date).reverse
 
-  posts.each do |post|
+  pages = posts.map do |post|
     output = File.join(SITE_ROOT, post.path.delete_prefix("/"), "index.html")
 
     FileUtils.mkdir_p File.dirname(output)
@@ -155,9 +155,14 @@ def build
       FileUtils.cp File.join(File.dirname(post.source), asset), File.join(File.dirname(output), asset)
     end
     write_page output, post
+    output
   end
 
   write_feed posts
+
+  # The importer reads every dated page, including ones whose source was renamed.
+  dated = Dir[File.join(NEWS_DIR, "[0-9][0-9][0-9][0-9]", "[0-9][0-9]", "*", "index.html")]
+  FileUtils.rm(dated - pages)
 
   puts "Built #{posts.size} news #{posts.size == 1 ? "post" : "posts"} into news/"
 end

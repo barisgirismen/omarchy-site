@@ -94,6 +94,7 @@ export function LanguageSwitcher({
   const hrefFor = (code: string) => localeHref(code, path, suffix)
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return
     // Home and End belong to the caret once there is text to move it through.
     if ((event.key === 'Home' || event.key === 'End') && query) return
     const moved = moveActive(active, rows.length, event.key)

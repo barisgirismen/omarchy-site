@@ -187,7 +187,9 @@ export function TeamClusters({
                   >
                     <Link
                       to="/teams/"
-                      aria-label={`${rest} more on the teams page`}
+                      aria-label={t('{count} more on the teams page', {
+                        count: rest,
+                      })}
                       onFocus={(event) => {
                         if (event.currentTarget.matches(':focus-visible'))
                           point(`${team.id}/+`)

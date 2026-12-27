@@ -58,7 +58,7 @@ function manualSections(chapter: {
   let hash: string | null = null
   const push = (end: number) => {
     const text = strip(html.slice(cursor, end))
-    if (text) {
+    if (text || heading) {
       out.push({
         kind: 'manual',
         slug: chapter.slug,

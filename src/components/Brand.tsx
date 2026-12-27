@@ -305,6 +305,14 @@ const NOT_FOUND_MASK = [
 const NOT_FOUND_CSS = maskCss(NOT_FOUND_MASK)
 const NOT_FOUND_DEFS = maskElements(NOT_FOUND_MASK)
 
+// The canvas samples each row at its top edge. On the shorter 404 word,
+// a band therefore starts on the next whole row.
+const rowEdge = (percent: number) =>
+  (Math.ceil((percent * NOT_FOUND_HEIGHT) / 100) * 100) / NOT_FOUND_HEIGHT
+const NOT_FOUND_BANDS = `var(--t-word, linear-gradient(to bottom, ${BAND_STOPS.map(
+  ([color, from, to]) => `${color} ${rowEdge(from)}% ${rowEdge(to)}%`,
+).join(', ')}))`
+
 export function NotFoundWordmark({
   className,
   label,
@@ -329,6 +337,7 @@ export function NotFoundWordmark({
         style={{
           aspectRatio: `${NOT_FOUND_WIDTH * 51} / ${NOT_FOUND_HEIGHT * 50}`,
           backgroundColor: 'currentColor',
+          backgroundImage: NOT_FOUND_BANDS,
           maskImage: mask,
           maskRepeat: 'no-repeat',
           maskSize: '100% 100%',
