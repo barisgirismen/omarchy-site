@@ -39,8 +39,9 @@ SCALES = {'thousand': 10**3, 'k': 10**3, 'million': 10**6, 'm': 10**6, 'billion'
 def numbers(text, *, english=False):
     for match in NUMBERS.finditer(text):
         token = re.sub(r'[\s\u066c]', '', match.group())
-        # English uses commas for grouping. Translations can swap the separators.
-        if not english and re.fullmatch(r'[1-9]\d{0,2}([.,])\d{3}(?:\1\d{3})*', token):
+        # English uses commas for grouping. Translations can swap the separators
+        # or, like Hindi, write a million as 10,00,000.
+        if not english and int(token[0]) and re.fullmatch(r'\d{1,3}(?:(?:\.\d{3})+|(?:,\d{2,3})*,\d{3})', token):
             token = re.sub(r'\D', '', token)
         elif not english and token.rfind(',') > token.rfind('.'):
             token = token.replace('.', '').replace(',', '.')
@@ -51,7 +52,8 @@ def numbers(text, *, english=False):
             continue
         amount = Decimal(token)
         unit = SCALE.match(text, match.end())
-        if unit:
+        # "2011 m." is a year in Lithuanian, "4.5 k dispozici" is Czech for available.
+        if unit and (english or unit.group().strip() not in ('k', 'm')):
             yield amount * SCALES[unit.group().strip().lower()], amount
         else:
             yield amount, None if english or not re.match(r'\s*[^\W\d_]', text[match.end():]) else amount
