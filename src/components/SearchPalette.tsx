@@ -1,4 +1,4 @@
-import { t } from '@/i18n/site'
+import { searchable, t } from '@/i18n/site'
 import { number } from '@/i18n/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
@@ -8,7 +8,12 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import type { SearchEntry } from '@/lib/content'
 import { getSearchIndex } from '@/lib/content'
 import type { SearchHit } from '@/lib/search'
-import { KIND_LABEL, OPEN_SEARCH_EVENT, searchAll } from '@/lib/search'
+import {
+  KIND_LABEL,
+  OPEN_SEARCH_EVENT,
+  matchRange,
+  searchAll,
+} from '@/lib/search'
 import type { MenuItem } from '@/lib/menu'
 import { everyRow, filterRows, menuParent } from '@/lib/menu'
 
@@ -38,16 +43,18 @@ const MAX_PAGES = 5
 
 /** The query's first match in `text`, split for marking. */
 function marked(text: string, query: string) {
-  const term = query.trim().toLowerCase().split(/\s+/)[0]
-  const at = term ? text.toLowerCase().indexOf(term) : -1
+  const term = searchable(query).trim().split(/\s+/)[0]
+  const folded = searchable(text)
+  const at = term ? folded.indexOf(term) : -1
   if (at < 0) return <>{text}</>
+  const [start, end] = matchRange(text, folded, at, term.length)
   return (
     <>
-      {text.slice(0, at)}
+      {text.slice(0, start)}
       <mark className="bg-transparent text-brand">
-        {text.slice(at, at + term.length)}
+        {text.slice(start, end)}
       </mark>
-      {text.slice(at + term.length)}
+      {text.slice(end)}
     </>
   )
 }
@@ -63,6 +70,7 @@ export function SearchPalette() {
 
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [failed, setFailed] = useState(false)
   const [index, setIndex] = useState<SearchEntry[] | null>(null)
   const [active, setActive] = useState(0)
 
@@ -74,7 +82,8 @@ export function SearchPalette() {
     setOpen(true)
     setQuery('')
     setActive(0)
-    void getSearchIndex().then(setIndex)
+    setFailed(false)
+    void getSearchIndex().then(setIndex, () => setFailed(true))
   }, [])
 
   // Esc clears a query first, so a mistyped one costs one key.
@@ -125,8 +134,13 @@ export function SearchPalette() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (open) return
+      if (open || event.defaultPrevented) return
       const target = event.target as HTMLElement
+      if (
+        target.closest?.('[role="dialog"]') &&
+        !popup.current?.contains(target)
+      )
+        return
       const command = (event.metaKey || event.ctrlKey) && event.key === 'k'
       // The field keeps focus while search fades out, so Cmd-K can open it
       // again from there.
@@ -298,7 +312,13 @@ export function SearchPalette() {
                   <div className="border-t border-border-subtle pt-1">
                     {rows.length === 0 ? (
                       <p className="px-4 py-6 text-sm text-text-muted">
-                        {index ? (
+                        {failed ? (
+                          <span role="status">
+                            {t(
+                              'Search could not load. Reopen search to try again.',
+                            )}
+                          </span>
+                        ) : index ? (
                           <>
                             {t('Nothing matches')}{' '}
                             <span className="text-text-secondary">
