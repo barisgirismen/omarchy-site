@@ -99,6 +99,8 @@ const sideColumns = /^\/(manual|themes|plugins|makers)\//.test(
     <link rel="icon" href="/assets/images/favicon.png" type="image/png" sizes="300x300" />
     <link rel="icon" href="/brand/omarchy-logo.svg" type="image/svg+xml" data-theme-icon transition:persist="theme-icon" />
     <link rel="canonical" href={url} />
+    {/* These lists open on pictures from another host. */}
+    {['/themes/', '/makers/'].includes(path) && <link rel="preconnect" href="https://cdn.themes.omarchy.org" />}
     <link
       rel="alternate"
       type="application/rss+xml"
