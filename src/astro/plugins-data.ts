@@ -94,9 +94,13 @@ export function firstPlugins() {
 /** The plugins that get a page of their own in the build. */
 export const staticPlugins = () => records.filter(hasStaticPage)
 
-/** The plugins most like one, for its page. */
-export const similarEntries = (p: PluginRecord): Array<PluginEntry> =>
-  similarPlugins(toEntry(p), pluginEntries())
+// The page and the similar-plugin files for older tabs share the same ranking.
+const similar = new Map<string, Array<PluginEntry>>()
+export function similarEntries(p: PluginRecord) {
+  if (!similar.has(p.id))
+    similar.set(p.id, similarPlugins(toEntry(p), pluginEntries()))
+  return similar.get(p.id)!
+}
 
 /** /data/plugins.json: the list the directory searches. */
 export const pluginList = () => encodeList(records, snapshot.generatedAt)
@@ -122,14 +126,13 @@ export function pluginSimilarShards(): Map<
   string,
   Record<string, Array<PluginEntry>>
 > {
-  const all = pluginEntries()
   const shards = new Map<string, Record<string, Array<PluginEntry>>>()
   for (const p of records) {
     const address = p.path ?? p.id
     const key = shardOf(address)
     const shard = shards.get(key) ?? {}
     shards.set(key, shard)
-    shard[address] = similarPlugins(toEntry(p), all)
+    shard[address] = similarEntries(p)
   }
   return shards
 }
