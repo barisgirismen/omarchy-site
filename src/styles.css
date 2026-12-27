@@ -2345,11 +2345,14 @@ h6 {
      together) has to fit it too. Pulled together, each face after the
      first takes its width and gap less 20px: twelve 44px faces need 396px,
      a 430px phone's column is 398px; twelve 40px ones 326px, a 360px
-     phone's 328px; twelve 36px ones 278px, a 320px phone's 288px. */
+     phone's 328px; twelve 36px ones 278px, a 320px phone's 288px. Two and
+     four columns only just fit from 640px and 1024px. */
   --team-face: 44px;
   --team-gap: 8px;
 }
-@media (max-width: 429px) {
+@media (max-width: 429px),
+  (min-width: 640px) and (max-width: 679px),
+  (min-width: 1024px) and (max-width: 1099px) {
   .team-cluster {
     --team-face: 40px;
     --team-gap: 6px;
