@@ -28,6 +28,9 @@ export default defineConfig({
         intlData(locales[language].formatLocale),
       ),
       __HOME_THEME__: JSON.stringify(homeTheme),
+      // One instant for the server render and the client bundle alike, so a
+      // page that splits meetups into upcoming and past hydrates unchanged.
+      __BUILT_AT__: JSON.stringify(Date.now()),
     },
     plugins: [nationalThemeCss(homeTheme?.id), tailwindcss(), devPassthrough()],
     optimizeDeps: { entries: ['!src/parked/**'] },

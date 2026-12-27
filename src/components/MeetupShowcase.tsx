@@ -10,15 +10,21 @@ import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons'
 import meetups from '@/data/meetups.json'
 import { cn } from '@/lib/utils'
 
+declare const __BUILT_AT__: number
+
+/** A meetup that has started since the build: the meetups page's grey for
+ *  past ones, lifted on hover. */
+const ended =
+  'opacity-70 grayscale transition-[filter,opacity] duration-200 ease-out group-hover:opacity-100 group-hover:grayscale-0'
+
 export function MeetupShowcase({ action }: { action?: ReactNode }) {
-  // Keep the first render identical to the built page, then drop past events
-  // using the visitor's current time when the page opens.
-  const [now, setNow] = useState(() =>
-    Date.parse(`${meetups.refreshed}T00:00:00Z`),
-  )
+  // The build decides which meetups the strip holds, so hydrating never adds
+  // or drops a card. The visitor's own clock then greys out, in place, the
+  // ones that have started since.
+  const [now, setNow] = useState(__BUILT_AT__)
   useEffect(() => setNow(Date.now()), [])
   const upcoming = meetups.events
-    .filter((event) => Date.parse(event.start) >= now)
+    .filter((event) => Date.parse(event.start) >= __BUILT_AT__)
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
     .slice(0, 15)
 
@@ -122,10 +128,18 @@ export function MeetupShowcase({ action }: { action?: ReactNode }) {
                   loading="lazy"
                   decoding="async"
                   draggable={false}
-                  className="aspect-square w-full object-cover"
+                  className={cn(
+                    'aspect-square w-full object-cover',
+                    Date.parse(event.start) < now && ended,
+                  )}
                 />
               ) : (
-                <div className="aspect-square w-full">
+                <div
+                  className={cn(
+                    'aspect-square w-full',
+                    Date.parse(event.start) < now && ended,
+                  )}
+                >
                   <MeetupCover />
                 </div>
               )}
