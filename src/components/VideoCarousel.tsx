@@ -138,6 +138,8 @@ export function VideoCarousel({
                     ? `Play: ${video.title} by ${video.channel}`
                     : `Show: ${video.title} by ${video.channel}`
                 }
+                // The player replaces a phone's thumbnail as it gets focus.
+                {...(narrow && { tabIndex: -1 })}
               >
                 <img
                   src={video.thumb}
