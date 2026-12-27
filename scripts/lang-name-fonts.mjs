@@ -131,7 +131,7 @@ async function build(language) {
 }
 
 /** The stylesheet's Vietnamese @font-face blocks, pointed at from outDir. */
-function vietnameseFaces(outDir) {
+export function vietnameseFaces(outDir = root) {
   const styles = path.join(root, 'src/styles.css')
   return [...readFileSync(styles, 'utf8').matchAll(/@font-face\s*{[^}]*}/g)]
     .map(([block]) => block)
