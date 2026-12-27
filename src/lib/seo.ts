@@ -113,7 +113,7 @@ const NAMED: Record<string, string> = {
  * into an attribute, so an unknown "&rsquo;" leaves as "&amp;rsquo;" and the
  * card shows the escape rather than the apostrophe.
  */
-const decode = (text: string) =>
+export const decode = (text: string) =>
   text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, ref: string) => {
     if (ref[0] === '#') {
       const n = parseInt(
