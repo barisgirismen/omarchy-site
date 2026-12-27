@@ -1,6 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { PICKER_STATE_EVENT, THEME_EVENT } from '@/lib/theme'
-import { GRID_CLEAR_EVENT, GRID_EVENT } from '@/lib/pixel-grid'
+import {
+  GRID_CLEAR_EVENT,
+  GRID_EVENT,
+  fitCell,
+  fitHeroToGrid,
+  fitPitch,
+  gridRule,
+  viewportWidth,
+} from '@/lib/pixel-grid'
 import {
   WORDMARK_HEIGHT,
   WORDMARK_ROWS,
@@ -255,10 +263,6 @@ function sample(field: Float32Array, x: number, y: number) {
 
 const FIELD_DENSITY = 0.3
 
-/* Match the hero slot width when rendering a field without a wordmark. */
-const SLOT_INSET = 48
-const SLOT_FRACTION = 0.88
-const SLOT_MAX = 896
 const CLEAR_REACH = 150
 const HUSH_REACH = 96
 const CLEAR_CURVE = 3
@@ -481,7 +485,7 @@ export function HeroPixelField({
     let cols = 0
     let rows = 0
     // One grid for everything, anchored on the wordmark: the slot rect in
-    // device px, divided into fractional cells. Field cells are the same
+    // device px, divided into whole-pixel cells. Field cells are the same
     // cells as logo pixels, addressed by the same indices, with the
     // wordmark occupying columns 0..80 and rows 0..18; the rest of the
     // field runs into negative and larger indices. Every drawn edge rounds
@@ -492,6 +496,20 @@ export function HeroPixelField({
     let wmCH = 10
     let cMin = 0
     let rMin = 0
+    // The rows below the hero's word share out what's left of the hero's
+    // height, as the columns share out its width: from row `stretchFrom`
+    // down, `stretchPitch` px apart from `stretchTop`, each drawn from one
+    // whole device px to the next, so the last row ends on the hero's
+    // bottom edge. The rows the bar and the word sit on keep their size.
+    // Infinity (no hero): every row is wmCH.
+    let stretchFrom = Infinity
+    let stretchTop = 0
+    let stretchPitch = 10
+    /** Where lattice row `k` starts, in device px down the field. */
+    const rowTop = (k: number) =>
+      k < stretchFrom
+        ? wmY + k * wmCH
+        : stretchTop + Math.round((k - stretchFrom) * stretchPitch)
     let ramp = new Float32Array(0)
     let publishedGrid = ''
 
@@ -512,6 +530,9 @@ export function HeroPixelField({
 
     const clearReachCss = CLEAR_REACH
     const sectionEl = host.closest<HTMLElement>('section, main')
+    // The block a wordless field fills, which it grows to whole rows
+    // through --field-grow.
+    const ground = isHero ? null : host.parentElement
     const pointer = { x: -1e4, y: -1e4 }
     /** The sprite: where it is and how brightly it glows this frame. */
     const sprite = { x: -1e4, y: -1e4, strength: 0 }
@@ -570,12 +591,51 @@ export function HeroPixelField({
       lo + Math.random() * (hi - lo)
 
     const measure = () => {
+      // Place the hero's content on the grid first: it can change the
+      // hero's height, and it decides where the lattice falls.
+      if (isHero && sectionEl)
+        fitHeroToGrid(sectionEl, fitCell, fitPitch, gridRule)
+      // A field with no word grows its block instead, by under a cell, so
+      // its rows end on the bottom edge. Its text rarely makes it a whole
+      // number of device px tall, so the growth takes the fraction too and
+      // the block is whole rows exactly. Under half a device px past a row
+      // counts as that row; the canvas, its bitmap's size, leaves that
+      // sliver to the block's clip.
+      if (ground) {
+        ground.style.setProperty('--field-grow', '0px')
+        const base = host.getBoundingClientRect()
+        const ratio = window.devicePixelRatio || 1
+        const cell = fitCell(viewportWidth(ratio), ratio)
+        const tall = base.height * ratio
+        const grow = Math.ceil((tall - 0.5) / cell) * cell - tall
+        if (grow > 0)
+          ground.style.setProperty('--field-grow', `${grow / ratio}px`)
+      }
       const box = host.getBoundingClientRect()
       if (box.width < 1 || box.height < 1) return false
 
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const nextWidth = Math.round(box.width * dpr)
-      const nextHeight = Math.round(box.height * dpr)
+      // The screen's own ratio, uncapped: a canvas drawn at less than the
+      // screen's pixels is stretched to fit, and that blurs or unevens the
+      // cell edges.
+      dpr = window.devicePixelRatio || 1
+      // The canvas is drawn at its bitmap's size, but a box is laid out in
+      // 64ths of a CSS px, so at 150% or 300% a bitmap of whole device px
+      // often isn't a size a box can be: the box rounds off it, and the
+      // bitmap is stretched by the difference. A wordless field's bitmap
+      // runs on instead, a few device px past its last row and under the
+      // block's clip, to a size that is. The hero is the window's size,
+      // which always is. At a zoom like 110% none near it is, and the
+      // bitmap stays the box's size.
+      const fit = (css: number) => {
+        const px = Math.round(css * dpr)
+        for (let more = 0; ground && more < 8; more++) {
+          const units = ((px + more) * 64) / dpr
+          if (Math.abs(units - Math.round(units)) < 0.001) return px + more
+        }
+        return px
+      }
+      const nextWidth = fit(box.width)
+      const nextHeight = fit(box.height)
       // Assigning canvas.width wipes the buffer, so only do it when the size
       // has actually changed. A drag-resize fires this observer continuously
       // and every needless reset shows up as a flash of empty background.
@@ -585,25 +645,36 @@ export function HeroPixelField({
         canvas.width = width
         canvas.height = height
       }
-      canvas.style.width = `${box.width}px`
-      canvas.style.height = `${box.height}px`
+      // Its bitmap's size exactly, so the browser never resamples it to fit
+      // a box a fraction of a device px off that.
+      canvas.style.width = `${width / dpr}px`
+      canvas.style.height = `${height / dpr}px`
 
       // Scope slot measurements to this hero so the footer cannot use its geometry.
       const slot = isHero
         ? document.querySelector<HTMLElement>('[data-hero-wordmark]')
         : null
       const slotBox = slot?.getBoundingClientRect()
-      const slotWidth =
-        (slotBox?.width ??
-          Math.min(SLOT_FRACTION * (box.width - SLOT_INSET), SLOT_MAX)) * dpr
-      // Align the slotless field to the hero lattice horizontally.
-      wmX = slotBox ? (slotBox.left - box.left) * dpr : (width - slotWidth) / 2
-      wmY = ((slotBox?.top ?? box.top) - box.top) * dpr
-      wmCW = (slotBox ? slotBox.width * dpr : slotWidth) / glyph.width
-      wmCH =
-        (slotBox
-          ? slotBox.height * dpr
-          : (slotWidth * glyph.height) / glyph.width) / glyph.height
+      // Rows are whole device pixels. Columns share the width out from the
+      // left edge to the right one (fitPitch), each drawn from one whole
+      // device px to the next. The slot is sized in cells already (--pxc,
+      // --pxr in styles.css); the word sits on the lattice line nearest it,
+      // which fitHeroToGrid put it on to within a px.
+      if (slotBox) {
+        wmCW = (slotBox.width * dpr) / glyph.width
+        wmCH = Math.max(1, Math.round((slotBox.height * dpr) / glyph.height))
+        wmX = Math.round(((slotBox.left - box.left) * dpr) / wmCW) * wmCW
+        wmY = Math.round((slotBox.top - box.top) * dpr)
+      } else {
+        // No word to place: the hero's cell size, rows from the top edge (the
+        // block was grown to fit them, above), and whole columns from the
+        // block's left edge to its right one, so a block between two side
+        // columns ends in whole cells at both, not slivers of the window's.
+        wmCH = fitCell(viewportWidth(dpr), dpr)
+        wmCW = fitPitch(Math.round(box.width * dpr), wmCH)
+        wmX = 0
+        wmY = 0
+      }
 
       // Publish the lattice so DOM controls over the hero (the CTAs, the
       // floating navbar) can snap themselves onto the same grid. Publishing
@@ -614,8 +685,8 @@ export function HeroPixelField({
         window.dispatchEvent(
           new CustomEvent(GRID_EVENT, {
             detail: {
-              x: slotBox?.left ?? 0,
-              y: slotBox?.top ?? 0,
+              x: box.left + wmX / dpr,
+              y: box.top + wmY / dpr,
               cw: wmCW / dpr,
               ch: wmCH / dpr,
             },
@@ -623,10 +694,48 @@ export function HeroPixelField({
         )
       }
 
-      cMin = -Math.ceil(wmX / wmCW) - 1
-      rMin = -Math.ceil(wmY / wmCH) - 1
-      cols = Math.ceil((width - wmX) / wmCW) - cMin + 1
-      rows = Math.ceil((height - wmY) / wmCH) - rMin + 1
+      // Down, whole cells fill the block exactly; across, the columns run
+      // edge to edge. Should a column still fall across an edge (the word's
+      // own cells set the lattice, and a browser without CSS round() can
+      // size those freely), it's drawn cut rather than left out as a strip
+      // that doesn't read as part of the field. At a fractional ratio the
+      // grown block can come out a device px short of its last row, which
+      // keeps the row rather than leaving a strip.
+      cMin = Math.floor(-wmX / wmCW + 1e-6)
+      rMin = Math.ceil(-wmY / wmCH)
+      cols = Math.max(0, Math.ceil((width - wmX) / wmCW - 1e-6) - cMin)
+      rows = Math.max(0, Math.floor((height - wmY + 1) / wmCH) - rMin)
+      // The hero is the window's height, rarely whole rows of it, so some
+      // rows below the word take up the difference (stretchFrom, above) and
+      // its bottom row ends on the bottom edge, whole. The bar, the word,
+      // the callout and the buttons (fitHeroToGrid) sit on the rows, so the
+      // rows that give are the ones below the buttons, where there are
+      // enough of them to share the difference a device px each; otherwise
+      // those below the word, the copy's.
+      stretchFrom = Infinity
+      if (isHero) {
+        const cta = sectionEl
+          ?.querySelector<HTMLElement>('[data-hero-cta]')
+          ?.getBoundingClientRect()
+        const starts = [glyph.height]
+        if (cta && cta.height > 0)
+          starts.unshift(
+            Math.ceil(((cta.bottom - box.top) * dpr - wmY) / wmCH - 0.001),
+          )
+        for (const start of starts) {
+          const from = Math.max(rMin, start)
+          const top = wmY + from * wmCH
+          const count = Math.round((height - top) / wmCH)
+          if (count < 1) continue
+          const left = Math.abs(height - top - count * wmCH)
+          if (start !== glyph.height && count < left) continue
+          stretchFrom = from
+          stretchTop = top
+          stretchPitch = (height - top) / count
+          rows = from + count - rMin
+          break
+        }
+      }
 
       const quietBoxes = isHero
         ? []
@@ -655,7 +764,7 @@ export function HeroPixelField({
 
       ramp = new Float32Array(cols * rows)
       for (let r = 0; r < rows; r++) {
-        const y = wmY + (rMin + r + 0.5) * wmCH
+        const y = (rowTop(rMin + r) + rowTop(rMin + r + 1)) / 2
         const ny = (y / height) * 2 - 1
         const clear = isHero
           ? Math.min(1, Math.max(0.16, (y / dpr - 24) / 130))
@@ -670,6 +779,27 @@ export function HeroPixelField({
         }
       }
       return true
+    }
+
+    /**
+     * How much of the field's ground shows as the hero scrolls away: all of
+     * it at the top, 40% halfway, none once only the navbar's height and
+     * 2rem of hero are left, so no cells crowd the bar. The word is drawn
+     * at full strength over it whatever this is: it's the hero's subject,
+     * not its ground.
+     */
+    const recede = () => {
+      if (!isHero) return 1
+      const bottom = host.getBoundingClientRect().bottom
+      const bar = document.querySelector('header')?.getBoundingClientRect()
+      const rem = parseFloat(
+        getComputedStyle(document.documentElement).fontSize,
+      )
+      const end = (bar ? bar.bottom : 0) + 2 * (rem || 16)
+      const span = innerHeight - end
+      if (span <= 0) return 1
+      const e = Math.min(1, Math.max(0, (innerHeight - bottom) / span))
+      return e <= 0.5 ? 1 - 1.2 * e : 0.8 * (1 - e)
     }
 
     const draw = (time: number) => {
@@ -811,12 +941,17 @@ export function HeroPixelField({
         return amp
       }
 
-      for (let r = 0; r < rows; r++) {
+      // The ground's cells fade into the ground colour as the hero leaves;
+      // gone, they aren't drawn at all.
+      const ground = recede()
+      ctx.globalAlpha = ground
+      for (let r = 0; ground > 0.005 && r < rows; r++) {
         const row = rMin + r
-        const yTop = wmY + row * wmCH
+        const yTop = rowTop(row)
+        const yEnd = rowTop(row + 1)
         const y = Math.round(yTop)
-        const cellH = Math.round(yTop + wmCH) - y
-        const cy = yTop + wmCH / 2
+        const cellH = Math.round(yEnd) - y
+        const cy = (yTop + yEnd) / 2
         for (let c = 0; c < cols; c++) {
           const col = cMin + c
           if (
@@ -911,6 +1046,8 @@ export function HeroPixelField({
           ctx.fillRect(x, y, Math.round(xLeft + wmCW) - x, cellH)
         }
       }
+
+      ctx.globalAlpha = 1
 
       const glowsOnWordmark = isHero
         ? glows.filter(
@@ -1220,6 +1357,17 @@ export function HeroPixelField({
     if (finePointer) {
       window.addEventListener('pointermove', onPointerMove, { passive: true })
     }
+    // Without the animation loop, the ground's fade needs a redraw on scroll.
+    let scrollFrame = 0
+    const onScroll = () => {
+      if (!reducedMotion || !isHero || !drawing || !visible || scrollFrame)
+        return
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0
+        draw(0)
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
     // Always attached: the wordmark click must work on touch and under
     // reduced motion too. Stamps gate themselves inside the handlers.
     window.addEventListener('pointerdown', onPointerDown, { passive: true })
@@ -1252,6 +1400,8 @@ export function HeroPixelField({
       window.removeEventListener(ETCH_EVENT, onEtch)
       window.removeEventListener(PICKER_STATE_EVENT, onPickerState)
       window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(scrollFrame)
       window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('pointerup', onPointerUp)
       window.removeEventListener('pointercancel', onPointerCancel)
@@ -1264,7 +1414,11 @@ export function HeroPixelField({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="hero-canvas-in absolute inset-0 h-full w-full select-none"
+      // Held by its top left corner: a wordless field's bitmap can run on
+      // past the block (measure, above), and held by both sides a canvas in
+      // a right-to-left page would run on leftwards instead, its columns
+      // off the window's lines.
+      className="hero-canvas-in absolute top-0 left-0 h-full w-full select-none"
     />
   )
 }
