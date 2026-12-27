@@ -1,3 +1,4 @@
+import { t } from '@/i18n/site'
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { CopyIcon } from '@/components/icons'
@@ -49,7 +50,7 @@ export function InstallCommand({
       <button
         type="button"
         onClick={copy}
-        aria-label={copied ? 'Copied' : 'Copy install command'}
+        aria-label={copied ? t('Copied') : t('Copy install command')}
         className="relative flex size-8 shrink-0 items-center justify-center rounded-md text-text-secondary transition-[background-color,color,scale] duration-150 ease-out before:absolute before:-inset-2 hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.96]"
       >
         <AnimatePresence mode="popLayout" initial={false}>
