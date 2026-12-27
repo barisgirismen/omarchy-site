@@ -17,7 +17,7 @@ const columns = [
     links: [
       { label: t('News'), to: '/news/' },
       { label: t('Manual'), to: '/manual/' },
-      { label: t('Plugins'), href: 'https://plugins.omarchy.org' },
+      { label: t('Plugins'), to: '/plugins/' },
       { label: t('Themes'), to: '/themes/' },
     ],
   },

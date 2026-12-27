@@ -215,7 +215,7 @@ jobs:
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git commit -m 'Translate published site content'
             # Discard only generated data from npm run port before rebasing.
-            git restore src/data public/data
+            git restore src/data
             git pull --rebase origin master
             git push origin HEAD:master
             changed=true

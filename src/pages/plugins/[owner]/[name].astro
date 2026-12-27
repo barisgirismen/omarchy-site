@@ -1,0 +1,34 @@
+---
+import Base from '../../../layouts/Base.astro'
+import PluginsFrame from '@/components/PluginsFrame.astro'
+import { PluginDetail, collectionOf } from '@/components/plugins/PluginDetail'
+import { listingKey } from '@/components/plugins/PluginsNav'
+import { pluginNav, similarEntries, staticPlugins } from '../../../astro/plugins-data'
+import { headProps } from '../../../astro/head'
+import { pluginSeo } from '../../../astro/page-seo'
+import { pluginHref } from '../../../lib/plugin-catalogue'
+import type { PluginRecord } from '../../../lib/plugin-catalogue'
+
+// The plugins with a page of their own in the build: the built-in ones and
+// the homepage's. Every other plugin is drawn in the browser at the same
+// kind of address, /plugins/<owner>/<name>/ (src/lib/clean-routes.ts,
+// src/pages/404.astro).
+export function getStaticPaths() {
+  return staticPlugins().map((plugin) => {
+    const [owner, name] = plugin.path!.split('/')
+    return { params: { owner, name }, props: { plugin } }
+  })
+}
+
+const { plugin } = Astro.props as { plugin: PluginRecord }
+---
+<Base {...headProps(pluginSeo(plugin), pluginHref({ path: plugin.path! }))}>
+  <PluginsFrame active={{ key: listingKey(collectionOf(plugin)), current: false }}>
+    <PluginDetail
+      client:load
+      nav={pluginNav()}
+      plugin={plugin}
+      similar={similarEntries(plugin)}
+    />
+  </PluginsFrame>
+</Base>
