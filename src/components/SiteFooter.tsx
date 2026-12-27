@@ -74,6 +74,7 @@ export function SiteFooter({ path }: { path: string }) {
   const currentPath = path
   return (
     <footer
+      id="footer"
       // The top line is drawn over the field rather than as a border: at
       // 125% or 150% a 1px border isn't a whole number of device px, and
       // would leave the field's canvas off the device grid, resampled.
