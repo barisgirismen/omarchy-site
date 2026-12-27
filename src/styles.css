@@ -2363,11 +2363,15 @@ h6 {
 }
 .team-faces {
   --team-pace: var(--team-time-out);
-  margin-right: calc((var(--n) - 1) * -20px);
-  transition: margin-right var(--team-time) var(--team-ease);
+  --dir: 1;
+  margin-inline-end: calc((var(--n) - 1) * -20px);
+  transition: margin-inline-end var(--team-time) var(--team-ease);
   /* The row's box runs past its faces, by the room their overlap gives
      back; only the faces and .team-reach around them take the pointer. */
   pointer-events: none;
+}
+[dir='rtl'] .team-faces {
+  --dir: -1;
 }
 /* While any face in the row is lifted, the row moves at the lifting pace;
    once none is, everything settles at the quicker one. */
@@ -2379,7 +2383,7 @@ h6 {
 .team-face {
   --shift: 0px;
   z-index: var(--z);
-  transform: translateX(calc(var(--i) * -20px + var(--shift)));
+  transform: translateX(calc((var(--i) * -20px + var(--shift)) * var(--dir)));
   pointer-events: auto;
   /* Coming down, the face goes back under its neighbour at once: parted,
      they barely overlap, so the neighbour then slides over it as both
@@ -2423,7 +2427,7 @@ h6 {
   --shift: 0px;
 }
 .team-cluster[data-open] .team-faces {
-  margin-right: 0;
+  margin-inline-end: 0;
 }
 .team-clusters-wrap .team-cluster[data-open] .team-faces {
   flex-wrap: wrap;
