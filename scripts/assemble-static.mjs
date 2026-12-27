@@ -71,9 +71,11 @@ const { plugins } = JSON.parse(
   await readFile(new URL('../src/data/plugins.json', import.meta.url), 'utf8'),
 )
 const redirects = createRedirects(plugins)
+const redirectDirs = new Set()
 for (const [from, to] of Object.entries(redirects)) {
   const canonical = to.startsWith('http') ? to : `${SITE_URL}${to}`
   const file = path.join(OUT, from, 'index.html')
+  redirectDirs.add(path.dirname(file))
   await mkdir(path.dirname(file), { recursive: true })
   await writeFile(
     file,
@@ -95,9 +97,10 @@ for (const [from, to] of Object.entries(redirects)) {
 }
 
 // The sitemap lists every page the build wrote that names itself as its
-// canonical and isn't noindex, which leaves out the redirects and the 404.
-// Each page's alternates are the ones its own head names, so the sitemap and
-// the page agree on which editions have it.
+// canonical and isn't noindex, which leaves out the 404. The redirects above
+// are all noindex, so their folders are skipped. Each page's alternates are
+// the ones its own head names, so the sitemap and the page agree on which
+// editions have it.
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }
 const attributes = (tag) =>
   Object.fromEntries(
@@ -111,7 +114,7 @@ const findPages = async (dir) => {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) {
-      await findPages(full)
+      if (!redirectDirs.has(full)) await findPages(full)
       continue
     }
     if (!entry.name.endsWith('.html')) continue
