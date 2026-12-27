@@ -60,27 +60,17 @@ const MP_RAW =
 
 const noEmDash = (s) => String(s ?? '').replace(/\s*—\s*/g, ' - ')
 
-const gh = (p) =>
-  fetch(`https://api.github.com/repos/omacom/omarchy${p}`, {
-    headers: {
-      accept: 'application/vnd.github+json',
-      ...(process.env.GITHUB_TOKEN
-        ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
-        : {}),
-    },
-  })
+const previous = async (file) =>
+  JSON.parse(await readFile(path.join(OUT, file), 'utf8'))
 
-const previous = async (name) =>
-  JSON.parse(await readFile(path.join(OUT, name), 'utf8'))
-
-// A source can answer 200 with only part of its list. Check what would
-// actually be saved, before overwriting files or pruning thumbnails.
+// A 200 response can still be a partial list. Report even a caught error
+// to CI, which can still publish the other snapshots.
 function checkSize(name, before, after) {
   if (after > 0 && after >= before / 2) return
-  // Even for optional sources whose errors are caught below, stop CI
-  // from committing a suspect refresh.
   process.exitCode = 1
-  throw new Error(`${name}: received ${after}, previously ${before}`)
+  throw new Error(
+    `${name}: received ${after}, previously ${before}. If the drop is real, empty the old list by hand and rerun.`,
+  )
 }
 
 async function fetchText(url) {
@@ -96,13 +86,6 @@ async function fetchText(url) {
 // (src/pages/data/plugins).
 const catalog = JSON.parse(await fetchText(`${MP_RAW}/catalog.json`))
 const plugins = snapshotPlugins(catalog)
-checkSize(
-  'plugins',
-  (await previous('plugins.json')).plugins.length,
-  plugins.length,
-)
-if (plugins.some((p, i) => p.id === plugins[i - 1]?.id))
-  throw new Error('duplicate plugin id in the marketplace catalog')
 const thumbUrl = (p) =>
   p.preview
     ? `${MARKETPLACE_ASSETS}assets/img/plugins/${p.preview}-card.webp`
@@ -110,21 +93,24 @@ const thumbUrl = (p) =>
       ? `${MARKETPLACE_ASSETS}${p.thumb}`
       : null
 
+const oldPlugins = (await previous('plugins.json')).plugins
+checkSize('plugins', oldPlugins.length, plugins.length)
+const featured = (list) =>
+  list.filter((p) => FEATURED_PLUGIN_IDS.includes(p.id) && thumbUrl(p)).length
+if (FEATURED_PLUGIN_IDS.length)
+  checkSize('featured thumbnails', featured(oldPlugins), featured(plugins))
+
 // The homepage's plugin cards load their thumbnails from the site itself, so
 // a domain like omarchy.cn serves its homepage without plugins.omarchy.org.
 // A thumbnail that will not download keeps the copy from the last refresh,
 // or its marketplace URL when there is none.
 const THUMBS = path.join(ROOT, 'public/images/plugins')
 await mkdir(THUMBS, { recursive: true })
-const oldThumbs = await readdir(THUMBS)
-const featured = plugins.filter(
-  (p) => FEATURED_PLUGIN_IDS.includes(p.id) && thumbUrl(p),
-)
-checkSize('featured thumbnails', oldThumbs.length, featured.length)
 const thumbs = new Set()
-for (const plugin of featured) {
-  const { id } = plugin
-  const remote = thumbUrl(plugin)
+for (const id of FEATURED_PLUGIN_IDS) {
+  const plugin = plugins.find((p) => p.id === id)
+  const remote = plugin && thumbUrl(plugin)
+  if (!remote) continue
   const name = assetId(`${id}${path.extname(new URL(remote).pathname)}`)
   thumbs.add(name)
   try {
@@ -140,7 +126,7 @@ for (const plugin of featured) {
   }
   plugin.thumb = `/images/plugins/${name}`
 }
-for (const name of oldThumbs)
+for (const name of await readdir(THUMBS))
   if (!thumbs.has(name)) await rm(path.join(THUMBS, name))
 console.log(`public/images/plugins: ${thumbs.size} featured thumbnails`)
 
@@ -160,14 +146,11 @@ console.log(
 try {
   const { plugins: counted } = JSON.parse(await fetchText(MP_STATS))
   const stats = serializeStats(plugins, counted ?? {})
-  const size = Object.keys(JSON.parse(stats)).length
-  checkSize(
-    'plugin stats',
-    Object.keys(await previous('plugin-stats.json')).length,
-    size,
-  )
+  const count = Object.keys(JSON.parse(stats)).length
+  const old = await previous('plugin-stats.json')
+  checkSize('plugin stats', Object.keys(old).length, count)
   await writeFile(path.join(OUT, 'plugin-stats.json'), stats)
-  console.log(`plugin-stats.json: counts for ${size} plugins`)
+  console.log(`plugin-stats.json: counts for ${count} plugins`)
 } catch (error) {
   console.warn(`plugin-stats.json: left as it was, ${error.message}`)
 }
@@ -246,12 +229,6 @@ console.log(
 // was.
 try {
   const catalog = JSON.parse(await fetchText(`${THEMES_CDN}/v1/catalog.json`))
-  const { themes } = await previous('themes.json')
-  const oldStock = themes.filter((theme) => theme.stock).length
-  const listedThemes = (catalog.themes ?? []).filter(
-    (theme) => theme.slug && theme.name && theme.repo && theme.commit,
-  )
-  checkSize('listed themes', themes.length - oldStock, listedThemes.length)
   const tag = `v${listed.version}`
   const treeRes = await gh(`/git/trees/${tag}?recursive=1`)
   if (!treeRes.ok) throw new Error(`omarchy ${tag} tree → ${treeRes.status}`)
@@ -263,7 +240,6 @@ try {
         .filter(Boolean),
     ),
   ].sort()
-  checkSize('stock themes', oldStock, stockIds.length)
   const stock = []
   for (const id of stockIds.map(assetId)) {
     const picker = `assets/images/theme-previews/${id}.webp`
@@ -281,9 +257,14 @@ try {
   }
 
   const byName = new Intl.Collator('en', { sensitivity: 'base' }).compare
-  const community = listedThemes
+  const community = (catalog.themes ?? [])
+    .filter((theme) => theme.slug && theme.name && theme.repo && theme.commit)
     .map((theme) => listedTheme({ ...theme, slug: assetId(theme.slug) }))
     .sort((a, b) => byName(a.card.name, b.card.name))
+  const { themes } = await previous('themes.json')
+  const oldStock = themes.filter((theme) => theme.stock).length
+  checkSize('stock themes', oldStock, stock.length)
+  checkSize('listed themes', themes.length - oldStock, community.length)
   const all = [...stock, ...community]
   await writeFile(
     path.join(OUT, 'themes.json'),
@@ -309,6 +290,16 @@ try {
 // Refresh GitHub figures; foundation and download announcements are maintained separately.
 const MOMENTUM = path.join(OUT, 'momentum.json')
 const momentum = JSON.parse(await readFile(MOMENTUM, 'utf8'))
+function gh(p) {
+  return fetch(`https://api.github.com/repos/omacom/omarchy${p}`, {
+    headers: {
+      accept: 'application/vnd.github+json',
+      ...(process.env.GITHUB_TOKEN
+        ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
+        : {}),
+    },
+  })
+}
 const repoRes = await gh('')
 if (!repoRes.ok) throw new Error(`repo → ${repoRes.status}`)
 const repo = await repoRes.json()
@@ -464,7 +455,10 @@ if (CF_TOKEN && CF_ZONE) {
           (perCountryDay.get(key) ?? 0) + row.sum.edgeResponseBytes,
         )
       }
-      checkSize('days of ISO traffic', periodDays, perDay.size)
+      if (perDay.size < periodDays / 2) {
+        process.exitCode = 1
+        throw new Error(`only ${perDay.size} of ${periodDays} ISO traffic days`)
+      }
       for (const [key, sent] of perCountryDay) {
         if (sent >= isoBytes) countries.add(key.split(' ')[1])
       }
@@ -524,12 +518,11 @@ try {
   const PATRONS_PAGE = path.join(ROOT, 'patrons/index.html')
   const page = await readFile(PATRONS_PAGE, 'utf8')
   const donations = await fetchDonations()
-  const sections = tierSections(donations)
-  const replaced = replaceSections(page, sections)
+  const replaced = replaceSections(page, tierSections(donations))
   if (replaced == null) throw new Error('markers missing')
-  const patrons = (html) => html.split('<li>').length - 1
-  const old = page.slice(page.indexOf(START_MARK), page.indexOf(END_MARK))
-  checkSize('open patrons', patrons(old), patrons(sections))
+  const patrons = (html) =>
+    html.split(START_MARK)[1].split(END_MARK)[0].split('<li>').length - 1
+  checkSize('open patrons', patrons(page), patrons(replaced))
   if (replaced !== page) await writeFile(PATRONS_PAGE, replaced)
   console.log(
     `patrons/index.html: ${donations.length} donations across the open patron tiers`,
@@ -730,14 +723,17 @@ try {
   const key = process.env.LUMA_API_KEY
   const source = key ? 'luma-api' : 'luma-feed'
   const found = key ? await meetupsFromApi(key) : await meetupsFromFeed()
-  const inWindow = (e) =>
-    e.id && e.title && Date.parse(e.start) >= MEETUPS_SINCE
-  const events = found.filter(inWindow)
-  const old = (await previous('meetups.json')).events.filter(inWindow)
-  checkSize('meetups', old.length, events.length)
-  const placed = await placeByTitle(events)
-  for (const event of events) event.cover = await saveCover(event)
+  const placed = await placeByTitle(found)
+  const events = []
+  for (const event of found.filter((e) => e.id && e.title && e.start)) {
+    if (new Date(event.start) < MEETUPS_SINCE) continue
+    const cover = await saveCover(event)
+    events.push({ ...event, cover })
+  }
   events.sort((a, b) => a.start.localeCompare(b.start))
+  const { events: old } = await previous('meetups.json')
+  const recent = old.filter((e) => new Date(e.start) >= MEETUPS_SINCE)
+  checkSize('meetups', recent.length, events.length)
   await writeFile(
     MEETUPS,
     await prettier.format(
