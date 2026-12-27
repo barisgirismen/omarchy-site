@@ -13,7 +13,7 @@ import { SearchPalette } from '@/components/SearchPalette'
 import { PixelSnap } from '@/components/PixelSnap'
 import { MusicControl } from '@/components/MusicControl'
 import { DEFAULT_THEME, themeInitScript } from '@/lib/theme'
-import { themeFaviconHref } from '@/astro/theme-favicon'
+import { themeColor, themeFaviconHref } from '@/astro/theme-head'
 import { etchInitScript } from '@/lib/etch'
 import { heroIntroInitScript } from '@/lib/hero-intro'
 import { socialImage, SITE_DESCRIPTION, SITE_URL } from '@/lib/seo'
@@ -46,6 +46,7 @@ const {
   hero = false,
 } = Astro.props
 const url = `${SITE_URL}${path}`
+const chromeGround = hero ? 'field-bg' : 'bg'
 const ogImage = socialImage(path)
 
 // The font subsets this edition's own text is set in, preloaded ahead of the
@@ -89,7 +90,10 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage.url} />
     <meta name="twitter:image:alt" content={ogImage.alt} />
-    <meta name="theme-color" content="#1a1b26" />
+    {/* The browser's bar takes the ground at the top of the window: the hero's
+        on a page that opens on one, else the page's. Its default theme's
+        colour here; the head script puts up a returning visitor's. */}
+    <meta name="theme-color" content={themeColor(DEFAULT_THEME, chromeGround)} data-ground={chromeGround} />
     <link rel="icon" href="/assets/images/favicon.png" type="image/png" sizes="300x300" />
     <link rel="icon" href={themeFaviconHref(DEFAULT_THEME)} type="image/svg+xml" data-theme-icon transition:persist="theme-icon" />
     <link rel="canonical" href={url} />
