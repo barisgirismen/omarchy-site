@@ -9,7 +9,7 @@ import {
 } from '@/lib/favicon'
 import { runThemeViewTransition } from '@/lib/theme-transition'
 
-import { HOME_THEME, SITE_THEMES } from './site-themes.ts'
+import { HOME_THEME, REPLACED_THEMES, SITE_THEMES } from './site-themes.ts'
 export { SITE_THEMES, type SiteTheme } from './site-themes.ts'
 
 /** A national site opens in its own country's theme, any other in Tokyo Night. */
@@ -33,13 +33,14 @@ export const CHROME_KEY = 'omarchy-site-chrome'
  * and put up the browser bar's colour and the favicon last kept for it. The page's own
  * tags already carry the default theme's. The favicon is owned outside React so
  * replacing it cannot break reconciliation. */
-export const themeInitScript = `(function(){var t=${inlineJson(DEFAULT_THEME)};try{var s=localStorage.getItem(${inlineJson(THEME_KEY)});if(${inlineJson(
+export const themeInitScript = `(function(){var t=${inlineJson(DEFAULT_THEME)};try{var s=localStorage.getItem(${inlineJson(THEME_KEY)});s=${inlineJson(REPLACED_THEMES)}[s]||s;if(${inlineJson(
   SITE_THEMES.map((t) => t.id),
 )}.indexOf(s)>=0)t=s}catch(e){}document.documentElement.dataset.theme=t;try{var c=JSON.parse(localStorage.getItem(${inlineJson(CHROME_KEY)})),m=document.querySelector('meta[name="theme-color"]');if(c&&c[0]===t&&m){var g=c[m.getAttribute('data-ground')==='field-bg'?2:1];if(g)m.setAttribute('content',g)}}catch(e){}var h;try{var f=JSON.parse(localStorage.getItem(${inlineJson(FAVICON_KEY)}));if(f&&f[0]===t)h=f[1]}catch(e){}var o=document.querySelector('link[rel="icon"][data-theme-icon]');if(o&&(!h||o.getAttribute('href')===h))return;var l=document.createElement('link');l.rel='icon';l.type='image/svg+xml';l.href=h||'/brand/omarchy-logo.svg';l.setAttribute('data-theme-icon','');l.setAttribute('data-astro-transition-persist','theme-icon');if(o)o.replaceWith(l);else document.head.appendChild(l)})()`
 
 export function readTheme(): string {
   try {
-    const stored = localStorage.getItem(THEME_KEY)
+    const saved = localStorage.getItem(THEME_KEY) ?? ''
+    const stored = REPLACED_THEMES[saved] ?? saved
     if (SITE_THEMES.some((t) => t.id === stored)) return stored as string
   } catch {
     /* storage unavailable */
