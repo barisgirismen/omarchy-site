@@ -1,5 +1,5 @@
 import { Link, useLocation } from '@tanstack/react-router'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronDownIcon } from '@/components/icons'
 import { chapterLink } from '@/components/ManualLayout'
 import { t } from '@/i18n/site'
@@ -33,16 +33,18 @@ const numbered = (index: number) => String(index + 1).padStart(2, '0')
 export function ManualChapterBar({ toc }: { toc: Toc }) {
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
-  const root = useRef<HTMLDivElement>(null)
+  const root = useRef<HTMLDetailsElement>(null)
   const list = useRef<HTMLOListElement>(null)
-  const id = useId()
+  const close = () => {
+    if (root.current) root.current.open = false
+  }
   const at = toc.findIndex(
     (entry) => bare(chapterPath(entry.slug)) === bare(pathname),
   )
   const current = at >= 0 ? toc[at] : null
 
   // A new chapter closes the list.
-  useEffect(() => setOpen(false), [pathname])
+  useEffect(close, [pathname])
 
   // Bring the bar fully out: set by the scroll effect below.
   const reveal = useRef<() => void>(() => {})
@@ -122,8 +124,7 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
       last = y
       // Nothing to do where the bar is hidden (desktop, beside the sidebar).
       if (!moved || !height) return
-      if (bar.hasAttribute('data-open') || bar.contains(document.activeElement))
-        return stick()
+      if (bar.open || bar.contains(document.activeElement)) return stick()
       if (moved > 0) {
         // Going down from under the navbar: let go of it where it is.
         if (held === null || held - y >= navH) hold(y + navH)
@@ -166,12 +167,12 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
     if (item && list.current)
       list.current.scrollTop = item.offsetTop - item.offsetHeight
     const away = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false)
+      if (!root.current?.contains(event.target as Node)) close()
     }
     const escape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
-      setOpen(false)
-      root.current?.querySelector('button')?.focus()
+      close()
+      root.current?.querySelector('summary')?.focus()
     }
     document.addEventListener('pointerdown', away)
     document.addEventListener('keydown', escape)
@@ -183,24 +184,18 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
 
   return (
     <div ref={track} className="pointer-events-none contents">
-      <div
+      <details
         ref={root}
         data-manual-chapter-bar
-        data-open={open ? '' : undefined}
+        onToggle={(event) => setOpen(event.currentTarget.open)}
         // One below the navbar, so it goes under the navbar rather than over it.
-        className="pointer-events-auto sticky top-(--nav-h) z-[calc(var(--z-nav)-1)] -mx-4 mb-8 sm:-mx-6 lg:hidden"
+        className="group pointer-events-auto sticky top-(--nav-h) z-[calc(var(--z-nav)-1)] -mx-4 mb-8 sm:-mx-6 lg:hidden"
       >
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={id}
-          onClick={() => {
-            reveal.current()
-            setOpen((was) => !was)
-          }}
+        <summary
+          onClick={() => reveal.current()}
           // The navbar's own surface: the page's colour at 90% over a blur.
           // Only a line under it: the navbar already draws the one above.
-          className="flex h-14 w-full items-center gap-3 border-b border-border-subtle bg-[color-mix(in_srgb,var(--color-bg)_90%,transparent)] px-4 text-start backdrop-blur-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
+          className="flex h-14 w-full cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden gap-3 border-b border-border-subtle bg-[color-mix(in_srgb,var(--color-bg)_90%,transparent)] px-4 text-start backdrop-blur-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6"
         >
           <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-text">
             {current?.title ?? t('Chapters')}
@@ -213,17 +208,11 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
           {/* Centred under the navbar's menu bars, whose centre sits 9px in
               from the content edge (#75); the chevron's 16px box ends 1px
               short of the edge to put its centre there too. */}
-          <ChevronDownIcon
-            className={`mr-px size-4 shrink-0 text-text-muted transition-transform duration-200 ease-out motion-reduce:transition-none ${
-              open ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
+          <ChevronDownIcon className="mr-px size-4 shrink-0 text-text-muted transition-transform duration-200 ease-out group-open:rotate-180 motion-reduce:transition-none" />
+        </summary>
 
         <nav
-          id={id}
           aria-label={t('Manual chapters')}
-          hidden={!open}
           className="absolute inset-x-0 top-full border-b border-border-subtle bg-bg shadow-xl"
         >
           <ol
@@ -235,7 +224,7 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
                 <Link
                   {...chapterLink(entry.slug)}
                   aria-current={index === at ? 'page' : undefined}
-                  onClick={() => setOpen(false)}
+                  onClick={close}
                   className={`flex min-h-11 items-baseline gap-4 px-4 py-3 font-mono text-[13px] leading-snug sm:px-6 ${
                     index === at
                       ? 'text-[var(--t-nav-active,var(--t-brand))]'
@@ -253,7 +242,7 @@ export function ManualChapterBar({ toc }: { toc: Toc }) {
             ))}
           </ol>
         </nav>
-      </div>
+      </details>
     </div>
   )
 }
