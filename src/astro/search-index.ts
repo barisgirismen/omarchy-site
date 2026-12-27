@@ -1,7 +1,9 @@
 import { manualChapters } from './manual-chapters'
-import themesJson from '../data/themes.json'
+import directory from '../data/themes.json'
 import { loadNews } from '../lib/news'
 import type { NewsPost } from '../lib/news'
+import { themePaths } from '../lib/theme-directory'
+import type { ThemeCard } from '../lib/theme-directory'
 
 export type SearchEntry =
   | {
@@ -89,14 +91,6 @@ function newsEntries(posts: Array<NewsPost>): SearchEntry[] {
   }))
 }
 
-function owner(repo: string) {
-  try {
-    return new URL(repo).pathname.split('/').filter(Boolean)[0] ?? 'community'
-  } catch {
-    return 'community'
-  }
-}
-
 export async function buildSearchIndex(): Promise<Array<SearchEntry>> {
   const news = newsEntries(await loadNews())
   const manualPart: SearchEntry[] = []
@@ -108,13 +102,22 @@ export async function buildSearchIndex(): Promise<Array<SearchEntry>> {
     manualPart.push(...manualSections(chapter))
   }
   const rest: SearchEntry[] = []
-  for (const theme of themesJson as Array<{ name: string; repo: string }>) {
+  // A theme is found by its name, its author and its tags.
+  const paths = themePaths(directory.themes as Array<ThemeCard>)
+  for (const theme of directory.themes as Array<{
+    slug: string
+    name: string
+    author: string | null
+    stock?: boolean
+    tags: string[]
+  }>) {
+    const meta = theme.stock ? 'Omarchy' : (theme.author ?? '')
     rest.push({
       kind: 'theme',
-      slug: theme.name,
+      slug: paths.get(theme.slug) ?? theme.slug,
       title: theme.name,
-      meta: owner(theme.repo),
-      text: owner(theme.repo),
+      meta,
+      text: [meta, ...theme.tags].join(' '),
     })
   }
   return [...manualPart, ...news, ...rest]
