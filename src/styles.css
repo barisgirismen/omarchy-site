@@ -13,7 +13,7 @@
    language. */
 @custom-variant music-card {
   @media (width >= 76rem) and (height >= 40rem),
-    (width >= 40rem) and (height >= 49rem) {
+    (width >= 40rem) and (height >= 51rem) {
     @slot;
   }
 }
@@ -1135,12 +1135,16 @@ body {
     0 0,
     var(--nav-left) 0,
     var(--nav-left) 100%,
-    calc(100% - var(--nav-right)) 100%,
-    calc(100% - var(--nav-right)) 0,
+    calc(100% - var(--nav-right) - var(--nav-player, 0px)) 100%,
+    calc(100% - var(--nav-right) - var(--nav-player, 0px)) 0,
     100% 0,
     100% 100%,
     0 100%
   );
+}
+/* Room for the music player on the right panel, when it's there. */
+[data-nav-split] .pixel-container > :has([data-nav-player]) {
+  --nav-player: calc(var(--pxc) * 7);
 }
 [data-nav-split] [data-nav-over-hero] {
   --nav-wash: 0%;

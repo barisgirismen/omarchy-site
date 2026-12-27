@@ -419,7 +419,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
             )}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2.5">
+          <div className="ml-auto flex items-center gap-2.5 lg:gap-(--pxc)">
             <MusicBarControl path={pathname} />
             <div
               data-nav-icons

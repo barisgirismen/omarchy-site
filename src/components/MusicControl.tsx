@@ -98,10 +98,8 @@ function Meter({ className }: { className: string }) {
  *  page shows a control at all: always on the home page, elsewhere only once
  *  the sound has been touched. */
 function useMusicState(path = '/') {
-  const home = useLocation({
-    serverPath: path,
-    select: (at) => at.pathname === '/',
-  })
+  const { pathname } = useLocation({ serverPath: path })
+  const home = pathname === '/'
   // Starts from what the sound is doing now, not from "muted": the
   // control can be mounted fresh while the sound is already on.
   const [state, setState] = useState<MusicState>(() => music.state)
@@ -116,6 +114,8 @@ function useMusicState(path = '/') {
   return {
     state,
     home,
+    /** The manual's lists take the window's corners. */
+    corner: !home && !pathname.startsWith('/manual/'),
     on: state === 'playing' || state === 'loading',
     shown: home || music.touched,
     untouched: !music.touched,
@@ -209,7 +209,7 @@ export function MusicBarControl({ path }: { path: string }) {
         onClick={() => music.toggle()}
         aria-label={on ? t('Turn the sound off') : t('Turn the sound on')}
         className={cn(
-          'group/music relative flex h-8 touch-manipulation items-stretch border border-border-subtle bg-bg/85 transition-colors duration-150 ease-out before:absolute before:-inset-1.5 hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:h-[calc(var(--pxr)*3)]',
+          'group/music relative flex h-8 touch-manipulation items-stretch border border-border-subtle bg-bg/85 transition-colors duration-150 ease-out before:absolute before:-inset-1.5 hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxc)*6)]',
           // A phone's menu has it until then.
           untouched && 'max-md:hidden',
           // On a tablet, as close to the icons as they are to each other.
@@ -251,7 +251,7 @@ export function MusicBarControl({ path }: { path: string }) {
  *  the navbar. On other pages it's in the corner of a window so wide that their 72rem column never
  *  passes under it. */
 export function MusicControl({ path = '/' }: { path?: string }) {
-  const { state, home, on, shown, untouched } = useMusicState(path)
+  const { state, home, corner, on, shown, untouched } = useMusicState(path)
 
   // The progress line and the readout are driven straight from the track each
   // frame, outside React, so the card never re-renders for them. While a hand
@@ -341,8 +341,11 @@ export function MusicControl({ path = '/' }: { path?: string }) {
         if (!(event.target as Element).closest('button, input')) music.toggle()
       }}
       className={cn(
-        'group/card pointer-events-auto bottom-5 left-5 z-20 hidden h-[50px] w-60 cursor-pointer items-stretch border border-border-subtle bg-bg/85 transition-colors duration-150 ease-out select-none supports-backdrop-filter:backdrop-blur-sm hover:border-border-strong max-md:in-data-[nav-menu=open]:hidden!',
-        home ? 'absolute music-card:flex' : 'fixed min-[106rem]:flex',
+        'group/card pointer-events-auto z-20 hidden h-[max(var(--pxr-fit)*5,round(up,3rem,var(--pxr-fit)))] w-[round(up,15rem,var(--pxc-fit))] cursor-pointer items-stretch border border-border-subtle bg-bg/85 transition-colors duration-150 ease-out select-none supports-backdrop-filter:backdrop-blur-sm hover:border-border-strong max-md:in-data-[nav-menu=open]:hidden!',
+        // Two cells from the hero's edges; half a row or more is one.
+        home &&
+          'absolute bottom-[calc(100svh-round(100svh,var(--pxr-fit))+var(--pxr-fit)*2)] left-[calc(var(--pxc-fit)*2)] music-card:flex',
+        corner && 'fixed bottom-5 left-5 min-[106rem]:flex',
       )}
     >
       <button
@@ -350,7 +353,7 @@ export function MusicControl({ path = '/' }: { path?: string }) {
         onClick={() => music.toggle()}
         aria-label={on ? t('Turn the sound off') : t('Turn the sound on')}
         title={on ? t('Sound off') : t('Sound on')}
-        className="relative size-12 shrink-0 self-center border-r border-border-subtle bg-cover bg-center text-white touch-manipulation focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        className="relative aspect-square shrink-0 self-stretch border-r border-border-subtle bg-cover bg-center text-white touch-manipulation focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         style={{ backgroundImage: `url(${TRACK.art})` }}
       >
         {untouched ? (
