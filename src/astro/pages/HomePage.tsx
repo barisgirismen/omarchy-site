@@ -700,6 +700,7 @@ export function HomePage({ data }: { data: HomeData }) {
           >
             <h1
               data-hero-stagger
+              data-hero-blend
               style={
                 {
                   '--stagger': 0,
@@ -741,6 +742,7 @@ export function HomePage({ data }: { data: HomeData }) {
             </h1>
             <p
               data-hero-stagger
+              data-hero-blend
               style={{ '--stagger': 1 } as React.CSSProperties}
               className="mt-4 text-[15px] leading-relaxed text-text-secondary"
             >
