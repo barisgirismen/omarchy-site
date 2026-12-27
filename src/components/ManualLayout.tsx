@@ -1,3 +1,4 @@
+import { t } from '@/i18n/site'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -28,7 +29,7 @@ export function ManualLayout({
     <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <div className="grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8">
         <nav
-          aria-label="Manual chapters"
+          aria-label={t('Manual chapters')}
           data-manual-toc
           className="hidden self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+3rem)] lg:block"
         >
