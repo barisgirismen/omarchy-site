@@ -1,4 +1,4 @@
-import { searchable, t } from '@/i18n/site'
+import { t } from '@/i18n/site'
 import { number } from '@/i18n/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
@@ -11,6 +11,7 @@ import type { SearchHit } from '@/lib/search'
 import {
   KIND_LABEL,
   OPEN_SEARCH_EVENT,
+  foldFor,
   matchRange,
   searchAll,
 } from '@/lib/search'
@@ -43,11 +44,12 @@ const MAX_PAGES = 5
 
 /** The query's first match in `text`, split for marking. */
 function marked(text: string, query: string) {
-  const term = searchable(query).trim().split(/\s+/)[0]
-  const folded = searchable(text)
+  const fold = foldFor(query)
+  const term = fold(query).trim().split(/\s+/)[0]
+  const folded = fold(text)
   const at = term ? folded.indexOf(term) : -1
   if (at < 0) return <>{text}</>
-  const [start, end] = matchRange(text, folded, at, term.length)
+  const [start, end] = matchRange(text, folded, at, term.length, fold)
   return (
     <>
       {text.slice(0, start)}
