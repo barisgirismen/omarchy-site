@@ -31,18 +31,14 @@ import {
   SIDE_EXTRA_EVENT,
 } from '@/components/plugins/PluginsNav'
 import { PluginsPhoneNav } from '@/components/plugins/PluginsPhoneNav'
-import {
-  loadPluginRecord,
-  loadSimilarPlugins,
-} from '@/components/plugins/plugin-data'
+import { loadPluginPage } from '@/components/plugins/plugin-data'
 import { Skeleton } from '@/components/ui/skeleton'
 import { MoreFrom, moreFromLabel } from '@/components/makers/MoreFrom'
-import { loadMaker } from '@/components/makers/maker-data'
 import { useImageFailed } from '@/lib/use-image-failed'
 import { cn } from '@/lib/utils'
 import { releaseHeight } from '@/lib/kept-height'
-import { moreFrom, notIn, ownerOf as repoOwner } from '@/lib/makers'
-import type { MoreWork } from '@/lib/makers'
+import { ownerOf as repoOwner } from '@/lib/makers'
+import type { PluginPage } from '@/astro/makers-data'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import {
@@ -52,7 +48,7 @@ import {
   imageUrl,
   toEntry,
 } from '@/lib/plugin-catalogue'
-import type { PluginEntry, PluginRecord } from '@/lib/plugin-catalogue'
+import type { PluginRecord } from '@/lib/plugin-catalogue'
 import type { PluginNav } from '@/astro/plugins-data'
 
 const SECURITY_URL = `${MARKETPLACE_REPO}/blob/main/SECURITY.md`
@@ -92,13 +88,7 @@ export function PluginDetail({
   plugin,
   more,
   similar,
-}: {
-  nav: PluginNav
-  plugin: PluginRecord
-  /** The rest of what its maker has made. */
-  more: MoreWork | null
-  similar: Array<PluginEntry> | null
-}) {
+}: PluginPage & { nav: PluginNav }) {
   const community = !plugin.builtIn
   const entry = toEntry(plugin)
   const image = imageUrl(plugin)
@@ -132,7 +122,7 @@ export function PluginDetail({
     ...(more
       ? [{ id: 'more', text: moreFromLabel(more.login), level: 2 as const }]
       : []),
-    ...(similar?.length
+    ...(similar.length
       ? [{ id: 'similar', text: t('Similar plugins'), level: 2 as const }]
       : []),
     ...(community
@@ -342,7 +332,7 @@ export function PluginDetail({
 
           {more ? <MoreFrom more={more} /> : null}
 
-          {similar?.length ? (
+          {similar.length ? (
             <section aria-labelledby="similar">
               <Heading id="similar">{t('Similar plugins')}</Heading>
               <ul className={directoryGridClass}>
@@ -537,12 +527,7 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
     | { kind: 'loading' }
     | { kind: 'missing' }
     | { kind: 'failed' }
-    | {
-        kind: 'ready'
-        plugin: PluginRecord
-        more: MoreWork | null
-        similar: Array<PluginEntry> | null
-      }
+    | { kind: 'ready'; page: PluginPage }
   >({ kind: 'loading' })
 
   useEffect(() => {
@@ -551,29 +536,13 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
     const path = at
       ? `${decodeURIComponent(at[1])}/${decodeURIComponent(at[2])}`.toLowerCase()
       : ''
-    loadPluginRecord(path).then(
-      (plugin) => {
+    loadPluginPage(path).then(
+      (page) => {
         if (!live) return
-        if (!plugin) return setState({ kind: 'missing' })
-        document.title = `${plugin.name} - ${t('Omarchy Plugins')}`
-        announceCollection(listingKey(collectionOf(plugin)))
-        setState({ kind: 'ready', plugin, more: null, similar: null })
-        // What else its maker has made and plugins like it come after, the
-        // two at once, so neither pushes the other down.
-        const maker = plugin.builtIn ? null : repoOwner(plugin.repo)
-        void Promise.all([
-          maker ? loadMaker(maker).catch(() => null) : null,
-          loadSimilarPlugins(path).catch(() => []),
-        ]).then(([found, similar]) => {
-          if (!live) return
-          const more = moreFrom(found, { plugin: plugin.id })
-          setState({
-            kind: 'ready',
-            plugin,
-            more,
-            similar: notIn(similar, more),
-          })
-        })
+        if (!page) return setState({ kind: 'missing' })
+        document.title = `${page.plugin.name} - ${t('Omarchy Plugins')}`
+        announceCollection(listingKey(collectionOf(page.plugin)))
+        setState({ kind: 'ready', page })
       },
       () => live && setState({ kind: 'failed' }),
     )
@@ -582,21 +551,11 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
     }
   }, [])
 
-  const drawn =
-    state.kind === 'ready' ? state.similar !== null : state.kind !== 'loading'
   useLayoutEffect(() => {
-    if (drawn) releaseHeight()
-  }, [drawn])
+    if (state.kind !== 'loading') releaseHeight()
+  }, [state.kind])
 
-  if (state.kind === 'ready')
-    return (
-      <PluginDetail
-        nav={nav}
-        plugin={state.plugin}
-        more={state.more}
-        similar={state.similar}
-      />
-    )
+  if (state.kind === 'ready') return <PluginDetail nav={nav} {...state.page} />
 
   return (
     <>

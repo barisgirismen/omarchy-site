@@ -3,13 +3,16 @@ import companiesJson from '../data/maker-companies.json'
 import linksJson from '../data/maker-links.json'
 import locationsJson from '../data/maker-locations.json'
 import namesJson from '../data/maker-names.json'
-import { pluginEntries, pluginRecords } from './plugins-data'
+import { pluginEntries, pluginRecords, similarEntries } from './plugins-data'
 import { themes } from './themes-data'
+import type { PluginRecord } from '../lib/plugin-catalogue'
 import { shardOf } from '../lib/plugin-catalogue'
 import {
   MAKER_ORDERS,
   WORK_SHOWN,
   makerKey,
+  moreFrom,
+  notIn,
   ownerOf,
   pluginWork,
   rankMakers,
@@ -144,3 +147,14 @@ export function makerList(): Array<MakerSummary> {
     })
     .sort(MAKER_ORDERS.stars)
 }
+
+/** The same plugin and related cards whether the build or the browser draws them. */
+export function pluginPage(plugin: PluginRecord) {
+  const maker = plugin.builtIn ? null : ownerOf(plugin.repo)
+  const more = moreFrom(maker ? allMakers().get(makerKey(maker)) : null, {
+    plugin: plugin.id,
+  })
+  return { plugin, more, similar: notIn(similarEntries(plugin), more) }
+}
+
+export type PluginPage = ReturnType<typeof pluginPage>
