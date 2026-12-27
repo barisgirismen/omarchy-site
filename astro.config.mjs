@@ -56,13 +56,23 @@ export default defineConfig({
       tailwindcss(),
       devPassthrough(),
     ],
-    optimizeDeps: { entries: ['!src/parked/**'] },
+    optimizeDeps: {
+      entries: ['!src/parked/**'],
+      // Discover the router up front so Vite won't reload during first hydration.
+      include: ['astro/virtual-modules/transitions-*.js'],
+    },
     resolve: {
       // Array form: exact entries first, so the shims win over the prefixes.
       alias: [
         {
           find: './current-messages.ts',
           replacement: path.resolve(catalogue),
+        },
+        {
+          find: '@locale',
+          replacement: path.resolve(
+            `./src/i18n/${locales[language].contentLocale ?? language}`,
+          ),
         },
         {
           find: '@/lib/content',
