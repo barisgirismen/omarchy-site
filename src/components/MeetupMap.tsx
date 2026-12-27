@@ -106,7 +106,9 @@ export function MeetupMap({
   )
   const scale = W / box.width
   const k = 1 / Math.sqrt(scale)
-  const hovered = active ? placed.find((p) => p.id === active) : undefined
+  const hovered = active
+    ? placed.find((p) => p.shown && p.id === active)
+    : undefined
 
   // The arrival: the lit dots come in one after another once the page is
   // live, not in the built page, where they simply stand. Once they have
@@ -181,9 +183,11 @@ export function MeetupMap({
             return (
               <a
                 key={pin.id}
-                href={pin.url}
+                href={pin.shown ? pin.url : undefined}
+                aria-hidden={!pin.shown}
                 className={cn(
-                  'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  pin.shown ? 'cursor-pointer' : 'pointer-events-none',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                   arrival === 'playing' &&
                     orderOf.has(pin.id) &&
                     'meetup-pin-in',
