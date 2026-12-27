@@ -10,7 +10,7 @@ import { getSearchIndex } from '@/lib/content'
 import type { SearchHit } from '@/lib/search'
 import { KIND_LABEL, OPEN_SEARCH_EVENT, searchAll } from '@/lib/search'
 import type { MenuItem } from '@/lib/menu'
-import { everyRow, filterRows, menuParent, opensMenu } from '@/lib/menu'
+import { everyRow, filterRows, menuParent } from '@/lib/menu'
 
 /**
  * Site-wide search: one field, and what it finds, grouped by kind. The
@@ -26,10 +26,9 @@ const typing = (el: HTMLElement | null) =>
     el.tagName === 'SELECT' ||
     el.isContentEditable)
 
-/** The site's own pages: every place in the menu that is a destination,
- *  not a submenu or a language. */
+/** The site's own pages: menu destinations other than languages. */
 const PAGES = everyRow().filter(
-  (item) => !item.locale && !opensMenu(item) && (item.to || item.href),
+  (item) => !item.locale && (item.to || item.href),
 )
 
 type Row = { sort: 'page'; item: MenuItem } | { sort: 'hit'; hit: SearchHit }

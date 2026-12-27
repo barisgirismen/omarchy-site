@@ -16,8 +16,8 @@ export { localeHref } from '../i18n/site.ts'
  * empty field that asks you to already know what you want.
  *
  * Ids are dotted the way omarchy-menu's are, so a child names its parent and
- * the tree needs no nesting to read. A row either goes somewhere (`to`, `href`)
- * or opens a submenu; the one that lists content, Manual, is filled in from
+ * the tree needs no nesting to read. A row can go somewhere (`to`, `href`)
+ * or open a submenu; the one that lists content, Manual, is filled in from
  * the search index once it arrives, since it already carries every chapter.
  */
 
@@ -67,7 +67,13 @@ export type MenuItem = {
 const ITEMS: Array<MenuItem> = [
   // Root
   { id: 'home', label: t('Home'), icon: 'home', to: '/' },
-  { id: 'manual', label: t('Manual'), icon: 'manual', provider: 'manual' },
+  {
+    id: 'manual',
+    label: t('Manual'),
+    icon: 'manual',
+    provider: 'manual',
+    to: '/manual/',
+  },
   { id: 'news', label: t('News'), icon: 'news', to: '/news/' },
   {
     id: 'plugins',
