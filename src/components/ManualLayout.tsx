@@ -124,7 +124,7 @@ function OnThisPage({ headings }: { headings: Headings }) {
   const list = useRef<HTMLOListElement>(null)
   // A clicked section stays marked after the jump, even when the page can't
   // scroll it all the way up.
-  const pinned = useRef(false)
+  const pinned = useRef<number | null>(null)
   const settleList = useRef(0)
 
   useEffect(() => {
@@ -134,14 +134,10 @@ function OnThisPage({ headings }: { headings: Headings }) {
     if (targets.length < 2) return
     const line = parseFloat(getComputedStyle(targets[0]).scrollMarginTop) + 4
     let frame = 0
-    let settle = 0
     const update = () => {
       frame = 0
-      if (pinned.current) {
-        clearTimeout(settle)
-        settle = window.setTimeout(() => (pinned.current = false), 150)
-        return
-      }
+      if (pinned.current === window.scrollY) return
+      pinned.current = null
       const root = document.documentElement
       if (root.scrollTop + innerHeight >= root.scrollHeight - 2) {
         setActive(targets[targets.length - 1].id)
@@ -162,7 +158,6 @@ function OnThisPage({ headings }: { headings: Headings }) {
     addEventListener('resize', schedule)
     return () => {
       cancelAnimationFrame(frame)
-      clearTimeout(settle)
       removeEventListener('scroll', schedule)
       removeEventListener('resize', schedule)
     }
@@ -220,7 +215,11 @@ function OnThisPage({ headings }: { headings: Headings }) {
                 href={`#${heading.id}`}
                 aria-current={heading.id === active ? 'location' : undefined}
                 onClick={() => {
-                  pinned.current = true
+                  // Remember where the instant anchor jump actually landed,
+                  // even when it didn't fire a scroll event.
+                  requestAnimationFrame(() => {
+                    pinned.current = window.scrollY
+                  })
                   setActive(heading.id)
                   jumpToNextAnchor()
                 }}
