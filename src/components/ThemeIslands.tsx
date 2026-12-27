@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import type { RefObject } from 'react'
+import type { TransitionBeforePreparationEvent } from 'astro:transitions/client'
 import { t } from '@/i18n/site'
 import { number } from '@/i18n/format'
 import { THEME_EVENT, readTheme, switchTheme } from '@/lib/theme'
@@ -103,9 +105,14 @@ const megabytes = (bytes: number) =>
 /** Wallpapers shown at first, before "Show all". */
 const FIRST = 6
 
-/** A video wallpaper's first frame, fetched once it nears the window: the
- *  video element only reads the start of the file for it. */
-function VideoStill({ url, file }: { url: string; file: string }) {
+type Wallpaper = { file: string; url: string; video: boolean }
+
+/** A tile's picture, or its video's first frame, fetched once the tile nears
+ *  the window. A browser starts lazy pictures a screen or more ahead, too
+ *  early for files this large, but not while they're hidden. On paper and
+ *  without JavaScript they never are. For a video, the element only reads
+ *  the start of the file. */
+function Still({ file, url, video }: Wallpaper) {
   const box = useRef<HTMLDivElement>(null)
   const [near, setNear] = useState(false)
   useEffect(() => {
@@ -125,7 +132,20 @@ function VideoStill({ url, file }: { url: string; file: string }) {
   }, [])
   return (
     <div ref={box} className="img-outlined aspect-video bg-bg-deep">
-      {near ? (
+      {!video ? (
+        <img
+          src={url}
+          alt={file}
+          width={1920}
+          height={1080}
+          loading="lazy"
+          decoding="async"
+          className={cn(
+            'size-full object-cover',
+            !near && 'hidden noscript:block print:block',
+          )}
+        />
+      ) : near ? (
         <video
           src={`${url}#t=0.1`}
           preload="metadata"
@@ -140,6 +160,54 @@ function VideoStill({ url, file }: { url: string; file: string }) {
 }
 
 /**
+ * The router swaps pages without unloading, so pictures still arriving would
+ * hold up the next page. Dropping their addresses stops them, except in
+ * Safari, which downloads what it has begun to the end.
+ */
+function useStopOnLeave(list: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    let later = 0
+    const stop = () => {
+      clearTimeout(later)
+      for (const img of list.current?.querySelectorAll('img') ?? []) {
+        if (img.complete) continue
+        img.hidden = true
+        img.removeAttribute('src')
+      }
+    }
+    const resume = () => {
+      for (const img of list.current?.querySelectorAll('img') ?? []) {
+        if (img.hasAttribute('src')) continue
+        img.src = img.closest('a')!.href
+        img.hidden = false
+      }
+    }
+    const leave = (event: Event) => {
+      const change = event as TransitionBeforePreparationEvent
+      stop()
+      // The page stays after all when another click ends this change, or
+      // when the address isn't a page and is left to the browser. Safari
+      // cancels what starts just as it takes over, hence the wait.
+      change.signal.addEventListener('abort', resume)
+      const load = change.loader
+      change.loader = async () => {
+        await load()
+        if (change.defaultPrevented && !change.signal.aborted)
+          later = window.setTimeout(resume, 100)
+      }
+    }
+    document.addEventListener('astro:before-preparation', leave)
+    // Again for the pictures that came near after the click.
+    document.addEventListener('astro:before-swap', stop)
+    return () => {
+      clearTimeout(later)
+      document.removeEventListener('astro:before-preparation', leave)
+      document.removeEventListener('astro:before-swap', stop)
+    }
+  }, [list])
+}
+
+/**
  * A theme's wallpapers and video wallpapers, straight from its repository
  * at the commit the registry checked. They're full-size files, often
  * several megabytes each, so each loads only as it nears the window, a
@@ -149,10 +217,12 @@ export function Wallpapers({
   items,
   bytes,
 }: {
-  items: { file: string; url: string; video: boolean }[]
+  items: Wallpaper[]
   bytes: number
 }) {
   const [all, setAll] = useState(false)
+  const grid = useRef<HTMLUListElement>(null)
+  useStopOnLeave(grid)
   const list = all ? items : items.slice(0, FIRST)
   const images = items.filter((item) => !item.video).length
   const videos = items.length - images
@@ -171,7 +241,7 @@ export function Wallpapers({
         {summary}
       </p>
       {items.length ? (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <ul ref={grid} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {list.map(({ file, url, video }) => (
             <li key={file}>
               <a
@@ -179,24 +249,12 @@ export function Wallpapers({
                 title={file}
                 className="relative block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
+                <Still file={file} url={url} video={video} />
                 {video ? (
-                  <>
-                    <VideoStill url={url} file={file} />
-                    <span className="absolute bottom-1.5 left-1.5 bg-bg/85 px-1.5 py-0.5 font-mono text-[11px] text-text">
-                      {t('Video')}
-                    </span>
-                  </>
-                ) : (
-                  <img
-                    src={url}
-                    alt={file}
-                    width={1920}
-                    height={1080}
-                    loading="lazy"
-                    decoding="async"
-                    className="img-outlined aspect-video w-full bg-bg-deep object-cover"
-                  />
-                )}
+                  <span className="absolute bottom-1.5 left-1.5 bg-bg/85 px-1.5 py-0.5 font-mono text-[11px] text-text">
+                    {t('Video')}
+                  </span>
+                ) : null}
               </a>
             </li>
           ))}
