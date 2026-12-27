@@ -105,6 +105,27 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
     <script is:inline data-astro-rerun set:html={etchInitScript} />
   </head>
   <body>
+    {/* The home page's word waits out of sight for its intro (etchInitScript).
+        A line under 300 KB/s can't bring the intro in time, so there the word
+        shows with the first paint. Judged once the fonts are in, and without
+        long pauses: a late answer doesn't make a line slow. */}
+    <script is:inline>
+      {
+        const files = performance.getEntriesByType("resource").filter((file) => file.encodedBodySize)
+        files.sort((a, b) => a.responseStart - b.responseStart)
+        let end = files[0]?.responseStart, bytes = 0, time = 0
+        for (const { responseStart, responseEnd, encodedBodySize } of files) {
+          time += Math.max(0, responseEnd - (responseStart - end > 100 ? responseStart : end))
+          end = Math.max(end, responseEnd)
+          bytes += encodedBodySize
+        }
+        const fonts = files.filter((file) => file.name.endsWith(".woff2")).length
+        if (fonts >= document.querySelectorAll("link[as=font]").length && bytes / time < 300) {
+          clearTimeout(window.etchTimer)
+          document.documentElement.classList.remove("etch-pending")
+        }
+      }
+    </script>
     <a
       href="#main"
       class="bg-bg text-text focus-visible:outline-ring absolute left-4 z-(--z-modal) -translate-y-[120%] px-3 py-2 text-sm font-medium underline outline-offset-2 focus:translate-y-4 focus-visible:outline-2"
