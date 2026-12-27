@@ -8,7 +8,6 @@ import {
   categorySlug,
   encodeList,
   hasStaticPage,
-  makerName,
   pluginPaths,
   queryPlugins,
   shardOf,
@@ -38,6 +37,9 @@ let entries: Array<PluginEntry> | null = null
 export const pluginEntries = () => (entries ??= records.map(toEntry))
 
 export const pluginRecord = (id: string) => byId.get(id) ?? null
+
+/** Every plugin, with every field. */
+export const pluginRecords = () => records
 
 /** What the plugin pages' left column lists: every community plugin, each
  *  category, and the built-in plugins, with how many each holds. */
@@ -113,30 +115,19 @@ export function pluginSimilarShards(): Map<
 }
 
 /**
- * Where /plugins/<owner>/ leads, for every owner: the directory, searched
- * for the name their plugins' bylines give (makerName), or for Omarchy's
- * own, its built-in plugins. Owners named like the pages under /plugins/
- * keep those pages.
+ * Where /plugins/<owner>/ leads, for every owner: the plugins on their
+ * maker's page, or for Omarchy's own, its built-in plugins. Owners named
+ * like the pages under /plugins/ keep those pages.
  */
 export function pluginOwnerPages(): Array<{ owner: string; to: string }> {
-  const names = new Map<string, Map<string, number>>()
-  for (const p of records) {
-    const owner = p.path!.split('/')[0]
-    const tally = names.get(owner) ?? new Map<string, number>()
-    const name = makerName(p)
-    if (name) tally.set(name, (tally.get(name) ?? 0) + 1)
-    names.set(owner, tally)
-  }
-  return [...names]
-    .filter(([owner]) => !['view', 'publish'].includes(owner))
-    .map(([owner, tally]) => {
-      const name = [...tally].sort((a, b) => b[1] - a[1])[0]?.[0] ?? owner
-      return {
-        owner,
-        to:
-          owner === 'omarchy'
-            ? `/plugins/?category=${BUILT_IN}`
-            : `/plugins/?q=${encodeURIComponent(name)}`,
-      }
-    })
+  const owners = new Set(records.map((p) => p.path!.split('/')[0]))
+  return [...owners]
+    .filter((owner) => !['view', 'publish'].includes(owner))
+    .map((owner) => ({
+      owner,
+      to:
+        owner === 'omarchy'
+          ? `/plugins/?category=${BUILT_IN}`
+          : `/makers/${encodeURIComponent(owner)}/#plugins`,
+    }))
 }

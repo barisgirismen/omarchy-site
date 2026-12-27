@@ -116,6 +116,7 @@ const ITEMS: Array<MenuItem> = [
     to: '/meetups/',
   },
   { id: 'community.teams', label: t('Teams'), icon: 'teams', to: '/teams/' },
+  { id: 'community.makers', label: t('Makers'), icon: 'page', to: '/makers/' },
   {
     id: 'community.workstations',
     label: t('Workstations'),

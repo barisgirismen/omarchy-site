@@ -245,3 +245,22 @@ export function publishPluginSeo() {
     path: '/plugins/publish/',
   })
 }
+
+export function makerViewSeo() {
+  return seo({
+    title: 'Omarchy Makers',
+    description:
+      'Everyone who has made a theme or a plugin for Omarchy, and what each has made.',
+    path: '/makers/view/',
+    robots: 'noindex',
+  })
+}
+
+export function makersSeo() {
+  return seo({
+    title: 'Makers - Omarchy',
+    description:
+      'Everyone who has made a theme or a plugin for Omarchy, and what each has made.',
+    path: '/makers/',
+  })
+}

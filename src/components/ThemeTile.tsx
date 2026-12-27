@@ -2,8 +2,10 @@ import { t } from '@/i18n/site'
 import { number } from '@/i18n/format'
 import { StarIcon } from '@/components/icons'
 import { MetaLine } from '@/components/DirectoryToolbar'
-import { modeLabel, plainClick } from '@/components/ThemesLayout'
-import { directoryHref, previewUrl, themePath } from '@/lib/theme-directory'
+import { modeLabel } from '@/components/ThemesLayout'
+import { MakerAvatar, makerLinkClass } from '@/components/makers/MakerAvatar'
+import { makerHref } from '@/lib/makers'
+import { previewUrl, themePath } from '@/lib/theme-directory'
 import type { ThemeCard } from '@/lib/theme-directory'
 
 /** A theme's colors as a row of small squares: accent, background,
@@ -28,9 +30,6 @@ export function Swatches({
   )
 }
 
-const authorLink =
-  'relative text-text-muted underline-offset-4 decoration-border-strong transition-colors duration-150 ease-out hover:text-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
-
 function Stars({ stars }: { stars: number }) {
   return (
     <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-text-muted tabular-nums">
@@ -41,32 +40,15 @@ function Stars({ stars }: { stars: number }) {
   )
 }
 
-/** Who made a theme, a link to their themes; on the directory it filters
- *  in place (onAuthor). The themes Omarchy ships say so instead. */
-function Author({
-  theme,
-  onAuthor,
-}: {
-  theme: ThemeCard
-  onAuthor?: (author: string) => void
-}) {
+/** Who made a theme, with their GitHub picture, a link to their maker's
+ *  page. The themes Omarchy ships say so instead. */
+function Author({ theme }: { theme: ThemeCard }) {
   if (theme.stock || !theme.author)
     return <span className="text-text-muted">{t('Ships with Omarchy')}</span>
   return (
-    <a
-      href={directoryHref({ author: theme.author })}
-      onClick={
-        onAuthor
-          ? (event) => {
-              if (!plainClick(event)) return
-              event.preventDefault()
-              onAuthor(theme.author ?? '')
-            }
-          : undefined
-      }
-      className={authorLink}
-    >
-      {theme.author}
+    <a href={makerHref(theme.author)} className={makerLinkClass}>
+      <MakerAvatar login={theme.author} size={14} />
+      <span className="truncate">{theme.author}</span>
     </a>
   )
 }
@@ -75,16 +57,9 @@ function Author({
  * A theme in a grid: its preview, name, author and colors. The name is the
  * link to its page, stretched over the tile, so the preview is a target
  * too but a screen reader hears only the name. The author sits above that,
- * a link of its own to the author's themes; on the directory it filters in
- * place (onAuthor).
+ * a link of its own to their maker's page.
  */
-export function ThemeTile({
-  theme,
-  onAuthor,
-}: {
-  theme: ThemeCard
-  onAuthor?: (author: string) => void
-}) {
+export function ThemeTile({ theme }: { theme: ThemeCard }) {
   return (
     <article className="group relative">
       <div
@@ -113,8 +88,8 @@ export function ThemeTile({
         </h3>
         {theme.stars > 0 ? <Stars stars={theme.stars} /> : null}
       </div>
-      <p className="mt-1 truncate font-mono text-[11px] leading-snug">
-        <Author theme={theme} onAuthor={onAuthor} />
+      <p className="mt-1 flex min-w-0 font-mono text-[11px] leading-snug">
+        <Author theme={theme} />
       </p>
       <Swatches colors={theme.strip} className="mt-2.5" />
       {/* The stretched link's focus ring, drawn around the whole tile. */}
@@ -139,15 +114,9 @@ const telling = (theme: ThemeCard) =>
  * name, its author under it, up to two lines of what it says about
  * itself, then its colors, whether it's dark or light, its tags and its
  * stars. The name's link is stretched over the whole row; the author
- * keeps a link of its own above it, as on a tile.
+ * keeps a link of its own above it, to their maker's page, as on a tile.
  */
-export function ThemeRow({
-  theme,
-  onAuthor,
-}: {
-  theme: ThemeCard
-  onAuthor?: (author: string) => void
-}) {
+export function ThemeRow({ theme }: { theme: ThemeCard }) {
   const description = telling(theme)
   return (
     <article className="group relative flex items-center gap-4 py-3.5 sm:gap-5">
@@ -175,8 +144,8 @@ export function ThemeRow({
             {theme.name}
           </a>
         </h3>
-        <p className="truncate font-mono text-[11px] leading-snug">
-          <Author theme={theme} onAuthor={onAuthor} />
+        <p className="flex min-w-0 font-mono text-[11px] leading-snug">
+          <Author theme={theme} />
         </p>
         {description ? (
           <p className="line-clamp-2 text-[13px] leading-snug text-text-secondary">
