@@ -149,17 +149,32 @@ export function ThemePicker() {
     setSelected(id)
   }, [])
 
+  /** Set by the first move in the band, as in Omarchy; null until then,
+   *  and again once the pointer leaves the band or a key takes over. */
+  const anchor = useRef<ScrubAnchor | null>(null)
+  const [scrubbing, setScrubbing] = useState(false)
+  /** Where the pointer was first seen since opening: the picker opening
+   *  under a resting pointer is not the pointer moving. */
+  const rest = useRef<{ x: number; y: number } | null>(null)
+  const disarm = useCallback(() => {
+    anchor.current = null
+    rest.current = null
+    setScrubbing(false)
+  }, [])
+
   // The theme in front stays while the filter still finds it; otherwise the
   // first theme it finds comes forward, the way Omarchy's picker does it.
   const refilter = useCallback(
     (next: string) => {
+      // The pointer's anchor is a place in the old list.
+      disarm()
       filterRef.current = next
       setFilter(next)
       const found = themesMatching(next)
       if (found.length && !found.some((t) => t.id === selectedRef.current))
         select(found[0].id)
     },
-    [select],
+    [select, disarm],
   )
 
   const openPicker = useCallback(() => {
@@ -188,18 +203,6 @@ export function ThemePicker() {
   const [view, setView] = useState({ w: 1280, h: 800 })
   /** The strip's band across the whole window, where the pointer scrubs. */
   const band = useRef<HTMLDivElement>(null)
-  /** Set by the first move in the band, as in Omarchy; null until then,
-   *  and again once the pointer leaves the band or a key takes over. */
-  const anchor = useRef<ScrubAnchor | null>(null)
-  const [scrubbing, setScrubbing] = useState(false)
-  /** Where the pointer was first seen since opening: the picker opening
-   *  under a resting pointer is not the pointer moving. */
-  const rest = useRef<{ x: number; y: number } | null>(null)
-  const disarm = useCallback(() => {
-    anchor.current = null
-    rest.current = null
-    setScrubbing(false)
-  }, [])
 
   /** Steps through the themes the filter finds, wrapping at either end. */
   const step = useCallback(
@@ -350,7 +353,6 @@ export function ThemePicker() {
       } else if (event.key === 'Backspace') {
         if (!typed) return
         event.preventDefault()
-        disarm()
         refilter(
           event.ctrlKey || event.altKey || event.metaKey
             ? dropWord(typed)
@@ -369,7 +371,6 @@ export function ThemePicker() {
       ) {
         // Any printable key filters the deck, as in Omarchy's picker.
         event.preventDefault()
-        disarm()
         refilter(typed + event.key)
       }
     }
