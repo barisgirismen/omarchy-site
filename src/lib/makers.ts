@@ -163,6 +163,10 @@ export const starsIn = (maker: MakerSummary, kind: MakerKind) =>
       ? maker.themeStars
       : maker.stars - maker.themeStars
 
+export const compareNames = new Intl.Collator(undefined, {
+  sensitivity: 'base',
+}).compare
+
 /** The orders, each falling back on the others, then the login, so equal
  *  makers keep a steady order. */
 export type MakerSort = 'stars' | 'made' | 'name'
@@ -179,9 +183,8 @@ export const MAKER_ORDERS: Record<MakerSort, Order> = {
     b.hearts - a.hearts ||
     a.login.localeCompare(b.login),
   name: (a, b) =>
-    (a.name ?? a.login).localeCompare(b.name ?? b.login, undefined, {
-      sensitivity: 'base',
-    }) || a.login.localeCompare(b.login),
+    compareNames(a.name ?? a.login, b.name ?? b.login) ||
+    a.login.localeCompare(b.login),
 }
 
 /** A maker with their place in the order. Equal makers share a place, and

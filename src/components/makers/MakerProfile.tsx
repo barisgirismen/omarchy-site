@@ -26,7 +26,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import { releaseHeight } from '@/lib/kept-height'
-import { makerLoginAt } from '@/lib/makers'
+import { compareNames, makerLoginAt } from '@/lib/makers'
 import type { Maker } from '@/lib/makers'
 import { cn } from '@/lib/utils'
 
@@ -58,7 +58,7 @@ type PluginOrder = (
   b: Maker['plugins'][number],
 ) => number
 const byName = (a: { name: string }, b: { name: string }) =>
-  a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+  compareNames(a.name, b.name)
 const later = (a: string | null | undefined, b: string | null | undefined) =>
   (b ?? '').localeCompare(a ?? '')
 const THEME_ORDERS: Record<ProfileSort, ThemeOrder> = {
