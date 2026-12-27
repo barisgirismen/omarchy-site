@@ -240,13 +240,13 @@ export function SearchPalette() {
           initialFocus={input}
           finalFocus={back}
           aria-label={t('Search Omarchy')}
-          onKeyDown={onKeyDown}
           className="fixed inset-x-4 top-[calc(var(--nav-h)+0.5rem)] z-(--z-modal) mx-auto flex max-w-xl flex-col border border-border-strong bg-surface shadow-2xl outline-none transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform data-closed:pointer-events-none data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-[0.97] data-starting-style:opacity-0 motion-reduce:transition-none sm:top-[max(4rem,14vh)] lg:right-auto lg:left-[round((100%_-_var(--sw))/2,var(--pxc-fit,10px))] lg:top-[round(max(4rem,14vh),var(--pxr-fit,1px))] lg:mx-0 lg:w-(--sw) lg:max-w-none lg:[--sw:calc(var(--pxc-fit,10px)*56)]"
         >
           <label className="flex h-14 shrink-0 items-center gap-3 px-4">
             <SearchIcon className="size-4 shrink-0 text-text-muted" />
             <input
               ref={input}
+              onKeyDown={onKeyDown}
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
