@@ -95,8 +95,7 @@ for (const [from, to] of Object.entries(redirects)) {
 }
 
 // The sitemap lists every page the build wrote that names itself as its
-// canonical and isn't noindex, which leaves out the redirects, the frames
-// that draw plugins and makers without a page of their own, and the 404.
+// canonical and isn't noindex, which leaves out the redirects and the 404.
 // Each page's alternates are the ones its own head names, so the sitemap and
 // the page agree on which editions have it.
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }
@@ -112,7 +111,7 @@ const findPages = async (dir) => {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) {
-      if (full !== path.join(OUT, '__lab')) await findPages(full)
+      await findPages(full)
       continue
     }
     if (!entry.name.endsWith('.html')) continue
