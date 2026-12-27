@@ -1,50 +1,56 @@
-const tocViewportSelector =
-  '[data-manual-toc] [data-slot="scroll-area-viewport"]'
+const tocSelector = '[data-manual-toc]'
+const viewportSelector = '[data-slot="scroll-area-viewport"]'
 
-/**
- * Keep the reader's place in the manual's chapter list. Each chapter is a
- * new page the ClientRouter swaps in, which would bring the list back to the
- * top, so its offset is carried across the swap before the incoming page
- * paints. The current chapter is then nudged into view, for arrivals from
- * search, the prev/next links or another page.
- */
+// Base UI shows its scrollbar for a short time after any scroll, even
+// when we moved the list ourselves to keep a link in view.
+const settling = new WeakMap<Element, number>()
+
+export function revealManualLink(link: Element | null | undefined) {
+  const viewport = link?.closest(viewportSelector)
+  const nav = viewport?.closest('nav')
+  if (!link || !viewport || !nav) return
+  nav.setAttribute('data-settling', '')
+  window.clearTimeout(settling.get(nav))
+  settling.set(
+    nav,
+    window.setTimeout(() => nav.removeAttribute('data-settling'), 900),
+  )
+
+  // Leave a row clear of the faded edge, without scrolling the page.
+  const view = viewport.getBoundingClientRect()
+  const rect = link.getBoundingClientRect()
+  if (rect.top < view.top + rect.height)
+    viewport.scrollTop -= view.top + rect.height - rect.top
+  else if (rect.bottom > view.bottom - rect.height)
+    viewport.scrollTop += rect.bottom - (view.bottom - rect.height)
+}
+
+// A persisted island can lose its scroll offset when Astro moves it. Read
+// the incoming selection before React updates the retained chapter links.
 export function watchManualTocScroll() {
   let scrollTop: number | null = null
+  let current = -1
 
-  // scrollIntoView would also scroll the window and every other scrollable
-  // ancestor; this moves only the list. The link lands a row in from the
-  // edge, clear of the scroll fade and with a neighbour showing; at either
-  // end of the list the browser clamps the offset, which lifts the fade.
-  const revealCurrent = (viewport: Element) => {
-    const link = viewport.querySelector('[aria-current="page"]')
-    if (!link) return
-    const view = viewport.getBoundingClientRect()
-    const rect = link.getBoundingClientRect()
-    const margin = rect.height
-    if (rect.top < view.top + margin)
-      viewport.scrollTop -= view.top + margin - rect.top
-    else if (rect.bottom > view.bottom - margin)
-      viewport.scrollTop += rect.bottom - (view.bottom - margin)
-  }
-
-  const onBeforeSwap = () => {
-    scrollTop = document.querySelector(tocViewportSelector)?.scrollTop ?? null
+  const onBeforeSwap = (event: Event) => {
+    scrollTop =
+      document.querySelector(`${tocSelector} ${viewportSelector}`)?.scrollTop ??
+      null
+    const incoming = (event as Event & { newDocument?: Document }).newDocument
+    const links = [...(incoming?.querySelectorAll(`${tocSelector} a`) ?? [])]
+    current = links.findIndex((a) => a.getAttribute('aria-current') === 'page')
   }
   const onAfterSwap = () => {
-    const viewport = document.querySelector(tocViewportSelector)
-    if (viewport) {
+    const toc = document.querySelector<HTMLElement>(tocSelector)
+    const viewport = toc?.querySelector(viewportSelector)
+    if (toc && viewport) {
       if (scrollTop !== null) viewport.scrollTop = scrollTop
-      revealCurrent(viewport)
+      if (current >= 0)
+        revealManualLink(viewport.querySelectorAll('a')[current])
     }
     scrollTop = null
+    current = -1
   }
 
-  const initial = document.querySelector(tocViewportSelector)
-  if (initial) revealCurrent(initial)
   document.addEventListener('astro:before-swap', onBeforeSwap)
   document.addEventListener('astro:after-swap', onAfterSwap)
-  return () => {
-    document.removeEventListener('astro:before-swap', onBeforeSwap)
-    document.removeEventListener('astro:after-swap', onAfterSwap)
-  }
 }
