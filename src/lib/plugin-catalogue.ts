@@ -448,9 +448,14 @@ export const PAGE_SIZE = 48
 export function readQuery(search: string): PluginQuery {
   const params = new URLSearchParams(search)
   const sort = params.get('sort') as PluginSort | null
+  const category = params.get('category')
   return {
     q: (params.get('q') ?? '').slice(0, 160),
-    category: params.get('category') || null,
+    category: [BUILT_IN, ...CATEGORIES.map(categorySlug)].includes(
+      category ?? '',
+    )
+      ? category
+      : null,
     sort: sort && SORTS.includes(sort) ? sort : 'popular',
     verified: params.get('verified') === '1',
     installable: params.get('install') === '1',

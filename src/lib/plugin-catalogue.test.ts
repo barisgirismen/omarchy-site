@@ -149,6 +149,7 @@ test('the address keeps only what differs from the defaults', () => {
   assert.deepEqual(readQuery(writeQuery(query)), query)
   assert.equal(writeQuery(EMPTY_QUERY), '')
   assert.deepEqual(readQuery('?sort=nonsense'), EMPTY_QUERY)
+  assert.deepEqual(readQuery('?category=nonsense'), EMPTY_QUERY)
 })
 
 test('similar plugins share a category, then the rarer tags', () => {
