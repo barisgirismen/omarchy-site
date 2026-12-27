@@ -101,7 +101,11 @@ type WordmarkProps = {
   label?: string
   /** A CSS background-image to wear instead of the flat currentColor. */
   background?: string
+  /** A CSS mask image to draw the word through instead of the brand SVG. */
+  mask?: string
   'data-hero-wordmark'?: boolean
+  /** The word's size in cells, "columns rows", for fitHeroToGrid. */
+  'data-hero-cells'?: string
 }
 
 /**
@@ -113,6 +117,7 @@ export function OmarchyWordmark({
   className,
   label,
   background,
+  mask = 'url(/brand/omarchy-wordmark.svg)',
   ...rest
 }: WordmarkProps) {
   return (
@@ -125,10 +130,10 @@ export function OmarchyWordmark({
         aspectRatio: '4131 / 950',
         backgroundColor: 'currentColor',
         backgroundImage: background,
-        maskImage: 'url(/brand/omarchy-wordmark.svg)',
+        maskImage: mask,
         maskRepeat: 'no-repeat',
         maskSize: '100% 100%',
-        WebkitMaskImage: 'url(/brand/omarchy-wordmark.svg)',
+        WebkitMaskImage: mask,
         WebkitMaskRepeat: 'no-repeat',
         WebkitMaskSize: '100% 100%',
       }}
@@ -137,7 +142,12 @@ export function OmarchyWordmark({
   )
 }
 
-export function NotFoundWordmark({ className, label, ...rest }: WordmarkProps) {
+export function NotFoundWordmark({
+  className,
+  label,
+  mask = 'url(/brand/not-found-wordmark.svg)',
+  ...rest
+}: WordmarkProps) {
   return (
     <div
       role={label ? 'img' : undefined}
@@ -147,10 +157,10 @@ export function NotFoundWordmark({ className, label, ...rest }: WordmarkProps) {
       style={{
         aspectRatio: `${NOT_FOUND_WIDTH * 51} / ${NOT_FOUND_HEIGHT * 50}`,
         backgroundColor: 'currentColor',
-        maskImage: 'url(/brand/not-found-wordmark.svg)',
+        maskImage: mask,
         maskRepeat: 'no-repeat',
         maskSize: '100% 100%',
-        WebkitMaskImage: 'url(/brand/not-found-wordmark.svg)',
+        WebkitMaskImage: mask,
         WebkitMaskRepeat: 'no-repeat',
         WebkitMaskSize: '100% 100%',
       }}

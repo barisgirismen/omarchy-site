@@ -4,17 +4,15 @@ import {
   DetailFact,
   DetailFacts,
   ExternalLink,
-  MetaLine,
-  RepoLink,
   detailLinkClass,
+  directoryGridClass,
   shortDay,
   tagChipClass,
 } from '@/components/DirectoryToolbar'
+import { DetailIntro } from '@/components/DetailIntro'
 import { ManualHeading, SideFact, SideFacts } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
-import { MakerAvatar, MakerLink } from '@/components/makers/MakerAvatar'
-import { cn } from '@/lib/utils'
-import { makerHref } from '@/lib/makers'
+import { moreFromLabel } from '@/components/makers/MoreFrom'
 import { ThemeTile } from '@/components/ThemeTile'
 import { hueLabel, modeLabel } from '@/components/ThemesLayout'
 import { HUE_SWATCHES, directoryHref, previewUrl } from '@/lib/theme-directory'
@@ -22,15 +20,21 @@ import type { ThemeCard, ThemeDetails } from '@/lib/theme-directory'
 import type { ThemePageData } from '@/astro/themes-data'
 
 /** The sections of a theme's page, for its "On this page" list. */
-export function themeHeadings({ theme, details, similar }: ThemePageData) {
+export function themeHeadings({
+  theme,
+  details,
+  more,
+  similar,
+}: ThemePageData) {
   const sections: [string, string, boolean][] = [
-    ['install', t('Install'), true],
     ['preview', t('Preview'), true],
+    ['install', t('Install'), true],
     ['palette', t('Palette'), true],
     ['wallpapers', t('Wallpapers'), Boolean(details.wallpapers)],
     // Details are in the right column itself (ThemeSideFacts), so the
     // column doesn't list them as a section.
     ['tags', t('Tags'), theme.tags.length > 0],
+    ['more', more ? moreFromLabel(more.login) : '', Boolean(more)],
     ['similar', t('Similar themes'), similar.length > 0],
   ]
   return sections
@@ -48,7 +52,7 @@ export function SectionTitle({
   children: string
 }) {
   return (
-    <div className="prose">
+    <div className="prose [&>h2]:mx-0! [&>h2]:max-w-none!">
       <ManualHeading id={id}>{children}</ManualHeading>
     </div>
   )
@@ -68,35 +72,20 @@ export function ThemeIntro({
   return (
     <header>
       <PageHeading title={t('Themes')} as="p" to="/themes/" />
-      <h1 className="text-3xl font-semibold tracking-tight text-balance text-text">
-        {theme.name}
-      </h1>
-      <MetaLine className="mt-3 text-[12px]">
-        {theme.stock || !theme.author ? (
-          <span>
-            {t('Ships with Omarchy')} {release}
-          </span>
-        ) : (
-          <span>
-            {t('by')}&nbsp;
-            <a
-              href={makerHref(theme.author)}
-              className={cn(detailLinkClass, 'inline-flex items-center')}
-            >
-              <MakerAvatar login={theme.author} size={16} className="me-1.5" />
-              {theme.author}
-            </a>
-          </span>
-        )}
-      </MetaLine>
-      {theme.description ? (
-        <p className="mt-4 text-[15px] leading-relaxed text-pretty text-text-secondary">
-          {theme.description}
-        </p>
-      ) : null}
-      <div>
-        <RepoLink href={repo} />
-      </div>
+      <DetailIntro
+        title={theme.name}
+        maker={theme.stock ? null : theme.author}
+        credit={`${t('Ships with Omarchy')} ${release}`}
+        description={
+          theme.description
+            ?.trim()
+            .replace(/[.!]+$/, '')
+            .toLowerCase() === `welcome to ${theme.name.toLowerCase()}`
+            ? null
+            : theme.description
+        }
+        repo={repo}
+      />
     </header>
   )
 }
@@ -104,7 +93,7 @@ export function ThemeIntro({
 /** What the command does, under it. */
 export function InstallNote({ theme }: { theme: ThemeCard }) {
   return (
-    <p className="mt-3 text-[14px] leading-relaxed text-pretty text-text-secondary">
+    <p className="mt-3 text-[14px] leading-relaxed text-text-secondary">
       {theme.stock
         ? t(
             'It’s already on every Omarchy computer. Run this, or pick it from the menu under Style → Theme.',
@@ -120,7 +109,10 @@ export function InstallNote({ theme }: { theme: ThemeCard }) {
 export function ThemePreview({ theme }: { theme: ThemeCard }) {
   return (
     <div
-      className="aspect-video bg-bg-deep"
+      id="preview"
+      aria-label={t('Preview')}
+      role="region"
+      className="mt-5 aspect-video scroll-mt-[calc(var(--nav-h)+1rem)] bg-bg-deep"
       style={theme.ground ? { background: theme.ground } : undefined}
     >
       <img
@@ -164,15 +156,6 @@ export function ThemeFacts({
   const updated = day(details.updated)
   return (
     <DetailFacts>
-      <DetailFact term={t('Maker')}>
-        {theme.stock ? (
-          'Omarchy'
-        ) : theme.author ? (
-          <MakerLink login={theme.author} name={theme.author} />
-        ) : (
-          '–'
-        )}
-      </DetailFact>
       <DetailFact term={t('Mode')}>
         <a
           href={directoryHref({ mode: theme.mode })}
@@ -230,15 +213,6 @@ export function ThemeSideFacts({
     : 0
   return (
     <SideFacts label={t('Details')}>
-      <SideFact term={t('Maker')}>
-        {theme.stock ? (
-          'Omarchy'
-        ) : theme.author ? (
-          <MakerLink login={theme.author} name={theme.author} />
-        ) : (
-          '–'
-        )}
-      </SideFact>
       <SideFact term={t('Mode')}>
         <a
           href={directoryHref({ mode: theme.mode })}
@@ -298,7 +272,7 @@ export function ThemeTags({ tags }: { tags: string[] }) {
 
 export function ThemeGrid({ themes }: { themes: ThemeCard[] }) {
   return (
-    <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2">
+    <ul className={directoryGridClass}>
       {themes.map((theme) => (
         <li key={theme.slug}>
           <ThemeTile theme={theme} />

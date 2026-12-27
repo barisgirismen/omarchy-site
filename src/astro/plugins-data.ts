@@ -1,5 +1,7 @@
 import pluginsJson from '../data/plugins.json'
+import namesJson from '../data/maker-names.json'
 import statsJson from '../data/plugin-stats.json'
+import { makerKey, ownerOf } from '../lib/makers'
 import {
   BUILT_IN,
   CATEGORIES,
@@ -26,10 +28,28 @@ const snapshot = pluginsJson as unknown as {
  *  apart from the catalogue since they change on every refresh. */
 const stats = statsJson as unknown as Record<string, [number, number, number]>
 
+const names: Record<string, string | undefined> = namesJson
+
+/** A plugin's byline, with its maker's own name where it gives none or only
+ *  the login. */
+function byline(p: PluginRecord) {
+  const login = p.builtIn ? null : ownerOf(p.repo)
+  if (!login || (p.author && makerKey(p.author.trim()) !== makerKey(login)))
+    return p.author
+  return names[makerKey(login)] ?? login
+}
+
 const paths = pluginPaths(snapshot.plugins)
 const records: Array<PluginRecord> = snapshot.plugins.map((p) => {
   const [views, copies, hearts] = stats[p.id] ?? [0, 0, 0]
-  return { ...p, views, copies, hearts, path: paths.get(p.id) }
+  return {
+    ...p,
+    author: byline(p),
+    views,
+    copies,
+    hearts,
+    path: paths.get(p.id),
+  }
 })
 const byId = new Map(records.map((p) => [p.id, p]))
 let entries: Array<PluginEntry> | null = null

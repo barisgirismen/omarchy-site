@@ -17,6 +17,12 @@ import {
 } from '@/components/icons'
 import { GlobeIcon } from '@/components/icons/GlobeIcon'
 import { OmarchyWordmark, WORDMARK_BANDS } from '@/components/Brand'
+import { bitmapMask, pixelFitScript } from '@/lib/pixel-grid'
+import {
+  WORDMARK_HEIGHT,
+  WORDMARK_ROWS,
+  WORDMARK_WIDTH,
+} from '@/data/wordmark-bitmap'
 import { HeroNavGhost } from '@/components/SiteHeader'
 import { HeroShader } from '@/components/HeroShader'
 import { EtchPicker } from '@/components/EtchPicker'
@@ -70,6 +76,10 @@ const release: {
   cn?: Record<string, Download>
   mac?: Download & { version: string }
 } = releaseData
+
+/** The hero's server-drawn word, cell for cell what the canvas paints over it. */
+const WORDMARK_MASK = bitmapMask(WORDMARK_ROWS)
+
 // omarchy.cn's build names its own ISO host, and offers the China edition
 // once its ISOs are served.
 const ISO_ORIGIN = import.meta.env?.PUBLIC_ISO_ORIGIN
@@ -600,11 +610,16 @@ export function HomePage({ data }: { data: HomeData }) {
       <section
         id="home"
         data-hero-sentinel
+        // The bottom line is drawn over the field rather than as a border,
+        // which would leave the field a px short of the window's height and
+        // its last row short with it.
         className={
-          'pixel-container relative -mt-(--nav-h) flex min-h-svh flex-col overflow-hidden border-b border-border-subtle pt-(--nav-h) select-none [-webkit-touch-callout:none]' +
+          'pixel-container relative -mt-(--nav-h) flex min-h-svh flex-col overflow-clip pt-(--nav-h) select-none [-webkit-touch-callout:none] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle' +
           (intro ? ' hero-intro' : '')
         }
         style={{ background: 'var(--t-field-bg)' }}
+        // pixelFitScript sizes this and the column below before hydration.
+        suppressHydrationWarning
       >
         <HeroShader onPainted={() => setPainted(true)} />
         {etchAsked ? <EtchPicker /> : null}
@@ -614,7 +629,11 @@ export function HomePage({ data }: { data: HomeData }) {
             isolates everything inside it from the page behind. */}
         <HeroNavGhost />
 
-        <div className="pointer-events-none relative flex flex-1 flex-col items-center px-6">
+        <div
+          data-pixel-column
+          suppressHydrationWarning
+          className="pointer-events-none relative flex flex-1 flex-col items-center px-6"
+        >
           <div className="flex-1" />
           {banner ? (
             <div
@@ -624,16 +643,19 @@ export function HomePage({ data }: { data: HomeData }) {
               <HeroCallout href={banner.href} html={banner.html} />
             </div>
           ) : null}
-          {/* The slot the field measures its cell size from. Server-rendered
+          {/* The slot the field measures its cell size from: 81 by 19 cells
+              of --pxc by --pxr, whole device pixels each. Server-rendered
               as the SVG so the wordmark is there before any script runs, then
               handed over to the canvas once it has painted the same pixels. */}
           <OmarchyWordmark
             data-hero-wordmark
+            data-hero-cells={`${WORDMARK_WIDTH} ${WORDMARK_HEIGHT}`}
             className={
-              'w-[88%] max-w-4xl text-[color:var(--t-field-lit)]' +
+              'h-[calc(var(--pxr)*19)] w-[calc(var(--pxc)*81)] shrink-0 text-[color:var(--t-field-lit)]' +
               (painted ? ' invisible' : '')
             }
             background={WORDMARK_BANDS}
+            mask={WORDMARK_MASK}
           />
           <div
             data-hero-quiet
@@ -737,6 +759,11 @@ export function HomePage({ data }: { data: HomeData }) {
           </div>
           <div className="flex-1" />
         </div>
+        {/* Places the column on the grid before first paint. */}
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: pixelFitScript }}
+        />
       </section>
 
       <section id="about">

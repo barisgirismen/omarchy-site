@@ -30,6 +30,8 @@ export type ThemeCard = {
   slug: string
   name: string
   author: string | null
+  /** The author's name, where their GitHub profile gives one. */
+  authorName?: string
   mode: Mode
   hue: Hue
   tags: string[]
@@ -233,7 +235,7 @@ const fold = (text: string) =>
 
 /** Days the registry listed many themes at once are imports from older
  *  lists, not new themes. */
-const IMPORT_DAY = 20
+const IMPORT_DAY = 100
 /** How far back "New this month" reaches. */
 const NEW_DAYS = 30
 
@@ -286,6 +288,7 @@ export function matches(theme: ThemeCard, q: string) {
       theme.name,
       theme.slug,
       theme.author ?? '',
+      theme.authorName ?? '',
       theme.description,
       ...theme.tags,
     ].join(' '),
