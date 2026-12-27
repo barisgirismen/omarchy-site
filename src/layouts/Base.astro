@@ -8,12 +8,12 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { SiteFooter } from '@/components/SiteFooter'
 import { ThemePicker } from '@/components/ThemePicker'
 import { SearchPalette } from '@/components/SearchPalette'
-import { PixelSnap } from '@/components/PixelSnap'
 import { MusicControl } from '@/components/MusicControl'
 import { themeInitScript } from '@/lib/theme'
 import { isoArchInitScript } from '@/lib/iso-arch'
 import { etchInitScript } from '@/lib/etch'
 import { heroIntroInitScript } from '@/lib/hero-intro'
+import { pixelGridScript } from '@/lib/pixel-grid'
 import { socialImage, SITE_DESCRIPTION, SITE_URL } from '@/lib/seo'
 import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
 import geistLatinExt from '@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2?url'
@@ -128,6 +128,7 @@ const fontPreloads = [...new Set([...own, ...extended, geistLatin, monoLatin])]
     <script is:inline set:html={isoArchInitScript} />
     <script is:inline data-astro-rerun set:html={etchInitScript} />
     <script is:inline data-astro-rerun set:html={heroIntroInitScript} />
+    <script is:inline set:html={pixelGridScript} />
   </head>
   <body>
     {/* The home page's word waits out of sight for its intro (etchInitScript).
@@ -165,7 +166,6 @@ const fontPreloads = [...new Set([...own, ...extended, geistLatin, monoLatin])]
     <ThemePicker client:load />
     <SearchPalette client:load />
     <MusicControl client:load path={Astro.url.pathname} transition:persist="music-control" />
-    <PixelSnap client:load />
     <script is:inline>
       if (savedScroll) {
         const { scrollX: left, scrollY: top } = savedScroll
