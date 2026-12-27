@@ -260,7 +260,7 @@ export function MakersPage({
   const needle = q.trim().toLowerCase()
   const searching = Boolean(needle) && !all
   const found = needle
-    ? (searching ? [] : ranked).filter(({ maker }) =>
+    ? ranked.filter(({ maker }) =>
         [maker.login, maker.name, maker.location].some((text) =>
           text?.toLowerCase().includes(needle),
         ),
@@ -271,7 +271,7 @@ export function MakersPage({
   const rows = found.slice(leaders.length, shown)
   const visible = leaders.length + rows.length
   const left = count - visible
-  const loading = t('Loading the maker…')
+  const loading = t('Loading makers…')
   const tally = counted(count, t('maker'), t('makers'))
 
   return (
