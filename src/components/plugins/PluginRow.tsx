@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { ReactNode, SVGProps } from 'react'
 import { DirectoryTile } from '@/components/DirectoryTile'
 import { PixelLabel } from '@/components/PixelLabel'
@@ -10,7 +11,7 @@ import {
 } from '@/components/ui/tooltip'
 import { t } from '@/i18n/site'
 import { pluginHref } from '@/lib/plugin-catalogue'
-import type { PluginEntry } from '@/lib/plugin-catalogue'
+import type { DirectoryEntry } from '@/lib/plugin-catalogue'
 import { MakerAvatar, makerLinkClass } from '@/components/makers/MakerAvatar'
 import { makerHref } from '@/lib/makers'
 import { useImageFailed } from '@/lib/use-image-failed'
@@ -32,7 +33,7 @@ export function PluginThumb({
   plugin,
   className,
 }: {
-  plugin: Pick<PluginEntry, 'thumb' | 'accent' | 'initials' | 'name'>
+  plugin: Pick<DirectoryEntry, 'thumb' | 'accent' | 'initials' | 'name'>
   className?: string
 }) {
   const initials =
@@ -118,7 +119,7 @@ export function PluginMarks({
   href,
   iconClass = 'size-4',
 }: {
-  plugin: Pick<PluginEntry, 'verified' | 'installable'>
+  plugin: Pick<DirectoryEntry, 'verified' | 'installable'>
   /** On a card, where the card leads: they're over its link, so they go
    *  there too. */
   href?: string
@@ -193,7 +194,7 @@ export const STATS = [
 /** Who made a plugin, with their GitHub picture, a link to their maker's
  *  page, by their username as everywhere they're credited: not every maker
  *  has given a name. A built-in plugin's is Omarchy, with no page. */
-function Author({ plugin }: { plugin: PluginEntry }) {
+function Author({ plugin }: { plugin: DirectoryEntry }) {
   if (plugin.builtIn || !plugin.author)
     return <span className="truncate">{plugin.author}</span>
   return (
@@ -205,11 +206,11 @@ function Author({ plugin }: { plugin: PluginEntry }) {
 }
 
 /** A plugin's card (DirectoryTile). */
-export function PluginTile({
+export const PluginTile = memo(function PluginTile({
   plugin,
   profile = false,
 }: {
-  plugin: PluginEntry
+  plugin: DirectoryEntry
   /** On its maker's own page. */
   profile?: boolean
 }) {
@@ -225,4 +226,4 @@ export function PluginTile({
       profile={profile}
     />
   )
-}
+})

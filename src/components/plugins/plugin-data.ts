@@ -1,6 +1,6 @@
 import type { PluginPage } from '@/astro/makers-data'
 import { decodeList, pageShardOf } from '@/lib/plugin-catalogue'
-import type { EncodedList, PluginEntry } from '@/lib/plugin-catalogue'
+import type { EncodedList, DirectoryEntry } from '@/lib/plugin-catalogue'
 
 /**
  * The plugin data the browser loads, once a visit: the directory's list,
@@ -9,7 +9,7 @@ import type { EncodedList, PluginEntry } from '@/lib/plugin-catalogue'
  * parses either again. A failed load is forgotten, so the next try fetches.
  */
 
-let list: Promise<Array<PluginEntry>> | null = null
+let list: Promise<Array<DirectoryEntry>> | null = null
 
 async function json<T>(url: string): Promise<T> {
   const res = await fetch(url)

@@ -87,6 +87,12 @@ export type PluginEntry = {
   path: string
 }
 
+/** What the directory's list carries: a card and its search fields. */
+export type DirectoryEntry = Omit<
+  PluginEntry,
+  'id' | 'kind' | 'views' | 'copies' | 'hearts'
+>
+
 /** Where the marketplace serves its images. */
 export const MARKETPLACE_ASSETS = 'https://plugins.omarchy.org/'
 export const MARKETPLACE_REPO =
@@ -297,12 +303,10 @@ export type EncodedList = {
   words: Array<string>
   rows: Array<
     [
-      id: string,
       name: string,
       description: string,
       author: number,
       category: number,
-      kind: number,
       tags: Array<number>,
       stars: number,
       flags: number,
@@ -311,9 +315,6 @@ export type EncodedList = {
       thumb: string,
       accent: number,
       initials: string,
-      views: number,
-      copies: number,
-      hearts: number,
       path: string,
       credit: number,
     ]
@@ -348,12 +349,10 @@ export function encodeList(
         ? p.thumb.slice(THUMB_PREFIX.length, -THUMB_SUFFIX.length)
         : (p.thumb ?? '')
     return [
-      p.id,
       p.name,
       p.description,
       word(p.author),
       word(p.category),
-      word(p.kind),
       p.tags.map(word),
       p.stars,
       (p.verified ? IS_VERIFIED : 0) |
@@ -364,9 +363,6 @@ export function encodeList(
       thumb,
       word(p.accent),
       p.initials ?? '',
-      p.views,
-      p.copies,
-      p.hearts,
       p.path,
       word(p.credit),
     ] satisfies EncodedList['rows'][number]
@@ -374,16 +370,14 @@ export function encodeList(
   return { generatedAt, words, rows }
 }
 
-export function decodeList(list: EncodedList): Array<PluginEntry> {
+export function decodeList(list: EncodedList): Array<DirectoryEntry> {
   const w = (i: number) => list.words[i] || null
   return list.rows.map(
     ([
-      id,
       name,
       description,
       author,
       category,
-      kind,
       tags,
       stars,
       flags,
@@ -392,19 +386,14 @@ export function decodeList(list: EncodedList): Array<PluginEntry> {
       thumb,
       accent,
       initials,
-      views,
-      copies,
-      hearts,
       path,
       credit,
     ]) => ({
-      id,
       name,
       description,
       author: w(author),
       credit: w(credit),
       category: w(category) ?? 'Other',
-      kind: w(kind),
       tags: tags.map((t) => list.words[t]),
       stars,
       verified: Boolean(flags & IS_VERIFIED),
@@ -419,9 +408,6 @@ export function decodeList(list: EncodedList): Array<PluginEntry> {
           : `${THUMB_PREFIX}${thumb}${THUMB_SUFFIX}`,
       accent: w(accent),
       initials: initials || null,
-      views,
-      copies,
-      hearts,
       path,
     }),
   )
@@ -491,19 +477,19 @@ export const isEmptyQuery = (query: PluginQuery) => writeQuery(query) === ''
 
 /** Whether a plugin is in a listing's collection: a category, the built-in
  *  plugins, or (with none chosen) every community plugin. */
-export const inCategory = (category: string | null) => (p: PluginEntry) =>
+export const inCategory = (category: string | null) => (p: DirectoryEntry) =>
   category === BUILT_IN
     ? p.builtIn
     : !p.builtIn && (!category || categorySlug(p.category) === category)
 
-const haystacks = new WeakMap<PluginEntry, string>()
+const haystacks = new WeakMap<DirectoryEntry, string>()
 const fold = (s: string) =>
   s
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
 
-function haystack(p: PluginEntry) {
+function haystack(p: DirectoryEntry) {
   let text = haystacks.get(p)
   if (text === undefined) {
     text = fold(
@@ -516,7 +502,7 @@ function haystack(p: PluginEntry) {
 
 /** 2 when every term is in a plugin's name, 1 when every term is somewhere
  *  in its name, author, tags or description, 0 when one is missing. */
-function match(p: PluginEntry, terms: Array<string>) {
+function match(p: DirectoryEntry, terms: Array<string>) {
   const text = haystack(p)
   if (!terms.every((term) => text.includes(term))) return 0
   const name = fold(p.name)
@@ -524,13 +510,27 @@ function match(p: PluginEntry, terms: Array<string>) {
 }
 
 const byName = new Intl.Collator('en', { sensitivity: 'base' }).compare
-const ORDERS: Record<PluginSort, (a: PluginEntry, b: PluginEntry) => number> = {
+const ORDERS: Record<
+  PluginSort,
+  (a: DirectoryEntry, b: DirectoryEntry) => number
+> = {
   popular: (a, b) => b.stars - a.stars || byName(a.name, b.name),
   newest: (a, b) =>
     (b.addedAt ?? '').localeCompare(a.addedAt ?? '') || b.stars - a.stars,
   updated: (a, b) =>
     (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '') || b.stars - a.stars,
   name: (a, b) => byName(a.name, b.name),
+}
+
+/** Filtering keeps the order, so each list only needs one sort per choice. */
+const sorted = new WeakMap<
+  Array<DirectoryEntry>,
+  Partial<Record<PluginSort, Array<DirectoryEntry>>>
+>()
+function inOrder(all: Array<DirectoryEntry>, sort: PluginSort) {
+  const orders = sorted.get(all) ?? {}
+  sorted.set(all, orders)
+  return (orders[sort] ??= [...all].sort(ORDERS[sort]))
 }
 
 /** How many tags the Refine column offers: the most used in the listing. */
@@ -544,7 +544,7 @@ export type Facets = {
 
 export type PluginListing = {
   /** Every match, in order; the page shows as many as it has room for. */
-  items: Array<PluginEntry>
+  items: Array<DirectoryEntry>
   facets: Facets
 }
 
@@ -555,24 +555,18 @@ export type PluginListing = {
  * chosen order, with the plugins named after it ahead of the rest.
  */
 export function queryPlugins(
-  all: Array<PluginEntry>,
+  all: Array<DirectoryEntry>,
   query: PluginQuery,
 ): PluginListing {
   const terms = fold(query.q).trim().split(/\s+/).filter(Boolean)
-  const named = new Set<PluginEntry>()
-  const base = all.filter(inCategory(query.category)).filter((p) => {
-    if (!terms.length) return true
-    const found = match(p, terms)
-    if (found === 2) named.add(p)
-    return found > 0
-  })
+  const inCollection = inCategory(query.category)
   const pass = {
-    verified: (p: PluginEntry) => !query.verified || p.verified,
-    installable: (p: PluginEntry) => !query.installable || p.installable,
-    tag: (p: PluginEntry) => !query.tag || p.tags.includes(query.tag),
+    verified: (p: DirectoryEntry) => !query.verified || p.verified,
+    installable: (p: DirectoryEntry) => !query.installable || p.installable,
+    tag: (p: DirectoryEntry) => !query.tag || p.tags.includes(query.tag),
   }
   const keys = Object.keys(pass) as Array<keyof typeof pass>
-  const except = (skip: keyof typeof pass) => (p: PluginEntry) =>
+  const except = (skip: keyof typeof pass) => (p: DirectoryEntry) =>
     keys.every((key) => key === skip || pass[key](p))
 
   const tags = new Map<string, number>()
@@ -581,13 +575,20 @@ export function queryPlugins(
     installable: 0,
     tags: [],
   }
-  const items: Array<PluginEntry> = []
-  for (const p of base) {
+  const named: Array<DirectoryEntry> = []
+  const items: Array<DirectoryEntry> = []
+  for (const p of inOrder(all, query.sort)) {
+    if (!inCollection(p)) continue
+    const found = terms.length ? match(p, terms) : 1
+    if (!found) continue
+
     if (except('verified')(p) && p.verified) facets.verified++
     if (except('installable')(p) && p.installable) facets.installable++
     if (except('tag')(p))
       for (const tag of p.tags) tags.set(tag, (tags.get(tag) ?? 0) + 1)
-    if (keys.every((key) => pass[key](p))) items.push(p)
+    if (!keys.every((key) => pass[key](p))) continue
+    if (found === 2) named.push(p)
+    else items.push(p)
   }
   facets.tags = [...tags]
     .sort((a, b) => b[1] - a[1] || byName(a[0], b[0]))
@@ -596,13 +597,7 @@ export function queryPlugins(
   if (query.tag && !facets.tags.some(([tag]) => tag === query.tag))
     facets.tags.push([query.tag, tags.get(query.tag) ?? 0])
 
-  const order = ORDERS[query.sort]
-  items.sort((a, b) =>
-    named.size
-      ? Number(named.has(b)) - Number(named.has(a)) || order(a, b)
-      : order(a, b),
-  )
-  return { items, facets }
+  return { items: named.length ? named.concat(items) : items, facets }
 }
 
 /** Tags nearly every plugin has, which say nothing about how alike two are. */
