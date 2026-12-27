@@ -6,15 +6,15 @@ import { PALETTE_ROWS, isLight } from '@/lib/theme-directory'
 import type { PaletteKey } from '@/lib/theme-directory'
 import { cn } from '@/lib/utils'
 
-/** Copy text, and say so for a moment. */
+/** Copy a swatch's value, and say so for a moment. */
 function useCopy() {
-  const [copied, setCopied] = useState<string | null>(null)
+  const [copied, setCopied] = useState<PaletteKey | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
-  const copy = async (text: string) => {
+  const copy = async (key: PaletteKey, text: string) => {
     try {
       await navigator.clipboard.writeText(text)
-      setCopied(text)
+      setCopied(key)
       clearTimeout(timer.current)
       timer.current = setTimeout(() => setCopied(null), 1500)
     } catch {
@@ -49,12 +49,12 @@ export function PaletteSwatches({
           {row.map((key) => {
             const value = colors[key]
             if (!value) return null
-            const done = copied === value
+            const done = copied === key
             return (
               <li key={key} className="min-w-0">
                 <button
                   type="button"
-                  onClick={() => copy(value)}
+                  onClick={() => copy(key, value)}
                   aria-label={`${key} ${value}, ${t('copy')}`}
                   className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
@@ -91,7 +91,7 @@ export function PaletteSwatches({
         </ul>
       ))}
       <p className="sr-only" role="status" aria-live="polite">
-        {copied ? `${t('Copied')} ${copied}` : ''}
+        {copied ? `${t('Copied')} ${colors[copied]}` : ''}
       </p>
     </div>
   )
