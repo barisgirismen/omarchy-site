@@ -367,6 +367,18 @@ export function fitNavToGrid() {
   const header = document.querySelector<HTMLElement>('header.pixel-container')
   const row = header?.querySelector<HTMLElement>('.nav-row')
   if (!style || !header || !row) return
+  // The inline script runs before the header can listen for resizes.
+  const island = document.currentScript
+    ?.closest('header')
+    ?.closest('astro-island[ssr]')
+  if (island) {
+    window.addEventListener('resize', fitNavToGrid)
+    island.addEventListener(
+      'astro:hydrate',
+      () => window.removeEventListener('resize', fitNavToGrid),
+      { once: true },
+    )
+  }
   const dpr = window.devicePixelRatio || 1
   // A column's width across, a fraction over a whole px as often as not;
   // each line is on the whole device px the field draws it on.
