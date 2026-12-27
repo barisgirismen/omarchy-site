@@ -70,14 +70,6 @@ export function boxAround(points: { x: number; y: number }[]): MapBox {
 /** Where the pins are on the map, by meetup. */
 export const PIN_AT = new Map(mapData.pins.map((p) => [p.id, p]))
 
-/** The countries the map draws, by code. */
-export const COUNTRIES_DRAWN = new Set(mapData.countries.map((c) => c.id))
-
-/** Every country as one shape in one colour, so the land reads as continents
- *  without borders, shading, or the hairline seams separate shapes leave
- *  where their edges meet. */
-const LAND = mapData.countries.map((c) => c.d).join('')
-
 export function MeetupMap({
   pins,
   box,
@@ -106,15 +98,13 @@ export function MeetupMap({
   )
   const scale = W / box.width
   const k = 1 / Math.sqrt(scale)
-  const hovered = active ? placed.find((p) => p.id === active) : undefined
+  const hovered = active
+    ? placed.find((p) => p.shown && p.id === active)
+    : undefined
 
-  // The arrival: the lit dots come in one after another once the page is
-  // live, not in the built page, where they simply stand. Once they have
-  // all come in, the animation is taken off them for good, so nothing
-  // that happens later, a hover, a filter, can play it again.
-  const [arrival, setArrival] = useState<'still' | 'playing' | 'done'>('still')
+  // Start in the built HTML so hydration never blinks the pins off.
+  const [arrival, setArrival] = useState<'playing' | 'done'>('playing')
   useEffect(() => {
-    setArrival('playing')
     const done = window.setTimeout(() => setArrival('done'), 3000)
     return () => window.clearTimeout(done)
   }, [])
@@ -174,16 +164,18 @@ export function MeetupMap({
             transformOrigin: '0 0',
           }}
         >
-          <path d={LAND} className="fill-surface-2" />
+          <path d={mapData.outline} className="fill-surface-2" />
           {placed.map((pin) => {
             const delay = (orderOf.get(pin.id) ?? 0) * 35
             const r = (pin.past ? 2.2 : pin.shown ? 4 : 2.8) * k
             return (
               <a
                 key={pin.id}
-                href={pin.url}
+                href={pin.shown ? pin.url : undefined}
+                aria-hidden={!pin.shown}
                 className={cn(
-                  'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  pin.shown ? 'cursor-pointer' : 'pointer-events-none',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                   arrival === 'playing' &&
                     orderOf.has(pin.id) &&
                     'meetup-pin-in',
