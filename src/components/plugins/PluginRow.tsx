@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { ReactNode, SVGProps } from 'react'
 import { DirectoryTile } from '@/components/DirectoryTile'
 import { PixelLabel } from '@/components/PixelLabel'
@@ -205,7 +206,7 @@ function Author({ plugin }: { plugin: DirectoryEntry }) {
 }
 
 /** A plugin's card (DirectoryTile). */
-export function PluginTile({
+export const PluginTile = memo(function PluginTile({
   plugin,
   profile = false,
 }: {
@@ -225,4 +226,4 @@ export function PluginTile({
       profile={profile}
     />
   )
-}
+})

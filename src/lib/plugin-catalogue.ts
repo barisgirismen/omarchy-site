@@ -522,6 +522,17 @@ const ORDERS: Record<
   name: (a, b) => byName(a.name, b.name),
 }
 
+/** Filtering keeps the order, so each list only needs one sort per choice. */
+const sorted = new WeakMap<
+  Array<DirectoryEntry>,
+  Partial<Record<PluginSort, Array<DirectoryEntry>>>
+>()
+function inOrder(all: Array<DirectoryEntry>, sort: PluginSort) {
+  const orders = sorted.get(all) ?? {}
+  sorted.set(all, orders)
+  return (orders[sort] ??= [...all].sort(ORDERS[sort]))
+}
+
 /** How many tags the Refine column offers: the most used in the listing. */
 export const TOP_TAGS = 12
 
@@ -548,13 +559,7 @@ export function queryPlugins(
   query: PluginQuery,
 ): PluginListing {
   const terms = fold(query.q).trim().split(/\s+/).filter(Boolean)
-  const named = new Set<DirectoryEntry>()
-  const base = all.filter(inCategory(query.category)).filter((p) => {
-    if (!terms.length) return true
-    const found = match(p, terms)
-    if (found === 2) named.add(p)
-    return found > 0
-  })
+  const inCollection = inCategory(query.category)
   const pass = {
     verified: (p: DirectoryEntry) => !query.verified || p.verified,
     installable: (p: DirectoryEntry) => !query.installable || p.installable,
@@ -570,13 +575,20 @@ export function queryPlugins(
     installable: 0,
     tags: [],
   }
+  const named: Array<DirectoryEntry> = []
   const items: Array<DirectoryEntry> = []
-  for (const p of base) {
+  for (const p of inOrder(all, query.sort)) {
+    if (!inCollection(p)) continue
+    const found = terms.length ? match(p, terms) : 1
+    if (!found) continue
+
     if (except('verified')(p) && p.verified) facets.verified++
     if (except('installable')(p) && p.installable) facets.installable++
     if (except('tag')(p))
       for (const tag of p.tags) tags.set(tag, (tags.get(tag) ?? 0) + 1)
-    if (keys.every((key) => pass[key](p))) items.push(p)
+    if (!keys.every((key) => pass[key](p))) continue
+    if (found === 2) named.push(p)
+    else items.push(p)
   }
   facets.tags = [...tags]
     .sort((a, b) => b[1] - a[1] || byName(a[0], b[0]))
@@ -585,13 +597,7 @@ export function queryPlugins(
   if (query.tag && !facets.tags.some(([tag]) => tag === query.tag))
     facets.tags.push([query.tag, tags.get(query.tag) ?? 0])
 
-  const order = ORDERS[query.sort]
-  items.sort((a, b) =>
-    named.size
-      ? Number(named.has(b)) - Number(named.has(a)) || order(a, b)
-      : order(a, b),
-  )
-  return { items, facets }
+  return { items: named.length ? named.concat(items) : items, facets }
 }
 
 /** Tags nearly every plugin has, which say nothing about how alike two are. */
