@@ -30,9 +30,8 @@ export function devPassthrough() {
     apply: 'serve',
     config: () => ({
       // Skip Vite's script transform for large JSON imports like the plugin catalog.
+      // In dev a JSON file then has only a default export: named ones are undefined.
       json: { stringify: true, namedExports: false },
-      // Discover the router up front so Vite won't reload during first hydration.
-      optimizeDeps: { include: ['astro/virtual-modules/transitions-*.js'] },
     }),
     async configureServer(server) {
       const root = await realpath(

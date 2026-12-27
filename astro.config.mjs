@@ -30,7 +30,11 @@ export default defineConfig({
       __HOME_THEME__: JSON.stringify(homeTheme),
     },
     plugins: [nationalThemeCss(homeTheme?.id), tailwindcss(), devPassthrough()],
-    optimizeDeps: { entries: ['!src/parked/**'] },
+    optimizeDeps: {
+      entries: ['!src/parked/**'],
+      // Discover the router up front so Vite won't reload during first hydration.
+      include: ['astro/virtual-modules/transitions-*.js'],
+    },
     resolve: {
       // Array form: exact entries first, so the shims win over the prefixes.
       alias: [
