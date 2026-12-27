@@ -285,6 +285,21 @@ export function oneColourMark(color, field, inner = color) {
 }
 
 /**
+ * The mark as a theme draws it by hand (its `mark`), each block's colour as
+ * `ink` gives it by name, stepping down through the stock mark's five bands.
+ */
+export function drawnMark({ inks, rows }, ink, field) {
+  return rows.map((line, row) => {
+    const step = MARK_RAMP_EDGES.findIndex(
+      ([from, to]) => row >= from && row < to,
+    )
+    return [...line].map((letter) =>
+      tone(ink(inks[letter]), step, MARK_RAMP.length, field),
+    )
+  })
+}
+
+/**
  * The mark's grid as a CSS image: an SVG of 15 by 15 blocks, each run of
  * one colour a single rect, run on down while the rows below repeat it.
  */
@@ -314,5 +329,9 @@ export function markImage(grid) {
     }
   }
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${N} ${N}' shape-rendering='crispEdges'>${rects.join('')}</svg>`
-  return `url("data:image/svg+xml,${svg.replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E')}")`
+  return svgUrl(svg)
 }
+
+/** An SVG as a CSS url(). It must quote its attributes with '. */
+export const svgUrl = (svg) =>
+  `url("data:image/svg+xml,${svg.replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E')}")`

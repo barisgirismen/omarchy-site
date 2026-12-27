@@ -56,6 +56,10 @@ export type NationalTheme = {
    *  misread. One colour, or the field's on the outer frame and the
    *  emblem's on the inner square. */
   favicon?: string | [field: string, emblem: string]
+  /** The square mark and favicon drawn by hand, where neither the word's
+   *  bands nor a field round an emblem says which flag it is: the mark's
+   *  15 by 15 blocks, a letter each, and the flag colour of each letter. */
+  mark?: { inks: Record<string, string>; rows: string[] }
   /** The wordmark: bands from the top over its 19 rows, or stripes from
    *  the left over its 81 columns, each a flag colour and a size. */
   word:
@@ -158,7 +162,26 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     base: 'blue',
     button: { fill: 'yellow', label: ['blue'] },
     hot: 'white',
-    favicon: ['blue', 'yellow'],
+    mark: {
+      inks: { b: 'blue', y: 'yellow', w: 'white' },
+      rows: [
+        'bbbwyyyyyyyybbb',
+        'bbbbwyyyyyyybbb',
+        'bbbbwyyyyyyybbb',
+        'bbbbbwyyyyyybbb',
+        'bbbbbwyyyyyybbb',
+        'bbbbbbwyyyyybbb',
+        'bbbbbbwyyyyybbb',
+        'bbbbbbbwyyyybbb',
+        'bbbbbbbwyyyybbb',
+        'bbbbbbbbwyyybbb',
+        'bbbbbbbbwyyybbb',
+        'bbbbbbbbbwyybbb',
+        'bbbbbbbbbwyybbb',
+        'bbbbbbbbbbwybbb',
+        'bbbbbbbbbbwybbb',
+      ],
+    },
     word: { bands: [['yellow', 19]] },
   },
   {
@@ -415,12 +438,30 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     country: 'IL',
     id: 'israel',
     name: 'ישראל',
-    // The flag's white is the page, its blue the word.
-    ground: 'light',
+    ground: 'dark',
     colors: { blue: '#0038B8', white: '#FFFFFF' },
     base: 'blue',
     button: { fill: 'blue', label: ['white'] },
-    favicon: 'blue',
+    mark: {
+      inks: { w: 'white', b: 'blue' },
+      rows: [
+        'wwwwwwwwwwwwwww',
+        'bbbbbbbbbbbbbbb',
+        'bbbbbbbbbbbbbbb',
+        'wwbbbbbbbbbbbww',
+        'wwbbbbbbbbbbbww',
+        'wwbbbbbbbbbbbww',
+        'wwbbbbbbbbbbbww',
+        'wwbbbbbbbbbbbww',
+        'wwbbbbbbbbbbbww',
+        'wwbbbbbbbbbbbww',
+        'wwbbbbbbbbbbbww',
+        'wwbbbbbbbbbbbww',
+        'bbbbbbbbbbbbbbb',
+        'bbbbbbbbbbbbbbb',
+        'wwwwwwwwwwwwwww',
+      ],
+    },
     word: { bands: [['blue', 19]], turned: true },
   },
   {
@@ -548,7 +589,26 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     },
     base: 'maroon',
     button: { fill: 'gold', label: ['maroon'] },
-    favicon: ['maroon', 'gold'],
+    mark: {
+      inks: { y: 'gold', g: 'green', o: 'saffron', m: 'maroon' },
+      rows: [
+        'yyyyyyyyyyyyyyy',
+        'yyyyyyyyyyyyyyy',
+        'yyggoommmmmmmyy',
+        'yyggoommmmmmmyy',
+        'yyggoommmmmmmyy',
+        'yyggoommmmmmmyy',
+        'yyggoommmmmmmyy',
+        'yyggoommmmmmmyy',
+        'yyggoommmmmmmyy',
+        'yyggoommmmmmmyy',
+        'yyggoommmmmmmyy',
+        'yyggoommmmmmmyy',
+        'yyggoommmmmmmyy',
+        'yyyyyyyyyyyyyyy',
+        'yyyyyyyyyyyyyyy',
+      ],
+    },
     word: { bands: [['gold', 19]] },
   },
   {
@@ -703,6 +763,7 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     base: 'green',
     button: { fill: 'white', label: ['green'] },
     favicon: ['green', 'white'],
+    hot: 'green',
     word: { bands: [['white', 19]] },
   },
   {
@@ -861,7 +922,7 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     colors: { red: '#E30A17', white: '#FFFFFF' },
     base: 'red',
     button: { fill: 'red', label: ['white'] },
-    hot: 'white',
+    hot: 'red',
     favicon: ['red', 'white'],
     word: { bands: [['white', 19]] },
   },
@@ -874,6 +935,26 @@ export const NATIONAL_THEMES: NationalTheme[] = [
     base: 'red',
     button: { fill: 'red', label: ['white'] },
     hot: 'white',
+    mark: {
+      inks: { r: 'red', b: 'blue', w: 'white' },
+      rows: [
+        'bbbbbbbrrrrrrrr',
+        'bbbbbbbrrrrrrrr',
+        'bbwwwwwrrrrrrrr',
+        'bbwwwwwrrrrrrrr',
+        'bbwwwwwrrrrrrrr',
+        'bbwwwwwrrrrrrrr',
+        'bbwwwwwrrrrrrrr',
+        'rrrrrrrrrrrrrrr',
+        'rrrrrrrrrrrrrrr',
+        'rrrrrrrrrrrrrrr',
+        'rrrrrrrrrrrrrrr',
+        'rrrrrrrrrrrrrrr',
+        'rrrrrrrrrrrrrrr',
+        'rrrrrrrrrrrrrrr',
+        'rrrrrrrrrrrrrrr',
+      ],
+    },
     word: {
       bands: [['red', 19]],
       hoist: ['blue', 27, 11],

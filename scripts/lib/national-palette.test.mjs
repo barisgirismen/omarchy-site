@@ -8,6 +8,7 @@ import { countryOf, nationalThemeOf } from '../../src/lib/national-sites.ts'
 import { STOCK_THEMES } from '../../src/lib/site-themes.ts'
 import {
   contrast,
+  drawnWord,
   gridFromToken,
   luminance,
   problemsWith,
@@ -19,6 +20,7 @@ import {
 } from './national-palette.mjs'
 import { wordGrid } from './word-shade.ts'
 import { WORDMARK_ROWS } from '../../src/data/wordmark-bitmap.ts'
+import { WORD_MARGIN } from '../../src/lib/word-margin.ts'
 
 test('every language site but the English one has a national theme', () => {
   for (const code of Object.keys(locales)) {
@@ -52,6 +54,79 @@ test('buttons wear the flag colour exactly, with a readable label', () => {
       contrast(tokens['--t-brand-ink'], tokens['--t-brand-fill']) >=
         TEXT_CONTRAST,
       `${theme.id}: button label`,
+    )
+  }
+})
+
+test("a drawn word's emblem lies whole on the word", () => {
+  let drawn = 0
+  for (const theme of NATIONAL_THEMES) {
+    const { '--t-word-emblem': emblem, '--t-word-grid': grid } =
+      drawnWord(theme)
+    if (!grid) continue
+    drawn++
+    const rows = gridFromToken(grid)
+    assert.equal(rows.length, 19, theme.id)
+    for (const row of rows) assert.equal(row.length, 81, theme.id)
+    const [, x, y, w, h] =
+      /^url\("data:image\/png;base64,[^"]+"\) ([\d.]+)% ([\d.]+)% \/ ([\d.]+)% ([\d.]+)% no-repeat$/.exec(
+        emblem,
+      )
+    for (const share of [x, y, w, h])
+      assert.ok(+share >= 0 && +share <= 100, `${theme.id}: ${share}`)
+    // Its box is whole cells, so it stays on the word's own lines.
+    for (const [share, of] of [
+      [w, 81],
+      [h, 19],
+    ])
+      assert.ok(
+        Math.abs((share / 100) * of - Math.round((share / 100) * of)) < 1e-3,
+      )
+  }
+  assert.equal(drawn, 25)
+})
+
+test("a flag's field fills the gaps behind its emblem, in whole cells", () => {
+  let filled = 0
+  for (const theme of NATIONAL_THEMES) {
+    const { '--t-word-fill': fill, '--t-word-emblem': emblem } =
+      drawnWord(theme)
+    if (!fill) continue
+    filled++
+    assert.ok(emblem, theme.id)
+    const [, url] = /^url\("([^"]+)"\) 0 0 \/ 100% 100% no-repeat$/.exec(fill)
+    const svg = decodeURIComponent(url)
+    assert.ok(svg.includes(`viewBox='0 0 ${81 * 51} ${19 * 50}'`), theme.id)
+    const boxes = [...svg.matchAll(/M(\d+) (\d+)h(\d+)v(\d+)h-\d+z/g)]
+    assert.ok(boxes.length > 0, theme.id)
+    for (const box of boxes) {
+      const [x, y, w, h] = box.slice(1).map(Number)
+      const cells = [x / 51, (y - 3) / 50, w / 51, (h + 6) / 50]
+      for (const n of cells) assert.ok(Number.isInteger(n), theme.id)
+      assert.ok(cells[0] + cells[2] <= 81 && cells[1] + cells[3] <= 19)
+    }
+  }
+  assert.equal(filled, 13)
+})
+
+test('what a flag sets around the word keeps clear of its letters', () => {
+  const korea = NATIONAL_THEMES.find((theme) => theme.id === 'hanguk')
+  const around = decodeURIComponent(drawnWord(korea)['--t-word-around'])
+  const [columns, rows] = [81 + 2 * WORD_MARGIN, 19 + 2 * WORD_MARGIN]
+  assert.ok(around.includes(`viewBox='0 0 ${columns} ${rows}'`))
+  // Four signs, one off each corner: every one whole in the picture, and
+  // the four mirrored on the word's middle.
+  const signs = [...around.matchAll(/translate\(([\d.]+) ([\d.]+)\)/g)].map(
+    (m) => [+m[1], +m[2]],
+  )
+  assert.equal(signs.length, 4)
+  for (const [x, y] of signs) {
+    assert.ok(Math.abs(x - columns / 2) > 81 / 2, 'beside the word')
+    assert.ok(x > 2.2 && x < columns - 2.2 && y > 2.4 && y < rows - 2.4)
+    assert.ok(
+      signs.some(
+        ([u, v]) => Math.abs(u + x - columns) < 1e-6 && Math.abs(v - y) < 1e-6,
+      ),
     )
   }
 })
@@ -283,6 +358,34 @@ test('the mark wears its flag in whole blocks, shaded down the mark', async () =
   assert.ok(new Set(turkiye.match(/%23[0-9a-f]{6}/g)).size > 1)
 })
 
+test('a mark drawn by hand shows every colour it names on its strokes', async () => {
+  const { MARK_BLOCKS } = await import('./national-mark.mjs')
+  const drawn = NATIONAL_THEMES.filter((t) => t.mark)
+  assert.deepEqual(drawn.map((t) => t.id).sort(), [
+    'bosna',
+    'israel',
+    'srilanka',
+    'taiwan',
+  ])
+  // The outer frame and the inner square, by row and column.
+  const onStroke = (row, col) =>
+    [row, col].some((at) => at === 0 || at === MARK_BLOCKS - 1) ||
+    ([row, col].some((at) => at === 2 || at === 12) &&
+      [row, col].every((at) => at >= 2 && at <= 12))
+  for (const { id, mark, colors } of drawn) {
+    assert.equal(mark.rows.length, MARK_BLOCKS, id)
+    const seen = new Set()
+    mark.rows.forEach((line, row) => {
+      assert.equal(line.length, MARK_BLOCKS, id)
+      ;[...line].forEach((letter, col) => {
+        if (onStroke(row, col)) seen.add(letter)
+      })
+    })
+    assert.deepEqual([...seen].sort(), Object.keys(mark.inks).sort(), id)
+    for (const name of Object.values(mark.inks)) assert.ok(colors[name], id)
+  }
+})
+
 test('a favicon tones only the whites and blacks a tab would swallow', async () => {
   const { tabTones } = await import('./national-palette.mjs')
   const svg = (...fills) =>
@@ -292,6 +395,13 @@ test('a favicon tones only the whites and blacks a tab would swallow', async () 
     '#ffffff #cfcfcf #ffffff, #000000 #000000 #404040',
   )
   assert.equal(tabTones(svg('#c8102e')), '')
+})
+
+test("a favicon's pure white is toned from a minified stylesheet too", async () => {
+  const { blocksFaviconSvg } = await import('../../src/lib/favicon.ts')
+  const blocks = "<svg viewBox='0 0 15 15'><rect fill='#ffffff'/></svg>"
+  for (const tones of ['#ffffff #cfcfcf #ffffff', '#fff #cfcfcf #fff'])
+    assert.match(blocksFaviconSvg(blocks, tones, 'M0 0'), /fill='#cfcfcf'/)
 })
 
 test("a favicon's own field stands off a light tab and a dark one", async () => {
