@@ -202,9 +202,10 @@ export function TeamClusters({
                   faces. Reserve two lines on narrow screens and three on
                   desktop, including while no person is named. */}
               <p className="h-8 lg:h-12 shrink-0 font-mono text-xs text-text-muted">
+                {/* Unkeyed, so from one face to the next only the text
+                    changes: the name enters once, not again for each. */}
                 {echo ? (
                   <span
-                    key={echo.name}
                     data-gone={!named || undefined}
                     className="team-named absolute start-0 max-w-full wrap-break-word"
                   >
