@@ -166,7 +166,9 @@ function Still({ file, url, video }: Wallpaper) {
  */
 function useStopOnLeave(list: RefObject<HTMLElement | null>) {
   useEffect(() => {
+    let later = 0
     const stop = () => {
+      clearTimeout(later)
       for (const img of list.current?.querySelectorAll('img') ?? []) {
         if (img.complete) continue
         img.hidden = true
@@ -191,13 +193,14 @@ function useStopOnLeave(list: RefObject<HTMLElement | null>) {
       change.loader = async () => {
         await load()
         if (change.defaultPrevented && !change.signal.aborted)
-          setTimeout(resume, 100)
+          later = window.setTimeout(resume, 100)
       }
     }
     document.addEventListener('astro:before-preparation', leave)
     // Again for the pictures that came near after the click.
     document.addEventListener('astro:before-swap', stop)
     return () => {
+      clearTimeout(later)
       document.removeEventListener('astro:before-preparation', leave)
       document.removeEventListener('astro:before-swap', stop)
     }
