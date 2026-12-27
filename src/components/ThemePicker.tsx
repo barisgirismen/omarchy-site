@@ -100,8 +100,8 @@ export function ThemePicker() {
       SITE_THEMES.some((t) => t.id === current) ? current : SITE_THEMES[0].id,
     )
     const trigger = document.activeElement as HTMLElement | null
-    // Reopened before the dialog has unmounted, focus is yet to leave the
-    // picker, and the trigger it goes back to is still the one that opened it.
+    // Reopened while still fading out, focus is yet to leave the picker, and
+    // the trigger it goes back to is still the one that opened it first.
     if (!dialogRef.current?.contains(trigger)) {
       restoreFocus.current = trigger
       restoreRing.current = trigger?.matches(':focus-visible') ?? false
@@ -109,7 +109,7 @@ export function ThemePicker() {
     setOpen(true)
   }, [])
 
-  /** Close; choose takes it down at once for the theme wipe. */
+  /** Close, fading out; choose takes it down at once for the theme wipe. */
   const close = useCallback(() => setOpen(false), [])
 
   /** Where a finger went down, and how far it has travelled since. */
@@ -142,8 +142,8 @@ export function ThemePicker() {
     // has to be gone before the browser takes its second snapshot: a named
     // element that disappears mid-transition makes the browser drop the
     // whole wipe. Hence the flushes, rather than letting React close it on
-    // its own schedule a frame later: closed first, so the dialog knows it is
-    // closing, and only then unmounted without waiting on it.
+    // its own schedule a frame later and fade it out: closed first, so the
+    // dialog knows it is closing, and only then unmounted without the fade.
     switchTheme(
       next.id,
       () => {
@@ -305,7 +305,10 @@ export function ThemePicker() {
       }}
     >
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-(--z-modal) isolate bg-black/55 supports-backdrop-filter:backdrop-blur-xs" />
+        {/* The dimmer and the deck open and close as one, as search does:
+            the same curve, 200 ms in and 150 ms out, and still for reduced
+            motion. Closing, neither takes a click meant for the page. */}
+        <Dialog.Backdrop className="fixed inset-0 z-(--z-modal) isolate bg-black/55 transition-opacity duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] supports-backdrop-filter:backdrop-blur-xs data-closed:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:opacity-0 motion-reduce:transition-none" />
         <Dialog.Popup
           ref={dialogRef}
           aria-label={t('Theme picker')}
@@ -348,7 +351,7 @@ export function ThemePicker() {
             event.stopPropagation()
           }}
           // Disable native panning so it cannot cancel the deck's pointer gesture.
-          className="fixed inset-0 z-(--z-modal) flex touch-none flex-col items-center justify-center outline-none"
+          className="fixed inset-0 z-(--z-modal) flex touch-none flex-col items-center justify-center outline-none transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] data-closed:pointer-events-none data-closed:**:pointer-events-none data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-[0.97] data-starting-style:opacity-0 motion-reduce:transition-none"
           // Its own layer in the theme wipe (see theme-transition.css): kept out
           // of the page's snapshot so the page can be frosted as it is on
           // screen while the cards stay sharp, and both open along the slit.
@@ -358,7 +361,7 @@ export function ThemePicker() {
           drawn above, outside the dialog; this is only its click target. */}
           <div
             aria-hidden="true"
-            onClick={close}
+            onClick={() => close()}
             className="absolute inset-0"
           />
 
