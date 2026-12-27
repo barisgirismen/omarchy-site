@@ -15,7 +15,7 @@
 // on without this rather than breaking.
 
 import { spawn } from 'node:child_process'
-import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -315,10 +315,11 @@ function run(cmd, args, options) {
 async function build() {
   const locales = JSON.parse(await readFile(file('src/i18n/locales.json'), 'utf8'))
   const codes = (rest.length ? rest : Object.keys(locales)).filter((c) => c !== 'en' && locales[c])
-  const workers = Math.max(1, Math.min(Number(process.env.EDITION_WORKERS) || os.cpus().length, 6))
+  // One build already keeps about two cores busy and takes 2 GB: six at once
+  // cost 30% more CPU and twice the memory for the same wait.
+  const workers = Math.min(Number(process.env.EDITION_WORKERS) || 2, codes.length)
   // Each worker builds in its own copy, with only the home page in it.
-  const base = path.join(os.tmpdir(), 'omarchy-editions')
-  await rm(base, { recursive: true, force: true })
+  const base = await mkdtemp(path.join(os.tmpdir(), 'omarchy-editions-'))
   const copies = []
   for (let w = 0; w < workers; w++) {
     const copy = path.join(base, `w${w}`)
@@ -360,6 +361,7 @@ async function build() {
       }
     }),
   )
+  await rm(base, { recursive: true, force: true })
   console.log(`editions: built ${done.length}, failed ${failed.length}${failed.length ? ' (' + failed.join(' ') + ')' : ''}`)
 }
 
