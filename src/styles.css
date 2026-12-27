@@ -1154,7 +1154,10 @@ h6 {
       var(--under-links) + var(--manual-start) - 0.5rem + 1px,
       var(--manual-most)
     );
-    --manual-sections: calc(var(--under-icons) + 0.75rem);
+    --manual-sections: min(
+      calc(var(--under-icons) + 0.75rem),
+      var(--manual-most)
+    );
   }
   :root[dir='rtl'] {
     --under-links: var(--nav-icons-end, 16rem);
