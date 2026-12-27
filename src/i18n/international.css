@@ -276,6 +276,32 @@ html:is(:lang(my), :lang(km), :lang(th), :lang(lo))
   overflow-wrap: anywhere;
 }
 
+/* Korean puts spaces between its words, yet browsers break Hangul between
+   any two syllables, as they would Chinese, and split words across lines.
+   keep-all breaks at the spaces alone, and holds Han and kana runs whole as
+   well, so a word or run too long for its line needs break-word to break
+   inside it rather than overflow. Not anywhere: a table then sizes its
+   columns to whole words instead of squeezing one until they break. */
+html:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+/* A heading's balanced wrapping overrides the nowrap of truncate, so a
+   truncated title would break inside a word instead of ending in an
+   ellipsis. */
+html:lang(ko) .truncate {
+  overflow-wrap: normal;
+}
+
+/* Japanese has no spaces, so a heading breaks wherever the line runs out,
+   often inside a loanword or a compound. auto-phrase breaks between phrases
+   instead, and strict keeps small kana and the long-vowel mark from starting
+   a line where a phrase is too long to stay whole. */
+html:lang(ja) :is(h1, h2, h3, h4) {
+  word-break: auto-phrase;
+  line-break: strict;
+}
+
 /* Arabic script joins its letters; tracking pulls the joins apart. The small
    caps the site spaces out - footer headings, page subtitles, the palette's
    crumbs - keep their size and case and lose the spacing. */
