@@ -108,7 +108,7 @@ export function searchAll(
       if (at >= 0) {
         score += 1
         // Only prose carries a snippet worth showing. A theme's index text
-        // is its owner's name, which is not worth a line of its own.
+        // is its author and tags, which are not worth a line of their own.
         if (!snippet && (entry.kind === 'manual' || entry.kind === 'news')) {
           const [start, end] = matchRange(
             entry.text,
