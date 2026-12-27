@@ -1,0 +1,25 @@
+---
+import { pluginOwnerPages } from '../../../astro/plugins-data'
+
+// /plugins/<owner>/, the address with a plugin's name taken off, leads to
+// that owner's plugins rather than to nothing. A page each, just big
+// enough to send the visit on.
+export function getStaticPaths() {
+  return pluginOwnerPages().map(({ owner, to }) => ({
+    params: { owner },
+    props: { to },
+  }))
+}
+
+const { to } = Astro.props as { to: string }
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <link rel="canonical" href={to} />
+    <script is:inline define:vars={{ to }}>location.replace(to)</script>
+  </head>
+</html>

@@ -1,0 +1,38 @@
+---
+/*
+ * The plugin pages' columns: the manual's (ManualFrame.astro explains how
+ * they line up with the navbar), with the plugin collections where the
+ * chapters are. The page's own island fills the middle column and the
+ * right one. On a plugin's page and Publish, the collections are kept
+ * across pages (transition:persist), as the manual keeps its chapters. The
+ * directory draws its own (`nav={false}`), since its Refine filters live
+ * in that column too and belong to its island, and its middle column is
+ * wider (`directory`, DirectoryToolbar.tsx).
+ */
+import { PluginsNav } from '@/components/plugins/PluginsNav'
+import { pluginNav } from '@/astro/plugins-data'
+import { directoryFrameClass } from '@/components/DirectoryToolbar'
+
+interface Props {
+  active: { key: string; current: boolean } | null
+  nav?: boolean
+  directory?: boolean
+}
+
+const { active, nav = true, directory = false } = Astro.props
+const manualGrid =
+  'grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,var(--measure))_minmax(16rem,1fr)]'
+---
+<main class="px-4 py-8 sm:px-6 lg:px-[var(--nav-split-right,1.5rem)]">
+  <div class={directory ? directoryFrameClass : manualGrid}>
+    {nav ? (
+      <PluginsNav
+        client:load
+        transition:persist="plugins-nav"
+        nav={pluginNav()}
+        active={active}
+      />
+    ) : null}
+    <slot />
+  </div>
+</main>

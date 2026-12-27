@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
  * Refreshes the data snapshots that come from outside this repository:
- *   src/data/plugins.json      the marketplace's built catalogue (full field set)
+ *   src/data/plugins.json      the plugin marketplace's catalogue, cut down
+ *                              to what the site's plugin pages show
+ *   src/data/plugin-stats.json each plugin's views, copies and hearts, from
+ *                              the marketplace's engagement API
  *   public/images/plugins      the featured plugins' thumbnails, for the homepage
- *   public/data/explorer.json  the plugin similarity map for /plugins/explore
  *   src/data/version.json      the current release, from the OS repo's
  *                              releases, and its ISOs on iso.omarchy.org;
  *                              the Mac installer from the signed stable catalog
@@ -21,6 +23,12 @@ import path from 'node:path'
 import prettier from 'prettier'
 import { FEATURED_PLUGIN_IDS } from '../src/lib/featured-plugins.ts'
 import { assetId } from './lib/asset-id.mjs'
+import {
+  MARKETPLACE_ASSETS,
+  serializeSnapshot,
+  serializeStats,
+  snapshotPlugins,
+} from './lib/plugin-snapshot.mjs'
 import { decodeCalendarText } from './lib/ical.mjs'
 import { geocodeTitle } from './lib/geocode.mjs'
 import { macInstallerEntry } from './lib/mac-stable.mjs'
@@ -33,8 +41,8 @@ import {
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = path.join(ROOT, 'src/data')
-const PUBLIC_DATA = path.join(ROOT, 'public/data')
 
+const MP_STATS = 'https://api.omarchyplugins.com/v1/stats'
 const MP_RAW =
   'https://raw.githubusercontent.com/omacom/omarchy-plugin-marketplace/main/site'
 
@@ -46,56 +54,19 @@ async function fetchText(url) {
   return res.text()
 }
 
-const asset = (p) => (p ? `https://plugins.omarchy.org/${p}` : null)
-
 // ---------------------------------------------------------------- plugins
+// The marketplace's catalogue, cut down to what the site's plugin pages
+// show (scripts/lib/plugin-snapshot.mjs). The build splits the snapshot into
+// the list the directory searches and the shards a plugin's page loads
+// (src/pages/data/plugins).
 const catalog = JSON.parse(await fetchText(`${MP_RAW}/catalog.json`))
-const plugins = catalog.plugins
-  .filter((p) => p.id && p.name)
-  .map((p) => ({
-    id: assetId(p.id),
-    name: noEmDash(p.name),
-    description: noEmDash((p.description ?? '').slice(0, 300)),
-    author: p.author ?? null,
-    category: p.category ?? 'Other',
-    kind: p.kind ?? null,
-    tags: p.tags ?? [],
-    stars: Number(p.stars ?? 0),
-    version: p.version ?? null,
-    verified: p.verificationStatus === 'verified',
-    verificationStatus: p.verificationStatus ?? null,
-    verificationCoverage: p.verificationCoverage ?? null,
-    verificationSnapshotStatus: p.verificationSnapshotStatus ?? null,
-    sourceType: p.sourceType === 'builtin' ? 'builtin' : 'community',
-    builtIn: Boolean(p.builtIn || p.sourceType === 'builtin'),
-    placeholder: Boolean(p.placeholder),
-    repo: p.repo ?? null,
-    sourceUrl: p.sourceUrl ?? null,
-    repositoryLayout: p.repositoryLayout ?? null,
-    installAvailable: Boolean(p.installAvailable),
-    installCommand: p.installCommand ?? '',
-    installNote: noEmDash(p.installNote ?? ''),
-    status: p.status ?? null,
-    license: p.license ?? null,
-    addedAt: p.addedAt ?? null,
-    listedAt: p.listedAt ?? null,
-    updatedAt: p.repositoryUpdatedAt ?? null,
-    repositoryRelease: p.repositoryRelease ?? null,
-    listingValidatedCommit: p.listingValidatedCommit ?? null,
-    listingValidatedAt: p.listingValidatedAt ?? null,
-    listingValidatedBranch: p.listingValidatedBranch ?? null,
-    upstreamCheckStatus: p.upstreamCheckStatus ?? null,
-    upstreamCheckedAt: p.upstreamCheckedAt ?? null,
-    upstreamObservedCommit: p.upstreamObservedCommit ?? null,
-    upstreamObservedBranch: p.upstreamObservedBranch ?? null,
-    upstreamValidatedCommit: p.upstreamValidatedCommit ?? null,
-    thumb: asset(p.previewThumbnail),
-    thumbW: Number(p.previewThumbnailWidth ?? 0) || null,
-    thumbH: Number(p.previewThumbnailHeight ?? 0) || null,
-    image: asset(p.previewImage),
-    accent: p.accent ?? null,
-    initials: p.initials ?? null,
-  }))
+const plugins = snapshotPlugins(catalog)
+const thumbUrl = (p) =>
+  p.preview
+    ? `${MARKETPLACE_ASSETS}assets/img/plugins/${p.preview}-card.webp`
+    : p.thumb
+      ? `${MARKETPLACE_ASSETS}${p.thumb}`
+      : null
 
 // The homepage's plugin cards load their thumbnails from the site itself, so
 // a domain like omarchy.cn serves its homepage without plugins.omarchy.org.
@@ -106,12 +77,13 @@ await mkdir(THUMBS, { recursive: true })
 const thumbs = new Set()
 for (const id of FEATURED_PLUGIN_IDS) {
   const plugin = plugins.find((p) => p.id === id)
-  if (!plugin?.thumb) continue
-  const name = assetId(`${id}${path.extname(new URL(plugin.thumb).pathname)}`)
+  const remote = plugin && thumbUrl(plugin)
+  if (!remote) continue
+  const name = assetId(`${id}${path.extname(new URL(remote).pathname)}`)
   thumbs.add(name)
   try {
-    const res = await fetch(plugin.thumb)
-    if (!res.ok) throw new Error(`${plugin.thumb} → ${res.status}`)
+    const res = await fetch(remote)
+    if (!res.ok) throw new Error(`${remote} → ${res.status}`)
     await writeFile(
       path.join(THUMBS, name),
       Buffer.from(await res.arrayBuffer()),
@@ -128,28 +100,29 @@ console.log(`public/images/plugins: ${thumbs.size} featured thumbnails`)
 
 await writeFile(
   path.join(OUT, 'plugins.json'),
-  JSON.stringify({ generatedAt: catalog.generatedAt, plugins }),
+  serializeSnapshot(catalog.generatedAt, plugins),
 )
 console.log(
-  `plugins.json: ${plugins.length} plugins (${plugins.filter((p) => p.sourceType === 'builtin').length} built-in)`,
+  `plugins.json: ${plugins.length} plugins (${plugins.filter((p) => p.builtIn).length} built-in)`,
 )
 
-// ---------------------------------------------------------------- explorer
-await mkdir(PUBLIC_DATA, { recursive: true })
-const explorer = JSON.parse(await fetchText(`${MP_RAW}/explorer-data.json`))
-for (const node of explorer.nodes ?? []) {
-  node.description = noEmDash(node.description ?? '')
-  node.previewThumbnail = node.previewThumbnail
-    ? `https://plugins.omarchy.org/${node.previewThumbnail}`
-    : null
+// Each plugin's views, copies and hearts, as the marketplace counts them on
+// its own site. The site only reads them: the API takes new events from the
+// marketplace's own origins alone. They're a file of their own, since they
+// move on every refresh and the catalogue mostly doesn't, so its diff stays
+// readable; the build adds them to each plugin. Unread, the last ones stay.
+try {
+  const { plugins: counted } = JSON.parse(await fetchText(MP_STATS))
+  await writeFile(
+    path.join(OUT, 'plugin-stats.json'),
+    serializeStats(plugins, counted ?? {}),
+  )
+  console.log(
+    `plugin-stats.json: counts for ${Object.keys(counted ?? {}).length} plugins`,
+  )
+} catch (error) {
+  console.warn(`plugin-stats.json: left as it was, ${error.message}`)
 }
-await writeFile(
-  path.join(PUBLIC_DATA, 'explorer.json'),
-  JSON.stringify(explorer),
-)
-console.log(
-  `explorer.json: ${explorer.nodes?.length ?? 0} nodes, ${explorer.edges?.length ?? 0} edges, ${explorer.clusters?.length ?? 0} clusters`,
-)
 
 // Release version from the latest GitHub release, and its ISOs from
 // iso.omarchy.org, one per architecture that is served, for the global

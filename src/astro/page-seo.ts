@@ -1,6 +1,7 @@
 import { SITE_DESCRIPTION, excerptFromHtml, seo } from '../lib/seo'
 import type { NewsPost } from '../lib/news'
 import type { getManualChapter } from './data'
+import type { PluginRecord } from '../lib/plugin-catalogue'
 
 type ChapterData = Awaited<ReturnType<typeof getManualChapter>>
 
@@ -178,5 +179,44 @@ export function portedSeo(
       written?.description ??
       ((page && excerptFromHtml(page.html)) || SITE_DESCRIPTION),
     path: `/${path}`,
+  })
+}
+
+const PLUGINS_DESCRIPTION =
+  'Thousands of community plugins for Omarchy’s shell: search them, read what each does, check its verification, and copy the command that installs it.'
+
+export function pluginsSeo() {
+  return seo({
+    title: 'Plugins - Omarchy',
+    description: PLUGINS_DESCRIPTION,
+    path: '/plugins/',
+  })
+}
+
+export function pluginSeo(plugin: PluginRecord) {
+  return seo({
+    title: `${plugin.name} - Omarchy Plugins`,
+    description: plugin.description || PLUGINS_DESCRIPTION,
+    path: `/plugins/${plugin.path ?? plugin.id}/`,
+  })
+}
+
+/** The page plugins without their own are shown on; it renders in the
+ *  browser, so it's kept out of search results. */
+export function pluginViewSeo() {
+  return seo({
+    title: 'Plugin - Omarchy',
+    description: PLUGINS_DESCRIPTION,
+    path: '/plugins/view/',
+    robots: 'noindex',
+  })
+}
+
+export function publishPluginSeo() {
+  return seo({
+    title: 'Publish a plugin - Omarchy',
+    description:
+      'Build a plugin for Omarchy’s shell, check it, and submit it to the plugin marketplace, which lists it here.',
+    path: '/plugins/publish/',
   })
 }

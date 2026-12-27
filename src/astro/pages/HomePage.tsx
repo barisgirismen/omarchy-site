@@ -50,11 +50,11 @@ import { useHashLink } from '@/lib/hash-scroll'
 import { cn } from '@/lib/utils'
 import { isoArch, isoLinks, type ArchHints, type IsoArch } from '@/lib/iso-arch'
 import bannerData from '@/data/banner.json'
-import type { CatalogueEntry } from '@/lib/plugin-filter'
+import type { PluginEntry } from '@/lib/plugin-catalogue'
 import type { NewsSummary } from '@/lib/news'
 
 export interface HomeData {
-  top: Array<CatalogueEntry>
+  top: Array<PluginEntry>
   total: number
   news: Array<NewsSummary>
 }
@@ -538,10 +538,10 @@ export function HomePage({ data }: { data: HomeData }) {
   }, [])
 
   const allPlugins = (
-    <a href="https://plugins.omarchy.org" className={sectionLink}>
+    <Link to="/plugins/" className={sectionLink}>
       {t('All plugins')}
       <ArrowRightIcon className="rtl:-scale-x-100" />
-    </a>
+    </Link>
   )
   const extraThemes = (
     <Link to="/themes/" className={sectionLink}>
