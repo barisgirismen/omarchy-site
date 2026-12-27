@@ -552,7 +552,14 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
   }, [])
 
   useLayoutEffect(() => {
-    if (state.kind !== 'loading') releaseHeight()
+    if (state.kind === 'loading') return
+    releaseHeight()
+    // The section in the address came with the plugin. Back and a reload have
+    // already put the reader where they were.
+    if (location.hash && !history.state?.scrollY)
+      document
+        .getElementById(location.hash.slice(1))
+        ?.scrollIntoView({ behavior: 'instant' })
   }, [state.kind])
 
   if (state.kind === 'ready') return <PluginDetail nav={nav} {...state.page} />
