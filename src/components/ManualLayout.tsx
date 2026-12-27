@@ -1,6 +1,8 @@
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { t } from '@/i18n/site'
-import type { getManualToc } from '@/astro/data'
+import { useEffect, useRef, useState } from 'react'
+import { revealManualLink } from '@/lib/manual-toc-scroll'
+import type { ChapterHeadings, getManualToc } from '@/astro/data'
 
 export type Toc = ReturnType<typeof getManualToc>
 
@@ -18,9 +20,9 @@ export function ManualToc({
     <nav
       aria-label={t('Manual chapters')}
       data-manual-toc
-      className="hidden self-start border-e border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+3rem)] lg:block"
+      className="hidden w-64 self-start border-e border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:block"
     >
-      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-6rem)]" scrollFade>
+      <ScrollArea className="h-[calc(100dvh-var(--nav-h)-5rem)]" scrollFade>
         <ol className="flex flex-col pe-6">
           {toc.map((entry) => (
             <li key={entry.slug}>
@@ -38,4 +40,130 @@ export function ManualToc({
       </ScrollArea>
     </nav>
   )
+}
+
+export function OnThisPage({ headings }: { headings: ChapterHeadings }) {
+  const [active, setActive] = useState<string | null>(null)
+  const list = useRef<HTMLOListElement>(null)
+  // A clicked section stays marked after the jump, even when the page can't
+  // scroll it all the way up.
+  const pinned = useRef<number | null>(null)
+
+  useEffect(() => {
+    const targets = headings
+      .map((heading) => document.getElementById(heading.id))
+      .filter((el): el is HTMLElement => el !== null)
+    if (targets.length < 2) return
+    const line = () =>
+      parseFloat(getComputedStyle(targets[0]).scrollMarginTop) + 4
+    let frame = 0
+    const update = () => {
+      frame = 0
+      if (pinned.current === window.scrollY) return
+      pinned.current = null
+      const root = document.documentElement
+      if (root.scrollTop + innerHeight >= root.scrollHeight - 2) {
+        setActive(targets[targets.length - 1].id)
+        return
+      }
+      const threshold = line()
+      let current: string | null = null
+      for (const el of targets) {
+        if (el.getBoundingClientRect().top > threshold) break
+        current = el.id
+      }
+      setActive(current)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    addEventListener('scroll', schedule, { passive: true })
+    addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      removeEventListener('scroll', schedule)
+      removeEventListener('resize', schedule)
+    }
+  }, [headings])
+
+  useEffect(() => {
+    revealManualLink(list.current?.querySelector('[aria-current]'))
+  }, [active])
+
+  return (
+    <nav
+      aria-labelledby="on-this-page"
+      data-manual-sections
+      className="sticky top-[calc(var(--nav-h)+2rem)] hidden w-64 self-start justify-self-end xl:block"
+    >
+      <p
+        id="on-this-page"
+        className="mb-2 py-1.5 ps-3 font-mono text-[13px] leading-snug text-text-muted"
+      >
+        {t('On this page')}
+      </p>
+      {/* No taller than the list, or a short one slides away early at the end. */}
+      <ScrollArea
+        className="mb-8 h-auto max-h-(--most) [--most:calc(100dvh-var(--nav-h)-7.5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-(--most)"
+        scrollFade
+      >
+        <ol ref={list}>
+          {headings.map((heading) => (
+            <li key={heading.id}>
+              <a
+                href={`#${heading.id}`}
+                aria-current={heading.id === active ? 'location' : undefined}
+                onClick={(event) => {
+                  if (
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.altKey ||
+                    event.shiftKey
+                  )
+                    return
+                  // Remember where the instant anchor jump actually landed,
+                  // even when it didn't fire a scroll event.
+                  requestAnimationFrame(() => {
+                    pinned.current = window.scrollY
+                  })
+                  setActive(heading.id)
+                  jumpToNextAnchor()
+                }}
+                className={`block py-1.5 pe-2 text-[13px] leading-snug transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
+                  heading.level === 3 ? 'ps-6' : 'ps-3'
+                } ${
+                  heading.id === active
+                    ? 'text-text'
+                    : 'text-text-secondary hover:text-text'
+                }`}
+              >
+                {/* A bold copy, hidden, holds the row's width and wrapping,
+                    so the title doesn't reflow as it gets heavier. */}
+                <span className="grid">
+                  <span
+                    aria-hidden="true"
+                    className="invisible col-start-1 row-start-1 font-medium"
+                  >
+                    {heading.text}
+                  </span>
+                  <span
+                    className={`col-start-1 row-start-1 ${heading.id === active ? 'font-medium' : ''}`}
+                  >
+                    {heading.text}
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </ScrollArea>
+    </nav>
+  )
+}
+
+function jumpToNextAnchor() {
+  const root = document.documentElement
+  root.style.scrollBehavior = 'auto'
+  requestAnimationFrame(() => root.style.removeProperty('scroll-behavior'))
 }

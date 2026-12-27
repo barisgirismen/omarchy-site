@@ -1176,13 +1176,15 @@ h6 {
   font-family: var(--font-sans);
 }
 
-/* Manual headings retain the same 3rem gap below the bar as chapter titles. */
 .manual-chapter [id] {
-  scroll-margin-top: calc(var(--nav-h) + 3rem);
+  scroll-margin-top: calc(var(--nav-h) + 2rem);
+}
+.manual-chapter h3[id] {
+  scroll-margin-top: calc(var(--nav-h) + 2rem + 2px);
 }
 /* Smaller screens also have the 3.5rem chapter bar there. */
 @media (width < 64rem) {
-  .manual-chapter [id] {
+  .manual-chapter :is([id], h3[id]) {
     scroll-margin-top: calc(var(--nav-h) + 4.5rem);
   }
 }
@@ -1233,7 +1235,7 @@ h6 {
 }
 
 /* Restoring the list offset should not flash its scrollbar. */
-[data-manual-toc][data-settling]
+:is([data-manual-toc], [data-manual-sections])[data-settling]
   [data-slot='scroll-area-scrollbar']:not([data-hovering]) {
   opacity: 0;
   transition: none;

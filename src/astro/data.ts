@@ -2,6 +2,7 @@ import path from 'node:path'
 import sharp from 'sharp'
 import { translateHtml } from '../i18n/content'
 import { t } from '../i18n/site'
+import { decode as decodeEntities } from '../lib/seo'
 import { manualChapters } from './manual-chapters'
 import pagesJson from '../data/pages.json'
 import pluginsJson from '../data/plugins.json'
@@ -55,6 +56,23 @@ async function sizeImages(html: string) {
   return html.replace(MANUAL_IMAGE, () => tags.shift()!)
 }
 
+function chapterHeadings(html: string) {
+  return [...html.matchAll(HEADING_LINK)].flatMap(([, level, attrs, text]) => {
+    const id = attrs.match(/\bid="([^"]+)"/)?.[1]
+    return id
+      ? [
+          {
+            id,
+            level: Number(level),
+            text: decodeEntities(text.replace(/<[^>]+>/g, '')).trim(),
+          },
+        ]
+      : []
+  })
+}
+
+export type ChapterHeadings = ReturnType<typeof chapterHeadings>
+
 export function getManualToc() {
   return manualChapters.map(({ slug, title }) => ({ slug, title }))
 }
@@ -65,6 +83,7 @@ export async function getManualChapter(slug: string) {
   const chapter = found
     ? {
         ...found,
+        headings: chapterHeadings(found.html),
         html: await sizeImages(
           retargetContentsLink(foldHeadingLinks(found.html)),
         ),

@@ -27,14 +27,16 @@ export function ManualChapterView({ data }: { data: ChapterData }) {
 
       <nav
         aria-label={t('Chapter pagination')}
-        className="mt-14 flex flex-wrap justify-between gap-3 border-t border-border-subtle pt-6"
+        className="mt-14 flex flex-wrap justify-between gap-3 border-t border-border-subtle pt-8"
       >
         {prev ? (
           <Link
             to={chapterPath(prev.slug)}
             className="group flex items-center gap-2 text-sm text-text-secondary transition-colors duration-150 ease-out hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <ArrowLeftIcon className="size-5 rtl:-scale-x-100" />
+            {/* The arrows are drawn 2px inside their box. Pulled out, they
+                end where the rule above does. */}
+            <ArrowLeftIcon className="-ms-0.5 size-5 rtl:-scale-x-100" />
             {prev.title}
           </Link>
         ) : (
@@ -46,7 +48,7 @@ export function ManualChapterView({ data }: { data: ChapterData }) {
             className="group ms-auto flex items-center gap-2 text-sm text-text-secondary transition-colors duration-150 ease-out hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {next.title}
-            <ArrowRightIcon className="size-5 rtl:-scale-x-100" />
+            <ArrowRightIcon className="-me-0.5 size-5 rtl:-scale-x-100" />
           </Link>
         ) : null}
       </nav>
