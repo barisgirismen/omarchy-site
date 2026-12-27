@@ -532,7 +532,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 <a
                   key={link.label}
                   href={link.href}
-                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-[var(--t-nav-idle,var(--t-text-secondary))] hover:text-[var(--nav-hover,var(--t-text))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {link.label}
                 </a>
@@ -660,7 +660,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 key={link.label}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
-                className="py-3 text-[15px] text-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="py-3 text-[15px] text-[var(--t-nav-idle,var(--t-text-secondary))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {link.label}
               </a>
