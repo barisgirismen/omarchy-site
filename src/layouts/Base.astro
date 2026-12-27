@@ -1,6 +1,7 @@
 ---
 import '../styles.css'
 import 'virtual:national-theme.css'
+import 'virtual:lang-name-fonts.css'
 import '../i18n/international.css'
 import { language, locale, locales, hasTranslation, t } from '../i18n/site'
 import { ClientRouter } from 'astro:transitions'
@@ -61,10 +62,9 @@ const ogImage = socialImage(path)
 // system face and then swaps it. The config reads them off the stylesheet's
 // ranges for the letters of the edition's catalogue: Latin alone for English
 // and French, Latin Extended besides for Turkish ğ or Polish ę, Cyrillic for
-// Russian, the Vietnamese file for Vietnamese and for the Romanian ă and
-// Croatian đ it also claims. Geist has no Greek, so a Greek edition's sans
-// falls to the system while its mono still comes from the brand face. Scripts
-// the faces do not carry preload Latin alone.
+// Russian, the Vietnamese file for Vietnamese. Geist has no Greek, so a Greek
+// edition's sans falls to the system while its mono still comes from the brand
+// face. Scripts the faces do not carry preload Latin alone.
 //
 // Every upright brand file the stylesheet declares, by name. (Imported one by
 // one: a glob of them here reorders the page's stylesheets in the build.)

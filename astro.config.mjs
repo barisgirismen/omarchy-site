@@ -5,6 +5,8 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 import { readFileSync } from 'node:fs'
 import { devPassthrough } from './scripts/dev-passthrough.mjs'
+import { langNameFonts, vietnameseFaces } from './scripts/lang-name-fonts.mjs'
+import { slimFonts } from './scripts/slim-fonts.mjs'
 import { nationalThemeCss } from './scripts/national-theme-css.mjs'
 import { nationalThemeOf } from './src/lib/national-sites.ts'
 import { intlData } from './src/i18n/intl-data.ts'
@@ -20,8 +22,9 @@ const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8')
 // The brand-face files this edition's own text is drawn from, picked off the
 // stylesheet's unicode ranges for the letters of its catalogue, plus Latin:
 // digits, commands and URLs are Latin on every page. The layout preloads them.
+// The Vietnamese edition declares its own faces again after the stylesheet's.
 const fontFiles = fontFilesFor(
-  read('./src/styles.css'),
+  read('./src/styles.css') + (language === 'vi' ? vietnameseFaces() : ''),
   `${Object.values(JSON.parse(read(catalogue))).join('')}Omarchy 0.`,
   ['Geist Variable', 'JetBrains Mono Variable'],
 )
@@ -46,7 +49,13 @@ export default defineConfig({
       // page that splits meetups into upcoming and past hydrates unchanged.
       __BUILT_AT__: JSON.stringify(Date.now()),
     },
-    plugins: [nationalThemeCss(homeTheme?.id), tailwindcss(), devPassthrough()],
+    plugins: [
+      nationalThemeCss(homeTheme?.id),
+      langNameFonts(language),
+      slimFonts(),
+      tailwindcss(),
+      devPassthrough(),
+    ],
     optimizeDeps: { entries: ['!src/parked/**'] },
     resolve: {
       // Array form: exact entries first, so the shims win over the prefixes.

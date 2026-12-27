@@ -32,16 +32,13 @@ test('Latin Extended letters add the Latin Extended files', () => {
 })
 
 test('a letter claimed by a later face comes from that face', () => {
-  // The Vietnamese faces are declared after the Latin Extended ones and
-  // claim ă and đ too, so Romanian and Croatian draw them from there.
-  assert.deepEqual(files('ă'), [
-    'geist-vietnamese',
-    'jetbrains-mono-vietnamese',
-  ])
-  assert.deepEqual(files('đ'), [
-    'geist-vietnamese',
-    'jetbrains-mono-vietnamese',
-  ])
+  // The Vietnamese faces claim ă and đ too, but the Latin Extended ones are
+  // declared after them, so Romanian and Croatian need only those.
+  for (const letter of ['ă', 'đ'])
+    assert.deepEqual(files(letter), [
+      'geist-latin-ext',
+      'jetbrains-mono-latin-ext',
+    ])
 })
 
 test('a script one face lacks takes only the other face', () => {
