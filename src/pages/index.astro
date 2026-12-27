@@ -23,6 +23,6 @@ const upcoming = meetups.events
 const data = { ...highlights, news, figures, upcoming, builtAt }
 const head = headProps(homeSeo(), '/')
 ---
-<Base {...head}>
+<Base {...head} hero>
   <HomePage client:load data={data} />
 </Base>
