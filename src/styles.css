@@ -9,6 +9,15 @@
 /* Archived routes do not contribute utilities to the live site. */
 @source not './parked';
 
+/* Where the music card fits beside the hero's text and buttons, whatever the
+   language. */
+@custom-variant music-card {
+  @media (width >= 76rem) and (height >= 40rem),
+    (width >= 40rem) and (height >= 49rem) {
+    @slot;
+  }
+}
+
 /* The brand faces are loaded a subset at a time: the browser fetches only the
    files whose unicode-range a page's text touches, so a Danish page costs the
    Latin files and a Russian one the Cyrillic files besides. The ranges are
@@ -2287,6 +2296,17 @@ h6 {
   }
 }
 
+/* On a tablet, the links give some of their padding to the music player where
+   the bar is full. */
+@media (48rem <= width < 64rem) {
+  [data-nav-links],
+  [data-nav-links] > * {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+  }
+}
+
 @keyframes music-ring {
   0%,
   100% {
@@ -2297,7 +2317,7 @@ h6 {
   }
 }
 .music-ring {
-  animation: music-ring 1.8s ease-in-out infinite;
+  animation: music-ring 1.8s ease-in-out 3;
 }
 @media (prefers-reduced-motion: reduce) {
   .music-ring {

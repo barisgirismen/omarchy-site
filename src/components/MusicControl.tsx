@@ -1,35 +1,97 @@
 import { t } from '@/i18n/site'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation } from '@tanstack/react-router'
 import { VolumeIcon, VolumeOffIcon } from '@/components/icons'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { MUSIC_EVENT, TRACK, loadMusic, music } from '@/lib/music'
 import type { MusicState } from '@/lib/music'
+import { cn } from '@/lib/utils'
 
-/** Bars in the little meter, and the pixel steps each can climb. */
-const METER_BARS = 4
+/** The little meter's bars at rest, and the pixel steps each can climb. */
+const METER_REST = [0.6, 1, 0.8, 0.4]
 const METER_STEPS = 5
+const barHeight = (level: number) =>
+  Math.max(1, Math.round(level * METER_STEPS)) * 2
 
 const clock = (seconds: number) => {
   const s = Math.max(0, Math.floor(seconds))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
-/** Calls `tick` every frame while `el` is on screen. Returns the stop. */
-function whileSeen(el: Element, tick: () => void) {
+/** Calls `tick` every frame while `el` is on screen, below the first `top` px
+ *  of it. Returns the stop. */
+function whileSeen(el: Element, tick: () => void, top = 0) {
   let frame = 0
   const loop = () => {
     frame = requestAnimationFrame(loop)
     tick()
   }
-  const watch = new IntersectionObserver((entries) => {
-    cancelAnimationFrame(frame)
-    if (entries.at(-1)!.isIntersecting) loop()
-  })
+  const watch = new IntersectionObserver(
+    (entries) => {
+      cancelAnimationFrame(frame)
+      if (entries.at(-1)!.isIntersecting) loop()
+    },
+    { rootMargin: `-${top}px 0px 0px` },
+  )
   watch.observe(el)
   return () => {
     cancelAnimationFrame(frame)
     watch.disconnect()
   }
+}
+
+/** Where the card is: in sight, scrolled away behind the navbar, or nowhere,
+ *  as the window has no room for it. */
+let cardPlace: 'here' | 'away' | 'none' = 'here'
+const cardListeners = new Set<() => void>()
+export const useCardPlace = () =>
+  useSyncExternalStore(
+    (listener) => {
+      cardListeners.add(listener)
+      return () => cardListeners.delete(listener)
+    },
+    () => cardPlace,
+    () => 'here' as const,
+  )
+
+/** The little meter, moving with the track while it's on screen. With reduced
+ *  motion it stays at rest. */
+function Meter({ className }: { className: string }) {
+  const meter = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const levels = new Float32Array(METER_REST.length)
+    const smoothed = Float32Array.from(METER_REST)
+    const bars = meter.current!.children as HTMLCollectionOf<HTMLElement>
+    return whileSeen(meter.current!, () => {
+      music.meter(levels)
+      for (let i = 0; i < bars.length; i++) {
+        const rise = levels[i] > smoothed[i]
+        smoothed[i] += (levels[i] - smoothed[i]) * (rise ? 0.7 : 0.2)
+        bars[i].style.height = `${barHeight(smoothed[i])}px`
+      }
+    })
+  }, [])
+  return (
+    <span
+      ref={meter}
+      aria-hidden="true"
+      className={cn('flex w-[18px] shrink-0 gap-[2px]', className)}
+      style={{ height: METER_STEPS * 2 + 2 }}
+    >
+      {METER_REST.map((level, i) => (
+        <span
+          key={i}
+          className="block w-[3px] shrink-0 bg-brand"
+          style={{ height: barHeight(level) }}
+        />
+      ))}
+    </span>
+  )
 }
 
 /** What the sound is doing, kept in step with the track, and whether this
@@ -53,47 +115,21 @@ function useMusicState(path = '/') {
 
   return {
     state,
+    home,
     on: state === 'playing' || state === 'loading',
     shown: home || music.touched,
     untouched: !music.touched,
   }
 }
 
-export function MusicMenuControl({
-  open,
-  path,
-}: {
-  open: boolean
-  path: string
-}) {
+export function MusicMenuControl({ path }: { path: string }) {
   const { state, on, shown } = useMusicState(path)
-  const bars = useRef<Array<HTMLSpanElement | null>>([])
-  useEffect(() => {
-    if (!open || !on) return
-    const levels = new Float32Array(METER_BARS)
-    const shownLevels = new Float32Array(METER_BARS)
-    let frame = 0
-    const tick = () => {
-      frame = requestAnimationFrame(tick)
-      music.meter(levels)
-      for (let i = 0; i < METER_BARS; i++) {
-        const rise = levels[i] > shownLevels[i]
-        shownLevels[i] += (levels[i] - shownLevels[i]) * (rise ? 0.7 : 0.2)
-        const bar = bars.current[i]
-        if (bar)
-          bar.style.height = `${Math.max(1, Math.round(shownLevels[i] * METER_STEPS)) * 2}px`
-      }
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [open, on])
   if (!shown) return null
   const title = TRACK.title.replace(/ \(.*\)$/, '')
   return (
     <button
       type="button"
       onClick={() => music.toggle()}
-      aria-pressed={on}
       data-no-stamp
       className="flex h-[47px] w-full items-center gap-2.5 text-left text-[15px] text-text-secondary touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
@@ -138,74 +174,157 @@ export function MusicMenuControl({
           </span>
         </span>
       </span>
-      <span
-        aria-hidden="true"
-        className={
-          'flex w-[18px] shrink-0 items-end gap-[2px] motion-reduce:transition-none ' +
-          (on
-            ? 'opacity-100 transition-opacity duration-200 ease-in-out'
-            : 'opacity-0 transition-opacity duration-150 ease-in')
-        }
-        style={{ height: METER_STEPS * 2 + 2 }}
-      >
-        {Array.from({ length: METER_BARS }, (_, i) => (
-          <span
-            key={i}
-            ref={(el) => {
-              bars.current[i] = el
-            }}
-            className="block w-[3px] shrink-0 bg-brand"
-            style={{ height: 2 }}
-          />
-        ))}
-      </span>
+      <Meter
+        className={cn(
+          'items-end transition-opacity duration-200 ease-in-out motion-reduce:transition-none',
+          !on && 'opacity-0',
+        )}
+      />
     </button>
   )
 }
 
-export function MusicControl({ path = '/' }: { path?: string }) {
+/** The player in the navbar, for when the card isn't in sight: the cover,
+ *  which is the button, the meter and the progress line. */
+export function MusicBarControl({ path }: { path: string }) {
   const { state, on, shown, untouched } = useMusicState(path)
+  const card = useCardPlace()
+  const button = useRef<HTMLButtonElement>(null)
+  const line = useRef<HTMLSpanElement>(null)
+  const here = shown && (card === 'none' || (card === 'away' && !untouched))
+  useEffect(() => {
+    if (!here) return
+    return whileSeen(button.current!, () => {
+      line.current!.style.transform = `scaleX(${music.progress})`
+    })
+  }, [here])
+  if (!here) return null
+  const Icon = on ? VolumeIcon : VolumeOffIcon
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        ref={button}
+        data-no-stamp
+        data-nav-player
+        onClick={() => music.toggle()}
+        aria-label={on ? t('Turn the sound off') : t('Turn the sound on')}
+        className={cn(
+          'group/music relative flex h-8 touch-manipulation items-stretch border border-border-subtle bg-bg/85 transition-colors duration-150 ease-out before:absolute before:-inset-1.5 hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:h-[calc(var(--pxr)*3)]',
+          // A phone's menu has it until then.
+          untouched && 'max-md:hidden',
+          // On a tablet, as close to the icons as they are to each other.
+          'md:max-lg:-me-1.5',
+        )}
+      >
+        <span
+          className="aspect-square bg-cover bg-center text-white"
+          style={{ backgroundImage: `url(${TRACK.art})` }}
+        >
+          <span
+            className={cn(
+              'flex size-full items-center justify-center bg-black/45 transition-opacity duration-150 ease-out',
+              on && 'opacity-0 group-hover/music:opacity-100',
+            )}
+          >
+            <Icon className="size-4" />
+          </span>
+        </span>
+        {/* A tablet's bar has no room for it in every language. */}
+        <Meter className="mx-1.5 items-center self-center md:max-lg:hidden" />
+        <span
+          ref={line}
+          aria-hidden="true"
+          className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-brand"
+          style={{ transform: 'scaleX(0)' }}
+        />
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={10}>
+        {state === 'failed'
+          ? t('The sound could not start')
+          : `${TRACK.title.replace(/ \(.*\)$/, '')} – ${TRACK.artist}`}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
 
-  // The progress line, the meter and the readout are driven straight from
-  // the track each frame, outside React, so the card never re-renders for
-  // them. While a hand is on the range, the range leads and the track
-  // follows; otherwise the track leads.
+/** The card. At home it's part of the hero and scrolls away with it, behind
+ *  the navbar. On other pages it's in the corner of a window so wide that their 72rem column never
+ *  passes under it. */
+export function MusicControl({ path = '/' }: { path?: string }) {
+  const { state, home, on, shown, untouched } = useMusicState(path)
+
+  // The progress line and the readout are driven straight from the track each
+  // frame, outside React, so the card never re-renders for them. While a hand
+  // is on the range, the range leads and the track follows; otherwise the
+  // track leads.
   const card = useRef<HTMLDivElement>(null)
   const line = useRef<HTMLSpanElement>(null)
   const range = useRef<HTMLInputElement>(null)
   const readout = useRef<HTMLSpanElement>(null)
-  const bars = useRef<Array<HTMLSpanElement | null>>([])
   const scrubbing = useRef(false)
+  const show = (at: number) => {
+    line.current!.style.transform = `scaleX(${at})`
+    const time = `${clock(at * music.duration)} / ${clock(music.duration)}`
+    if (time === readout.current!.textContent) return
+    readout.current!.textContent = time
+    range.current!.setAttribute('aria-valuetext', time)
+  }
   useEffect(() => {
-    if (!shown || !card.current) return
-    const levels = new Float32Array(METER_BARS)
-    const smoothed = new Float32Array(METER_BARS)
-    return whileSeen(card.current, () => {
-      if (!scrubbing.current) {
-        const at = music.progress
-        if (line.current) line.current.style.transform = `scaleX(${at})`
-        if (range.current) range.current.value = String(at * 1000)
-        if (readout.current)
-          readout.current.textContent = `${clock(music.time)} / ${clock(music.duration)}`
-      }
-      music.meter(levels)
-      for (let i = 0; i < METER_BARS; i++) {
-        const rise = levels[i] > smoothed[i]
-        smoothed[i] += (levels[i] - smoothed[i]) * (rise ? 0.7 : 0.2)
-        const bar = bars.current[i]
-        if (bar)
-          bar.style.height = `${Math.max(1, Math.round(smoothed[i] * METER_STEPS)) * 2}px`
-      }
+    if (!shown) return
+    const tick = () => {
+      if (scrubbing.current) return
+      range.current!.value = String(music.progress * 1000)
+      show(music.progress)
+    }
+    const el = card.current!
+    const bar = document.querySelector('header')!
+    let top = 0
+    let height = 0
+    // The bar is transparent over the hero. Clip the card as it passes behind
+    // the labels and hand off at the last pixel, in either direction.
+    const place = () => {
+      const cut = home ? window.scrollY - top : 0
+      // A navbar hit area can reach a pixel below its edge.
+      const away = cut >= height - 1
+      const next = !height ? 'none' : away ? 'away' : 'here'
+      const inset = away ? height : cut
+      el.style.clipPath = inset > 0 ? `inset(${inset}px 0 0)` : ''
+      if (next === cardPlace) return
+      el.inert = next === 'away'
+      cardPlace = next
+      for (const listener of cardListeners) listener()
+    }
+    const measure = () => {
+      const box = el.getBoundingClientRect()
+      top = box.top + window.scrollY - bar.getBoundingClientRect().bottom
+      height = box.height
+      place()
+    }
+    let stop = () => {}
+    const sizes = new ResizeObserver(() => {
+      measure()
+      stop()
+      stop = whileSeen(el, tick, bar.clientHeight)
     })
-  }, [shown])
+    sizes.observe(bar)
+    sizes.observe(el)
+    window.addEventListener('resize', measure)
+    if (home) window.addEventListener('scroll', place)
+    measure()
+    return () => {
+      sizes.disconnect()
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', place)
+      el.style.clipPath = ''
+      el.inert = false
+      stop()
+    }
+  }, [shown, home])
 
   /** The range moved, by hand or key: show it at once, and go there. */
   const onScrub = (value: number) => {
-    const at = value / 1000
-    if (line.current) line.current.style.transform = `scaleX(${at})`
-    if (readout.current)
-      readout.current.textContent = `${clock(at * music.duration)} / ${clock(music.duration)}`
-    music.seek(at * music.duration)
+    show(value / 1000)
+    music.seek((value / 1000) * music.duration)
   }
 
   if (!shown) return null
@@ -216,15 +335,22 @@ export function MusicControl({ path = '/' }: { path?: string }) {
       ref={card}
       data-hero-quiet
       data-no-stamp
-      className="group/card pointer-events-auto fixed bottom-5 left-5 z-(--z-dropdown) hidden h-[46px] items-stretch border border-border-subtle bg-bg/85 supports-backdrop-filter:backdrop-blur-sm sm:flex max-md:in-data-[nav-menu=open]:hidden!"
+      // All of it turns the sound on and off. The cover stays the one button,
+      // for the keyboard, and the seek line keeps its own clicks.
+      onClick={(event) => {
+        if (!(event.target as Element).closest('button, input')) music.toggle()
+      }}
+      className={cn(
+        'group/card pointer-events-auto bottom-5 left-5 z-20 hidden h-[50px] w-60 cursor-pointer items-stretch border border-border-subtle bg-bg/85 transition-colors duration-150 ease-out select-none supports-backdrop-filter:backdrop-blur-sm hover:border-border-strong max-md:in-data-[nav-menu=open]:hidden!',
+        home ? 'absolute music-card:flex' : 'fixed min-[106rem]:flex',
+      )}
     >
       <button
         type="button"
         onClick={() => music.toggle()}
-        aria-pressed={on}
         aria-label={on ? t('Turn the sound off') : t('Turn the sound on')}
         title={on ? t('Sound off') : t('Sound on')}
-        className="relative size-11 shrink-0 self-center border-r border-border-subtle bg-cover bg-center text-white touch-manipulation focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+        className="relative size-12 shrink-0 self-center border-r border-border-subtle bg-cover bg-center text-white touch-manipulation focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         style={{ backgroundImage: `url(${TRACK.art})` }}
       >
         {untouched ? (
@@ -248,68 +374,71 @@ export function MusicControl({ path = '/' }: { path?: string }) {
           )}
         </span>
       </button>
-      <span className="flex flex-col justify-center pr-4 pl-3 leading-tight">
-        <span className="font-sans text-[12px] font-medium text-text">
-          {state === 'failed' ? t('The sound could not start') : title}
-        </span>
-        <span className="relative mt-0.5 font-mono text-[12px] text-text-secondary">
-          <span className="transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-0 group-has-[input:focus-visible]/card:opacity-0 group-has-[input:active]/card:opacity-0">
-            {TRACK.artist}
+      {/* From the cover's edge, so the line starts beside it, not under it. */}
+      <span className="relative flex flex-1 items-center gap-2.5 px-2.5">
+        <span className="flex min-w-0 flex-1 flex-col leading-tight">
+          <span className="font-sans text-[13px] font-medium text-text">
+            {state === 'failed' ? t('The sound could not start') : title}
           </span>
           <span
-            ref={readout}
-            aria-hidden="true"
-            className="absolute inset-0 opacity-0 transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-100 group-has-[input:focus-visible]/card:opacity-100 group-has-[input:active]/card:opacity-100"
-          />
+            className={cn(
+              'relative mt-0.5 font-mono text-[13px] whitespace-nowrap text-text-secondary',
+              state === 'failed' && 'hidden',
+            )}
+          >
+            <span
+              className={cn(
+                'transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-0 group-has-[input:focus-visible]/card:opacity-0 group-has-[input:active]/card:opacity-0',
+                untouched && 'text-brand',
+              )}
+            >
+              {untouched ? t('Turn the sound on') : TRACK.artist}
+            </span>
+            <span
+              ref={readout}
+              aria-hidden="true"
+              className="absolute inset-0 opacity-0 transition-opacity duration-150 ease-out group-has-[input:hover]/card:opacity-100 group-has-[input:focus-visible]/card:opacity-100 group-has-[input:active]/card:opacity-100"
+            />
+          </span>
         </span>
+        <Meter className="items-center" />
+        {/* Progress and seeking, over the card's bottom border. The painted
+            line is the span; the range on top of it is the control, with a hit
+            area a good deal taller than the line it draws and no handle of
+            its own: the end of the line is the handle. */}
+        <span
+          ref={line}
+          aria-hidden="true"
+          className="absolute inset-x-0 -bottom-px h-[2px] origin-left bg-brand transition-[height] duration-150 ease-out group-hover/card:h-[4px] group-has-[:focus-visible]/card:h-[4px]"
+          style={{ transform: 'scaleX(0)' }}
+        />
+        <input
+          ref={range}
+          type="range"
+          dir="ltr"
+          min={0}
+          max={1000}
+          step={5}
+          defaultValue={0}
+          aria-label={t('Position in the track')}
+          onPointerDown={() => {
+            scrubbing.current = true
+          }}
+          onPointerUp={() => {
+            scrubbing.current = false
+          }}
+          onPointerCancel={() => {
+            scrubbing.current = false
+          }}
+          // Out of sight it isn't kept up to date, and a key moves it from
+          // where it is.
+          onKeyDown={(event) => {
+            event.currentTarget.value = String(music.progress * 1000)
+          }}
+          onInput={(event) => onScrub(Number(event.currentTarget.value))}
+          className="music-seek absolute inset-x-0 -bottom-[6px] h-[14px] w-full cursor-pointer touch-none appearance-none bg-transparent focus-visible:outline-none"
+        />
       </span>
-      <span
-        aria-hidden="true"
-        className="mr-3 flex w-[18px] items-end gap-[2px] self-center"
-        style={{ height: METER_STEPS * 2 + 2 }}
-      >
-        {Array.from({ length: METER_BARS }, (_, i) => (
-          <span
-            key={i}
-            ref={(el) => {
-              bars.current[i] = el
-            }}
-            className="block w-[3px] shrink-0 bg-brand"
-            style={{ height: 2 }}
-          />
-        ))}
-      </span>
-      {/* Progress and seeking, along the foot of the card. The painted line
-          is the span; the range on top of it is the control, with a hit
-          area a good deal taller than the line it draws and no handle of
-          its own: the end of the line is the handle. */}
-      <span
-        ref={line}
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-brand transition-[height] duration-150 ease-out group-hover/card:h-[4px] group-has-[:focus-visible]/card:h-[4px]"
-        style={{ transform: 'scaleX(0)' }}
-      />
-      <input
-        ref={range}
-        type="range"
-        dir="ltr"
-        min={0}
-        max={1000}
-        step={5}
-        defaultValue={0}
-        aria-label={t('Position in the track')}
-        onPointerDown={() => {
-          scrubbing.current = true
-        }}
-        onPointerUp={() => {
-          scrubbing.current = false
-        }}
-        onPointerCancel={() => {
-          scrubbing.current = false
-        }}
-        onInput={(event) => onScrub(Number(event.currentTarget.value))}
-        className="music-seek absolute inset-x-0 -bottom-[6px] h-[14px] w-full cursor-pointer touch-none appearance-none bg-transparent focus-visible:outline-none"
-      />
     </div>
   )
 }

@@ -17,7 +17,7 @@ import {
   WORDMARK_BANDS,
 } from '@/components/Brand'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
-import { MusicMenuControl } from '@/components/MusicControl'
+import { MusicBarControl, MusicMenuControl } from '@/components/MusicControl'
 import { Button } from '@/components/ui/button'
 import {
   Tooltip,
@@ -61,6 +61,10 @@ const navLinks = [
   { href: 'https://plugins.omarchy.org', label: t('Plugins') },
   { href: 'https://themes.omarchy.org', label: t('Themes') },
 ] as const
+
+/** Where the bar is full, every link gives up the same space. Flex takes it by
+ *  width, and in the mono face that's the letters and two for the padding. */
+const evenly = (label: string) => ({ flexShrink: 100 / (label.length + 2) })
 
 /** Write surface opacity to CSS while scrolling; measure section geometry once per layout. */
 function useNavSurface(
@@ -391,6 +395,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 <a
                   key={link.label}
                   href={link.href}
+                  style={evenly(link.label)}
                   className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 lg:leading-[calc(var(--pxr)*3)] lg:py-0 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {link.label}
@@ -399,6 +404,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 <Link
                   key={link.label}
                   to={link.to}
+                  style={evenly(link.label)}
                   aria-current={current(link.to)}
                   data-marked={current(link.to, going ?? pathname)}
                   onClick={({ metaKey, ctrlKey, shiftKey, altKey }) => {
@@ -414,6 +420,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-2.5">
+            <MusicBarControl path={pathname} />
             <div
               data-nav-icons
               className="hidden items-center gap-1 md:flex lg:gap-0"
@@ -557,7 +564,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
             <PaletteIcon className="size-5" />
             {t('Change the theme')}
           </button>
-          <MusicMenuControl open={menuOpen} path={pathname} />
+          <MusicMenuControl path={pathname} />
           <div className="mt-2 flex flex-wrap items-center gap-2.5 border-t border-border-subtle pt-4 pb-2">
             <Button
               className="flex-1"
