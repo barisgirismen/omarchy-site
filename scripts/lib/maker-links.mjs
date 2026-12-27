@@ -48,6 +48,8 @@ function address(text) {
     ? url
     : null
 }
+// A link that is a phone number.
+const phoneLink = /^https?:\/\/(wa\.me|api\.whatsapp\.com|t\.me\/\+\d)/i
 const hostOf = (url) => url.hostname.replace(/^(www|m)\./, '')
 const isX = (host) =>
   ['x.com', 'twitter.com', 'mobile.twitter.com'].includes(host)
@@ -81,7 +83,7 @@ export function makerLinks({
     ...(socialAccounts?.nodes ?? []).map((account) => account.url),
   ]) {
     const url = address(text)
-    if (!url) continue
+    if (!url || phoneLink.test(url.href)) continue
     const host = hostOf(url)
     if (isX(host)) {
       const handle = /^\/(\w{1,15})\/?$/.exec(url.pathname)?.[1]
@@ -104,6 +106,13 @@ export function makerLinks({
   return links
 }
 
+// An email address (not a Mastodon handle, @name@server) or a phone number,
+// with the label before it. Nine to fifteen digits are taken as a phone number.
+const contact =
+  /\s*(?:\b(?:contact|e-?mail|phone|tel|whats ?app)\s*:\s*)?(?:(?<![\w@.])[\w.+-]+(?:@|\s?[[(]at[\])]\s?)[\w-]+(?:\.[\w-]+)+|(?<![\w.])\+?\(?\d(?:[\s().-]*\d){8,14}(?!\w))/gi
+const withoutContact = (text) => text.replace(contact, '').trim()
+const hasContact = (text) => withoutContact(text) !== text
+
 const street =
   /\b(road|rd|street|st|avenue|ave|lane|boulevard|blvd|drive|calle|rua)\b/i
 
@@ -112,7 +121,15 @@ const street =
 export function makerName({ login, name }) {
   const own = name?.replace(/\s+/g, ' ').trim()
   if (!own || own === login || own.length > 40) return undefined
-  return /[\p{L}\p{N}]/u.test(own) && !/@\S|:\/\//.test(own) ? own : undefined
+  return /[\p{L}\p{N}]/u.test(own) && !/@\S|:\/\//.test(own) && !hasContact(own)
+    ? own
+    : undefined
+}
+
+// Their bio, or an organization's description, in their own words, less any
+// email address or phone number, though they gave it.
+export function makerBio({ bio, description }) {
+  return withoutContact(bio ?? description ?? '') || undefined
 }
 
 // Kept in the maker's own words, jokes included. A street address isn't
@@ -120,13 +137,16 @@ export function makerName({ login, name }) {
 export function makerLocation({ location }) {
   const place = location?.trim()
   if (!place || (/\d/.test(place) && street.test(place))) return undefined
-  return /\S{40}/.test(place) ? undefined : place
+  return /\S{40}/.test(place) || hasContact(place) ? undefined : place
 }
 
-// Where they work, as they say it, unless it's a paragraph or an address.
+// Where they work, as they say it, unless it's a paragraph, an address or a
+// long number.
 export function makerCompany({ company }) {
   const place = company?.replace(/\s+/g, ' ').trim()
   if (!place || place.length > 60 || !/[\p{L}\p{N}]/u.test(place))
     return undefined
-  return /\S@\S|:\/\//.test(place) ? undefined : place
+  return /\S@\S|:\/\/|\d{7}/.test(place) || hasContact(place)
+    ? undefined
+    : place
 }

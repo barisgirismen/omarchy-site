@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import {
+  makerBio,
   makerCompany,
   makerLinks,
   makerLocation,
@@ -57,7 +58,7 @@ for (let i = 0; i < logins.length; i += 75) {
       missing++
       return
     }
-    const bio = (profile.bio ?? profile.description)?.trim()
+    const bio = makerBio(profile)
     if (bio) bios[login] = bio
     const name = makerName(profile)
     if (name) names[login] = name

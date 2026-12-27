@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  makerBio,
   makerCompany,
   makerLinks,
   makerLocation,
@@ -118,4 +119,31 @@ test('take a company as given, but no address or paragraph', () => {
   assert.equal(makerCompany({ company: ' @37signals ' }), '@37signals')
   for (const company of [null, ' ', '-', 'me@work.example', 'x'.repeat(61)])
     assert.equal(makerCompany({ company }), undefined)
+})
+
+test('never repeat an email address or a phone number', () => {
+  for (const [bio, kept] of [
+    ['me@mail.example', undefined],
+    ['Contact: first.last+x@mail.example', undefined],
+    ['me [at] mail.example', undefined],
+    ['Writes shaders.\r\nWhatsApp: +1 (555) 010-0123', 'Writes shaders.'],
+    ['Call 555.010.0123 or email: me@mail.example!', 'Call or!'],
+    // A Mastodon handle, a workplace, a binary joke and a PGP key stay.
+    ['@me@social.example, at @37signals', '@me@social.example, at @37signals'],
+    ['01001000 01101001', '01001000 01101001'],
+    ['PGP C3B3 1234 5678', 'PGP C3B3 1234 5678'],
+  ])
+    assert.equal(makerBio({ bio }), kept)
+  assert.equal(makerBio({ description: ' Themes. ' }), 'Themes.')
+  assert.equal(makerBio({}), undefined)
+  assert.equal(makerCompany({ company: 'Acme (12345678)' }), undefined)
+  assert.equal(makerLocation({ location: 'Oslo, +47 555 01 234' }), undefined)
+  assert.equal(makerName({ login: 'me', name: 'Me 555 010 0123' }), undefined)
+  for (const websiteUrl of [
+    'mailto:me@mail.example',
+    'tel:+15550100123',
+    'https://wa.me/15550100123',
+    'https://t.me/+15550100123',
+  ])
+    assert.deepEqual(makerLinks({ websiteUrl }), {})
 })
