@@ -4,9 +4,7 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { SectionActions, SectionHeading } from '@/components/SectionHeading'
 import { MeetupCover } from '@/components/MeetupCover'
-import { RailBar, useRail } from '@/components/Rail'
-import { Button } from '@/components/ui/button'
-import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons'
+import { RailArrows, RailBar, useRail } from '@/components/Rail'
 import type meetups from '@/data/meetups.json'
 import { cn } from '@/lib/utils'
 
@@ -37,36 +35,14 @@ export function MeetupShowcase({
     n <= 3 && 'sm:max-lg:hidden',
     n <= 4 && 'lg:hidden',
   )
-  const turn = (dir: 1 | -1) => {
-    const to = rail.nearest() + dir * rail.perView()
-    rail.glideTo(Math.max(0, Math.min(upcoming.length - 1, to)))
-  }
-
   const arrows = (
-    <div className={cn('flex items-center gap-2', hiddenWhenAllFit)}>
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label={t('Previous meetups')}
-        disabled={rail.atStart}
-        focusableWhenDisabled
-        onClick={() => turn(-1)}
-      >
-        <ChevronLeftIcon className="size-5" />
-      </Button>
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label={t('Next meetups')}
-        disabled={rail.atEnd}
-        focusableWhenDisabled
-        onClick={() => turn(1)}
-      >
-        <ChevronRightIcon className="size-5" />
-      </Button>
-    </div>
+    <RailArrows
+      rail={rail}
+      previous={t('Previous meetups')}
+      next={t('Next meetups')}
+      className={hiddenWhenAllFit}
+    />
   )
-
   return (
     <>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -104,11 +80,10 @@ export function MeetupShowcase({
         {upcoming.map((event, i) => (
           <li
             key={event.id}
-            data-slide={i}
             // Subtract gaps before dividing the content width into whole cards.
             className={cn(
-              'w-[42.5%] shrink-0 snap-start transition-[opacity,filter] duration-300 ease-out sm:w-[calc((100%_-_3rem)/3)] lg:w-[calc((100%_-_4.5rem)/4)]',
-              !rail.inColumn(i) && 'opacity-40 brightness-75',
+              'w-[42.5%] shrink-0 snap-start sm:w-[calc((100%_-_3rem)/3)] lg:w-[calc((100%_-_4.5rem)/4)]',
+              rail.lighting(i, 2, 3, 4),
             )}
           >
             <a
