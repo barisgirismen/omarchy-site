@@ -21,7 +21,7 @@ interface Props {
 
 const { active, nav = true, directory = false } = Astro.props
 const manualGrid =
-  'grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-8 xl:grid-cols-[minmax(16rem,1fr)_minmax(0,var(--measure))_minmax(16rem,1fr)]'
+  'side-grid grid gap-12 lg:grid-cols-[var(--manual-toc-w,16rem)_minmax(0,1fr)] lg:gap-x-8 sides:grid-cols-[minmax(var(--manual-toc-w,16rem),1fr)_minmax(0,var(--measure))_minmax(var(--manual-sections-w,16rem),1fr)]'
 ---
 <main class="px-4 py-8 sm:px-6 lg:px-[var(--nav-split-right,1.5rem)]">
   <div class={directory ? directoryFrameClass : manualGrid}>
@@ -35,4 +35,10 @@ const manualGrid =
     ) : null}
     <slot />
   </div>
+  {/*
+    The navbar splits over the side columns only if the content leaves it
+    room (fitNavToGrid, lib/pixel-grid.ts), which it can only tell once the
+    grid is in: fit it again here, before the page first paints.
+  */}
+  <script is:inline>window.__fitNav && window.__fitNav()</script>
 </main>

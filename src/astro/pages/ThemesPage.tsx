@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { SVGProps } from 'react'
 import { t } from '@/i18n/site'
 import { number } from '@/i18n/format'
-import { PageHeading } from '@/components/PageHeading'
+import { ListingHeading } from '@/components/ListingHeading'
 import { SearchField } from '@/components/SearchField'
 import { CrossIcon } from '@/components/icons'
 import {
@@ -11,24 +11,20 @@ import {
   DirectoryFilters,
   DirectorySort,
   DirectoryToolbar,
-  DirectoryViewToggle,
   RefineGroup,
   RefineOption,
   RefineReset,
-  SearchClear,
+  SearchHits,
   SheetCollections,
   SheetLink,
   directoryColumnClass,
   directoryGridClass,
   dividedClass,
-  pendingView,
   refineClass,
   refineRowClass,
-  rememberView,
-  rememberedView,
+  searchPlaceholder,
 } from '@/components/DirectoryToolbar'
-import type { DirectoryView } from '@/components/DirectoryToolbar'
-import { ThemeRow, ThemeTile } from '@/components/ThemeTile'
+import { ThemeTile } from '@/components/ThemeTile'
 import {
   PUBLISH_PATH,
   ThemesNav,
@@ -64,14 +60,10 @@ const sortLabel = (sort: Sort) =>
 const useBeforePaint =
   typeof document === 'undefined' ? useEffect : useLayoutEffect
 
-/** Where the reader was in this history entry: how many themes were
- *  shown and how far down the page, so Back from a theme lands there.
- *  Keyed by the entry Astro's router numbers, so a new visit starts at
- *  the top. */
-const placeKey = () => {
-  const index = (window.history.state as { index?: number } | null)?.index
-  return index === undefined ? null : `themes-place:${index}`
-}
+/** Where the reader was: how many themes were shown and how far down the
+ *  page, so Back from a theme lands there. Kept in the history entry itself,
+ *  so a new visit starts at the top. */
+type Kept = { themesShown?: number; themesY?: number }
 
 const counted = (n: number) =>
   `${number(n)} ${n === 1 ? t('theme') : t('themes')}`
@@ -86,27 +78,19 @@ export function ThemesPage() {
   const [query, setQuery] = useState<ThemeQuery>(DEFAULT_QUERY)
   const [shown, setShown] = useState(PAGE)
   const [sheet, setSheet] = useState(false)
-  const [view, setView] = useState<DirectoryView>('grid')
-  // False until the address and the view kept here have been read: until
-  // then the page is the server's, with both views (see pendingView).
-  const [settled, setSettled] = useState(false)
   const restore = useRef<number | null>(null)
 
-  // The server renders the default view; the last one picked may be the
-  // other, and this history entry may have been left further down.
+  // The server renders the default query; this address may hold another, and
+  // this history entry may have been left further down.
   useBeforePaint(() => {
     const read = () => {
       setQuery(parseQuery(window.location.search))
-      setView(rememberedView('themes', 'grid'))
-      setSettled(true)
     }
     read()
-    const key = placeKey()
-    const saved = key ? sessionStorage.getItem(key) : null
-    if (saved) {
-      const place = JSON.parse(saved) as { shown: number; y: number }
-      setShown(Math.max(PAGE, place.shown))
-      restore.current = place.y
+    const kept = window.history.state as Kept | null
+    if (kept?.themesShown) {
+      setShown(kept.themesShown)
+      restore.current = kept.themesY ?? 0
     }
     window.addEventListener('popstate', read)
     return () => window.removeEventListener('popstate', read)
@@ -123,28 +107,34 @@ export function ThemesPage() {
     )
   })
 
-  // Note the place on the way out, to a theme or anywhere else.
+  // Note the place when a scroll ends, and on the way to a theme.
   const shownNow = useRef(shown)
   shownNow.current = shown
   useEffect(() => {
+    const index = (window.history.state as { index?: number } | null)?.index
     const save = () => {
-      const key = placeKey()
-      if (key)
-        sessionStorage.setItem(
-          key,
-          JSON.stringify({ shown: shownNow.current, y: window.scrollY }),
-        )
+      const entry = window.history.state as { index?: number } | null
+      // Not before the place it had is back. On Back and Forward, the entry
+      // is the next page's by now.
+      if (restore.current !== null || !entry || entry.index !== index) return
+      const kept: Kept = {
+        themesShown: shownNow.current,
+        themesY: window.scrollY,
+      }
+      window.history.replaceState({ ...entry, ...kept }, '')
     }
+    // Saved while leaving, Chrome would load the page again on Back. Safari
+    // before 26.2 has no scrollend.
+    const settled = 'onscrollend' in window ? 'scrollend' : 'pagehide'
     document.addEventListener('astro:before-preparation', save)
-    window.addEventListener('pagehide', save)
+    window.addEventListener(settled, save)
     return () => {
       document.removeEventListener('astro:before-preparation', save)
-      window.removeEventListener('pagehide', save)
+      window.removeEventListener(settled, save)
     }
   }, [])
 
-  /** Keep the query in the address. The view isn't in it: it's kept for
-   *  the next visit instead (rememberView). */
+  /** Keep the query in the address. */
   const writeAddress = (next: ThemeQuery) => {
     const { pathname, hash } = window.location
     window.history.replaceState(
@@ -159,13 +149,6 @@ export function ThemesPage() {
     setQuery(next)
     setShown(PAGE)
     writeAddress(next)
-  }
-
-  const pickView = (next: DirectoryView) => {
-    setView(next)
-    rememberView('themes', next)
-    // A view=list left in the address by an older link goes with it.
-    writeAddress(query)
   }
 
   const results = useMemo(() => selectThemes(directory, query), [query])
@@ -228,12 +211,12 @@ export function ThemesPage() {
       {/* The themes, in the middle column, under a title where the
           manual's is (DirectoryToolbar.tsx). */}
       <div className={directoryColumnClass}>
-        <PageHeading title={t('Themes')} to="/themes/">
+        <ListingHeading title={t('Themes')} to="/themes/">
           {/* The same as the plugin directory's line under its title. */}
-          <p className="mx-auto mt-4 max-w-2xl text-center text-[13px] leading-relaxed text-pretty text-text-secondary sm:text-sm">
+          <p>
             {t('The themes Omarchy ships, and the ones its community made.')}
           </p>
-        </PageHeading>
+        </ListingHeading>
 
         <div>
           <DirectoryToolbar
@@ -241,11 +224,19 @@ export function ThemesPage() {
               <SearchField
                 value={query.q}
                 onChange={(q) => update({ q })}
-                placeholder={t('Search themes')}
+                placeholder={searchPlaceholder(
+                  results.length,
+                  counted(results.length),
+                  t('Search themes'),
+                )}
                 label={t('Search themes by name, author, tag or description')}
                 trailing={
                   query.q ? (
-                    <SearchClear onClear={() => update({ q: '' })} />
+                    <SearchHits
+                      total={results.length}
+                      text={counted(results.length)}
+                      onClear={() => update({ q: '' })}
+                    />
                   ) : null
                 }
               />
@@ -258,13 +249,6 @@ export function ThemesPage() {
                   label: sortLabel(sort),
                 }))}
                 onChange={(sort) => update({ sort })}
-              />
-            }
-            view={
-              <DirectoryViewToggle
-                value={view}
-                onChange={pickView}
-                pending={settled ? undefined : pendingView.themes.press}
               />
             }
             count={
@@ -317,30 +301,10 @@ export function ThemesPage() {
             }
             onReset={reset}
           />
-        ) : view === 'list' || !settled ? (
+        ) : (
           <ol
             aria-label={t('Themes')}
-            aria-hidden={settled ? undefined : true}
-            className={cn(
-              'divide-y divide-border-subtle',
-              !settled && pendingView.themes.list,
-            )}
-          >
-            {list.map((theme) => (
-              <li key={theme.slug}>
-                <ThemeRow theme={theme} />
-              </li>
-            ))}
-          </ol>
-        ) : null}
-        {list.length > 0 && (view === 'grid' || !settled) ? (
-          <ol
-            aria-label={t('Themes')}
-            className={cn(
-              directoryGridClass,
-              'mt-6',
-              !settled && pendingView.themes.grid,
-            )}
+            className={cn(directoryGridClass, 'mt-5')}
           >
             {list.map((theme) => (
               <li key={theme.slug}>
@@ -348,15 +312,10 @@ export function ThemesPage() {
               </li>
             ))}
           </ol>
-        ) : null}
+        )}
 
         {left > 0 ? (
-          <div
-            className={cn(
-              'mt-2 flex flex-col items-center gap-3 border-t border-border-subtle pt-8',
-              !settled ? pendingView.themes.more : view === 'grid' && 'mt-10',
-            )}
-          >
+          <div className="mt-10 flex flex-col items-center gap-3 border-t border-border-subtle pt-8">
             <button
               type="button"
               onClick={() => setShown((n) => n + PAGE)}

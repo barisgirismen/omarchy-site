@@ -1,37 +1,34 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import {
+  dividedClass,
   DetailFact,
   DetailFacts,
   ExternalLink,
-  RepoLink,
-  MetaLine,
+  directoryColumnClass,
+  directoryGridClass,
   detailLinkClass,
   shortDay,
   tagChipClass,
 } from '@/components/DirectoryToolbar'
+import { DetailIntro } from '@/components/DetailIntro'
 import { VerifiedIcon } from '@/components/icons'
 import { InstallCommand } from '@/components/InstallCommand'
 import {
-  centerClass,
   ManualHeading,
   OnThisPage,
   SideFact,
   SideFacts,
-  sectionsClass,
 } from '@/components/ManualLayout'
 import { PageHeading } from '@/components/PageHeading'
-import {
-  InstallMark,
-  PluginRow,
-  STATS,
-  VerifiedMark,
-} from '@/components/plugins/PluginRow'
+import { PluginMarks, PluginTile, STATS } from '@/components/plugins/PluginRow'
 import {
   announceCollection,
   categoryLabel,
   listingHref,
   listingKey,
+  SIDE_EXTRA_EVENT,
 } from '@/components/plugins/PluginsNav'
 import { PluginsPhoneNav } from '@/components/plugins/PluginsPhoneNav'
 import {
@@ -39,9 +36,13 @@ import {
   loadSimilarPlugins,
 } from '@/components/plugins/plugin-data'
 import { Skeleton } from '@/components/ui/skeleton'
-import { MakerAvatar, MakerLink } from '@/components/makers/MakerAvatar'
+import { MoreFrom, moreFromLabel } from '@/components/makers/MoreFrom'
+import { loadMaker } from '@/components/makers/maker-data'
+import { useImageFailed } from '@/lib/use-image-failed'
 import { cn } from '@/lib/utils'
-import { makerHref, ownerOf as repoOwner } from '@/lib/makers'
+import { releaseHeight } from '@/lib/kept-height'
+import { moreFrom, notIn, ownerOf as repoOwner } from '@/lib/makers'
+import type { MoreWork } from '@/lib/makers'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import {
@@ -66,13 +67,13 @@ const STATUS_LABELS: Record<string, string> = {
 /** A section's heading, as a manual chapter renders it and spaces it. */
 function Heading({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <div className="prose">
+    <div className="prose [&>h2]:mx-0! [&>h2]:max-w-none!">
       <ManualHeading id={id}>{children}</ManualHeading>
     </div>
   )
 }
 
-const TEXT = 'text-[15px] leading-relaxed text-pretty text-text-secondary'
+const TEXT = 'text-[15px] leading-relaxed text-text-secondary'
 
 /** The collection a plugin is listed in, as the left column keys it. */
 export const collectionOf = (p: PluginRecord) =>
@@ -89,30 +90,37 @@ export const collectionOf = (p: PluginRecord) =>
 export function PluginDetail({
   nav,
   plugin,
+  more,
   similar,
 }: {
   nav: PluginNav
   plugin: PluginRecord
+  /** The rest of what its maker has made. */
+  more: MoreWork | null
   similar: Array<PluginEntry> | null
 }) {
   const community = !plugin.builtIn
   const entry = toEntry(plugin)
   const image = imageUrl(plugin)
+  const [imageFailed, picture] = useImageFailed(image)
   const repo = plugin.repo?.replace(/\/+$/, '')
   // A built-in plugin's source is a folder in Omarchy's repository.
   const source = plugin.source ?? repo
   const collection = listingHref(collectionOf(plugin))
   const installHeading = plugin.builtIn ? t('Turn it on') : t('Install')
-  const owner = ownerOf(plugin)
   // The byline leads to everything its maker has made here.
   const maker = plugin.builtIn ? null : repoOwner(plugin.repo)
-  // The details give the author's credit whole (co-makers, whose work it's
-  // based on), less any email address in it: the side fact above names the
-  // maker alone.
-  const credit = plugin.author
-    ?.replace(/\s*<[^<>]*@[^<>]*>/g, '')
-    .replace(/\s*\S+@\S+\.\S+/g, '')
-    .trim()
+  // The author's credit whole, where it names others too (co-makers, whose
+  // work it's based on), less any email address in it: the maker is named
+  // apart, by their username as everywhere.
+  const credit =
+    !plugin.builtIn &&
+    /,| and | & |based on|contributors/i.test(plugin.author ?? '')
+      ? plugin.author
+          ?.replace(/\s*<[^<>]*@[^<>]*>/g, '')
+          .replace(/\s*\S+@\S+\.\S+/g, '')
+          .trim()
+      : null
   const hasStats = Boolean(plugin.views || plugin.copies || plugin.hearts)
   // The right column lists the page's sections, then the details and the
   // counts themselves, so those two aren't among the sections it lists.
@@ -120,6 +128,9 @@ export function PluginDetail({
     { id: 'install', text: installHeading, level: 2 as const },
     ...(plugin.tags?.length
       ? [{ id: 'tags', text: t('Tags'), level: 2 as const }]
+      : []),
+    ...(more
+      ? [{ id: 'more', text: moreFromLabel(more.login), level: 2 as const }]
       : []),
     ...(similar?.length
       ? [{ id: 'similar', text: t('Similar plugins'), level: 2 as const }]
@@ -129,61 +140,109 @@ export function PluginDetail({
       : []),
   ]
 
+  // The right column's details, also drawn in the left column on windows
+  // too narrow for the right one.
+  const sideFacts = (
+    <>
+      <SideFacts label={t('Details')}>
+        <SideFact term={t('Version')} mono>
+          {plugin.version ?? '–'}
+        </SideFact>
+        <ShortVerification plugin={plugin} repo={repo ?? ''} />
+        <SideFact term={t('Availability')}>
+          {shortAvailability(plugin)}
+        </SideFact>
+        <SideFact term={t('License')}>
+          {plugin.license ?? t('Not specified')}
+        </SideFact>
+        {credit ? <SideFact term={t('Credits')}>{credit}</SideFact> : null}
+        <SideFact term={t('Category')}>
+          <a href={collection} className={detailLinkClass}>
+            {plugin.builtIn
+              ? t('Built into Omarchy')
+              : categoryLabel(plugin.category)}
+          </a>
+        </SideFact>
+        {plugin.stars ? (
+          <SideFact term={t('Stars')} mono>
+            {number(plugin.stars)}
+          </SideFact>
+        ) : null}
+        {plugin.updatedAt ? (
+          <SideFact term={t('Last updated')}>
+            {shortDay(plugin.updatedAt)}
+          </SideFact>
+        ) : null}
+        {repo && source ? (
+          <SideFact term={t('Source')}>
+            <ExternalLink href={source}>{t('GitHub')}</ExternalLink>
+          </SideFact>
+        ) : null}
+      </SideFacts>
+      {hasStats ? (
+        <SideFacts label={t('Statistics')}>
+          {STATS.map(([key, label, Icon]) => (
+            <SideFact
+              key={key}
+              mono
+              term={
+                <>
+                  <Icon className="me-1.5 inline size-3.5 -translate-y-px align-middle" />
+                  {label}
+                </>
+              }
+            >
+              {number(plugin[key] ?? 0)}
+            </SideFact>
+          ))}
+          <p className="mt-2 pr-2 pl-3 text-[12px] leading-relaxed text-pretty text-text-muted">
+            {t(
+              'Anonymous counts from the marketplace’s own site: not downloads, installs or votes.',
+            )}
+          </p>
+        </SideFacts>
+      ) : null}
+    </>
+  )
   return (
     <>
-      <div className={`${centerClass} plugin-page`}>
+      <div className={`${directoryColumnClass} plugin-page`}>
         <PluginsPhoneNav
           nav={nav}
           active={{ key: listingKey(collectionOf(plugin)), current: false }}
         />
         <PageHeading title={t('Plugins')} as="p" to="/plugins/" />
         <article>
-          <h1 className="text-3xl font-semibold tracking-tight text-balance text-text">
-            {plugin.name}
-          </h1>
-          <MetaLine className="mt-3 text-[12px]">
-            <span>
-              {t('by')}&nbsp;
-              {maker ? (
-                <a
-                  href={makerHref(maker)}
-                  className={cn(detailLinkClass, 'inline-flex items-center')}
-                >
-                  <MakerAvatar login={maker} size={16} className="me-1.5" />
-                  {entry.author ?? maker}
-                </a>
-              ) : (
-                (entry.author ?? t('an unknown author'))
-              )}
-            </span>
-            {entry.verified ? <VerifiedMark /> : null}
-            {entry.installable ? <InstallMark /> : null}
-          </MetaLine>
-          {plugin.description ? (
-            <p className={`mt-4 ${TEXT}`}>{plugin.description}</p>
-          ) : null}
-          {source ? (
-            <div>
-              <RepoLink href={source} />
-            </div>
-          ) : null}
+          <DetailIntro
+            title={plugin.name}
+            maker={maker}
+            credit={entry.author ?? t('Unknown')}
+            marks={
+              entry.verified || entry.installable ? (
+                <PluginMarks plugin={entry} iconClass="size-6" />
+              ) : null
+            }
+            description={plugin.description}
+            repo={source}
+          />
 
-          <Heading id="install">{installHeading}</Heading>
-          <Install plugin={plugin} />
-
-          {image ? (
+          {image && !imageFailed ? (
             <img
+              {...picture}
               src={image}
               alt={`${plugin.name}: ${t('preview')}`}
               width={plugin.imageW ?? 1600}
               height={plugin.imageH ?? 900}
               decoding="async"
-              className="img-outlined mt-8 h-auto max-h-[30rem] w-full bg-bg-deep object-contain"
+              className="img-outlined mt-5 h-auto max-h-[40.5rem] w-full bg-bg-deep object-contain"
             />
           ) : null}
 
-          {/* On a wide screen these are in the right column instead. */}
-          <div className="xl:hidden">
+          <Heading id="install">{installHeading}</Heading>
+          <Install plugin={plugin} />
+
+          {/* With side columns, these are in one of them instead. */}
+          <div className="lg:hidden">
             <Heading id="details">{t('Details')}</Heading>
             <DetailFacts>
               <DetailFact term={t('Availability')}>
@@ -198,13 +257,9 @@ export function PluginDetail({
               <DetailFact term={t('License')}>
                 {plugin.license ?? t('Not specified')}
               </DetailFact>
-              <DetailFact term={t('Maker')}>
-                {maker ? (
-                  <MakerLink login={maker} name={credit || maker} />
-                ) : (
-                  (owner?.name ?? entry.author ?? t('Unknown'))
-                )}
-              </DetailFact>
+              {credit ? (
+                <DetailFact term={t('Credits')}>{credit}</DetailFact>
+              ) : null}
               <DetailFact term={t('Category')}>
                 <a href={collection} className={detailLinkClass}>
                   {plugin.builtIn
@@ -285,13 +340,15 @@ export function PluginDetail({
             </>
           ) : null}
 
+          {more ? <MoreFrom more={more} /> : null}
+
           {similar?.length ? (
             <section aria-labelledby="similar">
               <Heading id="similar">{t('Similar plugins')}</Heading>
-              <ul className="divide-y divide-border-subtle border-y border-border-subtle">
+              <ul className={directoryGridClass}>
                 {similar.map((p) => (
                   <li key={p.id}>
-                    <PluginRow plugin={p} />
+                    <PluginTile plugin={p} />
                   </li>
                 ))}
               </ul>
@@ -318,72 +375,8 @@ export function PluginDetail({
           ) : null}
         </article>
       </div>
-      <OnThisPage headings={headings}>
-        <SideFacts label={t('Details')}>
-          <SideFact term={t('Version')} mono>
-            {plugin.version ?? '–'}
-          </SideFact>
-          <ShortVerification plugin={plugin} repo={repo ?? ''} />
-          <SideFact term={t('Availability')}>
-            {shortAvailability(plugin)}
-          </SideFact>
-          <SideFact term={t('License')}>
-            {plugin.license ?? t('Not specified')}
-          </SideFact>
-          <SideFact term={t('Maker')}>
-            {maker ? (
-              <MakerLink login={maker} name={entry.author ?? maker} />
-            ) : (
-              (owner?.name ?? entry.author ?? '–')
-            )}
-          </SideFact>
-          <SideFact term={t('Category')}>
-            <a href={collection} className={detailLinkClass}>
-              {plugin.builtIn
-                ? t('Built into Omarchy')
-                : categoryLabel(plugin.category)}
-            </a>
-          </SideFact>
-          {plugin.stars ? (
-            <SideFact term={t('Stars')} mono>
-              {number(plugin.stars)}
-            </SideFact>
-          ) : null}
-          {plugin.updatedAt ? (
-            <SideFact term={t('Last updated')}>
-              {shortDay(plugin.updatedAt)}
-            </SideFact>
-          ) : null}
-          {repo && source ? (
-            <SideFact term={t('Source')}>
-              <ExternalLink href={source}>{t('GitHub')}</ExternalLink>
-            </SideFact>
-          ) : null}
-        </SideFacts>
-        {hasStats ? (
-          <SideFacts label={t('Statistics')}>
-            {STATS.map(([key, label, Icon]) => (
-              <SideFact
-                key={key}
-                mono
-                term={
-                  <>
-                    <Icon className="me-1.5 inline size-3.5 -translate-y-px align-middle" />
-                    {label}
-                  </>
-                }
-              >
-                {number(plugin[key] ?? 0)}
-              </SideFact>
-            ))}
-            <p className="mt-2 pr-2 pl-3 text-[12px] leading-relaxed text-pretty text-text-muted">
-              {t(
-                'Anonymous counts from the marketplace’s own site: not downloads, installs or votes.',
-              )}
-            </p>
-          </SideFacts>
-        ) : null}
-      </OnThisPage>
+      <OnThisPage headings={headings}>{sideFacts}</OnThisPage>
+      <IntoNarrowColumn>{sideFacts}</IntoNarrowColumn>
     </>
   )
 }
@@ -433,17 +426,6 @@ function ShortVerification({
   )
 }
 
-/** Who owns it: the author, linked to the GitHub account that holds its
- *  repository. */
-function ownerOf(plugin: PluginRecord) {
-  const login = /^https:\/\/github\.com\/([\w.-]+)/.exec(plugin.repo ?? '')?.[1]
-  if (!login) return null
-  return {
-    name: plugin.builtIn ? 'Omarchy' : (plugin.author ?? login),
-    href: `https://github.com/${login}`,
-  }
-}
-
 /** Whether it installs with one command, in the marketplace's words where
  *  it has them. */
 function availability(plugin: PluginRecord) {
@@ -461,7 +443,7 @@ function Install({ plugin }: { plugin: PluginRecord }) {
     return (
       <>
         <InstallCommand command={plugin.command} />
-        <p className="mt-3 text-[14px] leading-relaxed text-pretty text-text-secondary">
+        <p className="mt-3 text-[14px] leading-relaxed text-text-secondary">
           {plugin.builtIn
             ? t(
                 'It comes with Omarchy, so there’s nothing to download: the command turns it on.',
@@ -479,7 +461,7 @@ function Install({ plugin }: { plugin: PluginRecord }) {
         {(plugin.status && STATUS_LABELS[plugin.status]) ??
           t('No one-command install')}
       </p>
-      <p className="mt-2 text-[14px] leading-relaxed text-pretty text-text-secondary">
+      <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">
         {plugin.note || t('See the repository for how to install it by hand.')}
       </p>
     </div>
@@ -558,6 +540,7 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
     | {
         kind: 'ready'
         plugin: PluginRecord
+        more: MoreWork | null
         similar: Array<PluginEntry> | null
       }
   >({ kind: 'loading' })
@@ -574,12 +557,23 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
         if (!plugin) return setState({ kind: 'missing' })
         document.title = `${plugin.name} - ${t('Omarchy Plugins')}`
         announceCollection(listingKey(collectionOf(plugin)))
-        setState({ kind: 'ready', plugin, similar: null })
-        // Plugins like it come after, worked out with the site's build.
-        loadSimilarPlugins(path).then(
-          (similar) => live && setState({ kind: 'ready', plugin, similar }),
-          () => {},
-        )
+        setState({ kind: 'ready', plugin, more: null, similar: null })
+        // What else its maker has made and plugins like it come after, the
+        // two at once, so neither pushes the other down.
+        const maker = plugin.builtIn ? null : repoOwner(plugin.repo)
+        void Promise.all([
+          maker ? loadMaker(maker).catch(() => null) : null,
+          loadSimilarPlugins(path).catch(() => []),
+        ]).then(([found, similar]) => {
+          if (!live) return
+          const more = moreFrom(found, { plugin: plugin.id })
+          setState({
+            kind: 'ready',
+            plugin,
+            more,
+            similar: notIn(similar, more),
+          })
+        })
       },
       () => live && setState({ kind: 'failed' }),
     )
@@ -588,20 +582,34 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
     }
   }, [])
 
+  const drawn =
+    state.kind === 'ready' ? state.similar !== null : state.kind !== 'loading'
+  useLayoutEffect(() => {
+    if (drawn) releaseHeight()
+  }, [drawn])
+
   if (state.kind === 'ready')
     return (
-      <PluginDetail nav={nav} plugin={state.plugin} similar={state.similar} />
+      <PluginDetail
+        nav={nav}
+        plugin={state.plugin}
+        more={state.more}
+        similar={state.similar}
+      />
     )
 
   return (
     <>
-      <div className={centerClass}>
+      <div className={directoryColumnClass}>
         <PluginsPhoneNav nav={nav} active={null} />
         <PageHeading title={t('Plugins')} as="p" to="/plugins/" />
         {state.kind === 'loading' ? (
           <div aria-busy="true" aria-label={t('Loading the plugin…')}>
-            <Skeleton className="h-9 w-1/2" />
-            <Skeleton className="mt-4 h-4 w-1/3" />
+            <div className="flex justify-between gap-6">
+              <Skeleton className="h-10 w-1/2" />
+              <Skeleton className="h-10 w-32 max-sm:hidden" />
+            </div>
+            <Skeleton className="mt-3 h-10 w-44" />
             <Skeleton className="mt-5 h-4 w-full" />
             <Skeleton className="mt-12 h-6 w-24" />
             <Skeleton className="mt-4 h-12 w-full" />
@@ -629,7 +637,27 @@ export function PluginDetailView({ nav }: { nav: PluginNav }) {
           </div>
         )}
       </div>
-      <div aria-hidden="true" className={sectionsClass} />
     </>
   )
+}
+
+/** Its children in the left column's place for a right column's details,
+ *  on windows too narrow for that column (PluginsNav's data-side-extra):
+ *  the column is the frame's, kept across pages, so the page puts them in,
+ *  once the column has hydrated. */
+function IntoNarrowColumn({ children }: { children: ReactNode }) {
+  const [slot, setSlot] = useState<Element | null>(null)
+  useEffect(() => {
+    const find = () =>
+      setSlot(document.querySelector('[data-side-extra][data-ready]'))
+    find()
+    window.addEventListener(SIDE_EXTRA_EVENT, find)
+    return () => window.removeEventListener(SIDE_EXTRA_EVENT, find)
+  }, [])
+  return slot
+    ? createPortal(
+        <div className={cn(dividedClass, 'pb-3')}>{children}</div>,
+        slot,
+      )
+    : null
 }

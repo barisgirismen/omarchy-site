@@ -25,8 +25,13 @@ const head = headProps(notFoundSeo(), '/404/')
         var at = routes[i][0].exec(location.pathname)
         if (!at) continue
         document.title = 'Omarchy'
-        document.documentElement.style.visibility = 'hidden'
-        location.replace(routes[i][1] + at[1] + location.hash)
+        document.documentElement.style.display = 'none'
+        var frame = routes[i][1] + at[1] + location.hash
+        if (history.state) {
+          // A reload: this way the entry keeps where the reader was.
+          history.replaceState(history.state, '', frame)
+          location.reload()
+        } else location.replace(frame)
         return
       }
     })()

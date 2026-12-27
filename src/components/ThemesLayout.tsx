@@ -13,6 +13,7 @@ import { t } from '@/i18n/site'
 import { number } from '@/i18n/format'
 import { cn } from '@/lib/utils'
 import { COLLECTIONS, directoryHref } from '@/lib/theme-directory'
+import { FiltersColumn } from '@/components/FiltersColumn'
 import type { Collection, Hue, Mode } from '@/lib/theme-directory'
 
 export const hueLabel = (hue: Hue) =>
@@ -119,41 +120,56 @@ export function CollectionLinks({
  */
 export function ThemesNav({
   children,
+  rightColumn = true,
   ...props
-}: NavProps & { children?: ReactNode }) {
+}: NavProps & {
+  children?: ReactNode
+  /** Draw the children in the right column too, from the sides breakpoint
+   *  up, as a directory's filters are. A page with a right column of its
+   *  own (a theme's) passes false: there they're only for windows too
+   *  narrow for it. */
+  rightColumn?: boolean
+}) {
   const publishing = props.active === 'publish'
   return (
-    <aside
-      aria-label={t('Themes')}
-      data-manual-toc
-      // The manual's list scroller marks it data-settling for a moment
-      // after a page swap (lib/manual-toc-scroll.ts), before this hydrates.
-      suppressHydrationWarning
-      className={sideListClass}
-    >
-      <ScrollArea
-        className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
-        scrollFade
+    <>
+      <aside
+        aria-label={t('Themes')}
+        data-manual-toc
+        // The manual's list scroller marks it data-settling for a moment
+        // after a page swap (lib/manual-toc-scroll.ts), before this hydrates.
+        suppressHydrationWarning
+        className={sideListClass}
       >
-        <div className="pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
-          <nav aria-label={t('Theme collections')}>
-            <CollectionLinks {...props} />
-          </nav>
-          <div className={dividedClass}>
-            <a
-              href={PUBLISH_PATH}
-              aria-current={publishing ? 'page' : undefined}
-              className={cn(sideLinkClass, publishing && sideLinkActiveClass)}
-            >
-              {t('Publish a theme')}
-            </a>
+        <ScrollArea
+          className="h-auto max-h-[calc(100dvh-var(--nav-h)-5rem)] [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-var(--nav-h)-5rem)]"
+          scrollFade
+        >
+          <div className="pr-[calc(var(--nav-split-inset,2rem)-0.5rem)]">
+            <nav aria-label={t('Theme collections')}>
+              <CollectionLinks {...props} />
+            </nav>
+            <div className={dividedClass}>
+              <a
+                href={PUBLISH_PATH}
+                aria-current={publishing ? 'page' : undefined}
+                className={cn(sideLinkClass, publishing && sideLinkActiveClass)}
+              >
+                {t('Publish a theme')}
+              </a>
+            </div>
+            {children ? (
+              <div className={cn(dividedClass, 'pb-3 sides:hidden')}>
+                {children}
+              </div>
+            ) : null}
           </div>
-          {children ? (
-            <div className={cn(dividedClass, 'pb-3')}>{children}</div>
-          ) : null}
-        </div>
-      </ScrollArea>
-    </aside>
+        </ScrollArea>
+      </aside>
+      {children && rightColumn ? (
+        <FiltersColumn>{children}</FiltersColumn>
+      ) : null}
+    </>
   )
 }
 
