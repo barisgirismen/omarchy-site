@@ -13,8 +13,6 @@ import {
   startEtch,
 } from '@/lib/etch'
 import { BANDS, loadMusic, music } from '@/lib/music'
-import { BRAND_BAND_LAYOUT, bandsForRows } from '@/lib/brand-bands'
-import type { BandInk } from '@/lib/brand-bands'
 import { mixOklab } from '@/lib/oklab'
 import type { Etch } from '@/lib/etch'
 
@@ -115,10 +113,27 @@ function wordWasHeld() {
   return heldAnswer
 }
 
-/** The word's band for each of its 19 rows. */
-const LASER_BANDS = BRAND_BAND_LAYOUT.flatMap(([ink, rows]) =>
-  Array<BandInk>(rows).fill(ink),
-)
+const LASER_BANDS = [
+  'crest',
+  'crest',
+  'crest',
+  'crest',
+  'crest',
+  'hover',
+  'hover',
+  'lit',
+  'lit',
+  'lit',
+  'lit',
+  'mid',
+  'mid',
+  'mid',
+  'dim',
+  'dim',
+  'dim',
+  'dim',
+  'dim',
+] as const
 
 /** How much of a band's height a beat adds, and how fast that fades. */
 const BEAT_REACH = 0.8
@@ -151,8 +166,25 @@ const LOGO_ROWS = [
   '111111110111111',
 ]
 
-/** The band each logo row wears, as the navbar mark's gradient falls on it. */
-const LOGO_ROW_BANDS = bandsForRows(LOGO_SIZE)
+/** The band each logo row wears, 4·2·3·2·4, as the navbar mark's gradient
+ *  falls on it. */
+const LOGO_ROW_BANDS = [
+  'crest',
+  'crest',
+  'crest',
+  'crest',
+  'hover',
+  'hover',
+  'lit',
+  'lit',
+  'lit',
+  'mid',
+  'mid',
+  'dim',
+  'dim',
+  'dim',
+  'dim',
+] as const
 /** A stamp wears its bands in full down to this strength, then steps to
  * the field's dim by this one, where the dither has all but taken it. */
 const STAMP_FULL = 0.34
