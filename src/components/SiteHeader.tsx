@@ -25,7 +25,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { useHashLink } from '@/lib/hash-scroll'
+import { useHashLink, useTopLink } from '@/lib/hash-scroll'
 import { OPEN_PICKER_EVENT, THEME_EVENT, groundOf } from '@/lib/theme'
 import { OPEN_SEARCH_EVENT } from '@/lib/search'
 import { cn } from '@/lib/utils'
@@ -264,6 +264,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
   const { pathname } = useLocation({ serverPath: path })
   const [menuOpen, setMenuOpen] = useState(false)
   const installLink = useHashLink('install')
+  const homeLink = useTopLink()
 
   // A news post is in News, any chapter in Manual.
   const current = (to: string, at = pathname) =>
@@ -301,22 +302,8 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
   const glyph = (
     <Link
       to="/"
-      aria-label={t('Search Omarchy')}
-      onClick={(event) => {
-        // A plain click opens the menu, whose first row is Home. A modified or
-        // middle click is still a link home, as the browser expects of one.
-        if (
-          event.defaultPrevented ||
-          event.button !== 0 ||
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey
-        )
-          return
-        event.preventDefault()
-        window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT))
-      }}
+      aria-label={t('Omarchy home')}
+      onClick={homeLink}
       data-nav-mark
       className="mark-draw-trigger relative flex items-center"
     >
@@ -329,6 +316,18 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
         background={WORDMARK_BANDS}
       />
     </Link>
+  )
+
+  const search = (
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={t('Search Omarchy')}
+      className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxc)*3)]"
+      onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT))}
+    >
+      <SearchIcon className="size-5" />
+    </Button>
   )
 
   const theme = (
@@ -426,6 +425,9 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
               className="hidden items-center gap-1 md:flex lg:gap-0"
             >
               <TooltipProvider delay={300}>
+                <NavTooltip label={t('Search Omarchy')} shortcut="⌘K / Ctrl+K">
+                  {search}
+                </NavTooltip>
                 <NavTooltip label={t('Change website theme')} shortcut="T">
                   {theme}
                 </NavTooltip>
