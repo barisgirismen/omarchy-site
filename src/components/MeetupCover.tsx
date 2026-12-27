@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { t } from '@/i18n/site'
 import { OmarchyWordmark } from '@/components/Brand'
 import { cn } from '@/lib/utils'
@@ -41,5 +42,26 @@ export function MeetupCover({ className }: { className?: string }) {
         MEETUP
       </span>
     </div>
+  )
+}
+
+/** A meetup's own poster, or its half-size copy (scripts/refresh-data.mjs)
+ *  wherever that has enough pixels. A copy that doesn't load gives way to the
+ *  poster. One that failed before the page's script ran has had its error
+ *  event, so it's asked as well. */
+export function MeetupPoster({
+  small,
+  ...img
+}: ComponentProps<'img'> & { small?: string }) {
+  return (
+    <img
+      {...img}
+      srcSet={small && `${small} 400w, ${img.src} 800w`}
+      ref={(el) => {
+        if (el?.currentSrc && el.complete && !el.naturalWidth)
+          el.removeAttribute('srcset')
+      }}
+      onError={(event) => event.currentTarget.removeAttribute('srcset')}
+    />
   )
 }

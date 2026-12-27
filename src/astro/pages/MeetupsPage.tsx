@@ -2,7 +2,7 @@ import { t } from '@/i18n/site'
 import { date, region, type DateFormatName } from '@/i18n/format'
 import { ListingHeading } from '@/components/ListingHeading'
 import { useEffect, useState } from 'react'
-import { MeetupCover } from '@/components/MeetupCover'
+import { MeetupCover, MeetupPoster } from '@/components/MeetupCover'
 import { MeetupMap, PIN_AT, WHOLE_MAP, boxAround } from '@/components/MeetupMap'
 import { SectionActions } from '@/components/SectionHeading'
 import { SearchField } from '@/components/SearchField'
@@ -24,6 +24,7 @@ type Meetup = {
   city: string | null
   country: string | null
   cover: string | null
+  coverSmall?: string
   coverWidth?: number
   coverHeight?: number
   geo: { lat: number; lon: number; approximate?: boolean } | null
@@ -104,8 +105,10 @@ function MeetupCard({
         )}
       >
         {meetup.cover ? (
-          <img
+          <MeetupPoster
             src={meetup.cover}
+            small={meetup.coverSmall}
+            sizes="(min-width: 40rem) 310px, 84px"
             alt={meetup.title}
             width={meetup.coverWidth}
             height={meetup.coverHeight}
@@ -197,6 +200,7 @@ export function MeetupsPage({
     when: `${inZone(event, 'weekdayMonthDay')} · ${inZone(event, 'time')}`,
     where: whereOf(event),
     cover: event.cover,
+    coverSmall: event.coverSmall,
     shown: matches(event),
     past: Date.parse(event.start) < now,
     approximate: Boolean(event.geo?.approximate),
@@ -397,8 +401,10 @@ export function MeetupsPage({
                       )}
                     >
                       {meetup.cover ? (
-                        <img
+                        <MeetupPoster
                           src={meetup.cover}
+                          small={meetup.coverSmall}
+                          sizes="(min-width: 64rem) 171px, (min-width: 40rem) 23vw, calc((100vw - 4rem) / 3)"
                           alt={meetup.title}
                           width={meetup.coverWidth}
                           height={meetup.coverHeight}

@@ -20,7 +20,14 @@
  * CI runs it on a schedule and commits what changed.
  */
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import {
+  mkdir,
+  readFile,
+  readdir,
+  rename,
+  rm,
+  writeFile,
+} from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import prettier from 'prettier'
@@ -699,24 +706,39 @@ async function saveCover(event) {
   if (!event.cover) return null
   const id = assetId(event.id)
   const file = path.join(COVERS, `${id}-full.webp`)
-  const rel = `/images/meetups/${id}-full.webp`
+  const small = path.join(COVERS, `${id}-small.webp`)
   const sharp = (await import('sharp')).default
-  if (existsSync(file)) {
-    const metadata = await sharp(file).metadata()
-    event.coverWidth = metadata.width
-    event.coverHeight = metadata.height
-    return rel
+  if (!existsSync(file)) {
+    const res = await fetch(event.cover)
+    if (!res.ok) return null
+    await mkdir(COVERS, { recursive: true })
+    // A copy of an earlier poster.
+    await rm(small, { force: true })
+    await sharp(Buffer.from(await res.arrayBuffer()))
+      .resize(800, 800, { fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 80 })
+      .toFile(file)
   }
-  const res = await fetch(event.cover)
-  if (!res.ok) return null
-  await mkdir(COVERS, { recursive: true })
-  const info = await sharp(Buffer.from(await res.arrayBuffer()))
-    .resize(800, 800, { fit: 'inside', withoutEnlargement: true })
-    .webp({ quality: 80 })
-    .toFile(file)
-  event.coverWidth = info.width
-  event.coverHeight = info.height
-  return rel
+  const { width, height } = await sharp(file).metadata()
+  // Browsers halve a picture before they scale it down further, so drawn at
+  // up to 400 pixels an exact half looks the same. Of other shapes and sizes
+  // it would be softer, so those have none, and neither do ones that fail.
+  if (width === 800 && height === 800) {
+    const part = `${small}.part`
+    try {
+      if (!existsSync(small)) {
+        await sharp(file).resize(400).webp({ quality: 80 }).toFile(part)
+        await rename(part, small)
+      }
+      event.coverSmall = `/images/meetups/${id}-small.webp`
+    } catch (error) {
+      await rm(part, { force: true })
+      console.warn(`${path.basename(small)}: not made, ${error.message}`)
+    }
+  }
+  event.coverWidth = width
+  event.coverHeight = height
+  return `/images/meetups/${id}-full.webp`
 }
 
 try {
