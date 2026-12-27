@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import {
   NOT_FOUND_HEIGHT,
   NOT_FOUND_ROWS,
@@ -74,15 +75,92 @@ const MARK_STROKES = [
   'M40 600H200',
 ]
 
+/** How long the pointer has to rest on the mark's link before it redraws. */
+const MARK_HOVER_INTENT_MS = 300
+
+/**
+ * Plays the mark's un-draw and redraw (see .mark-draw in styles.css) once a
+ * mouse has rested on the surrounding .mark-draw-trigger link. Leaving while
+ * the strokes are still going out plays them back in from where they are;
+ * leaving once they are coming back lets them finish. Either way the mark
+ * ends whole, and the attribute comes off only then.
+ */
+function useMarkRedraw() {
+  const ref = useRef<SVGSVGElement>(null)
+  useEffect(() => {
+    const svg = ref.current
+    const trigger = svg?.closest<HTMLElement>('.mark-draw-trigger')
+    if (!svg || !trigger) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let timer = 0
+
+    // The attribute comes off once every stroke is whole again. A run cut
+    // short is waited out too: the header is carried from page to page,
+    // and following the logo home mid-draw moves it, which cancels the
+    // strokes and starts them over. Waiting only on the first run, the
+    // attribute stayed on for good, and the mark never redrew again.
+    const settle = () => {
+      Promise.all(
+        svg.getAnimations({ subtree: true }).map((a) => a.finished),
+      ).then(
+        () => svg.removeAttribute('data-drawing'),
+        () => {
+          if (svg.hasAttribute('data-drawing')) settle()
+        },
+      )
+    }
+    const play = () => {
+      svg.setAttribute('data-drawing', '')
+      settle()
+    }
+    const enter = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || still.matches) return
+      if (svg.hasAttribute('data-drawing')) {
+        // Still drawing: let it finish. Nothing running means the mark is
+        // whole and the attribute was left behind; take it off and go on.
+        const running = svg
+          .getAnimations({ subtree: true })
+          .some((a) => a.playState === 'running')
+        if (running) return
+        svg.removeAttribute('data-drawing')
+      }
+      timer = window.setTimeout(play, MARK_HOVER_INTENT_MS)
+    }
+    const leave = () => {
+      window.clearTimeout(timer)
+      const animations = svg.getAnimations({ subtree: true })
+      // The second run on each path is the redraw; until one has begun,
+      // the strokes are only going out, so send them straight back (once).
+      const returning = animations.some(
+        (a) =>
+          a.playbackRate < 0 ||
+          (a.effect?.getTiming().direction !== 'reverse' &&
+            a.effect?.getComputedTiming().progress != null),
+      )
+      if (!returning) animations.forEach((a) => a.reverse())
+    }
+    trigger.addEventListener('pointerenter', enter)
+    trigger.addEventListener('pointerleave', leave)
+    return () => {
+      window.clearTimeout(timer)
+      trigger.removeEventListener('pointerenter', enter)
+      trigger.removeEventListener('pointerleave', leave)
+    }
+  }, [])
+  return ref
+}
+
 /**
  * The mark drawn in strokes, in the stock bands, or where a theme gives
  * one (a national theme's flag, as `--t-mark`), in its own blocks: they
  * show through the same strokes, so the mark draws itself the same way.
  */
 export function OmarchyMarkDrawn({ className }: { className?: string }) {
+  const ref = useMarkRedraw()
   const strokes = MARK_STROKES.map((d) => <path key={d} pathLength={1} d={d} />)
   return (
     <svg
+      ref={ref}
       viewBox="0 0 1200 1200"
       fill="none"
       strokeWidth="80"
