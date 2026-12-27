@@ -42,7 +42,7 @@ import {
 } from '@/lib/plugin-catalogue'
 import type {
   Facets,
-  PluginEntry,
+  DirectoryEntry,
   PluginQuery,
   PluginSort,
 } from '@/lib/plugin-catalogue'
@@ -98,11 +98,11 @@ export function PluginDirectory({
   initial,
 }: {
   nav: PluginNav
-  initial: { items: Array<PluginEntry>; total: number; facets: Facets }
+  initial: { items: Array<DirectoryEntry>; total: number; facets: Facets }
 }) {
   const [query, setQuery] = useState<PluginQuery>(EMPTY_QUERY)
   const [shown, setShown] = useState(PAGE_SIZE)
-  const [all, setAll] = useState<Array<PluginEntry> | null>(null)
+  const [all, setAll] = useState<Array<DirectoryEntry> | null>(null)
   const [failed, setFailed] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -328,7 +328,7 @@ export function PluginDirectory({
             className={cn(directoryGridClass, 'pt-5')}
           >
             {items.map((plugin) => (
-              <li key={plugin.id}>
+              <li key={plugin.path}>
                 <PluginTile plugin={plugin} />
               </li>
             ))}

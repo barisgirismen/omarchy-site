@@ -14,6 +14,7 @@ import {
   shardOf,
   similarPlugins,
   thumbUrl,
+  toEntry,
   writeQuery,
 } from './plugin-catalogue.ts'
 import type { PluginRecord } from './plugin-catalogue.ts'
@@ -68,13 +69,11 @@ test('the list survives its trip through the encoding', () => {
   const list = decodeList(JSON.parse(JSON.stringify(encodeList(records, null))))
   assert.equal(list.length, 4)
   assert.deepEqual(list[0], {
-    id: 'a.spotify',
     name: 'Spotify Bar',
     description: 'Now playing in the bar',
     author: 'Ann',
     credit: null,
     category: 'Widgets',
-    kind: 'Bar widget',
     tags: ['media', 'bar'],
     stars: 5,
     verified: true,
@@ -86,9 +85,6 @@ test('the list survives its trip through the encoding', () => {
       'https://plugins.omarchy.org/assets/img/plugins/1-ann-spotify-card.webp',
     accent: null,
     initials: null,
-    views: 0,
-    copies: 0,
-    hearts: 0,
     path: 'a.spotify',
   })
   assert.equal(list[2].thumb, '/images/plugins/c.clock.webp')
@@ -101,7 +97,7 @@ test('a search puts plugins named after it first, and every term must match', ()
   const found = queryPlugins(all, { ...EMPTY_QUERY, q: 'spotify' })
   // Music has more stars, but Spotify Bar is named after the search.
   assert.deepEqual(
-    found.items.map((p) => p.id),
+    found.items.map((p) => p.path),
     ['a.spotify', 'b.music'],
   )
   const none = queryPlugins(all, { ...EMPTY_QUERY, q: 'spotify clock' })
@@ -112,7 +108,7 @@ test('collections and filters, and the counts Refine shows', () => {
   const all = decodeList(encodeList(records, null))
   const media = queryPlugins(all, { ...EMPTY_QUERY, tag: 'media' })
   assert.deepEqual(
-    media.items.map((p) => p.id),
+    media.items.map((p) => p.path),
     ['b.music', 'a.spotify'],
   )
   // The tag's own counts ignore the tag, so the others stay choosable.
@@ -123,16 +119,16 @@ test('collections and filters, and the counts Refine shows', () => {
   assert.equal(media.facets.verified, 1)
   const builtIn = queryPlugins(all, { ...EMPTY_QUERY, category: 'built-in' })
   assert.deepEqual(
-    builtIn.items.map((p) => p.id),
+    builtIn.items.map((p) => p.path),
     ['omarchy.battery'],
   )
   const system = queryPlugins(all, { ...EMPTY_QUERY, category: 'system' })
   assert.deepEqual(
-    system.items.map((p) => p.id),
+    system.items.map((p) => p.path),
     ['c.clock'],
   )
   const newest = queryPlugins(all, { ...EMPTY_QUERY, sort: 'newest' })
-  assert.equal(newest.items[0].id, 'b.music')
+  assert.equal(newest.items[0].path, 'b.music')
 })
 
 test('the address keeps only what differs from the defaults', () => {
@@ -154,7 +150,7 @@ test('the address keeps only what differs from the defaults', () => {
 })
 
 test('similar plugins share a category, then the rarer tags', () => {
-  const all = decodeList(encodeList(records, null))
+  const all = records.map(toEntry)
   const spotify = all.find((p) => p.id === 'a.spotify')!
   assert.deepEqual(
     similarPlugins(spotify, all).map((p) => p.id),
