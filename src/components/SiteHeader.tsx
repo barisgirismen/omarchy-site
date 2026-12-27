@@ -261,6 +261,20 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const installLink = useHashLink('install')
 
+  // A news post is in News, any chapter in Manual.
+  const current = (to: string, at = pathname) =>
+    `${at}/`.startsWith(to) || undefined
+
+  /** A clicked section is marked at once, not when its page is in. */
+  const [going, setGoing] = useState<string | null>(null)
+  useEffect(() => {
+    const done = () => setGoing(null)
+    done()
+    // Also on the way back from a page that couldn't be loaded.
+    window.addEventListener('pageshow', done)
+    return () => window.removeEventListener('pageshow', done)
+  }, [pathname])
+
   useEffect(() => setMenuOpen(false), [pathname])
   useEffect(() => {
     if (!menuOpen) return
@@ -371,8 +385,13 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 <Link
                   key={link.label}
                   to={link.to}
-                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  activeProps={{ className: 'text-text bg-surface-2' }}
+                  aria-current={current(link.to)}
+                  data-marked={current(link.to, going ?? pathname)}
+                  onClick={({ metaKey, ctrlKey, shiftKey, altKey }) => {
+                    if (!(metaKey || ctrlKey || shiftKey || altKey))
+                      setGoing(link.to)
+                  }}
+                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text data-marked:bg-surface-2 data-marked:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {link.label}
                 </Link>
@@ -491,8 +510,8 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 key={link.label}
                 to={link.to}
                 onClick={() => setMenuOpen(false)}
-                className="py-3 text-[15px] text-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                activeProps={{ className: 'text-text font-medium' }}
+                aria-current={current(link.to)}
+                className="py-3 text-[15px] text-text-secondary aria-[current]:font-medium aria-[current]:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {link.label}
               </Link>
