@@ -592,25 +592,43 @@ export function queryPlugins(
 /** Tags nearly every plugin has, which say nothing about how alike two are. */
 const COMMON_TAGS = new Set(['bar', 'quickshell', 'bar-widget'])
 
+// Within a catalogue, plugins with the same kind and tags in a category
+// share a ranking. Keep one spare so each can leave itself out.
+type Rankings = Map<string, Array<PluginEntry>>
+const rankings = new WeakMap<Array<PluginEntry>, Rankings>()
+
 /**
  * The plugins most like one: from the same category, ranked by the tags
  * they share with it (a tag few plugins have counts for more), then the
  * same kind, then stars.
  */
 export function similarPlugins(
-  plugin: Pick<PluginEntry, 'id' | 'category' | 'kind' | 'tags' | 'builtIn'>,
+  plugin: PluginEntry,
   all: Array<PluginEntry>,
   count = 4,
 ): Array<PluginEntry> {
+  const cache: Rankings = rankings.get(all) ?? new Map()
+  rankings.set(all, cache)
+  const { builtIn, category, kind, tags } = plugin
+  const key = JSON.stringify([builtIn, category, kind, tags, count])
+  const ranked = cache.get(key) ?? rankSimilar(plugin, all, count + 1)
+  cache.set(key, ranked)
+  return ranked.filter((p) => p.id !== plugin.id).slice(0, count)
+}
+
+function rankSimilar(
+  plugin: PluginEntry,
+  all: Array<PluginEntry>,
+  count: number,
+) {
   const pool = all.filter(
-    (p) =>
-      p.id !== plugin.id &&
-      p.builtIn === plugin.builtIn &&
-      p.category === plugin.category,
+    (p) => p.builtIn === plugin.builtIn && p.category === plugin.category,
   )
   const used = new Map<string, number>()
-  for (const p of pool)
+  for (const p of pool) {
+    if (p.id === plugin.id) continue
     for (const tag of p.tags) used.set(tag, (used.get(tag) ?? 0) + 1)
+  }
   const score = (p: PluginEntry) =>
     plugin.tags.reduce(
       (total, tag) =>

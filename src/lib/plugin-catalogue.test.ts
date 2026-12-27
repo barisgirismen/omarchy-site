@@ -160,6 +160,21 @@ test('similar plugins share a category, then the rarer tags', () => {
   )
 })
 
+test('a shared ranking leaves out just the requested plugin, even in a tie', () => {
+  const all = decodeList(
+    encodeList(
+      ['a', 'b', 'c', 'd'].map((id) => plugin(id)),
+      null,
+    ),
+  )
+  const ids = (index: number, count = 2) =>
+    similarPlugins(all[index], all, count).map((p) => p.id)
+  assert.deepEqual(ids(0), ['b', 'c'])
+  assert.deepEqual(ids(1), ['a', 'c'])
+  assert.deepEqual(ids(3), ['a', 'b'])
+  assert.deepEqual(ids(0, 3), ['b', 'c', 'd'])
+})
+
 test('every plugin lands in one of the shards, the same way each time', () => {
   const seen = new Set(records.map((p) => shardOf(p.id)))
   for (const shard of seen) assert.match(shard, /^[0-9a-f]{2}$/)
