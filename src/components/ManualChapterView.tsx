@@ -36,7 +36,7 @@ export function ManualChapterView({ data }: { data: ChapterData }) {
           >
             {/* The arrows are drawn 2.5px inside their box; pulled out by
                 as much, they end where the rule above does. */}
-            <ArrowLeftIcon className="-ml-[2.5px] size-5" />
+            <ArrowLeftIcon className="-ms-[2.5px] size-5 rtl:-scale-x-100" />
             {prev.title}
           </Link>
         ) : (
@@ -45,10 +45,10 @@ export function ManualChapterView({ data }: { data: ChapterData }) {
         {next ? (
           <Link
             {...chapterLink(next.slug)}
-            className="group ml-auto flex items-center gap-2 text-sm text-text-secondary transition-colors duration-150 ease-out hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="group ms-auto flex items-center gap-2 text-sm text-text-secondary transition-colors duration-150 ease-out hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {next.title}
-            <ArrowRightIcon className="-mr-[2.5px] size-5" />
+            <ArrowRightIcon className="-me-[2.5px] size-5 rtl:-scale-x-100" />
           </Link>
         ) : null}
       </nav>

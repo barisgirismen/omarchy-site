@@ -203,7 +203,7 @@ function OnThisPage({ headings }: { headings: Headings }) {
     >
       <p
         id="on-this-page"
-        className="mb-2 py-1.5 pl-3 font-mono text-[13px] leading-snug text-text-muted"
+        className="mb-2 py-1.5 ps-3 font-mono text-[13px] leading-snug text-text-muted"
       >
         {t('On this page')}
       </p>
@@ -223,8 +223,8 @@ function OnThisPage({ headings }: { headings: Headings }) {
                   setActive(heading.id)
                   jumpToNextAnchor()
                 }}
-                className={`block py-1.5 pr-2 text-[13px] leading-snug transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
-                  heading.level === 3 ? 'pl-6' : 'pl-3'
+                className={`block py-1.5 pe-2 text-[13px] leading-snug transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
+                  heading.level === 3 ? 'ps-6' : 'ps-3'
                 } ${
                   heading.id === active
                     ? 'text-text'
