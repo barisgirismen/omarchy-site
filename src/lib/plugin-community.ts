@@ -9,7 +9,7 @@ export type PluginCommunity = {
   perDay: number
   /** When the first plugin was listed, as YYYY-MM-DD. */
   since: string | null
-  /** Each week since the first listing, oldest first: when it started
+  /** The last weeks since the first listing, oldest first: when each started
    *  (a Monday, YYYY-MM-DD), the plugins listed in it, and the catalogue's
    *  size at its end. The last week is cut short at `asOf` (`partial`)
    *  unless it's whole. */
@@ -29,6 +29,9 @@ type Listed = {
 
 const DAY = 86_400_000
 const WEEK = 7 * DAY
+/** The most weeks the growth shows: half a year, so on a phone its columns
+ *  never get too thin to see. */
+const GROWTH_WEEKS = 26
 
 /** The Monday, 00:00 UTC, of the week a time falls in. */
 function weekOf(at: number) {
@@ -81,6 +84,6 @@ export function pluginCommunity(
     makers,
     perDay: Math.round(recent / 30),
     since: dated.length ? new Date(dated[0]).toISOString().slice(0, 10) : null,
-    growth,
+    growth: growth.slice(-GROWTH_WEEKS),
   }
 }
