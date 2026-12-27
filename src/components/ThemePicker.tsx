@@ -294,7 +294,9 @@ export function ThemePicker() {
   // slow line, it came in last with the rest.
   const [frontIn, setFrontIn] = useState(false)
   const warmed = useRef(new Map<string, Promise<void>>())
+  const turn = useRef(0)
   const warmAround = useCallback((list: readonly SiteTheme[], at: number) => {
+    const now = ++turn.current
     if (!list.length) return
     const warm = (d: number) => {
       const { id } = list[(at + d + list.length * 3) % list.length]
@@ -310,6 +312,8 @@ export function ThemePicker() {
       return ready
     }
     void warm(0).then(() => {
+      // Moved on, or closed: the theme wanted now loads before these.
+      if (now !== turn.current) return
       setFrontIn(true)
       ;[1, -1, 2, -2].forEach(warm)
     })
@@ -330,7 +334,11 @@ export function ThemePicker() {
     return () => controller.abort()
   }, [warmAround])
   useEffect(() => {
-    if (open) warmAround(themes, Math.max(0, at))
+    if (!open) return
+    warmAround(themes, Math.max(0, at))
+    return () => {
+      turn.current++
+    }
   }, [open, themes, at, warmAround])
 
   useEffect(() => {
