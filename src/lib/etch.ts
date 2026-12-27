@@ -103,12 +103,13 @@ export const ETCH_EVENT = 'omarchy-etch'
  * play, the server-rendered word is kept out of sight from the very start,
  * so the first the reader sees of the word is the effect making it, not
  * the whole word followed by a reveal of what they just saw. Reduced
- * motion keeps the word. If nothing ever paints the canvas (scripts
- * blocked, an old browser) the word comes back after a few seconds. The
- * script also leaves a mark that stays, so the field can tell the word was
- * held however late it arrives (see wordWasHeld in HeroPixelField).
+ * motion keeps the word. If no effect has begun after five seconds (a file
+ * that failed or hangs, a slow line, an old browser), the class goes: the
+ * word comes back, and the field gives up on the entrance (see wordHeld in
+ * HeroPixelField). A tab in the background waits on, with no one looking.
+ * The timer is the window's, so a page left early can't end the next one's.
  */
-export const etchInitScript = `(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var h=document.documentElement;h.classList.add('etch-pending');h.setAttribute('data-etch-held','');setTimeout(function(){h.classList.remove('etch-pending')},5000)}catch(e){}})()`
+export const etchInitScript = `(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var w=window,c=document.documentElement.classList;c.add('etch-pending');clearTimeout(w.etchTimer);(function wait(){w.etchTimer=setTimeout(function(){document.hidden?wait():c.remove('etch-pending')},5000)})()}catch(e){}})()`
 /**
  * Effect steps per second. ttfx's own default is 240, and at that pace
  * the effects run from a third of a second to eighteen across this word.
