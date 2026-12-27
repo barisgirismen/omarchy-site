@@ -5,7 +5,7 @@ import { ChevronUpIcon, SearchIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { number } from '@/i18n/format'
-import { flag, language, locale, t } from '@/i18n/site'
+import { flag, language, locale, sortedLocales, t } from '@/i18n/site'
 import { languageMenuCopy, localeHref } from '@/lib/menu'
 import {
   flattenSections,
@@ -32,6 +32,10 @@ export function LanguageSwitcher({
   path: string
   footer?: boolean
 }) {
+  // A native popover keeps the links usable if the footer never hydrates.
+  const [fallback, setFallback] = useState(footer)
+  useEffect(() => setFallback(false), [])
+  const FooterTrigger = fallback ? 'button' : Popover.Trigger
   const [open, setOpen] = useState(false)
   const [suffix, setSuffix] = useState('')
   const [query, setQuery] = useState('')
@@ -121,7 +125,9 @@ export function LanguageSwitcher({
       }}
     >
       {footer ? (
-        <Popover.Trigger
+        <FooterTrigger
+          type="button"
+          popoverTarget={fallback ? id : undefined}
           data-footer-language={language}
           aria-label={`${t('Language')}: ${locale.name}`}
           className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-[13px] whitespace-nowrap text-text-secondary hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -129,7 +135,7 @@ export function LanguageSwitcher({
           <GlobeIcon className="size-4" />
           <bdi lang={language}>{locale.name}</bdi>
           <ChevronUpIcon className="size-3.5" />
-        </Popover.Trigger>
+        </FooterTrigger>
       ) : (
         <Popover.Trigger
           ref={trigger}
@@ -145,6 +151,26 @@ export function LanguageSwitcher({
         >
           <GlobeIcon className="size-5" />
         </Popover.Trigger>
+      )}
+      {fallback && (
+        <nav
+          id={id}
+          popover="auto"
+          aria-label={t('Language')}
+          className="m-auto max-h-[70dvh] overflow-y-auto border border-border-subtle bg-bg p-2 text-text [&_a]:block [&_a]:px-4 [&_a]:py-3"
+        >
+          {sortedLocales.map(([code, entry]) => (
+            <a
+              key={code}
+              href={hrefFor(code)}
+              hrefLang={code}
+              lang={code}
+              dir="auto"
+            >
+              {entry.name}
+            </a>
+          ))}
+        </nav>
       )}
       <Popover.Portal>
         <Popover.Positioner

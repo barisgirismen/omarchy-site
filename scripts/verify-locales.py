@@ -18,6 +18,8 @@ class Page(HTMLParser):
         self.links = []
         self.anchors = []
         self.footer_languages = []
+        self.footer_links = {}
+        self.footer_popover = None
         self.in_footer = False
         self.feed(html)
 
@@ -33,8 +35,12 @@ class Page(HTMLParser):
             self.in_footer = True
         elif tag == 'button' and self.in_footer and 'data-footer-language' in attrs:
             self.footer_languages.append(attrs)
+        elif tag == 'nav' and self.in_footer and 'popover' in attrs:
+            self.footer_popover = attrs.get('id')
         elif tag == 'a':
             self.anchors.append(attrs.get('href', ''))
+            if self.in_footer and 'hreflang' in attrs:
+                self.footer_links[attrs['hreflang']] = attrs.get('href')
 
     def handle_endtag(self, tag):
         if tag == 'footer':
@@ -83,10 +89,12 @@ for code in codes:
             check(alternates.get(other) == destination['domain'] + path, code, path, 'alternate', other, alternates.get(other))
         for other in set(alternates) - set(reachable) - {'x-default'}:
             check(False, code, path, 'alternate to an edition this one must not link', other)
-        # Alternate links above cover the destinations. The footer renders
-        # one trigger, with the searchable list mounted only when opened.
+        # Before hydration the native menu must reach the same editions.
+        check(page.footer_links == {other: entry['domain'] + path for other, entry in reachable.items()},
+              code, path, 'footer language links')
         check(len(page.footer_languages) == 1, code, path, 'expected one footer language selector')
         trigger = page.footer_languages[0]
+        check(page.footer_popover and trigger.get('popovertarget') == page.footer_popover, code, path, 'footer language menu')
         check(trigger['data-footer-language'] == code, code, path, 'footer language')
         check(locale['name'] in trigger.get('aria-label', ''), code, path, 'footer language label')
         if not locale['manual']:
