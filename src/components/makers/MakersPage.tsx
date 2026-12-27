@@ -219,6 +219,7 @@ export function MakersPage({
   counts: Record<MakerKind, number>
 }) {
   const [all, setAll] = useState<Array<MakerSummary> | null>(null)
+  const [failed, setFailed] = useState(false)
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<MakerSort>('stars')
   const [kind, setKind] = useState<MakerKind>('all')
@@ -232,7 +233,7 @@ export function MakersPage({
     let live = true
     loadMakers().then(
       (list) => live && setAll(list),
-      () => {},
+      () => live && setFailed(true),
     )
     return () => {
       live = false
@@ -259,6 +260,7 @@ export function MakersPage({
     [all, top, sort, kind],
   )
   const needle = q.trim().toLowerCase()
+  const searching = Boolean(needle) && !all
   const found = needle
     ? ranked.filter(({ maker }) =>
         terms.every((term) =>
@@ -273,6 +275,7 @@ export function MakersPage({
   const rows = found.slice(leaders.length, shown)
   const visible = leaders.length + rows.length
   const left = count - visible
+  const loading = t('Loading makers…')
   const tally = counted(count, t('maker'), t('makers'))
 
   return (
@@ -296,7 +299,7 @@ export function MakersPage({
               trailing={
                 q ? (
                   <SearchHits
-                    total={count}
+                    total={searching ? null : count}
                     text={tally}
                     onClear={() => setQ('')}
                   />
@@ -314,13 +317,17 @@ export function MakersPage({
               onChange={pickSort}
             />
           }
-          count={<DirectoryCount text={tally} />}
+          count={
+            <DirectoryCount
+              text={searching ? (failed ? '' : loading) : tally}
+            />
+          }
           filters={
             <DirectoryFilters
               open={sheetOpen}
               onOpenChange={setSheetOpen}
               refined={kind === 'all' ? 0 : 1}
-              show={`${t('Show')} ${tally}`}
+              show={searching ? t('Done') : `${t('Show')} ${tally}`}
             >
               <SheetCollections
                 label={t('Makers')}
@@ -340,6 +347,11 @@ export function MakersPage({
             </DirectoryFilters>
           }
         />
+        {failed ? (
+          <p role="alert" className="mt-6 text-[13px] text-text-secondary">
+            {t('Check your connection, then reload the page.')}
+          </p>
+        ) : null}
         {leaders.length ? (
           <ol className="grid grid-cols-2 gap-3 pt-5 pb-3 sm:grid-cols-3 sm:gap-5">
             {leaders.map((entry) => (
@@ -363,9 +375,11 @@ export function MakersPage({
               </li>
             ))}
           </ol>
-        ) : leaders.length ? null : (
+        ) : leaders.length || failed ? null : (
           <p className="py-16 text-center text-[15px] text-text">
-            {t('No makers match “{q}”').replace('{q}', q.trim())}
+            {all
+              ? t('No makers match “{q}”').replace('{q}', q.trim())
+              : loading}
           </p>
         )}
         {left > 0 ? (
