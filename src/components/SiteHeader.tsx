@@ -426,18 +426,22 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
             <div className="flex items-center gap-1 md:hidden">
               {theme}
               <LanguageSwitcher path={pathname} />
+              {/* The box hangs past the content edge so the bars end on it,
+                  as the wordmark starts on the other. The bars reach a pixel
+                  nearer their edge than the other icons, hence ml-px. No
+                  fill: it would hang past the edge too. */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="relative -mr-[7px] ml-px size-8 text-text-secondary transition-transform hover:bg-transparent hover:text-text before:absolute before:-inset-1 aria-expanded:bg-transparent"
+                aria-expanded={menuOpen}
+                aria-controls="site-menu"
+                aria-label={menuOpen ? t('Close menu') : t('Menu')}
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                <MenuBarsIcon open={menuOpen} className="size-[22px]" />
+              </Button>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="relative size-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 md:hidden"
-              aria-expanded={menuOpen}
-              aria-controls="site-menu"
-              aria-label={menuOpen ? t('Close menu') : t('Menu')}
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              <MenuBarsIcon open={menuOpen} className="size-[22px]" />
-            </Button>
           </div>
         </div>
       </div>
