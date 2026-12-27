@@ -60,14 +60,10 @@ const sortLabel = (sort: Sort) =>
 const useBeforePaint =
   typeof document === 'undefined' ? useEffect : useLayoutEffect
 
-/** Where the reader was in this history entry: how many themes were
- *  shown and how far down the page, so Back from a theme lands there.
- *  Keyed by the entry Astro's router numbers, so a new visit starts at
- *  the top. */
-const placeKey = () => {
-  const index = (window.history.state as { index?: number } | null)?.index
-  return index === undefined ? null : `themes-place:${index}`
-}
+/** Where the reader was: how many themes were shown and how far down the
+ *  page, so Back from a theme lands there. Kept in the history entry itself,
+ *  so a new visit starts at the top. */
+type Kept = { themesShown?: number; themesY?: number }
 
 const counted = (n: number) =>
   `${number(n)} ${n === 1 ? t('theme') : t('themes')}`
@@ -91,12 +87,10 @@ export function ThemesPage() {
       setQuery(parseQuery(window.location.search))
     }
     read()
-    const key = placeKey()
-    const saved = key ? sessionStorage.getItem(key) : null
-    if (saved) {
-      const place = JSON.parse(saved) as { shown: number; y: number }
-      setShown(Math.max(PAGE, place.shown))
-      restore.current = place.y
+    const kept = window.history.state as Kept | null
+    if (kept?.themesShown) {
+      setShown(kept.themesShown)
+      restore.current = kept.themesY ?? 0
     }
     window.addEventListener('popstate', read)
     return () => window.removeEventListener('popstate', read)
@@ -117,13 +111,19 @@ export function ThemesPage() {
   const shownNow = useRef(shown)
   shownNow.current = shown
   useEffect(() => {
-    const save = () => {
-      const key = placeKey()
-      if (key)
-        sessionStorage.setItem(
-          key,
-          JSON.stringify({ shown: shownNow.current, y: window.scrollY }),
-        )
+    const save = (event: Event) => {
+      const entry = window.history.state as object | null
+      // On Back and Forward, the entry is the next page's by now.
+      if (
+        !entry ||
+        ('navigationType' in event && event.navigationType === 'traverse')
+      )
+        return
+      const kept: Kept = {
+        themesShown: shownNow.current,
+        themesY: window.scrollY,
+      }
+      window.history.replaceState({ ...entry, ...kept }, '')
     }
     document.addEventListener('astro:before-preparation', save)
     window.addEventListener('pagehide', save)
