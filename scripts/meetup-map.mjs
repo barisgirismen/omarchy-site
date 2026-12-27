@@ -8,7 +8,9 @@
  * theme's own inks and the browser never loads a map library. Equal Earth,
  * so no country is drawn at a size it does not have.
  *
- * Run: node scripts/meetup-map.mjs   (part of npm run port)
+ * Run: node scripts/meetup-map.mjs   (part of npm run port, and of npm run
+ * refresh-data, so the committed map keeps up with the daily meetups refresh
+ * and a dev server shows the same pins as the deployed site)
  */
 import { readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
