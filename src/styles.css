@@ -1129,14 +1129,17 @@ body {
   --pxr: calc(var(--pxc) * 50 / 51);
 }
 
-/* No 300ms double-tap-zoom wait on anything you can press */
-a,
-button,
-input,
-select,
-textarea,
-[role='button'] {
-  touch-action: manipulation;
+/* No 300ms double-tap-zoom wait on anything you can press. In the base layer,
+   so a touch-* class wins. */
+@layer base {
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [role='button'] {
+    touch-action: manipulation;
+  }
 }
 
 ::selection {
@@ -1151,12 +1154,25 @@ h4,
 h5,
 h6 {
   font-family: var(--font-sans);
-  text-wrap: balance;
+}
+/* In the base layer, so truncate wins. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
 }
 
-/* Keep anchor offsets synchronized with the sticky bar height. */
-[id] {
-  scroll-margin-top: var(--nav-h);
+/* Keep anchor offsets synchronized with the sticky bar height. In the base
+   layer, so a scroll-mt-* class wins. */
+@layer base {
+  [id] {
+    scroll-margin-top: var(--nav-h);
+  }
 }
 
 /* Manual headings retain the same 3rem gap below the bar as chapter titles. */
@@ -1614,6 +1630,10 @@ h6 {
   position: absolute;
   inset: 0;
 }
+/* Above the name link, which covers the card. */
+.ported .member__meta a {
+  position: relative;
+}
 .ported .member:has(a:focus-visible) {
   outline: 2px solid var(--t-brand);
   outline-offset: 2px;
@@ -1856,7 +1876,7 @@ h6 {
   .ported .resident {
     grid-template-columns: 1fr;
   }
-  .ported .staff .resident > :not(.resident__avatar) {
+  .ported .resident > :not(.resident__avatar) {
     grid-column: 1;
   }
   .ported .resident__avatar {

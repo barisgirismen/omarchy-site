@@ -160,8 +160,10 @@ export function MeetupsPage({ rules }: { rules: string }) {
   const months: { name: string; id: string; meetups: Meetup[] }[] = []
   for (const meetup of upcoming) {
     const name = inZone(meetup, 'monthYear')
-    const last = months.at(-1)
-    if (last && last.name === name) last.meetups.push(meetup)
+    // Not just the last one: around the 1st, a month can start in Auckland
+    // before it has ended in Los Angeles.
+    const month = months.find((m) => m.name === name)
+    if (month) month.meetups.push(meetup)
     else
       months.push({
         name,
