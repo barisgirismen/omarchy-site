@@ -19,7 +19,6 @@ import { GlobeIcon } from '@/components/icons/GlobeIcon'
 import { OmarchyWordmark, WORDMARK_BANDS } from '@/components/Brand'
 import { WORDMARK_ROWS, WORDMARK_WIDTH } from '@/data/wordmark-bitmap'
 import { bitmapMask, fitHeroScript } from '@/lib/pixel-grid'
-import { HeroNavGhost } from '@/components/SiteHeader'
 import { HeroShader } from '@/components/HeroShader'
 import { EtchPicker } from '@/components/EtchPicker'
 import { CardRail } from '@/components/CardRail'
@@ -614,11 +613,6 @@ export function HomePage({ data }: { data: HomeData }) {
       >
         <HeroShader onPainted={() => setPainted(true)} />
         {etchAsked ? <EtchPicker /> : null}
-
-        {/* The bar's labels, blended against the canvas. They have to live in
-            here to reach it: the real header is sticky, and a sticky element
-            isolates everything inside it from the page behind. */}
-        <HeroNavGhost />
 
         <div
           data-hero-column
