@@ -1171,6 +1171,10 @@ h6 {
   main:has([data-manual-chapter-bar]) {
     padding-top: 0;
   }
+  /* A heading you jump to stops 1rem under the bar, which is 3.5rem tall. */
+  main .manual-chapter [id] {
+    scroll-margin-top: calc(var(--nav-h) + 4.5rem);
+  }
 }
 
 /* Theme switches must not animate: every color would tween independently */
