@@ -677,7 +677,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
             <PaletteIcon className="size-5" />
             {t('Change the theme')}
           </button>
-          <MusicMenuControl open={menuOpen} path={pathname} />
+          <MusicMenuControl path={pathname} />
           <div className="mt-2 flex flex-wrap items-center gap-2.5 border-t border-border-subtle pt-4 pb-2">
             <Button
               className="flex-1"
