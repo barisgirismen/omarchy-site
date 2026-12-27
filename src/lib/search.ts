@@ -17,12 +17,28 @@ export type SearchHit = SearchEntry & {
   snippet: { before: string; match: string; after: string } | null
 }
 
-/** Accents and vowel signs count once they're typed: "ecran" finds écran,
- * but "cứng" doesn't bring up every "cung". */
-export const foldFor = (query: string) =>
-  /\p{M}/u.test(query.normalize('NFD'))
-    ? (text: string) => text.normalize().toLowerCase()
-    : searchable
+/** Folding the index takes longer than searching it, so each text is folded
+ * once and not at every key. */
+const once = (fold: (text: string) => string) => {
+  const done = new Map<string, string>()
+  return (text: string) => {
+    if (!done.has(text)) done.set(text, fold(text))
+    return done.get(text)!
+  }
+}
+const plain = once(searchable)
+const exact = once((text) => text.normalize().toLowerCase())
+
+/** Accents and vowel signs count in the words they're typed in: "ecran" finds
+ * écran, but "cứng" doesn't bring up every "cung". */
+export const searchTerms = (query: string) =>
+  query
+    .split(/\s+/)
+    .map((word) => {
+      const fold = /\p{M}/u.test(word.normalize('NFD')) ? exact : plain
+      return { fold, term: fold(word).trim() }
+    })
+    .filter(({ term }) => term)
 
 /** Translate a match in folded text back to the original UTF-16 offsets.
  * A combining mark can disappear and a ligature can expand to several letters. */
@@ -67,21 +83,19 @@ export function searchAll(
   query: string,
   limit = 12,
 ): SearchHit[] {
-  const fold = foldFor(query)
-  const terms = fold(query).split(/\s+/).filter(Boolean)
+  const terms = searchTerms(query)
   if (terms.length === 0) return []
 
   const hits: SearchHit[] = []
   for (const entry of index) {
-    const title = fold(entry.title)
-    const heading = entry.kind === 'manual' ? fold(entry.heading ?? '') : ''
-    const text = fold(entry.text)
-
     let score = 0
     let snippet: SearchHit['snippet'] = null
     let matchedAll = true
 
-    for (const term of terms) {
+    for (const { fold, term } of terms) {
+      const title = fold(entry.title)
+      const heading = entry.kind === 'manual' ? fold(entry.heading ?? '') : ''
+      const text = fold(entry.text)
       const inTitle = title.includes(term)
       const inHeading = heading.includes(term)
       const at = text.indexOf(term)

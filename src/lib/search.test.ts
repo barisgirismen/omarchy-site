@@ -20,7 +20,7 @@ test('search folds titles, headings, prose and queries the same way', () => {
   } as const
   assert.equal(searchAll([theme], 'creme')[0].title, theme.title)
   assert.equal(
-    searchAll([manual], 'ecran systeme bolussunler')[0].snippet?.match,
+    searchAll([manual], 'ecran système bolussunler')[0].snippet?.match,
     'bölüşsünler',
   )
   assert.equal(
