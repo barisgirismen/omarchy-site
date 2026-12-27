@@ -542,7 +542,12 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                   to={link.to}
                   aria-current={inSection(link.to) ? 'page' : undefined}
                   onClick={(event) => {
-                    if (!event.metaKey && !event.ctrlKey && !event.shiftKey)
+                    if (
+                      !event.metaKey &&
+                      !event.ctrlKey &&
+                      !event.shiftKey &&
+                      !event.altKey
+                    )
                       setGoing(link.to)
                   }}
                   className={
