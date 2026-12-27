@@ -86,6 +86,15 @@ test('a failed check offers no command, and a built-in its own', () => {
   assert.equal(builtIn.repo, undefined)
 })
 
+test("an author's email address isn't kept", () => {
+  const author = (text) =>
+    snapshotPlugin({ id: 'x.y', name: 'Y', author: text }).author
+  assert.equal(author('Ann Lee <ann@mail.example>'), 'Ann Lee')
+  assert.equal(author('Ann ann@mail.example, Bo'), 'Ann, Bo')
+  assert.equal(author('ann@mail.example'), undefined)
+  assert.equal(author('Ann (@ann)'), 'Ann (@ann)')
+})
+
 test('the snapshot has one plugin to a line', () => {
   const text = serializeSnapshot('now', [{ id: 'a' }, { id: 'b' }])
   assert.equal(text.split('\n').length, 5)

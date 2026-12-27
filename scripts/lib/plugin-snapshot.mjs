@@ -18,6 +18,13 @@ import { assetId } from './asset-id.mjs'
 export const MARKETPLACE_ASSETS = 'https://plugins.omarchy.org/'
 
 const noEmDash = (s) => String(s ?? '').replace(/\s*—\s*/g, ' - ')
+/** An author as their plugin credits them, less any email address: the site
+ *  names makers, it doesn't pass their addresses on. */
+const creditOf = (author) =>
+  noEmDash(author)
+    .replace(/\s*<[^<>]*@[^<>]*>/g, '')
+    .replace(/\s*[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '')
+    .trim()
 const sha = (value) => (/^[a-f0-9]{40}$/i.test(value ?? '') ? value : null)
 const day = (value) => (value ? String(value).slice(0, 10) : null)
 /** A marketplace image path, relative to MARKETPLACE_ASSETS. */
@@ -83,7 +90,7 @@ export function snapshotPlugin(p) {
     id: assetId(p.id),
     name: noEmDash(p.name),
     description: noEmDash(p.description ?? ''),
-    author: p.author ? noEmDash(p.author) : null,
+    author: creditOf(p.author),
     category: p.category ?? 'Other',
     kind: p.kind ?? null,
     tags: Array.isArray(p.tags)
