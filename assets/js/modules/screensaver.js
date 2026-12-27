@@ -3,7 +3,7 @@
 // so the mark stays small and effects scatter into the surrounding black.
 
 import init, { Session, effect_catalog } from '../wte/ttfx.js';
-import { FONT_FAMILY, FONT_SIZE, paintFrame } from '../wte/paint.js';
+import { FONT_FAMILY, FONT_SIZE, forgetContext, paintFrame } from '../wte/paint.js';
 import { createEffectPicker } from './screensaver-picker.js';
 
 const WTE_WASM_URL = '/assets/js/wte/ttfx.wasm';
@@ -84,6 +84,8 @@ function sizeCanvas(canvas, cssWidth, cssHeight) {
   const dpr = Math.max(1, window.devicePixelRatio || 1);
   canvas.width = Math.max(1, Math.floor(cssWidth * dpr));
   canvas.height = Math.max(1, Math.floor(cssHeight * dpr));
+  // Sizing a canvas resets its font and colors.
+  forgetContext();
   const ctx = canvas.getContext('2d');
   if (!ctx) {
     throw new Error('2d canvas is unavailable');
