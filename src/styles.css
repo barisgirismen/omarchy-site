@@ -1189,6 +1189,67 @@ h6 {
   }
 }
 
+/* Center the chapter before the sections appear so it stays put when they do. */
+:root {
+  --manual-start: var(--nav-edge, 1rem);
+  --manual-end: var(--pxc-fit, 0.7rem);
+  --manual-toc: calc(16rem + var(--pxc-fit, 0.7rem));
+}
+/* The bar isn't mirrored there, so the chapters are under Install. */
+:root[dir='rtl'] {
+  --manual-start: var(--pxc-fit, 0.7rem);
+  --manual-end: var(--nav-edge, 1rem);
+}
+@media (width >= 85.5rem) {
+  :root {
+    --under-links: var(--nav-links-end, 17rem);
+    --under-icons: var(--nav-icons-end, 16rem);
+    --manual-most: calc((100vw - var(--measure)) / 2 - 2rem);
+    --manual-toc: clamp(
+      16rem,
+      var(--under-links) + var(--manual-start) - 0.5rem + 1px,
+      var(--manual-most)
+    );
+    --manual-sections: min(
+      calc(var(--under-icons) + 0.75rem),
+      var(--manual-most)
+    );
+  }
+  :root[dir='rtl'] {
+    --under-links: var(--nav-icons-end, 16rem);
+    --under-icons: var(--nav-links-end, 17rem);
+  }
+}
+@media (width >= 64rem) {
+  /* So the chapters' divider ends where the footer starts. */
+  #main:has([data-manual-toc]) {
+    min-height: calc(100dvh - var(--nav-h));
+  }
+}
+/* Here the columns are fixed, and stay to the end of the page. The footer
+   fits between them, its content still in the middle of the window. */
+@media (width >= 100rem) {
+  body:has([data-manual-toc]) #main ~ astro-island footer {
+    --beside: 0px;
+    margin-inline: var(--manual-toc) var(--beside);
+    --balance: calc(var(--beside) + var(--line, 0px) - var(--manual-toc));
+    padding-inline: var(--balance) calc(-1 * var(--balance));
+  }
+  /* Longer translations need room beside the two fixed columns. */
+  body:has([data-manual-toc]) [data-footer-columns] > :first-child {
+    flex-shrink: 1;
+  }
+  body:has([data-manual-toc]) [data-footer-columns] > .grid {
+    min-width: min-content;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  body:has([data-manual-sections]) #main ~ astro-island footer {
+    --beside: var(--manual-sections);
+    --line: 1px;
+    border-inline-end: var(--line) solid var(--color-border-subtle);
+  }
+}
+
 /* Theme switches must not animate: every color would tween independently */
 .no-transitions,
 .no-transitions * {

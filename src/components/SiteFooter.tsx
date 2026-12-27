@@ -84,7 +84,10 @@ export function SiteFooter({ path }: { path: string }) {
       <PixelBackdrop className="footer-rise" />
 
       <div className="footer-rise relative mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <div className="flex flex-col gap-10 lg:flex-row lg:justify-between">
+        <div
+          data-footer-columns
+          className="flex flex-col gap-10 lg:flex-row lg:justify-between"
+        >
           <div className="flex w-full shrink-0 flex-col sm:w-max lg:w-96 lg:self-start">
             <Link
               to="/"
