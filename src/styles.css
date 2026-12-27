@@ -1089,9 +1089,18 @@ body,
   font-family: var(--font-mono);
 }
 
-/* Shared height for the sticky bar, hero offset, and mobile menu. */
+/* Shared height for the sticky bar, hero offset, and mobile menu. On a
+   desktop the bar is 5 rows of the pixel grid (.nav-row below); --pxr-fit
+   is the grid's row, set before first paint. */
 :root {
   --nav-h: calc(3.5rem + env(safe-area-inset-top, 0px));
+}
+@media (width >= 64rem) {
+  :root {
+    --nav-h: calc(
+      var(--pxr-fit, var(--pxc-fit, 0.7rem)) * 5 + env(safe-area-inset-top, 0px)
+    );
+  }
 }
 
 /* Home sections alternate their ground by position, so adding, removing, or
@@ -1155,6 +1164,150 @@ body {
        through a bitmap mask that stretches to its cells, so it no longer
        needs the 51x50 units. */
     --pxr: var(--pxr-fit, var(--pxc));
+  }
+}
+
+/* The desktop navbar on the hero's pixel grid. Everything is whole cells:
+   the bar is 5 rows tall, its items the 3 rows in the middle, with one
+   above and one below, so its bottom edge is a grid line too. The icons
+   are 3x3 squares that touch, and the gaps are one cell. The row's
+   ends and the widths of the text links and Install depend on the window
+   and the labels, so fitNavToGrid (lib/pixel-grid.ts) writes those before
+   first paint; until then the row keeps the centred container's edges. */
+/* The bar's colour and blur over the hero, painted by the hero itself on
+   a sticky strip (HeroNavGhost in SiteHeader), so they end at the hero's
+   border as its edge rises through the bar. The hero's own colour, at the
+   bar's 90%. On wide windows, with the bar split to the edges,
+   fitNavToGrid narrows it to each group's box, blur only (the ground
+   behind is the colour), and the field keeps those cells dark itself. */
+[data-nav-under]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--t-field-bg) 90%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+@media (width >= 64rem) {
+  .nav-row {
+    max-width: none;
+    padding-inline: max(24px, (100% - 1104px) / 2);
+    align-items: flex-start;
+    height: calc(var(--pxr) * 5);
+    padding-top: var(--pxr);
+    column-gap: var(--pxc);
+  }
+  .nav-row [data-nav-cells] > * {
+    display: inline-flex;
+    height: calc(var(--pxr) * 3);
+    align-items: center;
+    justify-content: center;
+    padding-block: 0;
+    /* At least half a cell either side; fitNavToGrid rounds the width up
+       to whole cells and the label stays centred in it. */
+    padding-inline: calc(var(--pxc) / 2);
+  }
+  .nav-row .nav-icons {
+    gap: 0;
+  }
+  /* The bar's icons and Install sit on the pixel grid, so a press doesn't
+     shrink them as it does buttons elsewhere: at 96% an icon moved most of
+     a pixel while held, and read as the bar shifting. */
+  .nav-row .nav-icons :is(a, button):active {
+    scale: none;
+  }
+  .nav-row .nav-install {
+    margin-left: var(--pxc);
+  }
+  /* The logo's link is exactly as wide as the mark, two cells, so the
+     mark's left and right edges are grid lines, and it's three rows tall
+     like the links, with the mark centred in it. It has no hover fill, so
+     the box itself never shows. The row's one-cell gap separates it from
+     the links, as the same gap separates the icons from Install. */
+  .nav-row .nav-mark {
+    width: calc(var(--pxc) * 2);
+    height: calc(var(--pxr) * 3);
+    flex-shrink: 0;
+    justify-content: center;
+  }
+  .nav-row .nav-mark > :first-child {
+    width: calc(var(--pxc) * 2);
+    height: calc(var(--pxr) * 2);
+  }
+  /* Bigger targets. The logo and the links also answer in the empty cells
+     around them, so they're easier to hit, while their hover fill stays
+     their own box: a cell above and below each, a cell left of the logo
+     and right of Themes, and the cell between the logo and News split
+     half each. */
+  .nav-row :is(.nav-mark, [data-nav-cells] > a) {
+    position: relative;
+  }
+  .nav-row :is(.nav-mark, [data-nav-cells] > a)::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--pxr) * -1) 0;
+  }
+  /* Doubled to outrank the shared rule above, which counts as the link
+     selector's weight. */
+  .nav-row .nav-mark.nav-mark::after {
+    left: calc(var(--pxc) * -1);
+    right: calc(var(--pxc) / -2);
+  }
+  /* The logo's focus ring is a square as tall as the links' boxes, centred
+     on the mark, so the mark has the same room on every side, as each
+     link's label has across its box. Drawn on its own layer, so the link
+     keeps its width and nothing in the row moves. */
+  .nav-row .nav-mark:focus-visible {
+    outline: none;
+  }
+  .nav-row .nav-mark:focus-visible::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc((var(--pxc) * 2 - var(--pxr) * 3) / 2);
+    outline: 2px solid var(--t-brand);
+    outline-offset: 2px;
+    pointer-events: none;
+  }
+  .nav-row [data-nav-cells] > a:first-child::after {
+    left: calc(var(--pxc) / -2);
+  }
+  .nav-row [data-nav-cells] > a:last-child::after {
+    right: calc(var(--pxc) * -1);
+  }
+  /* The same on the right. The icons and Install already answer a few
+     pixels past their boxes (their ::before); here that becomes a cell
+     above and below each, a cell left of the first icon and right of
+     Install, and the cell between X and Install split half each. Each
+     ::before starts inside the button's 1px border, hence the extra 1px. */
+  .nav-row .nav-icons > :is(a, button)::before,
+  .nav-row [data-nav-install]::before {
+    inset: calc(var(--pxr) * -1 - 1px) -1px;
+  }
+  .nav-row .nav-icons > :first-child::before {
+    left: calc(var(--pxc) * -1 - 1px);
+  }
+  .nav-row .nav-icons > :has(+ .nav-install)::before {
+    right: calc(var(--pxc) / -2 - 1px);
+  }
+  .nav-row .nav-icons [data-nav-install]::before {
+    left: calc(var(--pxc) / -2 - 1px);
+    right: calc(var(--pxc) * -1 - 1px);
+  }
+  /* The icons inside their 3x3 squares. Screens draw them on whole pixels,
+     so a 2-cell icon in a 3-cell square (22 in 33) can't sit dead centre:
+     it lands 6 px from one side and 5 from the other. Taking a pixel off
+     when the cell is odd leaves an even split: 21 in 33, 6 px every side. */
+  .nav-row .nav-icons svg {
+    width: calc(var(--pxr) * 2 - mod(var(--pxr), 2px));
+    height: calc(var(--pxr) * 2 - mod(var(--pxr), 2px));
+  }
+  /* Buttons carry a 1px transparent border and clip their background
+     inside it, so a hover square or Install's fill stopped a pixel short
+     of the cell lines, and the field showed through as a 1px ring. */
+  .nav-row .nav-icons :is(a, button),
+  .nav-row [data-nav-install] {
+    background-clip: border-box;
   }
 }
 
@@ -1311,6 +1464,17 @@ h6 {
         1.5rem,
         calc((100% - min(100% - 3rem, 69rem)) / 2)
       );
+    }
+  }
+
+  /* On desktop the page's content column follows the navbar onto the pixel
+     grid (fitNavToGrid, lib/pixel-grid.ts), a few px off the centred 69rem,
+     so the rails keep to the same two lines it does, or their first slide
+     sat a few px off the section's title. */
+  @media (width >= 64rem) {
+    .rail-column {
+      padding-inline: var(--page-left, 1.5rem) var(--page-right, 1.5rem);
+      scroll-padding-inline: var(--page-left, 1.5rem) var(--page-right, 1.5rem);
     }
   }
 }

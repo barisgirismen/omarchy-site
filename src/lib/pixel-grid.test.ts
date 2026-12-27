@@ -36,6 +36,25 @@ test('desktop cells hold at 11 px, 22 at 2x, whatever the width', () => {
   }
 })
 
+test('a common screen size is whole cells edge to edge', () => {
+  for (const [w, h, dpr] of [
+    [1920, 1080, 1],
+    [2560, 1440, 1],
+    [1440, 900, 1],
+    [1920, 1080, 2],
+    [1920, 1080, 1.25],
+  ]) {
+    const W = Math.round(w * dpr)
+    const H = Math.round(h * dpr)
+    const cell = fitCell(W, dpr, H)
+    assert.equal(W % cell, 0, `${w}x${h}@${dpr} across`)
+    assert.equal(H % cell, 0, `${w}x${h}@${dpr} down`)
+    assert.ok(Math.abs(cell - fitCell(W, dpr)) <= fitCell(W, dpr) / 10)
+  }
+  // Any other window keeps the usual size.
+  assert.equal(fitCell(1919, 1, 1080), 11)
+})
+
 test('the cell never shrinks as the window widens', () => {
   for (const dpr of [1, 1.25, 1.5, 2, 3]) {
     let last = 0

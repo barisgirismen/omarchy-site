@@ -35,7 +35,7 @@ export function NotFoundHero() {
       <section
         data-hero-sentinel
         // The bottom line is over the field, as on the home page's hero.
-        className="pixel-container relative -mt-(--nav-h) flex min-h-svh flex-col overflow-hidden pt-(--nav-h) select-none [-webkit-touch-callout:none] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle"
+        className="pixel-container relative -mt-(--nav-h) flex min-h-svh flex-col overflow-clip pt-(--nav-h) select-none [-webkit-touch-callout:none] after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle"
         style={{ background: 'var(--t-field-bg)' }}
         // pixelFitScript sizes this and the column below before hydration.
         suppressHydrationWarning
@@ -111,7 +111,10 @@ export function NotFoundHero() {
                 onClick={home}
                 render={<Link to="/" />}
               >
-                <ArrowLeftIcon data-icon="inline-start" className="rtl:-scale-x-100" />
+                <ArrowLeftIcon
+                  data-icon="inline-start"
+                  className="rtl:-scale-x-100"
+                />
                 {t('Back to Omarchy')}
               </Button>
             </div>
