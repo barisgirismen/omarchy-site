@@ -7,7 +7,7 @@ import { MeetupCover } from '@/components/MeetupCover'
 import { RailBar, useRail } from '@/components/Rail'
 import { Button } from '@/components/ui/button'
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons'
-import meetups from '@/data/meetups.json'
+import type meetups from '@/data/meetups.json'
 import { cn } from '@/lib/utils'
 
 /** A meetup that has started since the build: the meetups page's grey for
@@ -17,9 +17,11 @@ const ended =
 
 export function MeetupShowcase({
   action,
+  upcoming,
   builtAt,
 }: {
   action?: ReactNode
+  upcoming: typeof meetups.events
   builtAt: number
 }) {
   // The build decides which meetups the strip holds, so hydrating never adds
@@ -27,10 +29,6 @@ export function MeetupShowcase({
   // ones that have started since.
   const [now, setNow] = useState(builtAt)
   useEffect(() => setNow(Date.now()), [])
-  const upcoming = meetups.events
-    .filter((event) => Date.parse(event.start) >= builtAt)
-    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
-    .slice(0, 15)
 
   const rail = useRail<HTMLUListElement>({
     count: upcoming.length,
