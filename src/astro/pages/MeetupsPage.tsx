@@ -30,8 +30,6 @@ type Meetup = {
 }
 const events: Meetup[] = meetups.events
 
-declare const __BUILT_AT__: number
-
 const CALENDAR_URL = 'https://luma.com/omarchy'
 
 /** The country's name from its code, or the code when it is not one. */
@@ -149,18 +147,24 @@ function MeetupCard({
   )
 }
 
-export function MeetupsPage({ rules }: { rules: string }) {
+export function MeetupsPage({
+  rules,
+  builtAt,
+}: {
+  rules: string
+  builtAt: number
+}) {
   // The build decides what is upcoming and what has passed, so hydrating
   // moves no card. The visitor's own clock then greys out, in place, the
   // cards and dots of meetups that have started since, the same way the
   // home page's strip does.
-  const [now, setNow] = useState(__BUILT_AT__)
+  const [now, setNow] = useState(builtAt)
   useEffect(() => setNow(Date.now()), [])
   const allUpcoming = events
-    .filter((event) => Date.parse(event.start) >= __BUILT_AT__)
+    .filter((event) => Date.parse(event.start) >= builtAt)
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
   const allPast = events
-    .filter((event) => Date.parse(event.start) < __BUILT_AT__)
+    .filter((event) => Date.parse(event.start) < builtAt)
     .sort((a, b) => Date.parse(b.start) - Date.parse(a.start))
 
   // A search narrows everything at once: the upcoming cards, the past ones,
