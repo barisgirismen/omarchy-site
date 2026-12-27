@@ -12,6 +12,9 @@ const LOADER =
   `window.__omarchyLab=1;var s=document.createElement('script');s.type='module';s.src='/__lab/panel.js';` +
   `document.head.appendChild(s)})()</script>`
 
+// omarchy.org's own visitor count: this copy's visits aren't its.
+const COUNTER = /<script[^>]*src="https:\/\/plausible\.io\/[^>]*><\/script>/g
+
 let pages = 0
 const walk = (dir) => {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -20,7 +23,7 @@ const walk = (dir) => {
     else if (entry.name.endsWith('.html')) {
       const html = readFileSync(path, 'utf8')
       if (/http-equiv="refresh"/i.test(html) || !html.includes('</head>')) continue
-      writeFileSync(path, html.replace('</head>', `${LOADER}</head>`))
+      writeFileSync(path, html.replace(COUNTER, '').replace('</head>', `${LOADER}</head>`))
       pages++
     }
   }
