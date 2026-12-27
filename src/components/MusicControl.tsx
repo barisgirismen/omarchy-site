@@ -11,6 +11,11 @@ import { useMediaQuery } from '@/lib/use-media-query'
 const METER_BARS = 4
 const METER_STEPS = 5
 
+const clock = (seconds: number) => {
+  const s = Math.max(0, Math.floor(seconds))
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
 /** Calls `tick` every frame while the tab can be seen. Returns the stop. */
 function frameLoop(tick: () => void) {
   let frame = 0
@@ -28,11 +33,6 @@ function frameLoop(tick: () => void) {
     cancelAnimationFrame(frame)
     document.removeEventListener('visibilitychange', sync)
   }
-}
-
-const clock = (seconds: number) => {
-  const s = Math.max(0, Math.floor(seconds))
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
 /** What the sound is doing, kept in step with the track, and whether this
@@ -75,8 +75,8 @@ export function MusicMenuControl({
     if (!open || !on) return
     const levels = new Float32Array(METER_BARS)
     const shownLevels = new Float32Array(METER_BARS)
-    // The levels are smoothed every frame, but a bar is only written when
-    // it lands on another step.
+    // The levels are smoothed every frame, but a bar is only written when it
+    // lands on another step.
     const drawn = new Uint8Array(METER_BARS)
     return frameLoop(() => {
       music.meter(levels)
@@ -185,12 +185,12 @@ export function MusicControl({ path = '/' }: { path?: string }) {
    *  restyle all of it, some 20 ms a second on a wide screen. */
   const told = useRef('')
   const tell = (seconds: number) => {
-    const text = `${clock(seconds)} / ${clock(music.duration)}`
-    if (text === told.current) return
-    told.current = text
-    const node = readout.current?.firstChild
-    if (node) node.nodeValue = text
-    else readout.current?.append(text)
+    const time = `${clock(seconds)} / ${clock(music.duration)}`
+    if (time === told.current) return
+    told.current = time
+    const text = readout.current?.firstChild
+    if (text) text.nodeValue = time
+    else readout.current?.append(time)
   }
   const card = useRef<HTMLDivElement>(null)
   // The card sits on the hero's pixel grid (fitMusicCard). The server-
