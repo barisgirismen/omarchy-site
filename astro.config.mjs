@@ -4,6 +4,7 @@ import react from '@astrojs/react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 import { devPassthrough } from './scripts/dev-passthrough.mjs'
+import { langNameFonts } from './scripts/lang-name-fonts.mjs'
 import { nationalThemeCss } from './scripts/national-theme-css.mjs'
 import { nationalThemeOf } from './src/lib/national-sites.ts'
 import { intlData } from './src/i18n/intl-data.ts'
@@ -29,7 +30,12 @@ export default defineConfig({
       ),
       __HOME_THEME__: JSON.stringify(homeTheme),
     },
-    plugins: [nationalThemeCss(homeTheme?.id), tailwindcss(), devPassthrough()],
+    plugins: [
+      nationalThemeCss(homeTheme?.id),
+      langNameFonts(language),
+      tailwindcss(),
+      devPassthrough(),
+    ],
     optimizeDeps: { entries: ['!src/parked/**'] },
     resolve: {
       // Array form: exact entries first, so the shims win over the prefixes.
