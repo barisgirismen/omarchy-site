@@ -1,3 +1,4 @@
+import { searchable } from '../i18n/site.ts'
 import type { SearchEntry } from '@/astro/search-index'
 
 /**
@@ -14,6 +15,26 @@ export type SearchHit = SearchEntry & {
   score: number
   /** The matched run of text, split so the UI can mark it without any HTML. */
   snippet: { before: string; match: string; after: string } | null
+}
+
+/** Translate a match in folded text back to the original UTF-16 offsets.
+ * A combining mark can disappear and a ligature can expand to several letters. */
+export function matchRange(
+  text: string,
+  folded: string,
+  at: number,
+  length: number,
+) {
+  const end = at + length
+  if (text.length === folded.length && !/\p{M}/u.test(text)) return [at, end]
+  let offset = 0
+  let start = -1
+  for (const part of text.matchAll(/\P{M}\p{M}*/gu)) {
+    offset += searchable(part[0]).length
+    if (start < 0 && offset > at) start = part.index
+    if (offset >= end) return [start, part.index + part[0].length]
+  }
+  return [at, end]
 }
 
 /** ~70 characters of context either side of the first term that matched. */
@@ -38,16 +59,15 @@ export function searchAll(
   query: string,
   limit = 12,
 ): SearchHit[] {
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const terms = searchable(query).split(/\s+/).filter(Boolean)
   if (terms.length === 0) return []
 
   const hits: SearchHit[] = []
   for (const entry of index) {
-    const title = entry.title.toLowerCase()
-    const heading = (
-      entry.kind === 'manual' ? (entry.heading ?? '') : ''
-    ).toLowerCase()
-    const text = entry.text.toLowerCase()
+    const title = searchable(entry.title)
+    const heading =
+      entry.kind === 'manual' ? searchable(entry.heading ?? '') : ''
+    const text = searchable(entry.text)
 
     let score = 0
     let snippet: SearchHit['snippet'] = null
@@ -68,7 +88,8 @@ export function searchAll(
         // Only prose carries a snippet worth showing. A theme's index text
         // is its owner's name, which is not worth a line of its own.
         if (!snippet && (entry.kind === 'manual' || entry.kind === 'news')) {
-          snippet = snippetAround(entry.text, at, term.length)
+          const [start, end] = matchRange(entry.text, text, at, term.length)
+          snippet = snippetAround(entry.text, start, end - start)
         }
       }
     }
