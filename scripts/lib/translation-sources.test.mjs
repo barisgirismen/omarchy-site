@@ -165,3 +165,15 @@ test('all heading levels, tables, and definition lists enter the prose queue', (
     ].sort(),
   )
 })
+
+test('plugin metadata and kinds are copy even for unfeatured plugins', (t) => {
+  const { root, put } = fixture(t)
+  put('src/astro/page-seo.ts', "const PLUGINS_DESCRIPTION = 'Plugin directory'")
+  put('src/data/plugins.json', {
+    plugins: [{ kind: 'Bar widget', name: 'Clock' }],
+  })
+  assert.deepEqual(collectSources(root).messages, [
+    'Bar widget',
+    'Plugin directory',
+  ])
+})

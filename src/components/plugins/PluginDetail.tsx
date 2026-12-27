@@ -205,7 +205,7 @@ export function PluginDetail({
                 </a>
               </DetailFact>
               {plugin.kind ? (
-                <DetailFact term={t('Kind')}>{plugin.kind}</DetailFact>
+                <DetailFact term={t('Kind')}>{t(plugin.kind)}</DetailFact>
               ) : null}
               {plugin.stars ? (
                 <DetailFact term={t('Stars')} mono>
