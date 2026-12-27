@@ -36,5 +36,4 @@ html[data-theme='israel'],
   --t-mark-bands: transparent;
   --t-favicon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='15' height='4' fill='%23002fa0'/%3E%3Crect x='0' y='4' width='15' height='2' fill='%230037b6'/%3E%3Crect x='0' y='6' width='15' height='3' fill='%230b44c4'/%3E%3Crect x='0' y='9' width='15' height='2' fill='%231851d2'/%3E%3Crect x='0' y='11' width='15' height='4' fill='%23245ee0'/%3E%3C/svg%3E");
   color-scheme: light;
-  --t-hdr-text-2: #b8b5b0;
 }

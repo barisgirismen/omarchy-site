@@ -569,15 +569,6 @@ function tokensWith(theme, lifts) {
         triangle || diagonal ? gridCss(grid) : wordCss(grid, ends),
       ].join(', ')
 
-  // The bar over the hero draws its labels in difference mode, so it asks
-  // for the colour that comes out as the secondary text over the field.
-  const fb = parseHex(fieldBg)
-  const hdr = toHex(
-    parseHex(secondary).map((v, i) =>
-      dark ? Math.min(255, fb[i] + v) : Math.max(0, fb[i] - v),
-    ),
-  )
-
   // The square mark wears the flag in its own 15 by 15 blocks, or, where
   // the flag names one, its field round its emblem; the favicon is drawn
   // from that, or from its own one-colour image.
@@ -634,7 +625,6 @@ function tokensWith(theme, lifts) {
     ...(favicon && { '--t-favicon': favicon }),
     ...(tones && { '--t-tab-tones': tones }),
     'color-scheme': theme.ground,
-    '--t-hdr-text-2': hdr,
   }
   // The favicon's field and emblem colour the mark too, where the word
   // may not wear them at all (Bosnia's blue), so they are lifted with the
