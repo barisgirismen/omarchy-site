@@ -4,8 +4,13 @@ import { GlobeIcon } from '@/components/icons/GlobeIcon'
 import { SearchIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { flag, language, locale, t } from '@/i18n/site'
-import { languageMenuCopy, localeHref } from '@/lib/menu'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
+import { flag, language, locale, localeHref, t } from '@/i18n/site'
+import { resultCount } from '@/lib/result-count'
 import {
   flattenSections,
   moveActive,
@@ -86,19 +91,28 @@ export function LanguageSwitcher({ path }: { path: string }) {
         setOpen(next)
       }}
     >
-      <Popover.Trigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={`${t('Language')}: ${locale.name}`}
-            data-nav-glyph
-            className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
-          />
-        }
-      >
-        <GlobeIcon className="size-5" />
-      </Popover.Trigger>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Popover.Trigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`${t('Language')}: ${locale.name}`}
+                  data-nav-glyph
+                  className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+                />
+              }
+            />
+          }
+        >
+          <GlobeIcon className="size-5" />
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={10}>
+          {t('Change website language')}
+        </TooltipContent>
+      </Tooltip>
       <Popover.Portal>
         <Popover.Positioner
           side="bottom"
@@ -133,25 +147,25 @@ export function LanguageSwitcher({ path }: { path: string }) {
                   activeCode ? optionId(activeCode) : undefined
                 }
                 aria-autocomplete="list"
-                aria-label={languageMenuCopy.search}
+                aria-label={t('Search languages')}
                 dir="auto"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={onKeyDown}
-                placeholder={languageMenuCopy.search}
+                placeholder={t('Search languages')}
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="go"
-                className="min-w-0 flex-1 bg-transparent text-sm text-text outline-none placeholder:text-text-muted [&::-webkit-search-cancel-button]:hidden"
+                className="min-w-0 flex-1 bg-transparent text-sm text-text outline-none pointer-coarse:text-base placeholder:text-text-muted [&::-webkit-search-cancel-button]:hidden"
               />
             </div>
 
             <div className="sr-only" aria-live="polite">
               {query.trim()
                 ? rows.length === 0
-                  ? languageMenuCopy.none
-                  : `${rows.length} ${rows.length === 1 ? 'result' : 'results'}`
+                  ? t('No languages match')
+                  : resultCount(rows.length)
                 : ''}
             </div>
 
@@ -161,7 +175,7 @@ export function LanguageSwitcher({ path }: { path: string }) {
               <nav aria-label={t('Language')}>
                 {rows.length === 0 ? (
                   <p className="px-4 py-6 text-sm text-text-muted">
-                    {languageMenuCopy.none}
+                    {t('No languages match')}
                   </p>
                 ) : (
                   <ul
@@ -173,7 +187,7 @@ export function LanguageSwitcher({ path }: { path: string }) {
                     {sections.map((section) => {
                       const heading =
                         section.kind === 'current'
-                          ? languageMenuCopy.current
+                          ? t('Current language')
                           : section.kind === 'script'
                             ? scriptName(section.script!)
                             : null
