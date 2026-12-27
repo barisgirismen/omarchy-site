@@ -143,6 +143,11 @@ export function TeamClusters({
               })}
               {rest > 0 ? (
                 <li
+                  // The bubble isn't a person: reaching it clears the last
+                  // name, or that name would read as the bubble's.
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === 'mouse') setHovered(null)
+                  }}
                   className="team-face relative"
                   style={
                     { '--z': 0, '--i': shown.length } as React.CSSProperties
@@ -163,11 +168,12 @@ export function TeamClusters({
                 Reserve two lines on narrow screens and three on desktop,
                 including while no person is named. */}
             <p className="relative h-8 lg:h-12 shrink-0 font-mono text-xs text-text-muted">
+              {/* Unkeyed, so moving from one face to the next swaps the text
+                  inside the same element: the entrance plays when a name
+                  first appears in this cluster, not again for each
+                  neighbour. */}
               {named ? (
-                <span
-                  key={named.name}
-                  className="team-named absolute inset-x-0 top-0 wrap-break-word"
-                >
+                <span className="team-named absolute inset-x-0 top-0 wrap-break-word">
                   {named.href ? (
                     <a
                       href={named.href}

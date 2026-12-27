@@ -48,7 +48,15 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            'z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pr-1.5 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+            'z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
+            // Transitions rather than keyframes, so Base UI's data-instant can
+            // switch them off: in a TooltipProvider the first tooltip waits
+            // and fades in, and while one is showing (or just closed) its
+            // neighbours swap in place with no delay and no second entrance.
+            // Focus opens instantly too. An instant popup also skips its
+            // starting style, or the swap shows a frame with neither
+            // tooltip. Exit is shorter than enter.
+            'transition-[opacity,scale] duration-[125ms] ease-out data-ending-style:duration-100 data-ending-style:scale-97 data-ending-style:opacity-0 not-data-instant:data-starting-style:scale-97 not-data-instant:data-starting-style:opacity-0 data-instant:transition-none motion-reduce:transition-none',
             className,
           )}
           {...props}
