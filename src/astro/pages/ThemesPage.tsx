@@ -107,29 +107,30 @@ export function ThemesPage() {
     )
   })
 
-  // Note the place on the way out, to a theme or anywhere else.
+  // Note the place when a scroll ends, and on the way to a theme.
   const shownNow = useRef(shown)
   shownNow.current = shown
   useEffect(() => {
-    const save = (event: Event) => {
-      const entry = window.history.state as object | null
-      // On Back and Forward, the entry is the next page's by now.
-      if (
-        !entry ||
-        ('navigationType' in event && event.navigationType === 'traverse')
-      )
-        return
+    const index = (window.history.state as { index?: number } | null)?.index
+    const save = () => {
+      const entry = window.history.state as { index?: number } | null
+      // Not before the place it had is back. On Back and Forward, the entry
+      // is the next page's by now.
+      if (restore.current !== null || !entry || entry.index !== index) return
       const kept: Kept = {
         themesShown: shownNow.current,
         themesY: window.scrollY,
       }
       window.history.replaceState({ ...entry, ...kept }, '')
     }
+    // Saved while leaving, Chrome would load the page again on Back. Safari
+    // before 26.2 has no scrollend.
+    const settled = 'onscrollend' in window ? 'scrollend' : 'pagehide'
     document.addEventListener('astro:before-preparation', save)
-    window.addEventListener('pagehide', save)
+    window.addEventListener(settled, save)
     return () => {
       document.removeEventListener('astro:before-preparation', save)
-      window.removeEventListener('pagehide', save)
+      window.removeEventListener(settled, save)
     }
   }, [])
 
