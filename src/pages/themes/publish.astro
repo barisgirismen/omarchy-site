@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro'
+import ThemesFrame from '@/components/ThemesFrame.astro'
+import { OnThisPage, centerClass } from '@/components/ManualLayout'
+import { ThemesNav, ThemesNavPhone } from '@/components/ThemesLayout'
+import { PublishTheme, publishHeadings } from '@/astro/pages/PublishThemePage'
+import { themeCounts, themes } from '../../astro/themes-data'
+import { previewUrl } from '@/lib/theme-directory'
+import { headProps } from '../../astro/head'
+import { publishThemeSeo } from '../../astro/page-seo'
+
+const head = headProps(publishThemeSeo(), '/themes/publish/')
+// A listed theme whose preview shows what one should: several apps, not
+// just the wallpaper. The registry's own guide shows the same one.
+const sunset = themes.find((theme) => theme.slug === 'sunset-drive')
+const example = sunset
+  ? { src: previewUrl(sunset, 1200), name: sunset.name }
+  : undefined
+---
+<Base {...head}>
+  <ThemesFrame>
+    <ThemesNav active="publish" counts={themeCounts} />
+    <div class={centerClass}>
+      <ThemesNavPhone active="publish" counts={themeCounts} />
+      <PublishTheme example={example} />
+    </div>
+    <OnThisPage client:load headings={publishHeadings()} />
+  </ThemesFrame>
+</Base>

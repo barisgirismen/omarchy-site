@@ -69,12 +69,7 @@ const ITEMS: Array<MenuItem> = [
   { id: 'home', label: t('Home'), icon: 'home', to: '/' },
   { id: 'manual', label: t('Manual'), icon: 'manual', provider: 'manual' },
   { id: 'news', label: t('News'), icon: 'news', to: '/news/' },
-  {
-    id: 'plugins',
-    label: t('Plugins'),
-    icon: 'plugins',
-    href: 'https://plugins.omarchy.org',
-  },
+  { id: 'plugins', label: t('Plugins'), icon: 'plugins', to: '/plugins/' },
   { id: 'themes', label: t('Themes'), icon: 'themes', to: '/themes/' },
   { id: 'language', label: t('Language'), icon: 'language' },
   {
@@ -114,6 +109,7 @@ const ITEMS: Array<MenuItem> = [
     to: '/meetups/',
   },
   { id: 'community.teams', label: t('Teams'), icon: 'teams', to: '/teams/' },
+  { id: 'community.makers', label: t('Makers'), icon: 'page', to: '/makers/' },
   {
     id: 'community.workstations',
     label: t('Workstations'),
