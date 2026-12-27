@@ -7,7 +7,7 @@ import { MeetupMap, PIN_AT, WHOLE_MAP, boxAround } from '@/components/MeetupMap'
 import { SectionActions } from '@/components/SectionHeading'
 import { SearchField } from '@/components/SearchField'
 import { ArrowRightIcon } from '@/components/icons'
-import { events as listed } from '@/data/meetups.json'
+import meetups from '@/data/meetups.json'
 import { REGIONS, regionOf } from '@/lib/regions'
 import type { Region } from '@/lib/regions'
 import { cn } from '@/lib/utils'
@@ -28,7 +28,7 @@ type Meetup = {
   coverHeight?: number
   geo: { lat: number; lon: number; approximate?: boolean } | null
 }
-const events: Meetup[] = listed
+const events: Meetup[] = meetups.events
 
 const CALENDAR_URL = 'https://luma.com/omarchy'
 

@@ -7,7 +7,7 @@ import { MeetupCover } from '@/components/MeetupCover'
 import { RailBar, useRail } from '@/components/Rail'
 import { Button } from '@/components/ui/button'
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons'
-import { events } from '@/data/meetups.json'
+import meetups from '@/data/meetups.json'
 import { cn } from '@/lib/utils'
 
 /** A meetup that has started since the build: the meetups page's grey for
@@ -27,7 +27,7 @@ export function MeetupShowcase({
   // ones that have started since.
   const [now, setNow] = useState(builtAt)
   useEffect(() => setNow(Date.now()), [])
-  const upcoming = events
+  const upcoming = meetups.events
     .filter((event) => Date.parse(event.start) >= builtAt)
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
     .slice(0, 15)
