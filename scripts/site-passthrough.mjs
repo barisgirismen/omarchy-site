@@ -59,14 +59,17 @@ export function isPassthrough(pathname) {
  */
 export function createRedirects(plugins) {
   const paths = pluginPaths(plugins)
+  // An id without a dot can also be an address in use: /plugins/<owner>/ or
+  // one of the directory's own pages, which stay what they are.
+  const taken = new Set(['publish', 'view'])
+  for (const at of paths.values()) taken.add(at.split('/')[0])
   return {
     ...REDIRECTS,
     '/plugins/explore/': '/plugins/',
     '/plugins/develop/': '/plugins/',
     ...Object.fromEntries(
       plugins
-        // An id without a dot could be an owner's /plugins/<owner>/.
-        .filter((p) => p.id.includes('.') && paths.has(p.id))
+        .filter((p) => paths.has(p.id) && !taken.has(assetId(p.id)))
         .map((p) => [
           `/plugins/${assetId(p.id)}/`,
           `/plugins/${paths.get(p.id)}/`,

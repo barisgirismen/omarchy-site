@@ -112,12 +112,17 @@ test('old plugin addresses land on the pages that replaced them', () => {
       name: 'The Bar',
       repo: 'https://github.com/Ann/omarchy-bar',
     },
+    { id: 'dock', name: 'Dock', repo: 'https://github.com/bo/dock' },
+    { id: 'ann', name: 'Ann', repo: 'https://github.com/bo/ann' },
   ])
   assert.equal(
     redirects['/plugins/io.github.ann.bar/'],
     '/plugins/ann/the-bar/',
   )
   assert.equal(redirects['/plugins/omarchy.clock/'], '/plugins/omarchy/clock/')
+  assert.equal(redirects['/plugins/dock/'], '/plugins/bo/dock/')
+  // Ann's own plugins are at /plugins/ann/.
+  assert.equal(redirects['/plugins/ann/'], undefined)
   assert.equal(redirects['/plugins/'], undefined)
   assert.equal(redirects['/plugins/publish/'], undefined)
   assert.equal(redirects['/plugins/develop/'], '/plugins/')
