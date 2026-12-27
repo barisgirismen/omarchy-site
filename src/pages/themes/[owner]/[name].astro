@@ -78,7 +78,7 @@ const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.s
           <Fragment>
             <SectionTitle id="wallpapers">{t('Wallpapers')}</SectionTitle>
             <Wallpapers
-              client:visible
+              client:visible={{ rootMargin: '200px' }}
               items={wallpaperUrls(details)}
               bytes={details.wallpapers.bytes}
             />
@@ -113,3 +113,12 @@ const wearable = theme.stock && SITE_THEMES.some((entry) => entry.id === theme.s
     </OnThisPage>
   </ThemesFrame>
 </Base>
+
+<script>
+  // Without its script the wallpapers' section can't tell when a picture is
+  // near, so its pictures load as they would without JavaScript.
+  document.addEventListener('astro:hydration-error', (event) => {
+    for (const img of (event.target as Element).querySelectorAll('img.hidden'))
+      img.classList.remove('hidden')
+  })
+</script>
