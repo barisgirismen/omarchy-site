@@ -16,8 +16,8 @@ export { localeHref } from '../i18n/site.ts'
  * empty field that asks you to already know what you want.
  *
  * Ids are dotted the way omarchy-menu's are, so a child names its parent and
- * the tree needs no nesting to read. A row either goes somewhere (`to`, `href`)
- * or opens a submenu; the one that lists content, Manual, is filled in from
+ * the tree needs no nesting to read. A row can go somewhere (`to`, `href`)
+ * or open a submenu; the one that lists content, Manual, is filled in from
  * the search index once it arrives, since it already carries every chapter.
  */
 
@@ -46,6 +46,7 @@ export type MenuIcon =
 export type MenuItem = {
   id: string
   label: string
+  alias?: string
   icon: MenuIcon
   /** In-site destination, handed to the router. */
   to?: string
@@ -67,7 +68,13 @@ export type MenuItem = {
 const ITEMS: Array<MenuItem> = [
   // Root
   { id: 'home', label: t('Home'), icon: 'home', to: '/' },
-  { id: 'manual', label: t('Manual'), icon: 'manual', provider: 'manual' },
+  {
+    id: 'manual',
+    label: t('Manual'),
+    icon: 'manual',
+    provider: 'manual',
+    to: '/manual/',
+  },
   { id: 'news', label: t('News'), icon: 'news', to: '/news/' },
   {
     id: 'plugins',
@@ -132,6 +139,7 @@ const ITEMS: Array<MenuItem> = [
   {
     id: 'foundation.about',
     label: t('About'),
+    alias: t('Foundation'),
     icon: 'foundation',
     to: '/foundation/',
   },
@@ -271,7 +279,9 @@ export function filterRows(rows: Array<MenuItem>, query: string) {
   return rows.filter((row) => {
     if (row.locale && matchesLocale(locales[row.locale], query, row.locale))
       return true
-    const label = searchable(row.label)
+    const label = searchable(
+      row.alias ? `${row.label} ${row.alias}` : row.label,
+    )
     return terms.every((term) => label.includes(term))
   })
 }

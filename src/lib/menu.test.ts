@@ -178,3 +178,12 @@ test('every locale is a language row, English first, linking to the page only wh
     'https://zh.omarchy.org/manual/',
   )
 })
+
+test('the page results include both names of the Foundation and the manual landing page', () => {
+  const pages = everyRow().filter(
+    (item) => !item.locale && (item.to || item.href),
+  )
+  for (const name of ['Foundation', 'About'])
+    assert.equal(filterRows(pages, name)[0]?.to, '/foundation/')
+  assert.equal(filterRows(pages, 'Manual')[0]?.to, '/manual/')
+})
