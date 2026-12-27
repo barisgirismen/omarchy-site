@@ -411,7 +411,7 @@ function useNavSurface(
 
 export function SiteHeader({
   path = '/',
-  hero = false,
+  hero: initialHero = false,
 }: {
   path?: string
   /** The page opens on a hero, so the bar starts out blended over it. Every
@@ -420,6 +420,8 @@ export function SiteHeader({
    *  first scroll check, those painted as the hero state and then changed. */
   hero?: boolean
 }) {
+  // The scroll handler owns the surface and wordmark after the first render.
+  const [hero] = useState(initialHero)
   const { pathname } = useLocation({ serverPath: path })
   const heroInView = useHeroInView(hero)
   const [menuOpen, setMenuOpen] = useState(false)
