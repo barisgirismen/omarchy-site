@@ -2,6 +2,8 @@ import { manualChapters } from './manual-chapters'
 import directory from '../data/themes.json'
 import { loadNews } from '../lib/news'
 import type { NewsPost } from '../lib/news'
+import { themePaths } from '../lib/theme-directory'
+import type { ThemeCard } from '../lib/theme-directory'
 
 export type SearchEntry =
   | {
@@ -101,6 +103,7 @@ export async function buildSearchIndex(): Promise<Array<SearchEntry>> {
   }
   const rest: SearchEntry[] = []
   // A theme is found by its name, its author and its tags.
+  const paths = themePaths(directory.themes as Array<ThemeCard>)
   for (const theme of directory.themes as Array<{
     slug: string
     name: string
@@ -111,7 +114,7 @@ export async function buildSearchIndex(): Promise<Array<SearchEntry>> {
     const meta = theme.stock ? 'Omarchy' : (theme.author ?? '')
     rest.push({
       kind: 'theme',
-      slug: theme.slug,
+      slug: paths.get(theme.slug) ?? theme.slug,
       title: theme.name,
       meta,
       text: [meta, ...theme.tags].join(' '),
