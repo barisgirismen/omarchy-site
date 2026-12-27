@@ -488,6 +488,11 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
   return (
     <header dir="ltr" className="pixel-container sticky top-0 z-(--z-nav)">
       <div
+        // On a hero page reloaded partway down, the inline script after the
+        // page (navScrollInitScript) has already moved this bar past the
+        // hero by the time it hydrates. React keeps what it finds; this only
+        // keeps it from reporting the difference.
+        suppressHydrationWarning
         ref={bar}
         data-nav-blend={transparent ? '' : undefined}
         // With the sheet down, the bar is the top of the sheet and wears its
