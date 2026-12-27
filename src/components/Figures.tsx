@@ -56,11 +56,10 @@ function Count({
   prefix?: string
   suffix?: string
 }) {
-  const digits = Number.isInteger(value) ? 0 : 1
   return (
     <>
       {prefix}
-      {formatNumber(value * progress, digits)}
+      {formatNumber(value * progress, 0)}
       {suffix}
     </>
   )
