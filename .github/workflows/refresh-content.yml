@@ -62,6 +62,7 @@ jobs:
         run: npm run refresh-data
 
       - name: Commit what changed
+        if: ${{ !cancelled() }}
         run: |
           git add src/data public/images/meetups public/images/plugins patrons
           if git diff --cached --quiet; then
@@ -78,7 +79,7 @@ jobs:
         id: commit
 
       - name: Deploy what changed
-        if: steps.commit.outputs.changed == 'true'
+        if: ${{ !cancelled() && steps.commit.outputs.changed == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"
