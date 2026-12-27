@@ -322,6 +322,8 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
   return (
     <header dir="ltr" className="pixel-container sticky top-0 z-(--z-nav)">
       <div
+        // Base.astro places this bar before React has it.
+        suppressHydrationWarning
         ref={bar}
         // With the sheet down, the bar is the top of the sheet and wears its
         // ground rather than the section's: taking a colour from the page
