@@ -4,7 +4,13 @@ import { Link } from '@tanstack/react-router'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { BankIcon, DownloadIcon, GithubIcon } from '@/components/icons'
-import momentum from '@/data/momentum.json'
+
+export type FigureValues = {
+  pledged: number
+  downloads: number
+  post: string
+  stars: number
+}
 
 /**
  * Counts a card's figure up from zero the first time the card scrolls into
@@ -89,8 +95,7 @@ const label = 'mt-1 block text-sm text-text-secondary'
 const more =
   'mt-auto self-start pt-4 text-[13px] font-medium text-brand underline decoration-transparent underline-offset-[3px] transition-colors duration-150 ease-out hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
-export function Figures() {
-  const { foundation, downloads, github } = momentum
+export function Figures({ pledged, downloads, post, stars }: FigureValues) {
   const funding = useCountUp()
   const isos = useCountUp()
   const repo = useCountUp()
@@ -103,7 +108,7 @@ export function Figures() {
       >
         <span className={number}>
           <Count
-            value={foundation.total * 1_000_000}
+            value={pledged * 1_000_000}
             progress={funding.progress}
             prefix="$"
           />
@@ -120,11 +125,11 @@ export function Figures() {
         innerRef={isos.ref}
       >
         <span className={number}>
-          <Count value={downloads.total} progress={isos.progress} />
+          <Count value={downloads} progress={isos.progress} />
           <DownloadIcon className="size-5 shrink-0 text-brand md:hidden" />
         </span>
         <span className={label}>{t('ISO downloads in year one')}</span>
-        <Link to={downloads.post} className={more}>
+        <Link to={post} className={more}>
           {t('The numbers')}
         </Link>
       </Card>
@@ -134,7 +139,7 @@ export function Figures() {
         innerRef={repo.ref}
       >
         <span className={number}>
-          <Count value={github.stars} progress={repo.progress} />
+          <Count value={stars} progress={repo.progress} />
           <GithubIcon className="size-5 shrink-0 text-brand md:hidden" />
         </span>
         <span className={label}>{t('stars on GitHub')}</span>
