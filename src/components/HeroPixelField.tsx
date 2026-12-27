@@ -401,31 +401,47 @@ export function HeroPixelField({
     let beatPulse = 0
 
     let effect = effectFromLocation()
-    const beginEtch = () => {
+    /** Plays an effect: one asked for, or the entrance, which only plays
+     *  while the word is still held back. */
+    const beginEtch = (entrance = false) => {
       const token = ++etchToken
       etch?.free()
       etch = null
+      const current = () =>
+        token === etchToken && !disposed && (!entrance || wordHeld())
+      const wanted = async () => {
+        // Once shown, the server's word covers the canvas until that has
+        // faded in, so an effect waits for it to go.
+        while (
+          current() &&
+          slot &&
+          getComputedStyle(slot).visibility !== 'hidden'
+        )
+          await new Promise(requestAnimationFrame)
+        return current()
+      }
       void startEtch(
         glyph.rows,
         glyph.width,
         glyph.height,
         [palette.lit, palette.hover, palette.crest],
         resolveEffect(effect),
+        wanted,
       )
         .then((next) => {
           if (token !== etchToken || disposed) {
-            next.free()
+            next?.free()
             return
           }
           etch = next
-          awaitingFirstEtch = false
+          if (!entrance) awaitingFirstEtch = false
         })
         .catch((error: unknown) => {
           console.warn('etch: not played', error)
           awaitingFirstEtch = false
         })
     }
-    if (awaitingFirstEtch) beginEtch()
+    if (awaitingFirstEtch) beginEtch(true)
 
     const onEtch = (event: Event) => {
       const wanted = (event as CustomEvent<string>).detail
@@ -781,14 +797,15 @@ export function HeroPixelField({
         })
       }
 
-      if (etch && !etch.advance(time)) {
-        etch.free()
-        etch = null
-      }
       // Shown by now, the word isn't taken away again for a late entrance.
       if (awaitingFirstEtch && !wordHeld()) {
         awaitingFirstEtch = false
-        etchToken++
+        etch?.free()
+        etch = null
+      } else if (etch) awaitingFirstEtch = false
+      if (etch && !etch.advance(time)) {
+        etch.free()
+        etch = null
       }
       const etching = etch !== null || awaitingFirstEtch
 
