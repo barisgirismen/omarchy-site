@@ -1,23 +1,35 @@
 const tocSelector = '[data-manual-toc]'
 const viewportSelector = '[data-slot="scroll-area-viewport"]'
 
+// Base UI shows its scrollbar for a short time after any scroll, even
+// when we moved the list ourselves to keep a link in view.
+const settling = new WeakMap<Element, number>()
+
+export function revealManualLink(link: Element | null | undefined) {
+  const viewport = link?.closest(viewportSelector)
+  const nav = viewport?.closest('nav')
+  if (!link || !viewport || !nav) return
+  nav.setAttribute('data-settling', '')
+  window.clearTimeout(settling.get(nav))
+  settling.set(
+    nav,
+    window.setTimeout(() => nav.removeAttribute('data-settling'), 900),
+  )
+
+  // Leave a row clear of the faded edge, without scrolling the page.
+  const view = viewport.getBoundingClientRect()
+  const rect = link.getBoundingClientRect()
+  if (rect.top < view.top + rect.height)
+    viewport.scrollTop -= view.top + rect.height - rect.top
+  else if (rect.bottom > view.bottom - rect.height)
+    viewport.scrollTop += rect.bottom - (view.bottom - rect.height)
+}
+
 // A persisted island can lose its scroll offset when Astro moves it. Read
 // the incoming selection before React updates the retained chapter links.
 export function watchManualTocScroll() {
   let scrollTop: number | null = null
   let current = -1
-  let settled = 0
-
-  const reveal = (viewport: Element, link: Element | null | undefined) => {
-    if (!link) return
-    const view = viewport.getBoundingClientRect()
-    const rect = link.getBoundingClientRect()
-    const margin = rect.height
-    if (rect.top < view.top + margin)
-      viewport.scrollTop -= view.top + margin - rect.top
-    else if (rect.bottom > view.bottom - margin)
-      viewport.scrollTop += rect.bottom - (view.bottom - margin)
-  }
 
   const onBeforeSwap = (event: Event) => {
     scrollTop =
@@ -31,15 +43,9 @@ export function watchManualTocScroll() {
     const toc = document.querySelector<HTMLElement>(tocSelector)
     const viewport = toc?.querySelector(viewportSelector)
     if (toc && viewport) {
-      toc.setAttribute('data-settling', '')
-      window.clearTimeout(settled)
-      settled = window.setTimeout(
-        () => toc.removeAttribute('data-settling'),
-        900,
-      )
       if (scrollTop !== null) viewport.scrollTop = scrollTop
       if (current >= 0)
-        reveal(viewport, viewport.querySelectorAll('a')[current])
+        revealManualLink(viewport.querySelectorAll('a')[current])
     }
     scrollTop = null
     current = -1
