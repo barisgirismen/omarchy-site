@@ -1286,11 +1286,12 @@ h6 {
    against the field behind the bar; a chip is not the field, so a label
    painted through one comes out near enough black. Hovering hands the labels
    back to the real layer anyway - this is only here so that the two can never
-   be seen in the same frame. */
+   be seen in the same frame. That includes the frames after the pointer
+   leaves: the ghost is back at once, so a chip left to fade out under it
+   swallows the icon for those 150ms, and the icon blinks. */
 [data-nav-blend] [data-nav-links] a,
-[data-nav-blend] [data-nav-glyph]:hover,
-[data-nav-blend] [data-nav-glyph][aria-expanded='true'],
-[data-nav-blend] [data-nav-toggle]:hover {
+[data-nav-blend] [data-nav-glyph],
+[data-nav-blend] [data-nav-toggle] {
   background-color: transparent;
   transition: none;
 }
