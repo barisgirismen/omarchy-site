@@ -414,7 +414,7 @@ export function fitNavToGrid() {
     const label = range.getBoundingClientRect().width
     const text = (el.textContent ?? '').trim()
     const none = { label, before: 0, after: 0 }
-    if (!pen || !text) return none
+    if (!label || !pen || !text) return none
     const box = getComputedStyle(el)
     const size = parseFloat(box.fontSize) * zoom
     const font = `${box.fontStyle} ${box.fontWeight} ${size}px ${box.fontFamily}`
