@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { searchAll } from './search.ts'
+
+test('search folds titles, headings, prose and queries the same way', () => {
+  const manual = {
+    kind: 'manual',
+    title: 'Écran',
+    heading: 'Système',
+    slug: 'chapter',
+    hash: 'section',
+    text: 'İkincisini bölüşsünler.',
+  } as const
+  const theme = {
+    kind: 'theme',
+    title: 'Crème Brûlée',
+    slug: 'creme',
+    meta: '',
+    text: '',
+  } as const
+  assert.equal(searchAll([theme], 'creme')[0].title, theme.title)
+  assert.equal(
+    searchAll([manual], 'ecran système bolussunler')[0].snippet?.match,
+    'bölüşsünler',
+  )
+  assert.equal(
+    searchAll([manual], 'ikincisini')[0].snippet?.match,
+    'İkincisini',
+  )
+  assert.deepEqual(searchAll([manual], '\u0301'), [])
+})
+
+test('a highlight spans the original letters and combining marks', () => {
+  const post = {
+    kind: 'news',
+    title: 'Post',
+    slug: 'post',
+    year: '2026',
+    month: '12',
+    meta: '',
+    text: 'ﬃ — cafe\u0301!',
+  } as const
+  assert.equal(searchAll([post], 'café')[0].snippet?.match, 'cafe\u0301')
+  assert.equal(searchAll([post], 'ff')[0].snippet?.match, 'ﬃ')
+})
