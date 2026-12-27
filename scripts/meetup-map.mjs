@@ -51,7 +51,8 @@ const shapes = []
 for (const f of land.features) {
   const code = alpha2.get(f.id)
   const d = draw(f)
-  if (!code || !d) continue
+  // Kosovo, Somaliland and Northern Cyprus have no code, but are land too.
+  if (!d) continue
   shapes.push({ id: code, d: round(d) })
 }
 
