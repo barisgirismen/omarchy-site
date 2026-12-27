@@ -778,11 +778,14 @@ export function HomePage({ data }: { data: HomeData }) {
                   fitHeroToGrid makes them 4 and 3 of the field's rows, and
                   whole columns wide (data-hero-fit), so their edges are the
                   field's lines, as the music card's are. Width follows the
-                  label. The padding is set by eye: 16px on the text side,
-                  14px on the icon side (and the callout's arrow side 2px
-                  less than its text side), since an icon's edge reads
-                  further out than a letter's. The play triangle moves 2px
-                  toward its point, where its weight isn't. */}
+                  label. The padding is set by
+                  eye: 16px on the text side, 14px on the icon side (and the
+                  callout's arrow side 2px less than its text side), since an
+                  icon's edge reads further out than a letter's. The play
+                  triangle moves 2px toward its point, where its weight
+                  isn't, and the labels sit a pixel low:
+                  centred by their box, mostly lowercase mono reads high
+                  beside the icons. */}
               <Button
                 size="lg"
                 className="h-10 pr-4 has-data-[icon=inline-start]:pl-3.5"
@@ -792,7 +795,7 @@ export function HomePage({ data }: { data: HomeData }) {
                 render={<Link to="/" hash="install" />}
               >
                 <DownloadIcon data-icon="inline-start" />
-                {t('Get Omarchy')}
+                <span className="relative top-px">{t('Get Omarchy')}</span>
               </Button>
               <Button
                 size="lg"
@@ -807,7 +810,7 @@ export function HomePage({ data }: { data: HomeData }) {
                   data-icon="inline-start"
                   className="translate-x-0.5"
                 />
-                {t('See it in action')}
+                <span className="relative top-px">{t('See it in action')}</span>
               </Button>
             </div>
           </div>
