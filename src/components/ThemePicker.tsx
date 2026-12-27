@@ -293,42 +293,55 @@ export function ThemePicker() {
     )
   }, [open])
 
-  // Decode only the visible previews and their neighbors before opening the picker.
-  const warmed = useRef(new Set<string>())
+  // The theme in front loads alone, then its neighbors: side by side on a
+  // slow line, it came in last with the rest.
+  const [frontIn, setFrontIn] = useState(false)
+  const warmed = useRef(new Map<string, Promise<void>>())
+  const turn = useRef(0)
   const warmAround = useCallback((list: readonly SiteTheme[], at: number) => {
+    const now = ++turn.current
     if (!list.length) return
-    for (let d = -2; d <= 2; d++) {
-      const theme = list[(at + d + list.length * 3) % list.length]
-      if (warmed.current.has(theme.id)) continue
-      warmed.current.add(theme.id)
-      const img = new Image()
-      img.fetchPriority = 'low'
-      img.decoding = 'async'
-      img.src = previewSrc(theme.id)
-      // Not every browser has decode(), whatever lib.dom promises.
-      img.decode?.().catch(() => {})
+    const warm = (d: number) => {
+      const { id } = list[(at + d + list.length * 3) % list.length]
+      let ready = warmed.current.get(id)
+      if (!ready) {
+        const img = new Image()
+        img.decoding = 'async'
+        img.src = previewSrc(id)
+        // Not every browser has decode(), whatever lib.dom promises.
+        ready = img.decode?.().catch(() => {}) ?? Promise.resolve()
+        warmed.current.set(id, ready)
+      }
+      return ready
     }
+    void warm(0).then(() => {
+      // Moved on, or closed: the theme wanted now loads before these.
+      if (now !== turn.current) return
+      setFrontIn(true)
+      ;[1, -1, 2, -2].forEach(warm)
+    })
   }, [])
-  // Fetch the previews around the current theme once someone heads for the
-  // navbar, where the picker opens from (the pointer over it, or focus in
-  // it, as the phone menu opens), rather than on every page anyone visits:
-  // that was some 800 KB of pictures for visitors who never open it.
+  // On touch screens pointerenter fires at first contact, before the click.
   useEffect(() => {
-    const header = document.querySelector('header')
-    if (!header) return
+    const controller = new AbortController()
+    const { signal } = controller
     const warm = () => {
+      controller.abort()
       const current = SITE_THEMES.findIndex((t) => t.id === readTheme())
       warmAround(SITE_THEMES, current >= 0 ? current : 0)
     }
-    header.addEventListener('pointerover', warm, { once: true })
-    header.addEventListener('focusin', warm, { once: true })
-    return () => {
-      header.removeEventListener('pointerover', warm)
-      header.removeEventListener('focusin', warm)
+    for (const trigger of document.querySelectorAll('[data-theme-trigger]')) {
+      trigger.addEventListener('pointerenter', warm, { signal })
+      trigger.addEventListener('focus', warm, { signal })
     }
+    return () => controller.abort()
   }, [warmAround])
   useEffect(() => {
-    if (open) warmAround(themes, Math.max(0, at))
+    if (!open) return
+    warmAround(themes, Math.max(0, at))
+    return () => {
+      turn.current++
+    }
   }, [open, themes, at, warmAround])
 
   useEffect(() => {
@@ -581,26 +594,28 @@ export function ThemePicker() {
                           clipPath: `polygon(${skew}px 0, 100% 0, calc(100% - ${skew}px) 100%, 0 100%)`,
                         }}
                       >
-                        <img
-                          src={previewSrc(theme.id)}
-                          alt={t('{theme} theme preview').replace(
-                            '{theme}',
-                            theme.name,
-                          )}
-                          width={1800}
-                          height={1012}
-                          draggable={false}
-                          // Retry an image failure once with a cache-buster.
-                          onError={(event) => {
-                            const img = event.currentTarget
-                            if (img.dataset.retried) return
-                            img.dataset.retried = ''
-                            window.setTimeout(() => {
-                              img.src = `${previewSrc(theme.id)}?retry`
-                            }, 1000)
-                          }}
-                          className="size-full select-none object-cover"
-                        />
+                        {isFront || frontIn ? (
+                          <img
+                            src={previewSrc(theme.id)}
+                            alt={t('{theme} theme preview').replace(
+                              '{theme}',
+                              theme.name,
+                            )}
+                            width={1800}
+                            height={1012}
+                            draggable={false}
+                            // Retry an image failure once with a cache-buster.
+                            onError={(event) => {
+                              const img = event.currentTarget
+                              if (img.dataset.retried) return
+                              img.dataset.retried = 'true'
+                              window.setTimeout(() => {
+                                img.src = `${previewSrc(theme.id)}?retry`
+                              }, 1000)
+                            }}
+                            className="size-full select-none object-cover"
+                          />
+                        ) : null}
                         {isFront ? null : (
                           // Omarchy's dim: the page's background, 42% over it.
                           <span
