@@ -32,6 +32,7 @@ export const wordFloor = (hex) =>
  *  than the word. */
 const REST_CONTRAST = 3.5
 
+import { existsSync, readFileSync } from 'node:fs'
 /** The wordmark's grid. */
 import {
   tone,
@@ -40,7 +41,13 @@ import {
   WORD_COLUMNS,
   WORD_ROWS,
 } from './word-shade.ts'
-import { markGrid, markImage, oneColourMark } from './national-mark.mjs'
+import {
+  drawnMark,
+  markGrid,
+  markImage,
+  oneColourMark,
+  svgUrl,
+} from './national-mark.mjs'
 import { TAB_CONTRAST, TAB_GROUNDS } from '../../src/lib/favicon.ts'
 export { WORD_COLUMNS, WORD_ROWS }
 
@@ -262,7 +269,8 @@ const GREYS = {
     surface2: 0.955,
     borderSubtle: 0.915,
     borderStrong: 0.78,
-    field: 0.93,
+    // A flag that is white stays white behind its word.
+    field: 1,
     text: 0.22,
     secondary: 0.32,
     muted: 0.43,
@@ -579,20 +587,28 @@ function tokensWith(theme, lifts) {
   )
 
   // The square mark wears the flag in its own 15 by 15 blocks, or, where
-  // the flag names one, its field round its emblem; the favicon is drawn
-  // from that, or from its own one-colour image.
+  // the flag names one, its field round its emblem, or a drawing of its
+  // own; the favicon is drawn from that, or from its own one-colour image.
   const faviconInks = theme.favicon && [theme.favicon].flat().map(color)
-  const marked = Array.isArray(theme.favicon)
-    ? oneColourMark(
-        wordColour(faviconInks[0], fieldBg, dark, lifts),
-        fieldBg,
-        wordColour(faviconInks[1], fieldBg, dark, lifts),
-      )
-    : markGrid({ ...theme, fieldBg }, shown)
+  const lifted = (name) => wordColour(color(name), fieldBg, dark, lifts)
+  const marked = theme.mark
+    ? drawnMark(theme.mark, lifted, fieldBg)
+    : Array.isArray(theme.favicon)
+      ? oneColourMark(
+          wordColour(faviconInks[0], fieldBg, dark, lifts),
+          fieldBg,
+          wordColour(faviconInks[1], fieldBg, dark, lifts),
+        )
+      : markGrid({ ...theme, fieldBg }, shown)
   const mark = markImage(marked)
-  const favicon =
-    faviconInks &&
-    markImage(oneColourMark(onTabs(faviconInks[0]), fieldBg, faviconInks[1]))
+  // On a tab a drawing's base colour is held to a field's floor; the rest
+  // sit among the flag's other colours.
+  const onTab = (name) =>
+    name === theme.base ? onTabs(color(name)) : lifted(name)
+  const favicon = theme.mark
+    ? markImage(drawnMark(theme.mark, onTab, fieldBg))
+    : faviconInks &&
+      markImage(oneColourMark(onTabs(faviconInks[0]), fieldBg, faviconInks[1]))
   const tones = tabTones(favicon || mark)
 
   const [elevation, elevationHover, imgOutline, scrollThumb] =
@@ -629,6 +645,7 @@ function tokensWith(theme, lifts) {
       : mix(fieldLit, '#000000', 0.45),
     '--t-word': word,
     '--t-word-grid': gridToken(grid),
+    ...drawnWord(theme),
     '--t-mark': mark,
     '--t-mark-bands': 'transparent',
     ...(favicon && { '--t-favicon': favicon }),
@@ -640,10 +657,67 @@ function tokensWith(theme, lifts) {
   // may not wear them at all (Bosnia's blue), so they are lifted with the
   // word's colours.
   const colors = [
-    ...new Set([...[...shown.keys()].map(color), ...(faviconInks || [])]),
+    ...new Set([
+      ...[...shown.keys()].map(color),
+      ...(faviconInks || []),
+      ...Object.values(theme.mark?.inks ?? {}).map(color),
+    ]),
   ]
   // The mark's cells are held to the same floors as the word's.
   return { tokens, grid: [...grid, ...marked], fieldBg, dark, colors }
+}
+
+const DRAWN = new URL('../national-words/', import.meta.url)
+
+/**
+ * Boxes of cells drawn as the wordmark's own SVG is, so their edges round to
+ * the same pixels. Each ends 3 of a cell's 50 units inside its rows: the
+ * colours are another layer, and where the two round apart a line of the
+ * next row's colour would show.
+ */
+const fillSvg = (boxes) =>
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${WORD_COLUMNS * 51} ${WORD_ROWS * 50}' shape-rendering='crispEdges'><path d='${boxes
+    .map(
+      ([x, y, w, h]) =>
+        `M${x * 51} ${y * 50 + 3}h${w * 51}v${h * 50 - 6}h-${w * 51}z`,
+    )
+    .join('')}'/></svg>`
+
+/**
+ * A word drawn by hand (scripts/national-words/<id>.json) in place of the one
+ * the theme's `word` describes: its cells, and over them one picture of all
+ * that is finer than a cell, the flag's emblem. The picture is written as a
+ * CSS background, its box in shares of the word's, so a page can lay it on
+ * the word and the hero's canvas can read where it goes. Where the emblem
+ * lies over a gap between letters the flag's field may fill that gap: `fill`
+ * lists those boxes of whole cells, and the word takes their shape on too,
+ * in the colours it has there already. What stands around
+ * the word (Korea's four signs) is an SVG of its own, <id>-around.svg, whose
+ * box is the word's and five cells more on every side (src/lib/word-margin.ts).
+ */
+export function drawnWord(theme) {
+  const file = new URL(`${theme.id}.json`, DRAWN)
+  if (!existsSync(file)) return {}
+  const { ground, grid, at, fill } = JSON.parse(readFileSync(file, 'utf8'))
+  if (ground !== theme.ground)
+    throw new Error(`${theme.id}: its word is drawn for a ${ground} ground`)
+  const tokens = {
+    '--t-word': gridCss(gridFromToken(grid)),
+    '--t-word-grid': grid,
+  }
+  const around = new URL(`${theme.id}-around.svg`, DRAWN)
+  if (existsSync(around))
+    tokens['--t-word-around'] = svgUrl(readFileSync(around, 'utf8').trim())
+  if (fill)
+    tokens['--t-word-fill'] =
+      `${svgUrl(fillSvg(fill))} 0 0 / 100% 100% no-repeat`
+  if (!at) return tokens
+  const [x, y, w, h] = at
+  const pct = (n, of) => `${of ? Math.round((n / of) * 1e6) / 1e4 : 0}%`
+  const png = readFileSync(new URL(`${theme.id}.png`, DRAWN), 'base64')
+  tokens['--t-word-emblem'] =
+    `url("data:image/png;base64,${png}") ${pct(x, WORD_COLUMNS - w)} ${pct(y, WORD_ROWS - h)} / ${pct(w, WORD_COLUMNS)} ${pct(h, WORD_ROWS)} no-repeat`
+  return tokens
 }
 
 /** Checks a theme's own description before any tokens are made from it. */
@@ -655,6 +729,14 @@ export function problemsWith(theme) {
     problems.push(`word has ${cells.length} ${axis}, wants ${want}`)
   for (const name of cells)
     if (!theme.colors[name]) problems.push(`word uses unknown colour ${name}`)
+  if (theme.mark) {
+    const { inks, rows } = theme.mark
+    if (rows.length !== 15 || rows.some((row) => row.length !== 15))
+      problems.push('mark is not 15 by 15 blocks')
+    for (const letter of new Set(rows.join('')))
+      if (!theme.colors[inks[letter]])
+        problems.push(`mark uses unknown colour ${letter}`)
+  }
   if ('bands' in theme.word)
     for (const [name, rows, firstTone] of theme.word.bands)
       if (firstTone !== undefined && !(firstTone > 0 && firstTone < rows))
