@@ -20,17 +20,20 @@ export function ManualToc({
     <nav
       aria-label={t('Manual chapters')}
       data-manual-toc
-      className="hidden w-64 self-start border-e border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:block"
+      className="hidden h-[calc(100dvh-var(--nav-h)-2rem)] w-(--manual-toc) self-start border-e border-border-subtle ps-[calc(var(--manual-start)-0.5rem)] lg:sticky lg:top-[calc(var(--nav-h)+2rem)] lg:block min-[100rem]:fixed min-[100rem]:start-0"
     >
       <ScrollArea className="h-[calc(100dvh-var(--nav-h)-5rem)]" scrollFade>
-        <ol className="flex flex-col pe-6">
+        <ol className="flex flex-col pe-[calc(var(--manual-start)-0.5rem)]">
           {toc.map((entry) => (
             <li key={entry.slug}>
               <a
                 href={chapterPath(entry.slug)}
-                className="block truncate px-2 py-1.5 aria-[current=page]:bg-surface-2 aria-[current=page]:text-text aria-[current=page]:font-medium text-[13px] leading-snug text-text-secondary transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="block truncate px-2 py-1.5 aria-[current=page]:bg-surface-2 aria-[current=page]:text-text aria-[current=page]:font-medium text-[13px] leading-[18px] text-text-secondary transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 aria-current={entry.slug === activeSlug ? 'page' : undefined}
-                title={entry.title}
+                onPointerEnter={({ currentTarget: link }) => {
+                  link.title =
+                    link.scrollWidth > link.clientWidth ? entry.title : ''
+                }}
               >
                 {entry.title}
               </a>
@@ -95,11 +98,11 @@ export function OnThisPage({ headings }: { headings: ChapterHeadings }) {
     <nav
       aria-labelledby="on-this-page"
       data-manual-sections
-      className="sticky top-[calc(var(--nav-h)+2rem)] hidden w-64 self-start justify-self-end xl:block"
+      className="sticky top-[calc(var(--nav-h)+2rem)] col-start-3 hidden w-(--manual-sections) self-start justify-self-end pe-(--manual-end) min-[90rem]:block min-[100rem]:fixed min-[100rem]:end-0"
     >
       <p
         id="on-this-page"
-        className="mb-2 py-1.5 ps-3 font-mono text-[13px] leading-snug text-text-muted"
+        className="mb-2 py-1.5 ps-3 font-mono text-[13px] leading-[18px] text-text-muted"
       >
         {t('On this page')}
       </p>
@@ -126,7 +129,7 @@ export function OnThisPage({ headings }: { headings: ChapterHeadings }) {
                   setActive(heading.id)
                   jumpToNextAnchor()
                 }}
-                className={`block py-1.5 pe-2 text-[13px] leading-snug transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
+                className={`block py-1.5 pe-2 text-[13px] leading-[18px] transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
                   heading.level === 3 ? 'ps-6' : 'ps-3'
                 } ${
                   heading.id === active
