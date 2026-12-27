@@ -11,6 +11,7 @@ import { SearchPalette } from '@/components/SearchPalette'
 import { PixelSnap } from '@/components/PixelSnap'
 import { MusicControl } from '@/components/MusicControl'
 import { themeInitScript } from '@/lib/theme'
+import { isoArchInitScript } from '@/lib/iso-arch'
 import { etchInitScript } from '@/lib/etch'
 import { heroIntroInitScript } from '@/lib/hero-intro'
 import { socialImage, SITE_DESCRIPTION, SITE_URL } from '@/lib/seo'
@@ -124,6 +125,7 @@ const fontPreloads = [...new Set([...own, ...extended, geistLatin, monoLatin])]
       }
     </script>
     <script is:inline data-astro-rerun set:html={themeInitScript} />
+    <script is:inline set:html={isoArchInitScript} />
     <script is:inline data-astro-rerun set:html={etchInitScript} />
     <script is:inline data-astro-rerun set:html={heroIntroInitScript} />
   </head>
