@@ -30,10 +30,13 @@ export function ManualLayout({
         <nav
           aria-label="Manual chapters"
           data-manual-toc
-          className="hidden self-start border-r border-border-subtle lg:sticky lg:top-[calc(var(--nav-h)+3rem)] lg:block"
+          className="hidden self-start border-r border-border-subtle pb-[var(--player-foot,0px)] lg:sticky lg:top-[calc(var(--nav-h)+3rem)] lg:block"
         >
           {/* The scroll viewport needs a definite height to constrain its contents. */}
-          <ScrollArea className="h-[calc(100dvh-var(--nav-h)-6rem)]" scrollFade>
+          <ScrollArea
+            className="h-[calc(100dvh-var(--nav-h)-6rem-var(--player-foot,0px))]"
+            scrollFade
+          >
             <ol className="flex flex-col pr-6">
               {toc.map((entry) => (
                 <li key={entry.slug}>

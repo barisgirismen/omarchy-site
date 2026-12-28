@@ -15,7 +15,11 @@ import {
 import { OmarchyMarkDrawn, OmarchyWordmark } from '@/components/Brand'
 import { GlobeIcon } from '@/components/icons/GlobeIcon'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
-import { MusicMenuControl } from '@/components/MusicControl'
+import {
+  MusicBarControl,
+  MusicMenuControl,
+  useCardPlace,
+} from '@/components/MusicControl'
 import { Button } from '@/components/ui/button'
 import {
   Tooltip,
@@ -59,6 +63,10 @@ const navLinks = [
   { href: 'https://plugins.omarchy.org', label: t('Plugins') },
   { href: 'https://themes.omarchy.org', label: t('Themes') },
 ] as const
+
+/** Where the bar is full, every link gives up the same space. Flex takes it by
+ *  width, and in the mono face that's the letters and two for the padding. */
+const evenly = (label: string) => ({ flexShrink: 100 / (label.length + 2) })
 
 /** Observe the live hero sentinel; the header and blended labels share this state. */
 /** Choose the visible label layer before paint to prevent a navigation flash. */
@@ -520,6 +528,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 <a
                   key={link.label}
                   href={link.href}
+                  style={evenly(link.label)}
                   className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {link.label}
@@ -528,6 +537,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 <Link
                   key={link.label}
                   to={link.to}
+                  style={evenly(link.label)}
                   className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   activeProps={{ className: 'text-text bg-surface-2' }}
                 >
@@ -538,6 +548,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-2.5">
+            <MusicBarControl path={pathname} />
             <div className="hidden items-center gap-1 md:flex">
               <TooltipProvider delay={300}>
                 <NavTooltip label={t('Change website theme')} shortcut="T">
@@ -627,7 +638,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
       <div
         id="site-menu"
         hidden={!menuOpen}
-        className="absolute inset-x-0 top-(--nav-h) border-b border-border-subtle bg-bg/95 backdrop-blur-lg md:hidden"
+        className="absolute inset-x-0 top-(--nav-h) max-h-[calc(100dvh-var(--nav-h))] overflow-y-auto overscroll-contain border-b border-border-subtle bg-bg/95 backdrop-blur-lg md:hidden"
       >
         <nav
           aria-label={t('Main pages')}
@@ -677,7 +688,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
             <PaletteIcon className="size-5" />
             {t('Change the theme')}
           </button>
-          <MusicMenuControl open={menuOpen} path={pathname} />
+          <MusicMenuControl path={pathname} />
           <div className="mt-2 flex flex-wrap items-center gap-2.5 border-t border-border-subtle pt-4 pb-2">
             <Button
               className="flex-1"
@@ -718,6 +729,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
 
 /** Render inside the hero stacking context so labels can blend with its canvas. */
 export function HeroNavGhost() {
+  const card = useCardPlace()
   // Use the header's shared hero state to keep both label layers synchronized.
   return (
     <div
@@ -741,12 +753,12 @@ export function HeroNavGhost() {
           <span className="block size-[22px] shrink-0 lg:size-[calc(var(--pxc)*2)]" />
         </span>
 
-        <span className="hidden items-center md:flex">
+        <span data-nav-links className="hidden items-center md:flex">
           {navLinks.map((link) => (
             <span
               key={link.label}
               className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3"
-              style={{ color: 'var(--t-hdr-text-2)' }}
+              style={{ ...evenly(link.label), color: 'var(--t-hdr-text-2)' }}
             >
               {link.label}
             </span>
@@ -754,6 +766,10 @@ export function HeroNavGhost() {
         </span>
 
         <span className="ml-auto flex items-center gap-2.5">
+          {/* The music player's place, as in the bar. */}
+          {card === 'none' ? (
+            <span className="-me-1.5 hidden size-8 md:block lg:hidden" />
+          ) : null}
           <span
             className="hidden items-center gap-1 md:flex"
             style={{ color: 'var(--t-hdr-text-2)' }}
