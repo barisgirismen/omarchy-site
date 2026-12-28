@@ -24,14 +24,13 @@ import { WORDMARK_ROWS, WORDMARK_WIDTH } from '@/data/wordmark-bitmap'
 import { bitmapMask, fitHeroScript } from '@/lib/pixel-grid'
 import { HeroShader } from '@/components/HeroShader'
 import { EtchPicker } from '@/components/EtchPicker'
-import { CardRail } from '@/components/CardRail'
 import { Figures, type FigureValues } from '@/components/Figures'
 import { AgentShowcase } from '@/components/AgentShowcase'
 import { WindowsShowcase } from '@/components/WindowsShowcase'
 import { GamingShowcase } from '@/components/GamingShowcase'
 import { DeveloperShowcase } from '@/components/DeveloperShowcase'
 import { TypewriterTail } from '@/components/TypewriterTail'
-import { PluginCard } from '@/components/PluginCard'
+import { PluginContests, PluginGrowth } from '@/components/PluginCommunity'
 import {
   SectionActions,
   SectionAnchor,
@@ -57,13 +56,14 @@ import { HERO_INTRO_SEEN } from '@/lib/hero-intro'
 import { cn } from '@/lib/utils'
 import { isoLinks, type IsoArch } from '@/lib/iso-arch'
 import bannerData from '@/data/banner.json'
-import type { PluginEntry } from '@/lib/plugin-catalogue'
+import type { PluginCard } from '@/lib/plugin-catalogue'
+import type { PluginCommunity } from '@/lib/plugin-community'
 import type { NewsSummary } from '@/lib/news'
 import type meetups from '@/data/meetups.json'
 
 export interface HomeData {
-  top: Array<PluginEntry>
-  total: number
+  winners: Record<string, PluginCard>
+  community: PluginCommunity
   figures: FigureValues
   news: Array<NewsSummary>
   upcoming: typeof meetups.events
@@ -515,7 +515,7 @@ function HeroCallout({ href, html }: { href: string; html: string }) {
 }
 
 export function HomePage({ data }: { data: HomeData }) {
-  const { top, news } = data
+  const { winners, community, news } = data
   const isos = useIsos()
   const installLink = useHashLink('install')
   const watchLink = useHashLink('watch')
@@ -943,7 +943,7 @@ export function HomePage({ data }: { data: HomeData }) {
 
       {/* plugins */}
       <section id="plugins" className="border-t border-border-subtle">
-        <div className="mx-auto max-w-6xl px-4 py-12 lg:py-24 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 pt-12 lg:pt-24 sm:px-6">
           <SectionHeading
             anchor="plugins"
             title={t('A plugin for every dream, every desire')}
@@ -952,11 +952,10 @@ export function HomePage({ data }: { data: HomeData }) {
             )}
             action={allPlugins}
           />
-          <CardRail className="mt-6 lg:mt-10 sm:grid-cols-2 lg:grid-cols-3">
-            {top.map((plugin) => (
-              <PluginCard key={plugin.id} plugin={plugin} />
-            ))}
-          </CardRail>
+          <PluginGrowth community={community} />
+        </div>
+        <PluginContests plugins={winners} />
+        <div className="mx-auto max-w-6xl px-4 pb-12 lg:pb-24 sm:px-6">
           <SectionActions>{allPlugins}</SectionActions>
         </div>
       </section>

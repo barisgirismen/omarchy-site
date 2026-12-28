@@ -17,7 +17,7 @@ import { useImageFailed } from '@/lib/use-image-failed'
 import { cn } from '@/lib/utils'
 
 /** The marketplace's accents, in the theme's own colors. */
-export const accentText: Record<string, string> = {
+const accentText: Record<string, string> = {
   violet: 'text-tn-purple',
   cyan: 'text-tn-cyan',
   lime: 'text-brand',
