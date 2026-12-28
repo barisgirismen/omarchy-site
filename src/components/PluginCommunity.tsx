@@ -1,7 +1,7 @@
 import { t } from '@/i18n/site'
 import { date, number } from '@/i18n/format'
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { avatarUrl } from '@/components/MakerAvatar'
 import { RAIL_LEAD, RailArrows, RailBar, useRail } from '@/components/Rail'
@@ -50,13 +50,35 @@ function GrowthChart({ growth }: { growth: PluginCommunity['growth'] }) {
   return (
     <figure className="min-w-0">
       <div
-        role="img"
-        aria-label={`${t('Plugins in the catalogue, over time')}: ${number(first.total)} → ${number(growth[last].total)}`}
-        className="grid gap-[2px]"
+        role="slider"
+        tabIndex={0}
+        aria-label={t('Plugins in the catalogue, over time')}
+        aria-valuemin={1}
+        aria-valuemax={growth.length}
+        aria-valuenow={at + 1}
+        aria-valuetext={`${weekLabel(shown)} · +${number(shown.added)} · ${number(shown.total)} ${t('plugins')}`}
+        onKeyDown={(event) => {
+          const forward = document.dir === 'rtl' ? -1 : 1
+          const next = {
+            Home: 0,
+            End: last,
+            ArrowLeft: at - forward,
+            ArrowRight: at + forward,
+            ArrowUp: at + 1,
+            ArrowDown: at - 1,
+          }[event.key]
+          if (next === undefined) return
+          event.preventDefault()
+          setAt(Math.max(0, Math.min(last, next)))
+        }}
+        onBlur={() => setAt(last)}
+        className="grid gap-[2px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         style={{
           gridTemplateColumns: `repeat(${growth.length * WEEK_CELLS}, minmax(0, 1fr))`,
         }}
-        onPointerLeave={() => setAt(last)}
+        onPointerLeave={(event) => {
+          if (event.currentTarget !== document.activeElement) setAt(last)
+        }}
       >
         {growth.flatMap((week, i) => {
           const filled = Math.max(1, Math.round((week.total / most) * ROWS))
@@ -88,11 +110,16 @@ function GrowthChart({ growth }: { growth: PluginCommunity['growth'] }) {
           ))
         })}
       </div>
-      <figcaption className={cn(meta, 'mt-3 flex justify-between gap-4')}>
+      <figcaption
+        className={cn(
+          meta,
+          'mt-3 flex flex-wrap justify-between gap-x-3 gap-y-1',
+        )}
+      >
         <span>{date('monthDay', new Date(first.start), 'UTC')}</span>
         {/* Each part is padded to its longest, so nothing shifts from week to
             week. */}
-        <span className="text-right whitespace-pre text-text-secondary">
+        <span className="ms-auto text-end whitespace-pre-wrap text-text-secondary">
           {weekLabel(shown).padStart(widths.label)} ·{' '}
           <span className="text-text">
             {`+${number(shown.added)}`.padStart(widths.added)}
@@ -372,11 +399,13 @@ export function PluginContests({
 }) {
   const { contests } = contestsData
   const [shown, setShown] = useState(0)
+  const switcher = useRef<HTMLDivElement>(null)
   const contest = contests[shown]
   const paid = contests.reduce((sum, c) => sum + c.pool, 0)
 
   const tabs = (
     <div
+      ref={switcher}
       role="group"
       aria-label={t('Plugin contests')}
       className={cn(
@@ -389,7 +418,16 @@ export function PluginContests({
           key={c.url}
           type="button"
           aria-pressed={i === shown}
-          onClick={() => setShown(i)}
+          onClick={(event) => {
+            setShown(i)
+            // The new contest remounts the rail, including its buttons.
+            if (!event.detail)
+              requestAnimationFrame(() =>
+                switcher.current
+                  ?.querySelectorAll('button')
+                  [i]?.focus({ preventScroll: true }),
+              )
+          }}
           className="relative flex items-center px-4 text-[13px] text-text-muted hover:text-text focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-surface-2 aria-pressed:text-(--brand-text)"
         >
           {t(c.short)}
