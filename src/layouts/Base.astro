@@ -229,6 +229,9 @@ const fontPreloads = [...new Set([...own, ...extended, geistLatin, monoLatin])]
         // The swap copies the incoming page's attributes onto <html>. Without
         // the palette among them, colors fade over from the default theme.
         newDocument.documentElement.dataset.theme = readTheme()
+        // Nor without the grid's measures, which set the bar's height: the page
+        // would move under the reader's place.
+        newDocument.documentElement.style.cssText = document.documentElement.style.cssText
         // Going back or forward, the router scrolls to where the reader was.
         // Smoothly, that would be a glide down from the top.
         newDocument.documentElement.style.scrollBehavior = 'auto'
