@@ -61,7 +61,25 @@ function readPalette(canvas: HTMLCanvasElement) {
     fill: wordFill(style.getPropertyValue('--t-word-fill')),
     /** What the flag sets around the word, outside its box. */
     around: wordAround(style.getPropertyValue('--t-word-around').trim()),
+    /** A national theme's flag on the square mark, block by block. */
+    mark: markBlocks(style.getPropertyValue('--t-mark')),
   }
+}
+
+/** Reads `--t-mark` (scripts/lib/national-mark.mjs): an SVG of the mark's
+ *  15 by 15 blocks, its rects laid out as a grid of colours. */
+function markBlocks(value: string) {
+  const svg = /^url\("data:image\/svg\+xml,(.*)"\)$/.exec(value.trim())?.[1]
+  if (!svg) return null
+  const grid: string[][] = Array.from({ length: LOGO_SIZE }, () =>
+    Array<string>(LOGO_SIZE).fill(''),
+  )
+  for (const [, x, y, w, h, fill] of decodeURIComponent(svg).matchAll(
+    /<rect x='(\d+)' y='(\d+)' width='(\d+)' height='(\d+)' fill='(#[0-9a-f]+)'/gi,
+  ))
+    for (let row = +y; row < +y + +h; row++)
+      for (let col = +x; col < +x + +w; col++) grid[row][col] = sixDigit(fill)
+  return grid
 }
 
 /** Reads `--t-word-grid` (scripts/lib/national-palette.mjs): its colours,
@@ -492,28 +510,35 @@ export function HeroPixelField({
       for (const line of restInks) for (const ink of line) labOf(ink)
     }
     buildRestInks()
-    /** The logo's inks row by row, at each step of its fade: the bands in
-     *  full, then mixed toward the field's dim in OKLab, so each step
-     *  looks as far from the last. Built per theme, never per cell. */
-    let stampInks: string[][] = []
+    /** The logo's inks block by block, a national theme's flag or the
+     *  theme's bands, at each step of its fade: in full, then mixed toward
+     *  the field's dim in OKLab, so each step looks as far from the last.
+     *  Built per theme, never per cell. */
+    let stampInks: string[][][] = []
     const buildStampInks = () => {
       const dim = parse(palette.dim)
+      const blocks =
+        palette.mark ??
+        LOGO_ROW_BANDS.map((band) =>
+          Array<string>(LOGO_SIZE).fill(palette[band]),
+        )
       stampInks = Array.from({ length: STAMP_FADE_STEPS + 1 }, (_, step) =>
-        LOGO_ROW_BANDS.map((band) => {
-          const ink = palette[band]
-          const rgb = parse(ink)
-          if (step === 0 || !rgb || !dim) return ink
-          const [r, g, b] = mixOklab(rgb, dim, step / STAMP_FADE_STEPS)
-          return `rgb(${r},${g},${b})`
-        }),
+        blocks.map((row) =>
+          row.map((ink) => {
+            const rgb = parse(ink)
+            if (step === 0 || !rgb || !dim) return ink
+            const [r, g, b] = mixOklab(rgb, dim, step / STAMP_FADE_STEPS)
+            return `rgb(${r},${g},${b})`
+          }),
+        ),
       )
     }
     buildStampInks()
-    /** The ink of a logo row at a stamp's strength. */
-    const stampInk = (amp: number, row: number) => {
+    /** The ink of a logo block at a stamp's strength. */
+    const stampInk = (amp: number, row: number, col: number) => {
       const gone = (STAMP_FULL - amp) / (STAMP_FULL - STAMP_GONE)
       const step = Math.round(Math.max(0, Math.min(1, gone)) * STAMP_FADE_STEPS)
-      return stampInks[step][row]
+      return stampInks[step][row][col]
     }
     /** The flag's pictures, its emblem and what it sets around the word:
      *  each once it's in, with the copy last drawn. */
@@ -1015,8 +1040,9 @@ export function HeroPixelField({
       }
       const etching = etch !== null || awaitingFirstEtch
 
-      /** The logo row under the strongest stamp, as of the last stampAt. */
+      /** The logo block under the strongest stamp, as of the last stampAt. */
       let stampRow = 0
+      let stampCol = 0
       /** The strongest live stamp covering a device-px point, if any. */
       const stampAt = (cx: number, cy: number) => {
         let amp = 0
@@ -1027,6 +1053,7 @@ export function HeroPixelField({
           if (LOGO_ROWS[ly][lx] === '1' && stamp.amp > amp) {
             amp = stamp.amp
             stampRow = ly
+            stampCol = lx
           }
         }
         return amp
@@ -1126,11 +1153,11 @@ export function HeroPixelField({
             waveAmount,
             specAmount * SPECTRUM_HEAT,
           )
-          // A cell the stamp holds wears the logo's band for its row, as
-          // the navbar mark does; anything else takes the field's inks.
+          // A cell the stamp holds wears the logo's ink there, as the
+          // navbar mark does; anything else takes the field's inks.
           ctx.fillStyle =
             waveAmount > 0 && waveAmount === heat
-              ? stampInk(waveAmount, stampRow)
+              ? stampInk(waveAmount, stampRow, stampCol)
               : heat > 0.34
                 ? palette.lit
                 : heat > 0.1
