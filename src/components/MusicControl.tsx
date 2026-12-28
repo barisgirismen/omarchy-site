@@ -7,6 +7,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { revealManualLink } from '@/lib/manual-toc-scroll'
 import { MUSIC_EVENT, TRACK, loadMusic, music } from '@/lib/music'
 import type { MusicState } from '@/lib/music'
 import { cn } from '@/lib/utils'
@@ -98,10 +99,8 @@ function Meter({ className }: { className: string }) {
  *  page shows a control at all: always on the home page, elsewhere only once
  *  the sound has been touched. */
 function useMusicState(path = '/') {
-  const home = useLocation({
-    serverPath: path,
-    select: (at) => at.pathname === '/',
-  })
+  const { pathname } = useLocation({ serverPath: path })
+  const home = pathname === '/'
   // Starts from what the sound is doing now, not from "muted": the
   // control can be mounted fresh while the sound is already on.
   const [state, setState] = useState<MusicState>(() => music.state)
@@ -116,6 +115,7 @@ function useMusicState(path = '/') {
   return {
     state,
     home,
+    pathname,
     on: state === 'playing' || state === 'loading',
     shown: home || music.touched,
     untouched: !music.touched,
@@ -247,11 +247,57 @@ export function MusicBarControl({ path }: { path: string }) {
   )
 }
 
+/** What on a page can be seen, not a wrapper or a section's background. */
+const SEEN = 'img, video, svg, button, input, select, iframe, pre, hr'
+
+/** Whether nothing on the page, however far down, passes under a card in the
+ *  window's bottom left. What's always above the card doesn't count. */
+function cornerFree(right: number, height: number) {
+  const above = innerHeight - height - window.scrollY
+  for (const el of document.querySelectorAll<HTMLElement>('#main *')) {
+    const text = [...el.childNodes].some(
+      (node) => node.nodeType === Node.TEXT_NODE && node.nodeValue?.trim(),
+    )
+    if (!text && !el.matches(SEEN)) continue
+    const box = el.getBoundingClientRect()
+    if (box.width < 2 || box.height < 2 || box.bottom <= above) continue
+    if (box.left < right && box.right > 0) return false
+  }
+  return true
+}
+
+/** Seats the card on a page without a hero: at the foot of the left column,
+ *  whose list then ends above it, or in the corner. Where neither has room
+ *  it's hidden, and the navbar has the player. */
+function seat(card: HTMLElement) {
+  const root = document.documentElement
+  delete root.dataset.player
+  card.style.left = card.style.width = ''
+  if (!matchMedia('(width >= 64rem)').matches) return
+  const row = [
+    ...document.querySelectorAll('[data-manual-toc] :is(a, img)'),
+  ].find((el) => el.getBoundingClientRect().width > 0)
+  if (row) {
+    // A short window's column needs its height for the list.
+    if (innerHeight < 480) return
+    // As wide as the column's text, half a rem in from a link's fill, but no
+    // narrower than the title needs.
+    const box = row.getBoundingClientRect()
+    const inset = row.matches('a') ? 8 : 0
+    card.style.left = `${box.left + inset}px`
+    card.style.width = `${Math.max(240, box.width - 2 * inset)}px`
+    root.dataset.player = 'foot'
+  } else {
+    root.dataset.player = 'corner'
+    const box = card.getBoundingClientRect()
+    if (!cornerFree(box.right + 20, box.height + 40)) delete root.dataset.player
+  }
+}
+
 /** The card. At home it's part of the hero and scrolls away with it, behind
- *  the navbar. On other pages it's in the corner of a window so wide that their 72rem column never
- *  passes under it. */
+ *  the navbar. On other pages it's where nothing passes under it (seat). */
 export function MusicControl({ path = '/' }: { path?: string }) {
-  const { state, home, on, shown, untouched } = useMusicState(path)
+  const { state, home, pathname, on, shown, untouched } = useMusicState(path)
 
   // The progress line and the readout are driven straight from the track each
   // frame, outside React, so the card never re-renders for them. While a hand
@@ -295,6 +341,7 @@ export function MusicControl({ path = '/' }: { path?: string }) {
       for (const listener of cardListeners) listener()
     }
     const measure = () => {
+      if (!home) seat(el)
       const box = el.getBoundingClientRect()
       top = box.top + window.scrollY - bar.getBoundingClientRect().bottom
       height = box.height
@@ -308,18 +355,26 @@ export function MusicControl({ path = '/' }: { path?: string }) {
     })
     sizes.observe(bar)
     sizes.observe(el)
+    // What's on a page can come later, and may need the corner.
+    if (!home) sizes.observe(document.getElementById('main')!)
     window.addEventListener('resize', measure)
     if (home) window.addEventListener('scroll', place)
     measure()
+    // The list just got shorter, and could end above the current page's link.
+    if (document.documentElement.dataset.player === 'foot')
+      revealManualLink(
+        document.querySelector(`[data-manual-toc] a[href="${pathname}"]`),
+      )
     return () => {
       sizes.disconnect()
       window.removeEventListener('resize', measure)
       window.removeEventListener('scroll', place)
       el.style.clipPath = ''
       el.inert = false
+      delete document.documentElement.dataset.player
       stop()
     }
-  }, [shown, home])
+  }, [shown, home, pathname])
 
   /** The range moved, by hand or key: show it at once, and go there. */
   const onScrub = (value: number) => {
@@ -342,7 +397,11 @@ export function MusicControl({ path = '/' }: { path?: string }) {
       }}
       className={cn(
         'group/card pointer-events-auto bottom-5 left-5 z-20 hidden h-[50px] w-60 cursor-pointer items-stretch border border-border-subtle bg-bg/85 transition-colors duration-150 ease-out select-none supports-backdrop-filter:backdrop-blur-sm hover:border-border-strong',
-        home ? 'absolute music-card:flex' : 'fixed min-[106rem]:flex',
+        // Elsewhere it's sticky between the page and the footer, so it stops
+        // above the footer, and takes no height of its own.
+        home
+          ? 'absolute music-card:flex'
+          : 'sticky -mt-[70px] mr-auto mb-5 in-data-player:flex',
       )}
     >
       <button

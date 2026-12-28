@@ -114,11 +114,11 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
     <div class="flex min-h-dvh flex-col">
       <SiteHeader client:load path={Astro.url.pathname} transition:persist="site-header" />
       <div id="main" class="relative z-10 min-h-dvh flex-1 bg-bg"><slot /></div>
+      <MusicControl client:load path={Astro.url.pathname} transition:persist="music-control" />
       <SiteFooter path={Astro.url.pathname} client:visible={{ rootMargin: "300px" }} />
     </div>
     <ThemePicker client:load />
     <SearchPalette client:load />
-    <MusicControl client:load path={Astro.url.pathname} transition:persist="music-control" />
     <PixelSnap client:load />
     <script>
       import type { TransitionBeforeSwapEvent } from 'astro:transitions/client'

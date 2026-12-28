@@ -1,6 +1,22 @@
 const tocViewportSelector =
   '[data-manual-toc] [data-slot="scroll-area-viewport"]'
 
+// scrollIntoView would also scroll the window and every other scrollable
+// ancestor; this moves only the list. The link lands a row in from the
+// edge, clear of the scroll fade and with a neighbour showing; at either
+// end of the list the browser clamps the offset, which lifts the fade.
+export function revealManualLink(link: Element | null) {
+  const viewport = link?.closest('[data-slot="scroll-area-viewport"]')
+  if (!link || !viewport) return
+  const view = viewport.getBoundingClientRect()
+  const rect = link.getBoundingClientRect()
+  const margin = rect.height
+  if (rect.top < view.top + margin)
+    viewport.scrollTop -= view.top + margin - rect.top
+  else if (rect.bottom > view.bottom - margin)
+    viewport.scrollTop += rect.bottom - (view.bottom - margin)
+}
+
 /**
  * Keep the reader's place in the manual's chapter list. Each chapter is a
  * new page the ClientRouter swaps in, which would bring the list back to the
@@ -11,21 +27,8 @@ const tocViewportSelector =
 export function watchManualTocScroll() {
   let scrollTop: number | null = null
 
-  // scrollIntoView would also scroll the window and every other scrollable
-  // ancestor; this moves only the list. The link lands a row in from the
-  // edge, clear of the scroll fade and with a neighbour showing; at either
-  // end of the list the browser clamps the offset, which lifts the fade.
-  const revealCurrent = (viewport: Element) => {
-    const link = viewport.querySelector('[aria-current="page"]')
-    if (!link) return
-    const view = viewport.getBoundingClientRect()
-    const rect = link.getBoundingClientRect()
-    const margin = rect.height
-    if (rect.top < view.top + margin)
-      viewport.scrollTop -= view.top + margin - rect.top
-    else if (rect.bottom > view.bottom - margin)
-      viewport.scrollTop += rect.bottom - (view.bottom - margin)
-  }
+  const revealCurrent = (viewport: Element) =>
+    revealManualLink(viewport.querySelector('[aria-current="page"]'))
 
   const onBeforeSwap = () => {
     scrollTop = document.querySelector(tocViewportSelector)?.scrollTop ?? null

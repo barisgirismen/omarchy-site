@@ -2213,6 +2213,11 @@ h6 {
   }
 }
 
+/* The music card is at the foot of the left column, whose list ends above it. */
+:root[data-player='foot'] {
+  --player-foot: 3rem;
+}
+
 @keyframes music-ring {
   0%,
   100% {
