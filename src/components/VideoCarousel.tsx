@@ -1,10 +1,8 @@
 import { t } from '@/i18n/site'
-import { useInView } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { ChevronLeftIcon, ChevronRightIcon, PlayIcon } from '@/components/icons'
+import { PlayIcon } from '@/components/icons'
 import { OmarchyMark } from '@/components/Brand'
-import { Button } from '@/components/ui/button'
-import { RailBar, useRail } from '@/components/Rail'
+import { RAIL_LEAD, RailArrows, RailBar, useRail } from '@/components/Rail'
 import { SectionActions, SectionHeading } from '@/components/SectionHeading'
 import { cn } from '@/lib/utils'
 import { useIsNarrow } from '@/lib/use-media-query'
@@ -17,7 +15,6 @@ export type CarouselVideo = {
   start?: number
 }
 
-/** Pressing play replaces the button with the player: focus goes along. */
 const focusPlayer = (player: HTMLIFrameElement | null) =>
   player?.focus({ preventScroll: true })
 
@@ -35,14 +32,9 @@ export function VideoCarousel({
   anchor?: string
 }) {
   const narrow = useIsNarrow()
-  const rail = useRail({ count: videos.length, align: 'center' })
+  const rail = useRail({ count: videos.length, align: 'center', loop: true })
   const { index, glideTo } = rail
   const [playing, setPlaying] = useState<string | null>(null)
-  // On a phone the slide in view is a player already, as a tap on a thumbnail
-  // can't start one on iOS: only that slide, and only once it's near.
-  const near = useInView(rail.scroller, { once: true, margin: '600px 0px' })
-
-  const goTo = (i: number) => glideTo((i + videos.length) % videos.length)
 
   // Leaving a slide silences it, however you left.
   useEffect(() => {
@@ -52,26 +44,12 @@ export function VideoCarousel({
   }, [index, videos])
 
   const arrows = (
-    <div className="flex items-center gap-2">
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label={t('Previous video')}
-        onClick={() => goTo(index - 1)}
-      >
-        <ChevronLeftIcon className="size-5" />
-      </Button>
-      <Button
-        variant="outline"
-        size="icon"
-        aria-label={t('Next video')}
-        onClick={() => goTo(index + 1)}
-      >
-        <ChevronRightIcon className="size-5" />
-      </Button>
-    </div>
+    <RailArrows
+      rail={rail}
+      previous={t('Previous video')}
+      next={t('Next video')}
+    />
   )
-
   return (
     <>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -87,22 +65,30 @@ export function VideoCarousel({
       <div
         ref={rail.scroller}
         {...rail.scrollerProps}
-        className="rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-4 overflow-x-auto select-none active:cursor-grabbing motion-reduce:scroll-auto"
+        className={cn(
+          'rail-bare rail-column mt-6 lg:mt-10 flex cursor-grab snap-x snap-mandatory gap-(--rail-gap) overflow-x-auto select-none [--rail-card:100%] [--rail-gap:1rem] active:cursor-grabbing motion-reduce:scroll-auto',
+          RAIL_LEAD,
+        )}
+        role="group"
         aria-roledescription="carousel"
         aria-label={title}
       >
-        {videos.map((video, i) => (
+        {rail.slides(videos).map(({ item: video, i, at, clone }) => (
           <div
-            key={video.id}
+            key={at}
             className={cn(
-              'w-full shrink-0 snap-center transition-[opacity,filter] duration-300 ease-out',
-              i !== index && 'opacity-40 brightness-75',
+              'w-(--rail-card) shrink-0 snap-center',
+              rail.lighting(at, 1, 1, 1),
             )}
-            data-slide={i}
-            aria-roledescription="slide"
-            aria-label={`${i + 1} of ${videos.length}: ${video.title}`}
+            aria-hidden={clone || undefined}
+            role="group"
+            aria-roledescription={clone ? undefined : 'slide'}
+            aria-label={
+              clone ? undefined : `${i + 1} of ${videos.length}: ${video.title}`
+            }
           >
-            {playing === video.id || (narrow && near && i === index) ? (
+            {!clone &&
+            (playing === video.id || (narrow && rail.near && i === index)) ? (
               <iframe
                 ref={playing === video.id ? focusPlayer : undefined}
                 src={`https://www.youtube-nocookie.com/embed/${video.id}?${new URLSearchParams(
@@ -120,8 +106,13 @@ export function VideoCarousel({
             ) : (
               <button
                 type="button"
-                tabIndex={narrow ? -1 : undefined}
-                onClick={() => (i === index ? setPlaying(video.id) : goTo(i))}
+                onClick={() =>
+                  i === index && !clone ? setPlaying(video.id) : glideTo(at)
+                }
+                tabIndex={clone || narrow ? -1 : undefined}
+                onMouseDown={
+                  clone ? (event) => event.preventDefault() : undefined
+                }
                 className="group relative block w-full cursor-grab text-left active:cursor-grabbing"
                 aria-label={
                   i === index
@@ -134,7 +125,7 @@ export function VideoCarousel({
                   alt=""
                   width={1280}
                   height={720}
-                  loading="lazy"
+                  loading={rail.near ? 'eager' : 'lazy'}
                   fetchPriority="low"
                   decoding="async"
                   draggable={false}
