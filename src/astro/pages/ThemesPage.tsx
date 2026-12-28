@@ -65,6 +65,8 @@ const counted = (n: number) =>
 export function ThemesPage() {
   const [query, setQuery] = useState<ThemeQuery>(DEFAULT_QUERY)
   const [shown, setShown] = useState(PAGE)
+  const toolbar = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLOListElement>(null)
   const restore = useRef<number | null>(null)
 
   // The server renders the default view. This address may hold another, and
@@ -115,6 +117,9 @@ export function ThemesPage() {
   }, [])
 
   const update = (change: Partial<ThemeQuery>) => {
+    const top = toolbar.current?.getBoundingClientRect().top ?? 0
+    if (top < 0)
+      window.scrollTo({ top: window.scrollY + top - 96, behavior: 'instant' })
     const next = { ...query, ...change }
     setQuery(next)
     setShown(PAGE)
@@ -173,6 +178,7 @@ export function ThemesPage() {
         </ListingHeading>
 
         <DirectoryToolbar
+          toolbarRef={toolbar}
           query={query.q}
           onSearch={(q) => update({ q })}
           label={t('Search themes by name, author, tag or description')}
@@ -221,6 +227,7 @@ export function ThemesPage() {
           />
         ) : (
           <ol
+            ref={list}
             aria-label={t('Themes')}
             className={cn(directoryGridClass, 'mt-5')}
           >
@@ -234,7 +241,14 @@ export function ThemesPage() {
         <ShowMore
           shown={Math.min(shown, results.length)}
           total={results.length}
-          onClick={() => setShown((n) => n + PAGE)}
+          onClick={() => {
+            setShown(shown + PAGE)
+            requestAnimationFrame(() =>
+              list.current
+                ?.querySelectorAll<HTMLAnchorElement>('h3 a')
+                [shown]?.focus(),
+            )
+          }}
         />
       </div>
     </>
