@@ -267,6 +267,8 @@ console.log(
 // or the release's.
 try {
   const catalog = JSON.parse(await fetchText(`${THEMES_CDN}/v1/catalog.json`))
+  if (!Number.isFinite(Date.parse(catalog.generated_at)))
+    throw new Error('Invalid theme catalog date')
   const tag = `v${listed.version}`
   const treeRes = await gh(`/git/trees/${tag}?recursive=1`)
   if (!treeRes.ok) throw new Error(`omarchy ${tag} tree → ${treeRes.status}`)
@@ -309,7 +311,7 @@ try {
   await writeFile(
     path.join(OUT, 'themes.json'),
     JSON.stringify({
-      generatedAt: catalog.generated_at ?? null,
+      generatedAt: catalog.generated_at,
       release: listed.version,
       themes: all.map((theme) => theme.card),
     }),
