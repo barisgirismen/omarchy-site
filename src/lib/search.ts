@@ -107,7 +107,7 @@ export function searchAll(
       if (at >= 0) {
         score += 1
         // Only prose carries a snippet worth showing.
-        if (!snippet) {
+        if (!snippet && entry.kind !== 'theme') {
           const [start, end] = matchRange(
             entry.text,
             text,
