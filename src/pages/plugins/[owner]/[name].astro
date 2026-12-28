@@ -1,0 +1,23 @@
+---
+import Base from '../../../layouts/Base.astro'
+import DirectoryFrame from '@/components/DirectoryFrame.astro'
+import { PluginDetail } from '@/components/PluginDetail'
+import { pluginCounts, pluginPage, staticPlugins } from '../../../astro/plugins-data'
+import { headProps } from '../../../astro/head'
+import { pluginSeo } from '../../../astro/page-seo'
+import type { PluginRecord } from '../../../lib/plugin-catalogue'
+
+export function getStaticPaths() {
+  return staticPlugins.map((plugin) => {
+    const [owner, name] = plugin.path!.split('/')
+    return { params: { owner, name }, props: { plugin } }
+  })
+}
+
+const { plugin } = Astro.props as { plugin: PluginRecord }
+---
+<Base {...headProps(pluginSeo(plugin), `/plugins/${plugin.path}/`)}>
+  <DirectoryFrame>
+    <PluginDetail client:load counts={pluginCounts} {...pluginPage(plugin)} />
+  </DirectoryFrame>
+</Base>

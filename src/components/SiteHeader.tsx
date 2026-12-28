@@ -54,13 +54,13 @@ function NavTooltip({
   )
 }
 
-const navLinks = [
-  { to: '/news/', label: t('News') },
-  { to: '/manual/', label: t('Manual') },
-  // The old /plugins/ addresses redirect to the standalone directory.
-  { href: 'https://plugins.omarchy.org', label: t('Plugins') },
-  { to: '/themes/', label: t('Themes') },
-] as const
+const navLinks: Array<{ label: string } & ({ to: string } | { href: string })> =
+  [
+    { to: '/news/', label: t('News') },
+    { to: '/manual/', label: t('Manual') },
+    { to: '/plugins/', label: t('Plugins') },
+    { to: '/themes/', label: t('Themes') },
+  ]
 
 /** Where the bar is full, every link gives up the same space. Flex takes it by
  *  width, and in the mono face that's the letters and two for the padding. */

@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro'
+import DirectoryFrame from '@/components/DirectoryFrame.astro'
+import { PluginView } from '@/components/PluginDetail'
+import { pluginCounts } from '../../astro/plugins-data'
+import { headProps } from '../../astro/head'
+import { pluginViewSeo } from '../../astro/page-seo'
+import { frameScript } from '@/lib/clean-routes'
+---
+<Base {...headProps(pluginViewSeo(), '/plugins/view/')}>
+  <script is:inline set:html={frameScript} />
+  <DirectoryFrame>
+    <PluginView client:load counts={pluginCounts} />
+  </DirectoryFrame>
+</Base>

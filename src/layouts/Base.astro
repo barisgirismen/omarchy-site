@@ -201,9 +201,11 @@ const fontPreloads = [...new Set([...own, ...extended, geistLatin, monoLatin])]
       import { readTheme } from '@/lib/theme'
       import { watchOutbound } from '@/lib/outbound'
       import { watchBrandDownloads } from '@/lib/brand-downloads'
+      import { watchCleanRoutes } from '@/lib/clean-routes'
       import { watchManualTocScroll } from '@/lib/manual-toc-scroll'
 
       watchBrandDownloads()
+      watchCleanRoutes()
       watchManualTocScroll()
       watchOutbound()
       // A link clicked with the pointer lets go of focus, or it draws its ring

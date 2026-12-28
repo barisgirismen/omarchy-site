@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro'
+import DirectoryFrame from '@/components/DirectoryFrame.astro'
+import { PluginsPage } from '@/astro/pages/PluginsPage'
+import { firstPlugins, pluginCounts } from '../../astro/plugins-data'
+import { headProps } from '../../astro/head'
+import { pluginsSeo } from '../../astro/page-seo'
+---
+<Base {...headProps(pluginsSeo(), '/plugins/')}>
+  <DirectoryFrame>
+    <PluginsPage client:load counts={pluginCounts} first={firstPlugins()} />
+  </DirectoryFrame>
+</Base>

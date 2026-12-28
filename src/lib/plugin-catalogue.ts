@@ -1,0 +1,662 @@
+import { searchable } from '../i18n/site.ts'
+import { FEATURED_PLUGIN_IDS } from './featured-plugins.ts'
+
+/** The plugin directory's data and how it's searched, for the build, which
+ *  renders the first plugins, and the browser, which answers the rest. */
+
+/** A plugin as src/data/plugins.json keeps it. */
+export type PluginRecord = {
+  id: string
+  name: string
+  description?: string
+  author?: string
+  category: string
+  kind?: string
+  tags?: Array<string>
+  stars?: number
+  version?: string
+  license?: string
+  builtIn?: boolean
+  suite?: boolean
+  verified?: boolean
+  snapshotVerified?: boolean
+  updateUnverified?: boolean
+  status?: string
+  command?: string
+  commandLabel?: string
+  note?: string
+  repo?: string
+  source?: string
+  listingCommit?: string
+  listingAt?: string
+  upstreamCommit?: string
+  addedAt?: string
+  updatedAt?: string
+  /** The stem of the marketplace's `<stem>-card.webp` and `-detail.webp`. */
+  preview?: string
+  /** A card image's own path: on this site (/images/...) or the marketplace's. */
+  thumb?: string
+  image?: string
+  imageW?: number
+  imageH?: number
+  accent?: string
+  initials?: string
+  /** The marketplace's anonymous counts, from src/data/plugin-stats.json. */
+  views?: number
+  copies?: number
+  hearts?: number
+  /** Its address under /plugins/ (pluginPaths). */
+  path?: string
+}
+
+/** What a row in the directory shows and a filter reads. */
+export type PluginEntry = {
+  id: string
+  name: string
+  description: string
+  /** The login that owns its repository, or Omarchy. */
+  author: string | null
+  /** The name its byline gives, where that isn't the login. */
+  credit: string | null
+  category: string
+  kind: string | null
+  tags: Array<string>
+  stars: number
+  verified: boolean
+  builtIn: boolean
+  /** Installs with one command from the marketplace. */
+  installable: boolean
+  addedAt: string | null
+  updatedAt: string | null
+  thumb: string | null
+  accent: string | null
+  initials: string | null
+  views: number
+  copies: number
+  hearts: number
+  path: string
+}
+
+/** What the directory's list carries: a card and its search fields. */
+export type DirectoryEntry = Omit<
+  PluginEntry,
+  'id' | 'kind' | 'views' | 'copies' | 'hearts'
+>
+
+/** What a card alone shows. */
+export type PluginCard = Pick<
+  PluginEntry,
+  | 'name'
+  | 'description'
+  | 'author'
+  | 'stars'
+  | 'verified'
+  | 'builtIn'
+  | 'installable'
+  | 'thumb'
+  | 'accent'
+  | 'initials'
+  | 'path'
+>
+export const toCard = ({
+  name,
+  description,
+  author,
+  stars,
+  verified,
+  builtIn,
+  installable,
+  thumb,
+  accent,
+  initials,
+  path,
+}: PluginEntry): PluginCard => ({
+  name,
+  description,
+  author,
+  stars,
+  verified,
+  builtIn,
+  installable,
+  thumb,
+  accent,
+  initials,
+  path,
+})
+
+/** The GitHub login that owns a repository, from its address. */
+export const ownerOf = (repo: string | null | undefined): string | null =>
+  /^https:\/\/github\.com\/([^/]+)\//i.exec(repo ?? '')?.[1] ?? null
+
+export const MARKETPLACE_ASSETS = 'https://plugins.omarchy.org/'
+export const MARKETPLACE_REPO =
+  'https://github.com/omacom/omarchy-plugin-marketplace'
+
+const asset = (path: string) =>
+  path.startsWith('/') ? path : `${MARKETPLACE_ASSETS}${path}`
+
+export function thumbUrl(p: PluginRecord): string | null {
+  if (p.thumb) return asset(p.thumb)
+  return p.preview
+    ? `${MARKETPLACE_ASSETS}assets/img/plugins/${p.preview}-card.webp`
+    : null
+}
+
+export function imageUrl(p: PluginRecord): string | null {
+  if (p.image) return asset(p.image)
+  return p.preview
+    ? `${MARKETPLACE_ASSETS}assets/img/plugins/${p.preview}-detail.webp`
+    : null
+}
+
+/** The marketplace's categories, in its own order. Built-in plugins have
+ *  others. */
+export const CATEGORIES = [
+  'Widgets',
+  'Productivity',
+  'System',
+  'Hardware',
+  'Desktop',
+  'Appearance',
+  'Developer Tools',
+  'Kids',
+  'Other',
+] as const
+
+export const categorySlug = (category: string) =>
+  category
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+
+/** The build makes a page for these. Every other plugin's is drawn in the
+ *  browser at the same kind of address (src/lib/clean-routes.ts). */
+export const hasStaticPage = (p: { id: string; builtIn?: boolean }) =>
+  Boolean(p.builtIn) || FEATURED_PLUGIN_IDS.includes(p.id)
+
+export const pluginHref = (p: { path: string }) => `/plugins/${p.path}/`
+
+const pluginOwner = (p: { repo?: string; builtIn?: boolean }) =>
+  p.builtIn ? 'omarchy' : (ownerOf(p.repo)?.toLowerCase() ?? 'unknown')
+
+/** A name as an address segment: lowercase letters, digits and hyphens. */
+function addressSlug(name: string) {
+  return name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+/** What the address already says. A leading plugin- stays: plugin-manager
+ *  means more than manager. */
+const REDUNDANT = [
+  /^omarchy-/,
+  /-(?:for|in|on|by|with)-omarchy$/,
+  /-omarchy$/,
+  /-plugin$/,
+]
+
+/** A plugin's name less its owner's and the words the address repeats. */
+function shortName(slug: string, owner: string) {
+  let name = slug
+  if (name.startsWith(`${owner}-`) && name.length > owner.length + 1)
+    name = name.slice(owner.length + 1)
+  for (const extra of REDUNDANT) {
+    const trimmed = name.replace(extra, '')
+    if (trimmed) name = trimmed
+  }
+  return name
+}
+
+/** Every plugin's address, by id: /plugins/letsfg/flights/ for LetsFG Flights
+ *  by letsfg. Of two with the same name, the later one gets -2. */
+export function pluginPaths(
+  records: ReadonlyArray<
+    Pick<PluginRecord, 'id' | 'name' | 'repo' | 'builtIn' | 'addedAt'>
+  >,
+): Map<string, string> {
+  const paths = new Map<string, string>()
+  const taken = new Set<string>()
+  const ordered = [...records].sort(
+    (a, b) =>
+      (a.addedAt ?? '').localeCompare(b.addedAt ?? '') ||
+      a.id.localeCompare(b.id),
+  )
+  for (const p of ordered) {
+    const owner = pluginOwner(p)
+    const slug =
+      addressSlug(p.name) ||
+      addressSlug(p.id.split('.').at(-1) ?? '') ||
+      'plugin'
+    const short = shortName(slug, owner)
+    const base = taken.has(`${owner}/${short}`) ? slug : short
+    let name = base
+    for (let n = 2; taken.has(`${owner}/${name}`); n++) name = `${base}-${n}`
+    taken.add(`${owner}/${name}`)
+    paths.set(p.id, `${owner}/${name}`)
+  }
+  return paths
+}
+
+/** Which of the data files a page finds itself in: a handful of pages to a
+ *  file, as one each would be more files than the host takes. */
+export const PAGE_SHARDS = 512
+export function shardOf(key: string, shards = PAGE_SHARDS) {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < key.length; i++)
+    hash = Math.imul(hash ^ key.charCodeAt(i), 0x01000193)
+  return (hash >>> 0) % shards
+}
+
+/** Who made a plugin. Its byline is free text, which often goes on to a
+ *  handle, an email address, co-makers or whose work it's based on, so the
+ *  name is what comes before those, or else the repository's owner. */
+export function makerName(
+  p: Pick<PluginRecord, 'author' | 'repo'>,
+): string | null {
+  if (!p.author) return null
+  const login = ownerOf(p.repo)
+  const name = p.author
+    .split(/[(<;]|, | based on| (?:and|&) (?:\S+ )?contributors/i)[0]
+    .trim()
+  // In a list of makers that includes the owner, the first isn't the owner.
+  const parts = p.author.split(',').map((part) => part.trim().toLowerCase())
+  const listed =
+    login !== null && parts.length > 1 && parts.includes(login.toLowerCase())
+  return name.length >= 2 && name.length <= 40 && !name.includes('@') && !listed
+    ? name
+    : login
+}
+
+export function toEntry(p: PluginRecord): PluginEntry {
+  const author = p.builtIn ? 'Omarchy' : (ownerOf(p.repo) ?? makerName(p))
+  const credit = p.builtIn ? null : makerName(p)
+  return {
+    id: p.id,
+    name: p.name,
+    description: p.description ?? '',
+    author,
+    credit: credit === author ? null : credit,
+    category: p.category,
+    kind: p.kind ?? null,
+    tags: p.tags ?? [],
+    stars: p.stars ?? 0,
+    verified: Boolean(p.verified),
+    builtIn: Boolean(p.builtIn),
+    installable: !p.builtIn && Boolean(p.command),
+    addedAt: p.addedAt ?? null,
+    updatedAt: p.updatedAt ?? null,
+    thumb: thumbUrl(p),
+    accent: p.accent ?? null,
+    initials: p.initials ?? null,
+    views: p.views ?? 0,
+    copies: p.copies ?? 0,
+    hearts: p.hearts ?? 0,
+    path: p.path ?? p.id,
+  }
+}
+
+/** The list as it travels, a third the size of the objects: repeated words
+ *  once each, and every plugin a row of columns. */
+export type EncodedList = {
+  words: Array<string>
+  rows: Array<
+    [
+      name: string,
+      description: string,
+      author: number,
+      category: number,
+      tags: Array<number>,
+      stars: number,
+      flags: number,
+      addedAt: string,
+      updatedAt: string,
+      thumb: string,
+      accent: number,
+      initials: string,
+      path: string,
+      credit: number,
+    ]
+  >
+}
+
+const IS_VERIFIED = 1
+const IS_BUILT_IN = 2
+const IS_INSTALLABLE = 4
+const THUMB_PREFIX = `${MARKETPLACE_ASSETS}assets/img/plugins/`
+const THUMB_SUFFIX = '-card.webp'
+
+export function encodeList(records: Array<PluginRecord>): EncodedList {
+  const words: Array<string> = ['']
+  const index = new Map([['', 0]])
+  const word = (value: string | null) => {
+    const key = value ?? ''
+    let at = index.get(key)
+    if (at === undefined) {
+      at = words.push(key) - 1
+      index.set(key, at)
+    }
+    return at
+  }
+  const rows = records.map((record) => {
+    const p = toEntry(record)
+    const thumb =
+      p.thumb?.startsWith(THUMB_PREFIX) && p.thumb.endsWith(THUMB_SUFFIX)
+        ? p.thumb.slice(THUMB_PREFIX.length, -THUMB_SUFFIX.length)
+        : (p.thumb ?? '')
+    return [
+      p.name,
+      p.description,
+      word(p.author),
+      word(p.category),
+      p.tags.map(word),
+      p.stars,
+      (p.verified ? IS_VERIFIED : 0) |
+        (p.builtIn ? IS_BUILT_IN : 0) |
+        (p.installable ? IS_INSTALLABLE : 0),
+      p.addedAt ?? '',
+      p.updatedAt ?? '',
+      thumb,
+      word(p.accent),
+      p.initials ?? '',
+      p.path,
+      word(p.credit),
+    ] satisfies EncodedList['rows'][number]
+  })
+  return { words, rows }
+}
+
+export function decodeList(list: EncodedList): Array<DirectoryEntry> {
+  if (
+    !Array.isArray(list.words) ||
+    !list.words.every((word) => typeof word === 'string') ||
+    !Array.isArray(list.rows) ||
+    !list.rows.length
+  )
+    throw new Error('Invalid plugin list')
+  const w = (i: number) => list.words[i] || null
+  return list.rows.map(
+    ([
+      name,
+      description,
+      author,
+      category,
+      tags,
+      stars,
+      flags,
+      addedAt,
+      updatedAt,
+      thumb,
+      accent,
+      initials,
+      path,
+      credit,
+    ]) => {
+      if (
+        !Array.isArray(tags) ||
+        ![name, description, addedAt, updatedAt, thumb, initials, path].every(
+          (value) => typeof value === 'string',
+        ) ||
+        ![author, category, accent, credit, ...tags].every(
+          (i) => typeof list.words[i] === 'string',
+        ) ||
+        !Number.isFinite(stars) ||
+        !Number.isInteger(flags)
+      )
+        throw new Error('Invalid plugin row')
+      return {
+        name,
+        description,
+        author: w(author),
+        credit: w(credit),
+        category: w(category) ?? 'Other',
+        tags: tags.map((t) => list.words[t]),
+        stars,
+        verified: Boolean(flags & IS_VERIFIED),
+        builtIn: Boolean(flags & IS_BUILT_IN),
+        installable: Boolean(flags & IS_INSTALLABLE),
+        addedAt: addedAt || null,
+        updatedAt: updatedAt || null,
+        thumb: !thumb
+          ? null
+          : thumb.includes('/')
+            ? thumb
+            : `${THUMB_PREFIX}${thumb}${THUMB_SUFFIX}`,
+        accent: w(accent),
+        initials: initials || null,
+        path,
+      }
+    },
+  )
+}
+
+export type PluginSort = 'popular' | 'newest' | 'updated' | 'name'
+
+export const SORTS: Array<PluginSort> = ['popular', 'newest', 'updated', 'name']
+
+/** The plugins that come with Omarchy, kept apart from the community's. */
+export const BUILT_IN = 'built-in'
+
+/** Everything a listing is, as its address carries it:
+ *  /plugins/?q=…&category=…&sort=…&tag=…&verified=1&install=1 */
+export type PluginQuery = {
+  q: string
+  /** A category's slug, BUILT_IN, or null for every community plugin. */
+  category: string | null
+  sort: PluginSort
+  verified: boolean
+  installable: boolean
+  tag: string | null
+}
+
+export const EMPTY_QUERY: PluginQuery = {
+  q: '',
+  category: null,
+  sort: 'popular',
+  verified: false,
+  installable: false,
+  tag: null,
+}
+
+export const PAGE_SIZE = 48
+
+export function readQuery(search: string): PluginQuery {
+  const params = new URLSearchParams(search)
+  const sort = params.get('sort') as PluginSort | null
+  const category = params.get('category')
+  return {
+    q: (params.get('q') ?? '').slice(0, 160),
+    category: [BUILT_IN, ...CATEGORIES.map(categorySlug)].includes(
+      category ?? '',
+    )
+      ? category
+      : null,
+    sort: sort && SORTS.includes(sort) ? sort : 'popular',
+    verified: params.get('verified') === '1',
+    installable: params.get('install') === '1',
+    tag: params.get('tag') || null,
+  }
+}
+
+export function writeQuery(query: PluginQuery): string {
+  const params = new URLSearchParams()
+  if (query.q.trim()) params.set('q', query.q)
+  if (query.category) params.set('category', query.category)
+  if (query.sort !== 'popular') params.set('sort', query.sort)
+  if (query.tag) params.set('tag', query.tag)
+  if (query.verified) params.set('verified', '1')
+  if (query.installable) params.set('install', '1')
+  const search = params.toString()
+  return search ? `?${search}` : ''
+}
+
+export const isEmptyQuery = (query: PluginQuery) => writeQuery(query) === ''
+
+const inCategory = (category: string | null) => (p: DirectoryEntry) =>
+  category === BUILT_IN
+    ? p.builtIn
+    : !p.builtIn && (!category || categorySlug(p.category) === category)
+
+const haystacks = new WeakMap<DirectoryEntry, string>()
+
+function haystack(p: DirectoryEntry) {
+  let text = haystacks.get(p)
+  if (text === undefined) {
+    text = searchable(
+      `${p.name}\n${p.author ?? ''}\n${p.credit ?? ''}\n${p.tags.join(' ')}\n${p.description}`,
+    )
+    haystacks.set(p, text)
+  }
+  return text
+}
+
+/** 2 when every term is in a plugin's name, 1 when every term is somewhere
+ *  in its name, author, tags or description, 0 when one is missing. */
+function match(p: DirectoryEntry, terms: Array<string>) {
+  const text = haystack(p)
+  if (!terms.every((term) => text.includes(term))) return 0
+  const name = searchable(p.name)
+  return terms.every((term) => name.includes(term)) ? 2 : 1
+}
+
+const byName = new Intl.Collator('en', { sensitivity: 'base' }).compare
+const ORDERS: Record<
+  PluginSort,
+  (a: DirectoryEntry, b: DirectoryEntry) => number
+> = {
+  popular: (a, b) => b.stars - a.stars || byName(a.name, b.name),
+  newest: (a, b) =>
+    (b.addedAt ?? '').localeCompare(a.addedAt ?? '') || b.stars - a.stars,
+  updated: (a, b) =>
+    (b.updatedAt ?? '').localeCompare(a.updatedAt ?? '') || b.stars - a.stars,
+  name: (a, b) => byName(a.name, b.name),
+}
+
+/** Filtering keeps the order, so a list is sorted once for each. */
+const sorted = new WeakMap<
+  Array<DirectoryEntry>,
+  Partial<Record<PluginSort, Array<DirectoryEntry>>>
+>()
+function inOrder(all: Array<DirectoryEntry>, sort: PluginSort) {
+  const orders = sorted.get(all) ?? {}
+  sorted.set(all, orders)
+  return (orders[sort] ??= [...all].sort(ORDERS[sort]))
+}
+
+const TOP_TAGS = 12
+
+export type Facets = {
+  verified: number
+  installable: number
+  tags: Array<[string, number]>
+}
+
+export type PluginListing = {
+  items: Array<DirectoryEntry>
+  facets: Facets
+}
+
+/** A listing's plugins, those named after the search first, and what choosing
+ *  each filter would leave. */
+export function queryPlugins(
+  all: Array<DirectoryEntry>,
+  query: PluginQuery,
+): PluginListing {
+  const terms = searchable(query.q).trim().split(/\s+/).filter(Boolean)
+  const inCollection = inCategory(query.category)
+  const pass = {
+    verified: (p: DirectoryEntry) => !query.verified || p.verified,
+    installable: (p: DirectoryEntry) => !query.installable || p.installable,
+    tag: (p: DirectoryEntry) => !query.tag || p.tags.includes(query.tag),
+  }
+  const keys = Object.keys(pass) as Array<keyof typeof pass>
+  const except = (skip: keyof typeof pass) => (p: DirectoryEntry) =>
+    keys.every((key) => key === skip || pass[key](p))
+
+  const tags = new Map<string, number>()
+  const facets: Facets = {
+    verified: 0,
+    installable: 0,
+    tags: [],
+  }
+  const named: Array<DirectoryEntry> = []
+  const items: Array<DirectoryEntry> = []
+  for (const p of inOrder(all, query.sort)) {
+    if (!inCollection(p)) continue
+    const found = terms.length ? match(p, terms) : 1
+    if (!found) continue
+
+    if (except('verified')(p) && p.verified) facets.verified++
+    if (except('installable')(p) && p.installable) facets.installable++
+    if (except('tag')(p))
+      for (const tag of p.tags) tags.set(tag, (tags.get(tag) ?? 0) + 1)
+    if (!keys.every((key) => pass[key](p))) continue
+    if (found === 2) named.push(p)
+    else items.push(p)
+  }
+  facets.tags = [...tags]
+    .sort((a, b) => b[1] - a[1] || byName(a[0], b[0]))
+    .slice(0, TOP_TAGS)
+  // The tag chosen stays offered, even when it isn't among the most used.
+  if (query.tag && !facets.tags.some(([tag]) => tag === query.tag))
+    facets.tags.push([query.tag, tags.get(query.tag) ?? 0])
+
+  return { items: named.length ? named.concat(items) : items, facets }
+}
+
+/** Tags nearly every plugin has, which say nothing about how alike two are. */
+const COMMON_TAGS = new Set(['bar', 'quickshell', 'bar-widget'])
+
+// Plugins with the same kind and tags in a category share a ranking, which
+// has one spare so each can leave itself out.
+type Rankings = Map<string, Array<PluginEntry>>
+const rankings = new WeakMap<Array<PluginEntry>, Rankings>()
+
+/** The plugins most like one: from its category, by the tags they share (a
+ *  rare one counts for more), then kind, then stars. */
+export function similarPlugins(
+  plugin: PluginEntry,
+  all: Array<PluginEntry>,
+  count = 6,
+): Array<PluginEntry> {
+  const cache: Rankings = rankings.get(all) ?? new Map()
+  rankings.set(all, cache)
+  const { builtIn, category, kind, tags } = plugin
+  const key = JSON.stringify([builtIn, category, kind, tags, count])
+  const ranked = cache.get(key) ?? rankSimilar(plugin, all, count + 1)
+  cache.set(key, ranked)
+  return ranked.filter((p) => p.id !== plugin.id).slice(0, count)
+}
+
+function rankSimilar(
+  plugin: PluginEntry,
+  all: Array<PluginEntry>,
+  count: number,
+) {
+  const pool = all.filter(
+    (p) => p.builtIn === plugin.builtIn && p.category === plugin.category,
+  )
+  const used = new Map<string, number>()
+  for (const p of pool) {
+    if (p.id === plugin.id) continue
+    for (const tag of p.tags) used.set(tag, (used.get(tag) ?? 0) + 1)
+  }
+  const score = (p: PluginEntry) =>
+    plugin.tags.reduce(
+      (total, tag) =>
+        p.tags.includes(tag)
+          ? total +
+            (COMMON_TAGS.has(tag)
+              ? 0.1
+              : 1 / Math.log2(2 + (used.get(tag) ?? 0)))
+          : total,
+      0,
+    ) + (p.kind && p.kind === plugin.kind ? 0.05 : 0)
+  return pool
+    .map((p) => [p, score(p)] as const)
+    .sort((a, b) => b[1] - a[1] || b[0].stars - a[0].stars)
+    .slice(0, count)
+    .map(([p]) => p)
+}

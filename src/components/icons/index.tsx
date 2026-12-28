@@ -1,6 +1,6 @@
 // Drawings from the Central Icon System (square, radius 0). Filled with 2px
-// strokes, except beside text (the arrows, copy and console): those are the
-// set's 1.5px outlines, as heavy as the letters.
+// strokes, except beside text (the arrows and copy): those are the set's 1.5px
+// outlines, as heavy as the letters.
 // All icons: 24x24 viewBox, currentColor. Size via className.
 import type { SVGProps } from 'react'
 
@@ -268,10 +268,10 @@ export function ConsoleIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
       <path
-        d="M7.25 7.75L9 9.5L7.25 11.25M10.75 11.25H12.75M3.75 3.75H20.25V20.25H3.75V3.75Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="square"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M3 3H21V21H3V3ZM8.20711 8.29289L11.9142 12L8.20711 15.7071L6.79289 14.2929L9.08579 12L6.79289 9.70711L8.20711 8.29289ZM12.5 14H17V16H12.5V14Z"
+        fill="currentColor"
       />
     </svg>
   )
@@ -648,12 +648,24 @@ export function HeartIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
       <path
-        d="M12 5.57193C18.3331 -0.86765 29.1898 11.0916 12 20.75C-5.18982 11.0916 5.66687 -0.867651 12 5.57193Z"
+        d="M21.25 9.9375C21.25 15.8672 12.7708 20.25 12 20.25C11.2292 20.25 2.75 15.8672 2.75 9.9375C2.75 5.8125 5.31944 3.75 7.88889 3.75C10.4583 3.75 12 5.29688 12 5.29688C12 5.29688 13.5417 3.75 16.1111 3.75C18.6806 3.75 21.25 5.8125 21.25 9.9375Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+    </svg>
+  )
+}
+
+export function EyeIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path
+        d="M2 11.9999C6.82745 2.33329 17.1725 2.3334 22 12C17.1725 21.6666 6.82745 21.6665 2 11.9999Z"
         stroke="currentColor"
         strokeWidth="1.5"
       />
       <path
-        d="M11.9702 9.125V8M11.9702 15.875V17M13.875 10.625C13.1131 9.125 10.0655 9.16425 10.0655 10.8333C10.0655 13.0057 13.875 11.9846 13.875 14.1094C13.875 15.7931 10.6369 15.875 9.875 14.375"
+        d="M15.25 12C15.25 13.7949 13.7949 15.25 12 15.25C10.2051 15.25 8.75 13.7949 8.75 12C8.75 10.2051 10.2051 8.75 12 8.75C13.7949 8.75 15.25 10.2051 15.25 12Z"
         stroke="currentColor"
         strokeWidth="1.5"
       />

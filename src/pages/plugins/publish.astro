@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro'
+import DirectoryFrame from '@/components/DirectoryFrame.astro'
+import { OnThisPage } from '@/components/ManualLayout'
+import { PluginsNav, PluginsPhoneNav } from '@/components/PluginsNav'
+import { PublishPlugin, publishHeadings } from '@/astro/pages/PublishPluginPage'
+import { pluginCounts } from '../../astro/plugins-data'
+import { headProps } from '../../astro/head'
+import { publishPluginSeo } from '../../astro/page-seo'
+---
+<Base {...headProps(publishPluginSeo(), '/plugins/publish/')}>
+  <DirectoryFrame text>
+    <PluginsNav active="publish" counts={pluginCounts} />
+    <div data-manual-content class="min-w-0 pb-8 lg:col-start-2 lg:mx-auto lg:w-full lg:max-w-(--measure)">
+      <PluginsPhoneNav active="publish" counts={pluginCounts} />
+      <PublishPlugin />
+    </div>
+    <OnThisPage client:media="(min-width: 90rem)" headings={publishHeadings()} />
+  </DirectoryFrame>
+</Base>

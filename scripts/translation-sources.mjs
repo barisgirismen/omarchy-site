@@ -83,8 +83,9 @@ export function collectSources(root = process.cwd()) {
           if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
             const value = unwrap(node.initializer)
             if (
-              relative === 'src/lib/seo.ts' &&
-              node.name.text === 'SITE_DESCRIPTION' &&
+              ['SITE_DESCRIPTION', 'PLUGINS_DESCRIPTION'].includes(
+                node.name.text,
+              ) &&
               literal(value)
             )
               add(value.text)
@@ -134,8 +135,10 @@ export function collectSources(root = process.cwd()) {
     for (const member of team.members ?? [])
       for (const country of member.meta?.split('/') ?? []) add(country)
   }
-  for (const plugin of readJson('src/data/plugins.json', {}).plugins ?? [])
+  for (const plugin of readJson('src/data/plugins.json', {}).plugins ?? []) {
+    add(plugin.kind)
     if (featured.has(plugin.id)) add(plugin.description)
+  }
   for (const [slug, page] of Object.entries(
     readJson('src/data/pages.json', {}),
   )) {

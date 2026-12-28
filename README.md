@@ -71,10 +71,16 @@ six hours. Previews load from the registry's CDN.
 
 ## Plugins
 
-Plugins aren't in this repository. They're listed on
-[plugins.omarchy.org](https://plugins.omarchy.org/) from the
-[marketplace repo](https://github.com/omacom/omarchy-plugin-marketplace),
-which has its own submission guide.
+Plugins aren't in this repository. [omarchy.org/plugins](https://omarchy.org/plugins/)
+lists the ones in the
+[marketplace](https://github.com/omacom/omarchy-plugin-marketplace), where you
+submit yours. [Publish a plugin](https://omarchy.org/plugins/publish/) says what
+it needs.
+
+`npm run refresh-data` reads the marketplace's catalog into
+`src/data/plugins.json`. The build makes pages for Omarchy's own plugins and
+the homepage's. The rest are drawn in the browser at their own address, from
+the files in `/data/plugins/` (see `src/lib/clean-routes.ts`).
 
 ## Translations
 

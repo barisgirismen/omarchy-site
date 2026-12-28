@@ -14,7 +14,7 @@ test('search finds direct destinations across sections and skips languages', () 
   assert.deepEqual(links('foundation'), ['/foundation/'])
   assert.deepEqual(links('dansk'), [])
   assert.deepEqual(links('github'), ['https://github.com/omacom/omarchy'])
-  assert.deepEqual(links('plugins'), ['https://plugins.omarchy.org'])
+  assert.deepEqual(links('plugins'), ['/plugins/'])
   assert.deepEqual(links('themes'), ['/themes/'])
 })
 

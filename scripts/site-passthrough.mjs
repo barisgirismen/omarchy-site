@@ -1,3 +1,4 @@
+import { pluginPaths } from '../src/lib/plugin-catalogue.ts'
 import { assetId } from './lib/asset-id.mjs'
 
 /**
@@ -29,9 +30,6 @@ export const WHOLE = [
 export const ASSETS_ONLY = ['news', 'manual', 'omakub', 'brand']
 
 /** Static redirect pages for supported alternate URLs. */
-/** The standalone plugin directory. */
-export const PLUGINS_SITE = 'https://plugins.omarchy.org'
-
 export const REDIRECTS = {
   '/mac/setup/':
     'https://raw.githubusercontent.com/omarchy-mac/omarchy-mac/quattro/bin/omarchy-mac-setup',
@@ -50,19 +48,24 @@ export function isPassthrough(pathname) {
   )
 }
 
-/** The same redirects in development and in the assembled static site. */
+/**
+ * The same redirects in development and in the assembled static site. Every
+ * plugin used to be at /plugins/<id>/, and still leads from there to its page
+ * at /plugins/<owner>/<name>/.
+ */
 export function createRedirects(plugins) {
+  const paths = pluginPaths(plugins)
   return {
     ...REDIRECTS,
-    '/plugins/': `${PLUGINS_SITE}/`,
-    '/plugins/explore/': `${PLUGINS_SITE}/explore.html`,
-    '/plugins/develop/': `${PLUGINS_SITE}/develop.html`,
-    '/plugins/publish/': `${PLUGINS_SITE}/publish.html`,
+    '/plugins/explore/': '/plugins/',
+    '/plugins/develop/': '/plugins/publish/',
     ...Object.fromEntries(
-      plugins.map((p) => [
-        `/plugins/${assetId(p.id)}/`,
-        `${PLUGINS_SITE}/plugin.html?id=${encodeURIComponent(p.id)}`,
-      ]),
+      plugins
+        .filter(({ id }) => !['publish', 'view'].includes(id))
+        .map(({ id }) => [
+          `/plugins/${assetId(id)}/`,
+          `/plugins/${paths.get(id)}/`,
+        ]),
     ),
   }
 }
