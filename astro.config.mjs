@@ -67,10 +67,6 @@ export default defineConfig({
           replacement: path.resolve('./src/astro/content-client.ts'),
         },
         {
-          find: '@/lib/plugins',
-          replacement: path.resolve('./src/astro/plugins-client.ts'),
-        },
-        {
           find: '@tanstack/react-router',
           replacement: path.resolve('./src/astro/router-shim.tsx'),
         },

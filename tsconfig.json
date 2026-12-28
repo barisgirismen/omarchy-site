@@ -8,7 +8,6 @@
     "paths": {
       "@tanstack/react-router": ["./src/astro/router-shim.tsx"],
       "@/lib/content": ["./src/astro/content-client.ts"],
-      "@/lib/plugins": ["./src/astro/plugins-client.ts"],
       "#/*": ["./src/*"],
       "@/*": ["./src/*"]
     },

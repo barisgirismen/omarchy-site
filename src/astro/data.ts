@@ -5,12 +5,12 @@ import { t } from '../i18n/site'
 import { decode as decodeEntities } from '../lib/seo'
 import { manualChapters } from './manual-chapters'
 import pagesJson from '../data/pages.json'
-import pluginsJson from '../data/plugins.json'
 import { FEATURED_PLUGIN_IDS } from '../lib/featured-plugins'
 import { loadNews, summarize } from '../lib/news'
 import type { NewsPost, NewsSummary } from '../lib/news'
-import { toCatalogueEntry } from '../lib/plugin-filter'
-import type { CatalogueEntry, Engagement } from '../lib/plugin-filter'
+import { toEntry } from '../lib/plugin-catalogue'
+import type { PluginEntry } from '../lib/plugin-catalogue'
+import { pluginRecords } from './plugins-data'
 
 export type { ManualChapter } from './manual-chapters'
 export type { NewsPost, NewsSummary }
@@ -126,24 +126,18 @@ export function getPortedSlugs(): Array<string> {
   return Object.keys(pages)
 }
 
-const ZERO_STATS: Engagement = { views: 0, copies: 0, hearts: 0 }
-
-type PluginRecord = Omit<CatalogueEntry, 'stats'>
-
 export function getPluginHighlights(): {
-  top: Array<CatalogueEntry>
+  top: Array<PluginEntry>
   total: number
 } {
-  const all = (pluginsJson as { plugins: Array<PluginRecord> }).plugins
   // The catalogue is refreshed from the marketplace on a schedule, and the
   // marketplace delists a plugin whose repository disappears. Skip it here so
   // a delisting never stops the site from deploying.
-  const featured = FEATURED_PLUGIN_IDS.flatMap((id) => {
-    const plugin = all.find((p) => p.id === id)
+  const top = FEATURED_PLUGIN_IDS.flatMap((id) => {
+    const plugin = pluginRecords.find((p) => p.id === id)
     if (!plugin)
       console.warn(`Featured plugin missing from the catalogue: ${id}`)
-    return plugin ? [plugin] : []
+    return plugin ? [toEntry(plugin)] : []
   })
-  const top = featured.map((p) => toCatalogueEntry({ ...p, stats: ZERO_STATS }))
-  return { top, total: all.length }
+  return { top, total: pluginRecords.length }
 }

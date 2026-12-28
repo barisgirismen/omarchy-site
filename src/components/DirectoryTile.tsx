@@ -8,6 +8,7 @@ import { t } from '@/i18n/site'
 export function DirectoryTile({
   href,
   name,
+  marks,
   stars,
   picture,
   maker,
@@ -15,6 +16,8 @@ export function DirectoryTile({
 }: {
   href: string
   name: string
+  /** What a plugin has earned, at the end of its maker's line. */
+  marks?: ReactNode
   stars: number
   picture: ReactNode
   maker: ReactNode
@@ -44,6 +47,7 @@ export function DirectoryTile({
         </div>
         <div className="flex min-w-0 items-center justify-between gap-2 font-mono text-xs leading-4 text-text-muted">
           {maker}
+          {marks}
         </div>
       </div>
       {/* In its maker's words, so not in the site's direction. */}

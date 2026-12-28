@@ -2,6 +2,7 @@ import { SITE_DESCRIPTION, excerptFromHtml, seo } from '../lib/seo'
 import type { NewsPost } from '../lib/news'
 import { themePath } from '../lib/theme-directory'
 import type { ThemeCard } from '../lib/theme-directory'
+import type { PluginRecord } from '../lib/plugin-catalogue'
 import type { getManualChapter } from './data'
 
 type ChapterData = Awaited<ReturnType<typeof getManualChapter>>
@@ -93,6 +94,44 @@ export function publishThemeSeo() {
     description:
       'How to list your Omarchy theme: what it needs, where to submit it, and what happens after.',
     path: '/themes/publish',
+  })
+}
+
+const PLUGINS_DESCRIPTION =
+  'Thousands of community plugins for Omarchy’s shell: search them, read what each does, check its verification, and copy the command that installs it.'
+
+export function pluginsSeo() {
+  return seo({
+    title: 'Plugins - Omarchy',
+    description: PLUGINS_DESCRIPTION,
+    path: '/plugins/',
+  })
+}
+
+export function pluginSeo(plugin: PluginRecord) {
+  return seo({
+    title: `${plugin.name} - Omarchy Plugins`,
+    description: plugin.description || PLUGINS_DESCRIPTION,
+    path: `/plugins/${plugin.path ?? plugin.id}/`,
+  })
+}
+
+/** The frame most plugins are drawn in (lib/clean-routes.ts). */
+export function pluginViewSeo() {
+  return seo({
+    title: 'Plugin - Omarchy',
+    description: PLUGINS_DESCRIPTION,
+    path: '/plugins/view/',
+    robots: 'noindex',
+  })
+}
+
+export function publishPluginSeo() {
+  return seo({
+    title: 'Publish a plugin - Omarchy',
+    description:
+      'Build a plugin for Omarchy’s shell, check it, and submit it to the plugin marketplace, which lists it here.',
+    path: '/plugins/publish/',
   })
 }
 
