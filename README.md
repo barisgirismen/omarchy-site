@@ -82,6 +82,13 @@ it needs.
 the homepage's. The rest are drawn in the browser at their own address, from
 the files in `/data/plugins/` (see `src/lib/clean-routes.ts`).
 
+## Makers
+
+[omarchy.org/makers](https://omarchy.org/makers/) lists everyone who made a
+listed theme or plugin. `npm run refresh-data` reads their public GitHub
+profiles into `src/data/makers.json`, given a `GITHUB_TOKEN`. It leaves out
+email addresses, phone numbers and locations that are a street address.
+
 ## Translations
 
 The site uses shared components with separate language catalogues and domain builds.

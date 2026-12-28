@@ -27,6 +27,7 @@ const columns = [
       { label: 'X', href: 'https://x.com/omarchy' },
       { label: t('Meetups'), to: '/meetups/' },
       { label: t('Teams'), to: '/teams/' },
+      { label: t('Makers'), to: '/makers/' },
       { label: t('Workstations'), splat: 'workstations' },
       { label: t('Doctrine'), to: '/doctrine/' },
     ],

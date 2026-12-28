@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro'
+import DirectoryFrame from '@/components/DirectoryFrame.astro'
+import { MakersPage } from '@/astro/pages/MakersPage'
+import { makerList } from '../../astro/makers-data'
+import { headProps } from '../../astro/head'
+import { makersSeo } from '../../astro/page-seo'
+
+const counts = {
+  all: makerList.length,
+  themes: makerList.filter((maker) => maker.themes).length,
+  plugins: makerList.filter((maker) => maker.plugins).length,
+}
+---
+<Base {...headProps(makersSeo(), '/makers/')}>
+  <DirectoryFrame>
+    <MakersPage client:load top={makerList.slice(0, 50)} counts={counts} />
+  </DirectoryFrame>
+</Base>

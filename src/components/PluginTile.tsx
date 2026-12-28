@@ -133,8 +133,11 @@ export function PluginMarks({
 /** A plugin's card. */
 export const PluginTile = memo(function PluginTile({
   plugin,
+  profile = false,
 }: {
   plugin: PluginCard
+  /** Beside others by its maker. */
+  profile?: boolean
 }) {
   const href = pluginHref(plugin)
   return (
@@ -145,13 +148,10 @@ export const PluginTile = memo(function PluginTile({
       stars={plugin.stars}
       picture={<PluginThumb plugin={plugin} />}
       maker={
-        plugin.builtIn || !plugin.author ? (
+        profile ? null : plugin.builtIn || !plugin.author ? (
           <span className="truncate">{plugin.author}</span>
         ) : (
-          <MakerLink
-            login={plugin.author}
-            href={`/plugins/?q=${encodeURIComponent(plugin.author)}`}
-          />
+          <MakerLink login={plugin.author} />
         )
       }
       about={plugin.description}

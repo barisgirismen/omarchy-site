@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro'
+import DirectoryFrame from '@/components/DirectoryFrame.astro'
+import { MakerView } from '@/components/makers/MakerProfile'
+import { headProps } from '../../astro/head'
+import { makerViewSeo } from '../../astro/page-seo'
+import { frameScript } from '@/lib/clean-routes'
+---
+<Base {...headProps(makerViewSeo(), '/makers/view/')}>
+  <script is:inline set:html={frameScript} />
+  <DirectoryFrame>
+    <MakerView client:load />
+  </DirectoryFrame>
+</Base>

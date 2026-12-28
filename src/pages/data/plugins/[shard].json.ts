@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro'
-import { pluginPage, pluginRecords } from '../../../astro/plugins-data'
-import type { PluginPage } from '../../../astro/plugins-data'
+import { pluginPage } from '../../../astro/makers-data'
+import type { PluginPage } from '../../../astro/makers-data'
+import { pluginRecords } from '../../../astro/plugins-data'
 import { PAGE_SHARDS, shardOf } from '../../../lib/plugin-catalogue'
 
 export const prerender = true

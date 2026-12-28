@@ -7,15 +7,16 @@ import { notFoundSeo } from '../astro/page-seo'
 const head = headProps(notFoundSeo(), '/404/')
 ---
 <Base {...head} hero>
-  {/* Addresses without a page of their own: an owner's plugins and themes, and
-      most plugins (src/lib/clean-routes.ts). */}
+  {/* Addresses without a page of their own: an owner's plugins and themes,
+      most plugins, and every maker (src/lib/clean-routes.ts). */}
   <script is:inline>
     for (const [at, to] of [
       [/^\/themes\/omarchy\/?$/, '/themes/?collection=stock'],
-      [/^\/themes\/([\w-]+)\/?$/, '/themes/?author=$1'],
+      [/^\/themes\/([\w-]+)\/?$/, '/makers/view/?at=$1#themes'],
       [/^\/plugins\/omarchy\/?$/, '/plugins/?category=built-in'],
-      [/^\/plugins\/([\w-]+)\/?$/, '/plugins/?q=$1'],
+      [/^\/plugins\/([\w-]+)\/?$/, '/makers/view/?at=$1#plugins'],
       [/^\/plugins\/([\w-]+\/[\w-]+)\/?$/, '/plugins/view/?at=$1'],
+      [/^\/makers\/([\w-]+)\/?$/, '/makers/view/?at=$1'],
     ]) {
       if (!at.test(location.pathname)) continue
       document.documentElement.style.display = 'none'
