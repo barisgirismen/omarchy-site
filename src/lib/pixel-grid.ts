@@ -25,6 +25,8 @@ export function fitCells(across: number, down: number, dpr: number) {
  */
 export function pixelGrid(fit: typeof fitCells) {
   const root = document.documentElement
+  const sheet = new CSSStyleSheet()
+  document.adoptedStyleSheets.push(sheet)
   const publish = (
     el: HTMLElement,
     cell: ReturnType<typeof fitCells>,
@@ -32,6 +34,85 @@ export function pixelGrid(fit: typeof fitCells) {
   ) => {
     el.style.setProperty('--pxc-fit', `${cell.col / dpr}px`)
     el.style.setProperty('--pxr-fit', `${cell.row / dpr}px`)
+  }
+
+  /** The split bar's two panels, in columns, or none when it's one bar. */
+  let panels: { left: number; right: number } | undefined
+
+  /**
+   * Fits the desktop bar's labels. Every gap from one label's last letter to
+   * the next one's first is the logo's own distance from the corner. Where
+   * both groups fit beside the page's content, the bar splits in two.
+   */
+  const fitNav = () => {
+    panels = undefined
+    sheet.replaceSync('')
+    const header = document.querySelector('header')
+    if (header && matchMedia('(width >= 64rem)').matches) {
+      const dpr = devicePixelRatio
+      const across = root.clientWidth * dpr
+      const { row, col } = fit(
+        Math.round(across),
+        Math.round(root.clientHeight * dpr),
+        dpr,
+      )
+      const edge = Math.round(row * 1.5) / dpr
+      const links = [...header.querySelectorAll('[data-nav-links] > *')]
+      const install = header.querySelector('[data-nav-install]')!
+      // The space a font leaves before a label's first letter and after its
+      // last, from a drawing 8 times as large, as Safari can't measure it.
+      const pen = document
+        .createElement('canvas')
+        .getContext('2d', { willReadFrequently: true })!
+      const { fontWeight, fontSize, fontFamily } = getComputedStyle(links[0])
+      const size = parseFloat(fontSize) * 8
+      const font = `${fontWeight} ${size}px ${fontFamily}`
+      const blank = (text: string) => {
+        pen.font = font
+        const advance = pen.measureText(text).width
+        const width = Math.ceil(advance)
+        pen.canvas.width = width
+        pen.canvas.height = size * 2
+        pen.font = font
+        pen.fillText(text, 0, size * 1.4)
+        const { data } = pen.getImageData(0, 0, width, size * 2)
+        let [first, last] = [width, 0]
+        for (let i = 3; i < data.length; i += 4)
+          if (data[i] > 32) {
+            const x = ((i - 3) / 4) % width
+            first = Math.min(first, x)
+            last = Math.max(last, x + 1)
+          }
+        return [first / 8, (advance - last) / 8]
+      }
+      const pad = edge / 2 - 2.5
+      const pads = links.map((link, i) => {
+        const [before, after] = blank(link.textContent)
+        return `[data-nav-links]>:nth-child(${i + 1}){padding-inline:${pad - before}px ${pad - after}px}`
+      })
+      const wide = Math.ceil(
+        (install.getBoundingClientRect().width * dpr) / col - 0.001,
+      )
+      sheet.replaceSync(
+        `:root{--nav-edge:${edge}px}${pads.join('')}[data-nav-install]{width:${(wide * col) / dpr}px}`,
+      )
+      const end = links.at(-1)!.getBoundingClientRect().right
+      const start = header
+        .querySelector('[data-nav-icons]')!
+        .getBoundingClientRect().left
+      // Count the links from the logo, two columns wide, and leave
+      // a column past each group.
+      const left = Math.round(((end - pad - edge / 2) * dpr) / col) + 3
+      const right = Math.round(across / col - (start * dpr) / col) + 1
+      // Leave half a cell for rounding at the centered column's edges.
+      const fits =
+        Math.max((left - 0.5) * col + edge * dpr, (right + 0.5) * col) <=
+        (across - 1104 * dpr) / 2
+      if (fits) panels = { left, right }
+      root.style.setProperty('--nav-left', `${(left * col) / dpr}px`)
+      root.style.setProperty('--nav-right', `${(right * col) / dpr}px`)
+    }
+    root.toggleAttribute('data-nav-split', !!panels)
   }
 
   /**
@@ -107,13 +188,14 @@ export function pixelGrid(fit: typeof fitCells) {
         item.style.left = `${line(starts[i], cell.col) - leftOf(item)}px`
       })
     }
-    return { ...cell, left, top, below }
+    return { ...cell, left, top, below, panels }
   }
 
   const fitPage = () => {
     const dpr = devicePixelRatio
     const across = Math.round(root.clientWidth * dpr)
     publish(root, fit(across, Math.round(root.clientHeight * dpr), dpr), dpr)
+    fitNav()
     document
       .querySelectorAll<HTMLElement>('[data-hero-sentinel]')
       .forEach(fitHero)
@@ -123,7 +205,7 @@ export function pixelGrid(fit: typeof fitCells) {
   document.fonts.addEventListener('loadingdone', fitPage)
   // Before an incoming page paints: its own scripts only run after that.
   document.addEventListener('astro:after-swap', fitPage)
-  return { fitHero }
+  return { fitHero, fitNav }
 }
 
 declare global {
