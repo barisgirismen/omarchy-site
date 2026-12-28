@@ -97,20 +97,32 @@ export function pixelGrid(fit: typeof fitCells) {
         `:root{--nav-edge:${edge}px}${pads.join('')}[data-nav-install]{width:${(wide * col) / dpr}px}`,
       )
       const end = links.at(-1)!.getBoundingClientRect().right
-      const start = header
-        .querySelector('[data-nav-icons]')!
-        .getBoundingClientRect().left
+      const icons = header.querySelector('[data-nav-icons]')!
+      const start = icons.getBoundingClientRect().left
+      const icon = icons.querySelector('svg')!.getBoundingClientRect().left
       // Count the links from the logo, two columns wide, and leave
       // a column past each group.
       const left = Math.round(((end - pad - edge / 2) * dpr) / col) + 3
       const right = Math.round(across / col - (start * dpr) / col) + 1
+      const page = document
+        .querySelector('[data-manual-content]')
+        ?.getBoundingClientRect()
       // Leave half a cell for rounding at the centered column's edges.
-      const fits =
-        Math.max((left - 0.5) * col + edge * dpr, (right + 0.5) * col) <=
-        (across - 1104 * dpr) / 2
+      const fits = page
+        ? Math.max(left, right) * col <=
+          Math.min(page.left, root.clientWidth - page.right) * dpr
+        : Math.max((left - 0.5) * col + edge * dpr, (right + 0.5) * col) <=
+          (across - 1104 * dpr) / 2
       if (fits) panels = { left, right }
       root.style.setProperty('--nav-left', `${(left * col) / dpr}px`)
       root.style.setProperty('--nav-right', `${(right * col) / dpr}px`)
+      // Where the last link's letters end and the first icon starts, from
+      // the window's edges, for the manual's columns.
+      root.style.setProperty(
+        '--nav-links-end',
+        `${Math.ceil((end - pad) * dpr) / dpr}px`,
+      )
+      root.style.setProperty('--nav-icons-end', `${root.clientWidth - icon}px`)
     }
     root.toggleAttribute('data-nav-split', !!panels)
   }
