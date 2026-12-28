@@ -4,9 +4,17 @@ import { HomePage } from '@/astro/pages/HomePage'
 import { getNewsIndex, getPluginHighlights } from '../astro/data'
 import { headProps } from '../astro/head'
 import { homeSeo } from '../astro/page-seo'
+import momentum from '../data/momentum.json'
 
 const [highlights, news] = await Promise.all([getPluginHighlights(), getNewsIndex()])
-const data = { ...highlights, news }
+// Passed with the page, so the daily numbers don't rename its script.
+const figures = {
+  pledged: momentum.foundation.total,
+  downloads: momentum.downloads.total,
+  post: momentum.downloads.post,
+  stars: momentum.github.stars,
+}
+const data = { ...highlights, news, figures }
 const head = headProps(homeSeo(), '/')
 ---
 <Base {...head}>
