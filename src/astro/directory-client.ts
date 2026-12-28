@@ -54,12 +54,64 @@ export async function loadPluginPage(path: string) {
   return pages.find((page) => page.plugin.path === path) ?? null
 }
 
-export const loadMakers = () => loadOnce<MakerSummary[]>('/data/makers.json')
+export const loadMakers = () =>
+  loadOnce<MakerSummary[]>('/data/makers.json', (list) => {
+    if (
+      !Array.isArray(list) ||
+      !list.length ||
+      !list.every(
+        (maker) =>
+          typeof maker?.login === 'string' &&
+          (maker.name == null || typeof maker.name === 'string') &&
+          Number.isInteger(maker.themes) &&
+          Number.isInteger(maker.plugins) &&
+          Number.isFinite(maker.stars) &&
+          Array.isArray(maker.work) &&
+          maker.work.every(
+            (item: MakerSummary['work'][number]) =>
+              item &&
+              typeof item === 'object' &&
+              ('theme' in item
+                ? typeof item.theme === 'string'
+                : typeof item.plugin === 'string'),
+          ),
+      )
+    )
+      throw new Error('Invalid maker list')
+    return list
+  })
 
 export async function loadMaker(login: string) {
   const key = makerKey(login)
   const makers = await loadOnce<Record<string, Maker>>(
     `/data/makers/${shardOf(key, MAKER_SHARDS)}.json`,
+    (entries) => {
+      if (
+        !entries ||
+        Array.isArray(entries) ||
+        typeof entries !== 'object' ||
+        !Object.entries(entries).every(
+          ([id, maker]) =>
+            typeof maker?.login === 'string' &&
+            makerKey(maker.login) === id &&
+            Array.isArray(maker.themes) &&
+            Array.isArray(maker.plugins) &&
+            maker.themes.every(
+              (theme) =>
+                typeof theme?.name === 'string' &&
+                Array.isArray(theme.tags) &&
+                Array.isArray(theme.strip),
+            ) &&
+            maker.plugins.every(
+              (plugin) =>
+                typeof plugin?.name === 'string' &&
+                typeof plugin.path === 'string',
+            ),
+        )
+      )
+        throw new Error('Invalid maker pages')
+      return entries
+    },
   )
-  return makers[key] ?? null
+  return Object.hasOwn(makers, key) ? makers[key] : null
 }
