@@ -109,9 +109,13 @@ function useNavSurface(
         .filter((node) => !node.hasAttribute('data-hero-sentinel'))
         .map((node) => {
           const box = node.getBoundingClientRect()
+          // Without its borders: under the bar at #install, the line you see
+          // is the bottom border of the section above.
+          const style = getComputedStyle(node)
           return {
-            top: box.top + window.scrollY,
-            bottom: box.bottom + window.scrollY,
+            top: box.top + window.scrollY + parseFloat(style.borderTopWidth),
+            bottom:
+              box.bottom + window.scrollY - parseFloat(style.borderBottomWidth),
             colour: groundOf(node) ?? 'var(--color-bg)',
           }
         })
@@ -249,9 +253,27 @@ function useNavSurface(
 }
 
 export function SiteHeader({ path = '/' }: { path?: string }) {
+  // Only home and the 404 page open on a hero. Elsewhere the bar has to start
+  // past it, or it changes once the scripts are in. After the first render
+  // the scroll handler owns this.
+  const [hero] = useState(() => /^\/(404\/?)?$/.test(path))
   const { pathname } = useLocation({ serverPath: path })
   const [menuOpen, setMenuOpen] = useState(false)
   const installLink = useHashLink('install')
+
+  // A news post is in News, any chapter in Manual.
+  const current = (to: string, at = pathname) =>
+    `${at}/`.startsWith(to) || undefined
+
+  /** A clicked section is marked at once, not when its page is in. */
+  const [going, setGoing] = useState<string | null>(null)
+  useEffect(() => {
+    const done = () => setGoing(null)
+    done()
+    // Also on the way back from a page that couldn't be loaded.
+    window.addEventListener('pageshow', done)
+    return () => window.removeEventListener('pageshow', done)
+  }, [pathname])
 
   useEffect(() => setMenuOpen(false), [pathname])
   useEffect(() => {
@@ -293,8 +315,11 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
       }}
       className="mark-draw-trigger relative flex items-center"
     >
-      <OmarchyMarkDrawn className="size-[22px] shrink-0 transition-opacity duration-150 ease-out max-md:group-data-[nav-past-hero]/bar:opacity-0 lg:size-[calc(var(--pxc)*2)]" />
-      <OmarchyWordmark className="absolute top-1/2 left-0 w-28 -translate-y-1/2 text-brand opacity-0 transition-opacity duration-150 ease-out group-data-[nav-past-hero]/bar:opacity-100 md:hidden" />
+      {/* On a phone the mark gives way to the wordmark past the hero. The
+          blur keeps the two from showing as sharp pictures on top of each
+          other halfway. */}
+      <OmarchyMarkDrawn className="size-[22px] shrink-0 origin-left transition-[opacity,scale,filter] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] max-md:group-data-[nav-past-hero]/bar:opacity-0 max-md:motion-safe:group-data-[nav-past-hero]/bar:scale-90 max-md:motion-safe:group-data-[nav-past-hero]/bar:blur-[2px] lg:size-[calc(var(--pxc)*2)]" />
+      <OmarchyWordmark className="absolute top-1/2 left-0 w-28 origin-left -translate-y-1/2 text-brand opacity-0 transition-[opacity,scale,filter] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[nav-past-hero]/bar:opacity-100 motion-safe:not-group-data-[nav-past-hero]/bar:scale-95 motion-safe:not-group-data-[nav-past-hero]/bar:blur-[2px] md:hidden" />
     </Link>
   )
 
@@ -303,7 +328,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
       variant="ghost"
       size="icon"
       aria-label={t('Change website theme')}
-      className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+      className="relative h-8 w-8 text-(--nav-idle) transition-[background-color,transform] hover:text-(--nav-hover) before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
       onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PICKER_EVENT))}
     >
       <PaletteIcon className="size-5" />
@@ -325,6 +350,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
     <header dir="ltr" className="pixel-container sticky top-0 z-(--z-nav)">
       <div
         ref={bar}
+        data-nav-past-hero={hero ? undefined : ''}
         // With the sheet down, the bar is the top of the sheet and wears its
         // ground rather than the section's: taking a colour from the page
         // behind it would put a seam across the one surface being looked at.
@@ -335,11 +361,11 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
           paddingTop: 'env(safe-area-inset-top)',
           backgroundColor: menuOpen
             ? undefined
-            : 'color-mix(in srgb, var(--nav-ground, var(--color-bg)) calc(var(--nav-surface, 0) * var(--nav-fill, 1) * 90%), transparent)',
+            : `color-mix(in srgb, var(--nav-ground, var(--color-bg)) calc(var(--nav-surface, ${hero ? 0 : 1}) * var(--nav-fill, 1) * 90%), transparent)`,
           // Keep blur off over the hero so its pixels stay sharp.
           backdropFilter: menuOpen
             ? undefined
-            : 'blur(calc(var(--nav-surface, 0) * 12px))',
+            : `blur(calc(var(--nav-surface, ${hero ? 0 : 1}) * 12px))`,
         }}
       >
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
@@ -351,7 +377,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 <a
                   key={link.label}
                   href={link.href}
-                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-(--nav-idle) hover:text-(--nav-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {link.label}
                 </a>
@@ -359,8 +385,13 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 <Link
                   key={link.label}
                   to={link.to}
-                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  activeProps={{ className: 'text-text bg-surface-2' }}
+                  aria-current={current(link.to)}
+                  data-marked={current(link.to, going ?? pathname)}
+                  onClick={({ metaKey, ctrlKey, shiftKey, altKey }) => {
+                    if (!(metaKey || ctrlKey || shiftKey || altKey))
+                      setGoing(link.to)
+                  }}
+                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-(--nav-idle) hover:text-(--nav-hover) data-marked:text-(--nav-current) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {link.label}
                 </Link>
@@ -380,7 +411,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                     variant="ghost"
                     size="icon"
                     aria-label={t('Omarchy RSS feed')}
-                    className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+                    className="relative h-8 w-8 text-(--nav-idle) transition-[background-color,transform] hover:text-(--nav-hover) before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
                     nativeButton={false}
                     render={<a href="/news/rss.xml" />}
                   >
@@ -392,7 +423,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                     variant="ghost"
                     size="icon"
                     aria-label={t('Omarchy on GitHub')}
-                    className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+                    className="relative h-8 w-8 text-(--nav-idle) transition-[background-color,transform] hover:text-(--nav-hover) before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
                     nativeButton={false}
                     render={<a href="https://github.com/omacom/omarchy" />}
                   >
@@ -404,7 +435,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                     variant="ghost"
                     size="icon"
                     aria-label={t('Omarchy on X')}
-                    className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+                    className="relative h-8 w-8 text-(--nav-idle) transition-[background-color,transform] hover:text-(--nav-hover) before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
                     nativeButton={false}
                     render={<a href="https://x.com/omarchy" />}
                   >
@@ -417,18 +448,22 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
             <div className="flex items-center gap-1 md:hidden">
               {theme}
               <LanguageSwitcher path={pathname} />
+              {/* The box hangs past the content edge so the bars end on it,
+                  as the wordmark starts on the other. The bars reach a pixel
+                  nearer their edge than the other icons, hence ml-px. No
+                  fill: it would hang past the edge too. */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="relative -mr-[7px] ml-px size-8 text-(--nav-idle) transition-transform hover:bg-transparent hover:text-(--nav-hover) before:absolute before:-inset-1 aria-expanded:bg-transparent"
+                aria-expanded={menuOpen}
+                aria-controls="site-menu"
+                aria-label={menuOpen ? t('Close menu') : t('Menu')}
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                <MenuBarsIcon open={menuOpen} className="size-[22px]" />
+              </Button>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="relative size-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 md:hidden"
-              aria-expanded={menuOpen}
-              aria-controls="site-menu"
-              aria-label={menuOpen ? t('Close menu') : t('Menu')}
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              <MenuBarsIcon open={menuOpen} className="size-[22px]" />
-            </Button>
           </div>
         </div>
       </div>
@@ -466,7 +501,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 key={link.label}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
-                className="py-3 text-[15px] text-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="py-3 text-[15px] text-(--nav-idle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {link.label}
               </a>
@@ -475,8 +510,8 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 key={link.label}
                 to={link.to}
                 onClick={() => setMenuOpen(false)}
-                className="py-3 text-[15px] text-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                activeProps={{ className: 'text-text font-medium' }}
+                aria-current={current(link.to)}
+                className="py-3 text-[15px] text-(--nav-idle) aria-[current]:text-(--nav-current) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {link.label}
               </Link>
@@ -488,7 +523,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
               setMenuOpen(false)
               window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT))
             }}
-            className="mt-2 flex items-center gap-2.5 border-t border-border-subtle py-3 pt-4 text-left text-[15px] text-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="mt-2 flex items-center gap-2.5 border-t border-border-subtle py-3 pt-4 text-left text-[15px] text-(--nav-idle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <SearchIcon className="size-5" />
             {t('Search Omarchy')}
@@ -499,15 +534,15 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
               setMenuOpen(false)
               window.dispatchEvent(new CustomEvent(OPEN_PICKER_EVENT))
             }}
-            className="flex items-center gap-2.5 py-3 text-left text-[15px] text-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="flex items-center gap-2.5 py-3 text-left text-[15px] text-(--nav-idle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <PaletteIcon className="size-5" />
             {t('Change the theme')}
           </button>
           <MusicMenuControl open={menuOpen} path={pathname} />
-          <div className="mt-2 flex flex-wrap items-center gap-2.5 border-t border-border-subtle pt-4 pb-2">
+          <div className="mt-2 grid grid-cols-3 gap-2.5 border-t border-border-subtle pt-4 pb-2">
             <Button
-              className="flex-1"
+              className="col-span-3"
               nativeButton={false}
               onClick={(event) => {
                 setMenuOpen(false)
@@ -520,7 +555,6 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
             </Button>
             <Button
               variant="outline"
-              className="flex-1"
               nativeButton={false}
               render={<a href="/news/rss.xml" />}
             >
@@ -529,12 +563,19 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
             </Button>
             <Button
               variant="outline"
-              className="flex-1"
               nativeButton={false}
               render={<a href="https://github.com/omacom/omarchy" />}
             >
               <GithubIcon className="size-5" />
               GitHub
+            </Button>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              aria-label={t('Follow Omarchy on X')}
+              render={<a href="https://x.com/omarchy" />}
+            >
+              <XIcon className="size-5" />X
             </Button>
           </div>
         </nav>
