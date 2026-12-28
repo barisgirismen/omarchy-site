@@ -28,6 +28,7 @@ const pages: Page[] = [
   { label: 'X', href: 'https://x.com/omarchy', section: community },
   { label: t('Meetups'), href: '/meetups/', section: community },
   { label: t('Teams'), href: '/teams/', section: community },
+  { label: t('Makers'), href: '/makers/', section: community },
   { label: t('Workstations'), href: '/workstations/', section: community },
   { label: t('Doctrine'), href: '/doctrine/', section: community },
   {

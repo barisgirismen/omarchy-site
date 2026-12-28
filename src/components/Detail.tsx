@@ -3,6 +3,7 @@ import { ArrowUpRightIcon, GithubIcon } from '@/components/icons'
 import { MakerAvatar } from '@/components/MakerAvatar'
 import { date } from '@/i18n/format'
 import { t } from '@/i18n/site'
+import { makerHref } from '@/lib/makers'
 import { cn } from '@/lib/utils'
 
 /** The top of a theme's and a plugin's page. On a phone its repository is
@@ -10,16 +11,14 @@ import { cn } from '@/lib/utils'
 export function DetailIntro({
   title,
   maker,
-  makerHref,
   credit,
   marks,
   description,
   repo,
 }: {
   title: string
-  /** The maker's GitHub username, and where it leads. */
+  /** The maker's GitHub username. */
   maker?: string | null
-  makerHref?: string
   /** Who made it, where that's nobody on GitHub. */
   credit?: ReactNode
   /** After its name. */
@@ -42,7 +41,7 @@ export function DetailIntro({
       <p className="mt-3 flex font-mono text-[16px] leading-snug text-text-secondary sm:col-span-2">
         {maker ? (
           <a
-            href={makerHref}
+            href={makerHref(maker)}
             className={cn(detailLinkClass, 'flex min-w-0 items-center')}
           >
             <MakerAvatar login={maker} size={40} className="me-3" />

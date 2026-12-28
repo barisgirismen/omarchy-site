@@ -5,12 +5,14 @@ import { DetailHeading, DetailIntro, tagChipClass } from '@/components/Detail'
 import { InstallCommand } from '@/components/InstallCommand'
 import { directoryColumnClass, directoryGridClass } from '@/components/DirectoryToolbar'
 import { OnThisPage } from '@/components/ManualLayout'
+import { MoreFrom, moreFromLabel } from '@/components/makers/MoreFrom'
 import { PageHeading } from '@/components/PageHeading'
 import { ThemeFacts } from '@/components/ThemeFacts'
 import { PaletteSwatches, TryOnSite, Wallpapers } from '@/components/ThemeIslands'
 import { ThemeTile } from '@/components/ThemeTile'
 import { ThemesNav, ThemesPhoneNav } from '@/components/ThemesNav'
-import { getThemePage, themeCounts, themes, themesRelease } from '../../../astro/themes-data'
+import { themePage } from '../../../astro/makers-data'
+import { themeCounts, themes, themesRelease } from '../../../astro/themes-data'
 import { headProps } from '../../../astro/head'
 import { themeSeo } from '../../../astro/page-seo'
 import { t } from '@/i18n/site'
@@ -24,7 +26,7 @@ export function getStaticPaths() {
   })
 }
 
-const { theme, details, similar } = getThemePage(Astro.props.slug)
+const { theme, details, more, similar } = themePage(Astro.props.slug)
 const { stock, name, description } = theme
 // "Welcome to <name>" is what a new repository says.
 const about = description.replace(/[.!\s]+$/, '').toLowerCase() === `welcome to ${name.toLowerCase()}` ? null : description
@@ -34,6 +36,7 @@ const headings = [
   ['palette', t('Palette')],
   details.wallpapers && ['wallpapers', t('Wallpapers')],
   theme.tags.length && ['tags', t('Tags')],
+  more && ['more', moreFromLabel(more.login)],
   ['similar', t('Similar themes')],
 ].filter((entry) => !!entry).map(([id, text]) => ({ id, text, level: 2 as const }))
 ---
@@ -49,7 +52,6 @@ const headings = [
         <DetailIntro
           title={name}
           maker={stock ? null : theme.author}
-          makerHref={directoryHref({ author: theme.author })}
           credit={`${t('Ships with Omarchy')} ${themesRelease}`}
           description={about}
           repo={details.repo}
@@ -117,6 +119,8 @@ const headings = [
             </ul>
           </Fragment>
         )}
+
+        {more && <MoreFrom client:visible more={more} />}
 
         <DetailHeading id="similar">{t('Similar themes')}</DetailHeading>
         <ul class={directoryGridClass}>

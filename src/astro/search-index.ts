@@ -103,7 +103,11 @@ export async function buildSearchIndex(): Promise<Array<SearchEntry>> {
     kind: 'theme',
     slug: theme.path!,
     title: theme.name,
-    text: [theme.stock ? 'Omarchy' : theme.author, ...theme.tags].join(' '),
+    text: [
+      theme.stock ? 'Omarchy' : theme.author,
+      theme.authorName,
+      ...theme.tags,
+    ].join(' '),
   }))
   return [...manualPart, ...news, ...themePart]
 }

@@ -1,4 +1,6 @@
-import type { PluginPage } from './plugins-data'
+import type { PluginPage } from './makers-data'
+import { MAKER_SHARDS, makerKey } from '@/lib/makers'
+import type { Maker, MakerSummary } from '@/lib/makers'
 import { decodeList, shardOf } from '@/lib/plugin-catalogue'
 import type { EncodedList } from '@/lib/plugin-catalogue'
 
@@ -50,4 +52,14 @@ export async function loadPluginPage(path: string) {
     },
   )
   return pages.find((page) => page.plugin.path === path) ?? null
+}
+
+export const loadMakers = () => loadOnce<MakerSummary[]>('/data/makers.json')
+
+export async function loadMaker(login: string) {
+  const key = makerKey(login)
+  const makers = await loadOnce<Record<string, Maker>>(
+    `/data/makers/${shardOf(key, MAKER_SHARDS)}.json`,
+  )
+  return makers[key] ?? null
 }

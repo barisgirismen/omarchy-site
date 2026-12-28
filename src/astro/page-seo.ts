@@ -135,6 +135,27 @@ export function publishPluginSeo() {
   })
 }
 
+const MAKERS_DESCRIPTION =
+  'Everyone who has made a theme or a plugin for Omarchy, and what each has made.'
+
+export function makersSeo() {
+  return seo({
+    title: 'Makers - Omarchy',
+    description: MAKERS_DESCRIPTION,
+    path: '/makers/',
+  })
+}
+
+/** The frame a maker is drawn in (lib/clean-routes.ts). */
+export function makerViewSeo() {
+  return seo({
+    title: 'Omarchy Makers',
+    description: MAKERS_DESCRIPTION,
+    path: '/makers/view/',
+    robots: 'noindex',
+  })
+}
+
 export function notFoundSeo() {
   return seo({
     title: 'Not found - Omarchy',

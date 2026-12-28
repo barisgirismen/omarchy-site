@@ -181,7 +181,7 @@ export function OnThisPage({
   )
 }
 
-function jumpToNextAnchor() {
+export function jumpToNextAnchor() {
   const root = document.documentElement
   root.style.scrollBehavior = 'auto'
   requestAnimationFrame(() => root.style.removeProperty('scroll-behavior'))

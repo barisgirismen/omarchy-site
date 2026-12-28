@@ -28,6 +28,8 @@ export type ThemeCard = {
   slug: string
   name: string
   author: string | null
+  /** The author's name, where their GitHub profile gives one. */
+  authorName?: string
   mode: Mode
   hue: Hue
   tags: string[]
@@ -268,6 +270,7 @@ export function matches(theme: ThemeCard, q: string) {
       theme.name,
       theme.slug,
       theme.author ?? '',
+      theme.authorName ?? '',
       theme.description,
       ...theme.tags,
     ].join(' '),

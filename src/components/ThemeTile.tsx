@@ -2,7 +2,7 @@ import { DirectoryTile } from '@/components/DirectoryTile'
 import { MakerLink } from '@/components/MakerAvatar'
 import { hueLabel, modeLabel } from '@/components/ThemesNav'
 import { t } from '@/i18n/site'
-import { directoryHref, previewUrl, themePath } from '@/lib/theme-directory'
+import { previewUrl, themePath } from '@/lib/theme-directory'
 import type { ThemeCard } from '@/lib/theme-directory'
 
 /** "A Fireplace theme for Omarchy": says no more than the name does. */
@@ -21,20 +21,24 @@ const about = (theme: ThemeCard) =>
       ].join(' · ')
 
 /** A theme's card, its colors under its preview. */
-export function ThemeTile({ theme }: { theme: ThemeCard }) {
+export function ThemeTile({
+  theme,
+  profile = false,
+}: {
+  theme: ThemeCard
+  /** Beside others by its maker. */
+  profile?: boolean
+}) {
   return (
     <DirectoryTile
       href={themePath(theme)}
       name={theme.name}
       stars={theme.stars}
       maker={
-        theme.stock || !theme.author ? (
+        profile ? null : theme.stock || !theme.author ? (
           <span className="truncate">{t('Ships with Omarchy')}</span>
         ) : (
-          <MakerLink
-            login={theme.author}
-            href={directoryHref({ author: theme.author })}
-          />
+          <MakerLink login={theme.author} />
         )
       }
       about={about(theme)}

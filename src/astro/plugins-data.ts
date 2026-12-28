@@ -9,7 +9,6 @@ import {
   hasStaticPage,
   pluginPaths,
   queryPlugins,
-  similarPlugins,
   toCard,
   toEntry,
 } from '../lib/plugin-catalogue'
@@ -23,19 +22,19 @@ export const pluginRecords: Array<PluginRecord> = snapshot.plugins.map((p) => {
   const [views, copies, hearts] = stats[p.id] ?? [0, 0, 0]
   return { ...p, views, copies, hearts, path: paths.get(p.id) }
 })
-const entries = pluginRecords.map(toEntry)
+export const pluginEntries = pluginRecords.map(toEntry)
 export const staticPlugins = pluginRecords.filter(hasStaticPage)
 
 /** How many plugins each row of the left column holds, by its key. */
 export type PluginCounts = Record<string, number>
 export const pluginCounts: PluginCounts = {}
-for (const { builtIn, category } of entries)
+for (const { builtIn, category } of pluginEntries)
   for (const key of builtIn ? [BUILT_IN] : ['all', categorySlug(category)])
     pluginCounts[key] = (pluginCounts[key] ?? 0) + 1
 
 /** The directory before its whole list loads. */
 export function firstPlugins() {
-  const { items, facets } = queryPlugins(entries, EMPTY_QUERY)
+  const { items, facets } = queryPlugins(pluginEntries, EMPTY_QUERY)
   return {
     items: (items as PluginEntry[]).slice(0, PAGE_SIZE).map(toCard),
     total: items.length,
@@ -46,10 +45,3 @@ export type FirstPlugins = ReturnType<typeof firstPlugins>
 
 /** /data/plugins.json, which the directory searches. */
 export const pluginList = () => encodeList(pluginRecords)
-
-/** What a plugin's page shows, whether the build or the browser draws it. */
-export const pluginPage = (plugin: PluginRecord) => ({
-  plugin,
-  similar: similarPlugins(toEntry(plugin), entries).map(toCard),
-})
-export type PluginPage = ReturnType<typeof pluginPage>

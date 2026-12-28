@@ -1,8 +1,8 @@
 import type { TransitionBeforePreparationEvent } from 'astro:transitions/client'
 
 /**
- * Most plugins have no page of their own in the build: at some 6,000, each
- * would add 170 KB. One page, the frame, draws them all, at each one's own
+ * Most plugins and all makers have no page of their own in the build: at some
+ * 10,000, each would add 170 KB. One page, the frame, draws them all, at each one's own
  * address. A link on the site loads the frame in the address's place. A visit
  * from outside gets the not-found page, which goes to the frame, and the frame
  * puts the address back.
@@ -13,6 +13,7 @@ const FRAMES: Array<{ at: RegExp; frame: string }> = [
     at: /^\/plugins\/(?!omarchy\/)[\w-]+\/[\w-]+\/?$/,
     frame: '/plugins/view/',
   },
+  { at: /^\/makers\/[\w-]+\/?$/, frame: '/makers/view/' },
 ]
 
 /** Going back, a page has to be as tall as where the reader left it before

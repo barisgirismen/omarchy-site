@@ -82,12 +82,7 @@ export function collectSources(root = process.cwd()) {
             add(node.initializer.text)
           if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
             const value = unwrap(node.initializer)
-            if (
-              ['SITE_DESCRIPTION', 'PLUGINS_DESCRIPTION'].includes(
-                node.name.text,
-              ) &&
-              literal(value)
-            )
+            if (/_DESCRIPTION$/.test(node.name.text) && literal(value))
               add(value.text)
             if (
               relative === 'src/lib/regions.ts' &&

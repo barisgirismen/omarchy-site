@@ -27,9 +27,11 @@ import {
   listingHref,
 } from '@/components/PluginsNav'
 import { CopyIcon, EyeIcon, HeartIcon, VerifiedIcon } from '@/components/icons'
+import { MoreFrom, moreFromLabel } from '@/components/makers/MoreFrom'
 import { Skeleton } from '@/components/ui/skeleton'
 import { loadPluginPage } from '@/astro/directory-client'
-import type { PluginCounts, PluginPage } from '@/astro/plugins-data'
+import type { PluginPage } from '@/astro/makers-data'
+import type { PluginCounts } from '@/astro/plugins-data'
 import { number } from '@/i18n/format'
 import { t } from '@/i18n/site'
 import { releaseHeight } from '@/lib/clean-routes'
@@ -64,6 +66,7 @@ const TEXT = 'text-[15px] leading-relaxed text-text-secondary'
 export function PluginDetail({
   counts,
   plugin,
+  more,
   similar,
 }: PluginPage & { counts: PluginCounts }) {
   const entry = toEntry(plugin)
@@ -85,6 +88,7 @@ export function PluginDetail({
   const headings = [
     ['install', installHeading],
     tags.length && ['tags', t('Tags')],
+    more && ['more', moreFromLabel(more.login)],
     similar.length && ['similar', t('Similar plugins')],
     !builtIn && ['security', t('Security notice')],
   ]
@@ -179,7 +183,6 @@ export function PluginDetail({
           <DetailIntro
             title={plugin.name}
             maker={builtIn ? null : ownerOf(plugin.repo)}
-            makerHref={`/plugins/?q=${encodeURIComponent(entry.author ?? '')}`}
             credit={entry.author ?? t('Unknown')}
             marks={
               entry.verified || entry.installable ? (
@@ -264,6 +267,8 @@ export function PluginDetail({
               </ul>
             </>
           ) : null}
+
+          {more ? <MoreFrom more={more} /> : null}
 
           {similar.length ? (
             <section aria-labelledby="similar">
