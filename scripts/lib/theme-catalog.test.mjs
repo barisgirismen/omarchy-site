@@ -64,6 +64,22 @@ test('a listed theme keeps what the directory and its page show', () => {
   })
 })
 
+test('bad registry data never becomes a link or install command', () => {
+  for (const change of [
+    { repo: 'https://github.com/someone/theme; echo extra' },
+    { author: { login: 'not/a/login' } },
+    { tags: [null] },
+  ])
+    assert.throws(
+      () => listedTheme({ ...catalogEntry, ...change }),
+      /Invalid theme/,
+    )
+  assert.throws(
+    () => stockTheme({ id: 'test', toml: '<html>Missing</html>' }),
+    /Invalid colors/,
+  )
+})
+
 test('a stock theme is read from its colors.toml', () => {
   const toml = 'mode = "light"\naccent = "#1e66f5"\nbackground = "#eff1f5"\n'
   const { card, details } = stockTheme({

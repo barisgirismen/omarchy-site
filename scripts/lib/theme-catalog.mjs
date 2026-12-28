@@ -109,6 +109,22 @@ function wallpapers(theme) {
 const byNumber = new Intl.Collator('en', { numeric: true }).compare
 
 export function listedTheme(theme) {
+  // The repository goes in a command people copy into a terminal.
+  if (
+    typeof theme.name !== 'string' ||
+    !theme.name.trim() ||
+    typeof theme.repo !== 'string' ||
+    !/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?$/.test(theme.repo) ||
+    typeof theme.commit !== 'string' ||
+    !/^[a-f\d]{6,40}$/i.test(theme.commit) ||
+    typeof theme.author?.login !== 'string' ||
+    !/^[\w-]+$/.test(theme.author.login) ||
+    (theme.tags != null &&
+      (!Array.isArray(theme.tags) ||
+        theme.tags.some((tag) => typeof tag !== 'string'))) ||
+    (theme.license != null && typeof theme.license !== 'string')
+  )
+    throw new Error(`Invalid theme: ${theme.slug}`)
   const colors = palette(theme.colors)
   return {
     card: {
@@ -124,7 +140,7 @@ export function listedTheme(theme) {
       ...(theme.backgrounds?.has_video ? { video: true } : {}),
       description: noEmDash(theme.description ?? ''),
       commit: theme.commit,
-      ground: theme.preview?.placeholder ?? colors.background ?? null,
+      ground: hex(theme.preview?.placeholder) ?? colors.background ?? null,
       strip: strip(colors),
     },
     details: {
@@ -142,6 +158,8 @@ export function listedTheme(theme) {
 export function stockTheme({ id, name, toml, version, preview }) {
   const raw = parseColorsToml(toml)
   const colors = palette(raw)
+  if (!colors.background || !colors.accent)
+    throw new Error(`Invalid colors.toml for ${id}`)
   const declared = raw.mode === 'light' || raw.mode === 'dark' ? raw.mode : null
   return {
     card: {

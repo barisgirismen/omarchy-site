@@ -304,6 +304,8 @@ try {
   checkSize('stock themes', oldStock, stock.length)
   checkSize('listed themes', themes.length - oldStock, community.length)
   const all = [...stock, ...community]
+  if (new Set(all.map(({ card }) => card.slug)).size !== all.length)
+    throw new Error('Duplicate theme slug')
   await writeFile(
     path.join(OUT, 'themes.json'),
     JSON.stringify({
