@@ -531,9 +531,9 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
             {t('Change the theme')}
           </button>
           <MusicMenuControl open={menuOpen} path={pathname} />
-          <div className="mt-2 flex flex-wrap items-center gap-2.5 border-t border-border-subtle pt-4 pb-2">
+          <div className="mt-2 grid grid-cols-3 gap-2.5 border-t border-border-subtle pt-4 pb-2">
             <Button
-              className="flex-1"
+              className="col-span-3"
               nativeButton={false}
               onClick={(event) => {
                 setMenuOpen(false)
@@ -546,7 +546,6 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
             </Button>
             <Button
               variant="outline"
-              className="flex-1"
               nativeButton={false}
               render={<a href="/news/rss.xml" />}
             >
@@ -555,12 +554,19 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
             </Button>
             <Button
               variant="outline"
-              className="flex-1"
               nativeButton={false}
               render={<a href="https://github.com/omacom/omarchy" />}
             >
               <GithubIcon className="size-5" />
               GitHub
+            </Button>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              aria-label={t('Follow Omarchy on X')}
+              render={<a href="https://x.com/omarchy" />}
+            >
+              <XIcon className="size-5" />X
             </Button>
           </div>
         </nav>
