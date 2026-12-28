@@ -94,6 +94,12 @@ export async function loadMaker(login: string) {
           ([id, maker]) =>
             typeof maker?.login === 'string' &&
             makerKey(maker.login) === id &&
+            [maker.name, maker.bio, maker.location, maker.company].every(
+              (value) => value == null || typeof value === 'string',
+            ) &&
+            (!maker.links?.website ||
+              (/^https?:\/\//i.test(maker.links.website) &&
+                URL.canParse(maker.links.website))) &&
             Array.isArray(maker.themes) &&
             Array.isArray(maker.plugins) &&
             maker.themes.every(
