@@ -1,0 +1,63 @@
+import type { ReactNode } from 'react'
+import { StarIcon } from '@/components/icons'
+import { number } from '@/i18n/format'
+import { t } from '@/i18n/site'
+
+/** A theme's or a plugin's card. The name is the link, stretched over the
+ *  card, so a screen reader hears only the name. */
+export function DirectoryTile({
+  href,
+  name,
+  stars,
+  picture,
+  maker,
+  about,
+}: {
+  href: string
+  name: string
+  stars: number
+  picture: ReactNode
+  maker: ReactNode
+  about: ReactNode
+}) {
+  return (
+    <article className="group relative flex h-full flex-col bg-surface ring-1 ring-text/15 hover:ring-brand">
+      {picture}
+      <div className="flex flex-col gap-1 px-3 pt-2.5 sm:px-4 sm:pt-3.5">
+        <div className="flex items-start gap-2">
+          <h3 className="line-clamp-2 min-w-0 flex-1 text-sm leading-[18px] font-[560] text-text sm:line-clamp-1 sm:text-[17px] sm:leading-5 sm:break-all">
+            <a
+              href={href}
+              className="decoration-border-strong underline-offset-3 group-hover:underline group-has-[.maker-link:hover]:no-underline focus-visible:outline-none"
+            >
+              <span className="absolute inset-0" aria-hidden="true" />
+              {name}
+            </a>
+          </h3>
+          {stars > 0 ? (
+            <span className="flex shrink-0 items-center gap-1 font-mono text-xs leading-[18px] text-text-secondary tabular-nums sm:leading-5">
+              <StarIcon className="size-3.5" aria-hidden="true" />
+              <span className="sr-only">{t('Stars')}</span>
+              {number(stars)}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex min-w-0 items-center justify-between gap-2 font-mono text-xs leading-4 text-text-muted">
+          {maker}
+        </div>
+      </div>
+      {/* In its maker's words, so not in the site's direction. */}
+      <p
+        dir="auto"
+        className="mx-3 mt-1.5 mb-3 line-clamp-2 min-h-9 font-sans text-[13px] leading-[18px] text-text-secondary sm:mx-4 sm:mt-2.5 sm:mb-3.5 sm:min-h-10 sm:text-sm sm:leading-5 rtl:text-right"
+      >
+        {about}
+      </p>
+      {/* The link's focus ring, round the whole card. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-1.5 group-has-[h3_a:focus-visible]:outline-2 group-has-[h3_a:focus-visible]:outline-ring"
+      />
+    </article>
+  )
+}

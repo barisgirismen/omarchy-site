@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro'
+import DirectoryFrame from '@/components/DirectoryFrame.astro'
+import { OnThisPage } from '@/components/ManualLayout'
+import { ThemesNav, ThemesPhoneNav } from '@/components/ThemesNav'
+import { PublishTheme, publishHeadings } from '@/astro/pages/PublishThemePage'
+import { themeCounts, themes } from '../../astro/themes-data'
+import { previewUrl } from '@/lib/theme-directory'
+import { headProps } from '../../astro/head'
+import { publishThemeSeo } from '../../astro/page-seo'
+
+// The one the registry's own guide shows: several apps, not just a wallpaper.
+const example = themes.find((theme) => theme.slug === 'sunset-drive')
+---
+<Base {...headProps(publishThemeSeo(), '/themes/publish/')}>
+  <DirectoryFrame text>
+    <ThemesNav active="publish" counts={themeCounts} />
+    <div data-manual-content class="min-w-0 pb-8 lg:col-start-2 lg:mx-auto lg:w-full lg:max-w-(--measure)">
+      <ThemesPhoneNav active="publish" counts={themeCounts} />
+      <PublishTheme example={example && { src: previewUrl(example, 1200), name: example.name }} />
+    </div>
+    <OnThisPage client:media="(min-width: 90rem)" headings={publishHeadings()} />
+  </DirectoryFrame>
+</Base>

@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro'
+import DirectoryFrame from '@/components/DirectoryFrame.astro'
+import { ThemesPage } from '@/astro/pages/ThemesPage'
+import { headProps } from '../../astro/head'
+import { themesSeo } from '../../astro/page-seo'
+---
+<Base {...headProps(themesSeo(), '/themes/')}>
+  <DirectoryFrame>
+    <ThemesPage client:load />
+  </DirectoryFrame>
+</Base>

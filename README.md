@@ -58,11 +58,16 @@ shared images and public downloads.
 
 ## Themes
 
-Themes aren't in this repository. They're listed on
-[themes.omarchy.org](https://themes.omarchy.org/) from the
-[theme registry](https://github.com/omacom/omarchy-theme-registry). See the
-[submission guide](https://themes.omarchy.org/guide) or
-[submit a theme](https://github.com/omacom/omarchy-theme-registry/issues/new?template=submit-theme.yml) directly.
+Themes aren't in this repository. [omarchy.org/themes](https://omarchy.org/themes/)
+lists the ones Omarchy ships and the ones in the
+[theme registry](https://github.com/omacom/omarchy-theme-registry), where you
+submit yours. [Publish a theme](https://omarchy.org/themes/publish/) says what
+it needs.
+
+`npm run refresh-data` reads the registry's catalog and the stock themes of the
+current release into `src/data/themes.json`, which the directory loads, and
+`src/data/theme-details.json`, the rest of each theme's page. CI runs it every
+six hours. Previews load from the registry's CDN.
 
 ## Plugins
 

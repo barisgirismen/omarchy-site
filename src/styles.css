@@ -1183,6 +1183,14 @@ body {
   }
 }
 
+/* The brand as a control's text, as dark or light as it takes to read it. */
+:root {
+  --brand-text: light-dark(
+    oklch(from var(--t-brand) min(l, 0.42) c h),
+    oklch(from var(--t-brand) clamp(0.78, l, 0.88) c h)
+  );
+}
+
 ::selection {
   background: var(--t-selection);
   color: var(--color-text);
