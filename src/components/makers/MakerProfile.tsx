@@ -98,17 +98,26 @@ function PartTitle({
 const controlsClass = 'flex gap-2 sm:shrink-0'
 
 export function MakerProfile({ maker }: { maker: Maker }) {
-  const [sort, setSort] = useState<ProfileSort>('popular')
+  const [sort, setSort] = useState<ProfileSort>(
+    () => history.state?.makerSort ?? 'popular',
+  )
   const themes = [...maker.themes].sort(ORDERS[sort])
   const plugins = [...maker.plugins].sort(ORDERS[sort])
   // Drawn after the page loads, so a section in the address is reached here.
   useEffect(() => {
-    if (!location.hash) return
+    if (!location.hash || history.state?.scrollY) return
     document.getElementById(location.hash.slice(1))?.scrollIntoView()
   }, [])
   const controls = (
     <div className={controlsClass}>
-      <DirectorySort value={sort} options={SORTS} onChange={setSort} />
+      <DirectorySort
+        value={sort}
+        options={SORTS}
+        onChange={(makerSort) => {
+          setSort(makerSort)
+          history.replaceState({ ...history.state, makerSort }, '')
+        }}
+      />
     </div>
   )
   return (

@@ -200,10 +200,19 @@ export function MakersPage({
   const [kind, setKind] = useState<MakerKind>('all')
   const [shown, setShown] = useState(PAGE)
   const results = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLOListElement>(null)
+  const restore = useRef(0)
 
   useEffect(() => {
     // The first render has to be the build's, so the address is read after.
     setKind(kindAt(location.search))
+    const kept = history.state?.makers
+    if (kept) {
+      setQ(kept.q)
+      setSort(kept.sort)
+      setShown(kept.shown)
+      restore.current = kept.y
+    }
     let live = true
     loadMakers().then(
       (list) => live && setAll(list),
@@ -214,7 +223,31 @@ export function MakersPage({
     }
   }, [])
 
+  // Astro may land on the short first page before the full list is drawn.
+  useEffect(() => {
+    if (!all || !restore.current) return
+    const top = restore.current
+    restore.current = 0
+    requestAnimationFrame(() => window.scrollTo({ top, behavior: 'instant' }))
+  }, [all])
+
+  useEffect(() => {
+    const index = history.state?.index
+    const save = () => {
+      if (history.state?.index !== index) return
+      const makers = { q, sort, shown, y: restore.current || window.scrollY }
+      history.replaceState({ ...history.state, makers }, '')
+    }
+    document.addEventListener('astro:before-preparation', save)
+    window.addEventListener('pagehide', save)
+    return () => {
+      document.removeEventListener('astro:before-preparation', save)
+      window.removeEventListener('pagehide', save)
+    }
+  }, [q, sort, shown])
+
   const pickKind = (next: MakerKind) => {
+    restore.current = 0
     setKind(next)
     setShown(PAGE)
     history.replaceState(history.state, '', kindHref(next))
@@ -282,6 +315,7 @@ export function MakersPage({
           toolbarRef={results}
           query={q}
           onSearch={(value) => {
+            restore.current = 0
             setQ(value)
             setShown(PAGE)
           }}
@@ -293,6 +327,7 @@ export function MakersPage({
           sort={sort}
           sorts={SORTS}
           onSort={(next) => {
+            restore.current = 0
             setSort(next)
             setShown(PAGE)
           }}
@@ -321,7 +356,7 @@ export function MakersPage({
           </ol>
         ) : null}
         {rows.length ? (
-          <ol start={leaders.length + 1}>
+          <ol ref={list} start={leaders.length + 1}>
             {rows.map((entry) => (
               <li
                 key={entry.maker.login}
@@ -341,7 +376,12 @@ export function MakersPage({
         <ShowMore
           shown={visible}
           total={count}
-          onClick={() => setShown((n) => n + PAGE)}
+          onClick={() => {
+            setShown(shown + PAGE)
+            requestAnimationFrame(() =>
+              list.current?.querySelectorAll('a')[rows.length]?.focus(),
+            )
+          }}
           disabled={!all}
           className="mt-6 border-0 pt-4"
         />
