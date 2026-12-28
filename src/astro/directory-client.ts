@@ -12,10 +12,12 @@ export function loadOnce<T, R = T>(
 ) {
   let load = loads.get(url) as Promise<R> | undefined
   if (!load) {
-    load = fetch(url).then(async (res) => {
-      if (!res.ok) throw new Error(`${url}: ${res.status}`)
-      return read((await res.json()) as T)
-    })
+    load = fetch(url, { signal: AbortSignal.timeout(30000) }).then(
+      async (res) => {
+        if (!res.ok) throw new Error(`${url}: ${res.status}`)
+        return read((await res.json()) as T)
+      },
+    )
     loads.set(url, load)
     load.catch(() => loads.delete(url))
   }
@@ -28,6 +30,24 @@ export const loadPluginList = () =>
 export async function loadPluginPage(path: string) {
   const pages = await loadOnce<PluginPage[]>(
     `/data/plugins/${shardOf(path)}.json`,
+    (pages) => {
+      if (
+        !Array.isArray(pages) ||
+        !pages.every(
+          ({ plugin, similar }) =>
+            typeof plugin?.path === 'string' &&
+            typeof plugin.name === 'string' &&
+            typeof plugin.category === 'string' &&
+            Array.isArray(similar) &&
+            similar.every(
+              (card: PluginPage['similar'][number]) =>
+                typeof card?.name === 'string' && typeof card.path === 'string',
+            ),
+        )
+      )
+        throw new Error('Invalid plugin pages')
+      return pages
+    },
   )
   return pages.find((page) => page.plugin.path === path) ?? null
 }

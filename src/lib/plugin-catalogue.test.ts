@@ -63,6 +63,16 @@ const records: Array<PluginRecord> = [
   }),
 ]
 
+test('broken downloads are not mistaken for zero plugins', () => {
+  assert.throws(
+    () => decodeList({ words: [], rows: [] }),
+    /Invalid plugin list/,
+  )
+  const list = encodeList(records)
+  list.words = []
+  assert.throws(() => decodeList(list), /Invalid plugin row/)
+})
+
 test('the list survives its trip through the encoding', () => {
   const list = decodeList(JSON.parse(JSON.stringify(encodeList(records))))
   assert.equal(list.length, 4)

@@ -369,6 +369,13 @@ export function encodeList(records: Array<PluginRecord>): EncodedList {
 }
 
 export function decodeList(list: EncodedList): Array<DirectoryEntry> {
+  if (
+    !Array.isArray(list.words) ||
+    !list.words.every((word) => typeof word === 'string') ||
+    !Array.isArray(list.rows) ||
+    !list.rows.length
+  )
+    throw new Error('Invalid plugin list')
   const w = (i: number) => list.words[i] || null
   return list.rows.map(
     ([
@@ -386,28 +393,42 @@ export function decodeList(list: EncodedList): Array<DirectoryEntry> {
       initials,
       path,
       credit,
-    ]) => ({
-      name,
-      description,
-      author: w(author),
-      credit: w(credit),
-      category: w(category) ?? 'Other',
-      tags: tags.map((t) => list.words[t]),
-      stars,
-      verified: Boolean(flags & IS_VERIFIED),
-      builtIn: Boolean(flags & IS_BUILT_IN),
-      installable: Boolean(flags & IS_INSTALLABLE),
-      addedAt: addedAt || null,
-      updatedAt: updatedAt || null,
-      thumb: !thumb
-        ? null
-        : thumb.includes('/')
-          ? thumb
-          : `${THUMB_PREFIX}${thumb}${THUMB_SUFFIX}`,
-      accent: w(accent),
-      initials: initials || null,
-      path,
-    }),
+    ]) => {
+      if (
+        !Array.isArray(tags) ||
+        ![name, description, addedAt, updatedAt, thumb, initials, path].every(
+          (value) => typeof value === 'string',
+        ) ||
+        ![author, category, accent, credit, ...tags].every(
+          (i) => typeof list.words[i] === 'string',
+        ) ||
+        !Number.isFinite(stars) ||
+        !Number.isInteger(flags)
+      )
+        throw new Error('Invalid plugin row')
+      return {
+        name,
+        description,
+        author: w(author),
+        credit: w(credit),
+        category: w(category) ?? 'Other',
+        tags: tags.map((t) => list.words[t]),
+        stars,
+        verified: Boolean(flags & IS_VERIFIED),
+        builtIn: Boolean(flags & IS_BUILT_IN),
+        installable: Boolean(flags & IS_INSTALLABLE),
+        addedAt: addedAt || null,
+        updatedAt: updatedAt || null,
+        thumb: !thumb
+          ? null
+          : thumb.includes('/')
+            ? thumb
+            : `${THUMB_PREFIX}${thumb}${THUMB_SUFFIX}`,
+        accent: w(accent),
+        initials: initials || null,
+        path,
+      }
+    },
   )
 }
 

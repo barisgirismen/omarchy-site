@@ -210,7 +210,9 @@ export function PluginsPage({
           text={found}
           status={
             !listing
-              ? t('Loading plugins…')
+              ? failed
+                ? ''
+                : t('Loading plugins…')
               : displayed.category
                 ? `${found} · ${collections.find(({ key }) => key === displayed.category)?.label}`
                 : found
@@ -246,7 +248,9 @@ export function PluginsPage({
         ) : null}
 
         {listing === null ? (
-          <Loading />
+          failed ? null : (
+            <Loading />
+          )
         ) : items.length === 0 ? (
           <DirectoryEmpty
             title={
