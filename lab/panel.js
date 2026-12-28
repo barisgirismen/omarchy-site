@@ -1985,11 +1985,14 @@ class OmarchyLab extends HTMLElement {
     if (this.loading.has(n)) return
     this.loading.add(n)
     try {
-      const res = await fetch(`${API}/api/pr/${n}`)
+      // A static copy has them as files (combined-tools, scripts/details.mjs).
+      const res = await fetch(`${API}/api/pr/${n}${window.__omarchyLabStatic === 1 ? '.json' : ''}`)
       const d = await res.json()
       this.details.set(n, res.ok ? d : { headSha: '', bodyHtml: `<p>${esc(d.error)}</p>`, files: [], commits: [] })
     } catch {
-      return
+      const pr = this.state?.prs.find((p) => p.number === n)
+      const link = pr ? ` <a href="${esc(pr.url)}" target="_blank" rel="noopener">Read it on GitHub</a>` : ''
+      this.details.set(n, { headSha: '', bodyHtml: `<p>Couldn’t load this.${link}</p>`, files: [], commits: [] })
     } finally {
       this.loading.delete(n)
     }
