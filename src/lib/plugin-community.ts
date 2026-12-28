@@ -31,11 +31,16 @@ export function pluginCommunity(
   const now = Date.parse(asOf)
   const listed = plugins
     .flatMap(({ addedAt }) => (addedAt ? [Date.parse(addedAt)] : []))
+    .filter((at) => Number.isFinite(at) && at <= now)
     .sort((a, b) => a - b)
   // Built-in plugins have no day they were listed: they were there first.
-  let total = plugins.length - listed.length
+  const first = Math.max(
+    weekOf(listed[0] ?? now),
+    weekOf(now) - (GROWTH_WEEKS - 1) * WEEK,
+  )
+  let total = plugins.length - listed.filter((at) => at >= first).length
   const growth: PluginCommunity['growth'] = []
-  for (let start = weekOf(listed[0] ?? now); start <= now; start += WEEK) {
+  for (let start = first; start <= now; start += WEEK) {
     const added = listed.filter((at) => at >= start && at < start + WEEK).length
     total += added
     growth.push({
@@ -51,6 +56,6 @@ export function pluginCommunity(
       plugins.flatMap(({ author }) => author?.toLowerCase() ?? []),
     ).size,
     perDay: Math.round(listed.filter((at) => at > now - 30 * DAY).length / 30),
-    growth: growth.slice(-GROWTH_WEEKS),
+    growth,
   }
 }

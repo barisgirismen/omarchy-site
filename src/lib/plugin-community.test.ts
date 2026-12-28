@@ -30,6 +30,21 @@ test('the chart shows half a year at most', () => {
     [listed('2025-01-01')],
     '2026-12-23T06:00:00Z',
   )
+  assert.equal(growth[0].total, 1)
   assert.equal(growth.length, 26)
   assert.equal(growth.at(-1)?.start, '2026-12-21')
+})
+
+test('bad listing dates do not erase the chart or inflate recent growth', () => {
+  const { growth, perDay } = pluginCommunity(
+    [
+      listed('invalid'),
+      listed('2026-12-22'),
+      ...Array(30).fill(listed('2027-01-01')),
+    ],
+    '2026-12-23',
+  )
+  assert.equal(growth.at(-1)?.total, 32)
+  assert.equal(growth.at(-1)?.added, 1)
+  assert.equal(perDay, 0)
 })
