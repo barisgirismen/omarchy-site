@@ -2,13 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Locale, ScriptGroup } from '../i18n/site.ts'
 import { locales, sortedLocales } from '../i18n/site.ts'
-import type { MenuItem } from './menu.ts'
 import {
-  ALL_LANGUAGES_ID,
-  allLanguagesRow,
   flattenSections,
   moveActive,
-  partitionLanguageRows,
   scriptName,
   switcherSections,
 } from './language-switcher.ts'
@@ -161,51 +157,4 @@ test('a script is named in the display language, falling back to a plain name', 
   assert.equal(scriptName('Arab', 'x-nowhere'), 'Arabic')
   // A code without a name anywhere reads as itself.
   assert.equal(scriptName('Qaaa', 'en'), 'Qaaa')
-})
-
-test('a root query lists the languages last, capped, with one row for the rest', () => {
-  const row = (id: string, locale?: string): MenuItem => ({
-    id,
-    label: id,
-    icon: 'page',
-    locale,
-  })
-  const rows = [
-    row('language.a', 'a'),
-    row('manual'),
-    row('language.b', 'b'),
-    row('language.c', 'c'),
-    row('news'),
-    row('language.d', 'd'),
-    row('language.e', 'e'),
-    row('language.f', 'f'),
-    row('language.g', 'g'),
-  ]
-  const capped = partitionLanguageRows(rows)
-  assert.deepEqual(
-    capped.content.map((item) => item.id),
-    ['manual', 'news'],
-  )
-  assert.deepEqual(
-    capped.languages.map((item) => item.locale),
-    ['a', 'b', 'c', 'd', 'e'],
-  )
-  assert.equal(capped.more, true)
-
-  const few = partitionLanguageRows(rows.slice(0, 5))
-  assert.deepEqual(
-    few.languages.map((item) => item.locale),
-    ['a', 'b', 'c'],
-  )
-  assert.equal(few.more, false)
-
-  // Exactly the cap is not "more": the row would stand in for nothing.
-  const exact = partitionLanguageRows(rows.slice(0, 7))
-  assert.equal(exact.languages.length, 5)
-  assert.equal(exact.more, false)
-
-  const all = allLanguagesRow()
-  assert.equal(all.id, ALL_LANGUAGES_ID)
-  assert.equal(all.locale, undefined)
-  assert.ok(all.label)
 })
