@@ -107,6 +107,35 @@ const fontPreloads = [...new Set([...own, geistLatin, monoLatin])]
     <script is:inline data-astro-rerun set:html={heroIntroInitScript} />
   </head>
   <body>
+    {/* The home page's word waits out of sight for its intro (etchInitScript).
+        A line under 300 KB/s can't bring the intro in time, so there the word
+        shows as soon as the fonts are in and have told how fast the line is.
+        Long pauses don't count: a late answer doesn't make a line slow. */}
+    <script is:inline>
+      {
+        const root = document.documentElement
+        const judged = () => {
+          if (!root.classList.contains("etch-pending")) return true
+          const files = performance.getEntriesByType("resource").filter((file) => file.encodedBodySize)
+          const fonts = files.filter((file) => file.name.endsWith(".woff2")).length
+          if (fonts < document.querySelectorAll("link[as=font]").length) return false
+          files.sort((a, b) => a.responseStart - b.responseStart)
+          let end = files[0].responseStart, bytes = 0, time = 0
+          for (const { responseStart, responseEnd, encodedBodySize } of files) {
+            time += Math.max(0, responseEnd - (responseStart - end > 100 ? responseStart : end))
+            end = Math.max(end, responseEnd)
+            bytes += encodedBodySize
+          }
+          if (bytes / time < 300) {
+            clearTimeout(window.etchTimer)
+            root.classList.remove("etch-pending")
+          }
+          return true
+        }
+        if (!judged())
+          new PerformanceObserver((_, watch) => judged() && watch.disconnect()).observe({ type: "resource" })
+      }
+    </script>
     <a
       href="#main"
       class="bg-bg text-text focus-visible:outline-ring absolute left-4 z-(--z-modal) -translate-y-[120%] px-3 py-2 text-sm font-medium underline outline-offset-2 focus:translate-y-4 focus-visible:outline-2"
