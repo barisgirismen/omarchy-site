@@ -73,7 +73,7 @@ const headings = [
         </div>
 
         <DetailHeading id="install">{t('Install')}</DetailHeading>
-        <InstallCommand client:visible command={installCommand(theme, details)} />
+        <InstallCommand client:visible={{ rootMargin: '200px' }} command={installCommand(theme, details)} />
         <p class="mt-3 text-[14px] leading-relaxed text-text-secondary">
           {stock
             ? t('It’s already on every Omarchy computer. Run this, or pick it from the menu under Style → Theme.')
@@ -81,7 +81,7 @@ const headings = [
         </p>
         {stock && STOCK_THEMES.some(({ id }) => id === theme.slug) && (
           <div class="mt-4">
-            <TryOnSite client:visible id={theme.slug} />
+            <TryOnSite client:load id={theme.slug} />
           </div>
         )}
 
@@ -89,7 +89,7 @@ const headings = [
         <p class="mb-4 text-[13px] text-text-muted">
           {t('From the theme’s colors.toml. Pick a color to copy it.')}
         </p>
-        <PaletteSwatches client:visible colors={details.colors} />
+        <PaletteSwatches client:visible={{ rootMargin: '200px' }} colors={details.colors} />
 
         {details.wallpapers && (
           <Fragment>
