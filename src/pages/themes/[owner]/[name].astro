@@ -1,0 +1,140 @@
+---
+import Base from '../../../layouts/Base.astro'
+import DirectoryFrame from '@/components/DirectoryFrame.astro'
+import { DetailHeading, DetailIntro, tagChipClass } from '@/components/Detail'
+import { InstallCommand } from '@/components/InstallCommand'
+import { directoryColumnClass, directoryGridClass } from '@/components/DirectoryToolbar'
+import { OnThisPage } from '@/components/ManualLayout'
+import { PageHeading } from '@/components/PageHeading'
+import { ThemeFacts } from '@/components/ThemeFacts'
+import { PaletteSwatches, TryOnSite, Wallpapers } from '@/components/ThemeIslands'
+import { ThemeTile } from '@/components/ThemeTile'
+import { ThemesNav, ThemesPhoneNav } from '@/components/ThemesNav'
+import { getThemePage, themeCounts, themes, themesRelease } from '../../../astro/themes-data'
+import { headProps } from '../../../astro/head'
+import { themeSeo } from '../../../astro/page-seo'
+import { t } from '@/i18n/site'
+import { STOCK_THEMES } from '@/lib/site-themes'
+import { directoryHref, installCommand, previewUrl, themePath, wallpaperUrls } from '@/lib/theme-directory'
+
+export function getStaticPaths() {
+  return themes.map((theme) => {
+    const [owner, name] = theme.path!.split('/')
+    return { params: { owner, name }, props: { slug: theme.slug } }
+  })
+}
+
+const { theme, details, similar } = getThemePage(Astro.props.slug)
+const { stock, name, description } = theme
+// "Welcome to <name>" is what a new repository says.
+const about = description.replace(/[.!\s]+$/, '').toLowerCase() === `welcome to ${name.toLowerCase()}` ? null : description
+const headings = [
+  ['preview', t('Preview')],
+  ['install', t('Install')],
+  ['palette', t('Palette')],
+  details.wallpapers && ['wallpapers', t('Wallpapers')],
+  theme.tags.length && ['tags', t('Tags')],
+  ['similar', t('Similar themes')],
+].filter((entry) => !!entry).map(([id, text]) => ({ id, text, level: 2 as const }))
+---
+<Base {...headProps(themeSeo(theme), themePath(theme))}>
+  <DirectoryFrame>
+    <ThemesNav active="all" within counts={themeCounts}>
+      <ThemeFacts theme={theme} details={details} side />
+    </ThemesNav>
+    <div data-manual-content class={directoryColumnClass}>
+      <ThemesPhoneNav active="all" within counts={themeCounts} />
+      <article class="manual-chapter">
+        <PageHeading title={t('Themes')} as="p" to="/themes/" />
+        <DetailIntro
+          title={name}
+          maker={stock ? null : theme.author}
+          makerHref={directoryHref({ author: theme.author })}
+          credit={`${t('Ships with Omarchy')} ${themesRelease}`}
+          description={about}
+          repo={details.repo}
+        />
+        <div
+          id="preview"
+          role="region"
+          aria-label={t('Preview')}
+          class="mt-5 aspect-video bg-bg-deep"
+          style={theme.ground ? { background: theme.ground } : undefined}
+        >
+          <img
+            src={previewUrl(theme, 1200)}
+            alt={`${name}: ${t('an Omarchy desktop in this theme')}`}
+            width={1200}
+            height={675}
+            fetchpriority="high"
+            decoding="async"
+            class="img-outlined size-full object-cover"
+          />
+        </div>
+
+        <DetailHeading id="install">{t('Install')}</DetailHeading>
+        <InstallCommand client:visible={{ rootMargin: '200px' }} command={installCommand(theme, details)} />
+        <p class="mt-3 text-[14px] leading-relaxed text-text-secondary">
+          {stock
+            ? t('It’s already on every Omarchy computer. Run this, or pick it from the menu under Style → Theme.')
+            : t('Run it in a terminal to install the theme and switch to it. Or paste the repository’s address into the menu under Install → Style → Theme.')}
+        </p>
+        {stock && STOCK_THEMES.some(({ id }) => id === theme.slug) && (
+          <div class="mt-4">
+            <TryOnSite client:load id={theme.slug} />
+          </div>
+        )}
+
+        <DetailHeading id="palette">{t('Palette')}</DetailHeading>
+        <p class="mb-4 text-[13px] text-text-muted">
+          {t('From the theme’s colors.toml. Pick a color to copy it.')}
+        </p>
+        <PaletteSwatches client:visible={{ rootMargin: '200px' }} colors={details.colors} />
+
+        {details.wallpapers && (
+          <Fragment>
+            <DetailHeading id="wallpapers">{t('Wallpapers')}</DetailHeading>
+            <Wallpapers
+              client:visible={{ rootMargin: '200px' }}
+              items={wallpaperUrls(details)}
+              bytes={details.wallpapers.bytes}
+            />
+          </Fragment>
+        )}
+
+        <div class="lg:hidden">
+          <DetailHeading id="details">{t('Details')}</DetailHeading>
+          <ThemeFacts theme={theme} details={details} />
+        </div>
+
+        {theme.tags.length > 0 && (
+          <Fragment>
+            <DetailHeading id="tags">{t('Tags')}</DetailHeading>
+            <ul class="flex flex-wrap gap-2">
+              {theme.tags.map((tag) => (
+                <li><a href={directoryHref({ tag: [tag] })} class={tagChipClass}>{tag}</a></li>
+              ))}
+            </ul>
+          </Fragment>
+        )}
+
+        <DetailHeading id="similar">{t('Similar themes')}</DetailHeading>
+        <ul class={directoryGridClass}>
+          {similar.map((other) => <li><ThemeTile theme={other} /></li>)}
+        </ul>
+      </article>
+    </div>
+    <OnThisPage client:media="(min-width: 90rem)" headings={headings}>
+      <div class="mt-8"><ThemeFacts theme={theme} details={details} side /></div>
+    </OnThisPage>
+  </DirectoryFrame>
+</Base>
+
+<script>
+  // Without its script the wallpapers' section can't tell when a picture is
+  // near, so its pictures load as they would without JavaScript.
+  document.addEventListener('astro:hydration-error', (event) => {
+    for (const img of (event.target as Element).querySelectorAll('img.hidden'))
+      img.classList.remove('hidden')
+  })
+</script>

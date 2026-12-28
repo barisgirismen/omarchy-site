@@ -1,0 +1,13 @@
+---
+/** A directory's columns, the manual's (ManualFrame.astro). Its list has the
+ *  room a chapter's text doesn't. */
+interface Props { text?: boolean }
+const { text = false } = Astro.props
+---
+<main class="px-4 pt-8 sm:px-6 lg:px-0">
+  <div class:list={['grid gap-12 lg:grid-cols-[var(--manual-toc)_minmax(0,1fr)_0px] lg:gap-x-8', text ? 'min-[85.5rem]:grid-cols-[1fr_var(--measure)_1fr]' : 'min-[90rem]:grid-cols-[minmax(var(--side),1fr)_minmax(0,72rem)_minmax(var(--side),1fr)] [--side:max(var(--manual-toc),var(--manual-sections))]']}>
+    <slot />
+  </div>
+  {/* Whether the bar splits depends on the columns. */}
+  <script is:inline>pixelGrid.fitNav()</script>
+</main>

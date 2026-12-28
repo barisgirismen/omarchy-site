@@ -1,4 +1,5 @@
 import { manualChapters } from './manual-chapters'
+import { themes } from './themes-data'
 import { loadNews } from '../lib/news'
 import type { NewsPost } from '../lib/news'
 
@@ -20,6 +21,7 @@ export type SearchEntry =
       meta: string
       text: string
     }
+  | { kind: 'theme'; slug: string; title: string; text: string }
 
 const ENTITIES: Record<string, string> = {
   amp: '&',
@@ -97,5 +99,11 @@ export async function buildSearchIndex(): Promise<Array<SearchEntry>> {
   }>) {
     manualPart.push(...manualSections(chapter))
   }
-  return [...manualPart, ...news]
+  const themePart: SearchEntry[] = themes.map((theme) => ({
+    kind: 'theme',
+    slug: theme.path!,
+    title: theme.name,
+    text: [theme.stock ? 'Omarchy' : theme.author, ...theme.tags].join(' '),
+  }))
+  return [...manualPart, ...news, ...themePart]
 }

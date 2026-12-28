@@ -57,9 +57,9 @@ function NavTooltip({
 const navLinks = [
   { to: '/news/', label: t('News') },
   { to: '/manual/', label: t('Manual') },
-  // Old /plugins/ and /themes/ addresses redirect to the standalone directories.
+  // The old /plugins/ addresses redirect to the standalone directory.
   { href: 'https://plugins.omarchy.org', label: t('Plugins') },
-  { href: 'https://themes.omarchy.org', label: t('Themes') },
+  { to: '/themes/', label: t('Themes') },
 ] as const
 
 /** Where the bar is full, every link gives up the same space. Flex takes it by

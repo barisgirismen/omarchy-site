@@ -17,7 +17,7 @@ const pages: Page[] = [
   { label: t('Manual'), href: '/manual/' },
   { label: t('News'), href: '/news/' },
   { label: t('Plugins'), href: 'https://plugins.omarchy.org' },
-  { label: t('Themes'), href: 'https://themes.omarchy.org' },
+  { label: t('Themes'), href: '/themes/' },
   { label: 'GitHub', href: 'https://github.com/omacom/omarchy' },
   { label: t('Install'), href: '/#install' },
   {

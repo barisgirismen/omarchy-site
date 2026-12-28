@@ -540,10 +540,10 @@ export function HomePage({ data }: { data: HomeData }) {
     </a>
   )
   const extraThemes = (
-    <a href="https://themes.omarchy.org" className={sectionLink}>
+    <Link to="/themes/" className={sectionLink}>
       {t('More community themes')}
       <ArrowRightIcon className="rtl:-scale-x-100" />
-    </a>
+    </Link>
   )
   const allNews = (
     <Link to="/news/" className={sectionLink}>

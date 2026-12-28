@@ -7,5 +7,18 @@ import { notFoundSeo } from '../astro/page-seo'
 const head = headProps(notFoundSeo(), '/404/')
 ---
 <Base {...head} hero>
+  {/* Addresses without a page of their own: an owner's themes. */}
+  <script is:inline>
+    for (const [at, to] of [
+      [/^\/themes\/omarchy\/?$/, '/themes/?collection=stock'],
+      [/^\/themes\/([\w-]+)\/?$/, '/themes/?author=$1'],
+    ]) {
+      if (!at.test(location.pathname)) continue
+      document.documentElement.style.display = 'none'
+      const address = location.pathname.replace(at, to) + location.hash
+      location.replace(address)
+      break
+    }
+  </script>
   <NotFoundHero client:load />
 </Base>

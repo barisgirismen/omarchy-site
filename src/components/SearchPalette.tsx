@@ -111,6 +111,7 @@ export function SearchPalette() {
       { label: t('Pages'), rows: pages },
       { label: t('Manual'), rows: byKind('manual') },
       { label: t('News'), rows: byKind('news') },
+      { label: t('Themes'), rows: byKind('theme') },
     ].filter((group) => group.rows.length > 0)
   }, [query, index])
 
@@ -200,6 +201,8 @@ export function SearchPalette() {
               hash: hit.hash ?? undefined,
             },
       )
+    } else if (hit.kind === 'theme') {
+      void navigate({ to: `/themes/${hit.slug}/` })
     } else {
       void navigate({
         to: '/news/$year/$month/$slug/',

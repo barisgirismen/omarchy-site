@@ -59,6 +59,7 @@ def addresses():
                  for c in read('manual'))
     pages.update(post['path'] for post in read('news-posts'))
     pages.update(f'/plugins/{p["id"]}/' for p in read('plugins')['plugins'])
+    pages.add('/themes/publish/')
     known = {url for url, _, _ in out}
     out.extend((url, '', 'page') for url in pages - known)
     return sorted(out)

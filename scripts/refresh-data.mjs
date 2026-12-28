@@ -7,8 +7,10 @@
  *   src/data/version.json      the current release, from the OS repo's
  *                              releases, and its ISOs on iso.omarchy.org;
  *                              the Mac installer from the signed stable catalog
+ *   src/data/themes.json       the theme directory: the registry's catalog
+ *   src/data/theme-details.json  and the themes the release ships
  * Everything the site shows from its own files - the manual, the news, the
- * pages, the teams, the theme gallery - is read at build time by
+ * pages, the teams - is read at build time by
  * scripts/port_content.py instead, so it is never behind a deploy.
  *
  * Run: node scripts/refresh-data.mjs   (npm run refresh-data)
@@ -20,11 +22,18 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import prettier from 'prettier'
 import { FEATURED_PLUGIN_IDS } from '../src/lib/featured-plugins.ts'
+import { STOCK_THEMES } from '../src/lib/site-themes.ts'
 import { assetId } from './lib/asset-id.mjs'
 import { decodeCalendarText } from './lib/ical.mjs'
 import { geocodeTitle } from './lib/geocode.mjs'
 import { macInstallerEntry } from './lib/mac-stable.mjs'
 import { releaseIsos } from './lib/release-isos.mjs'
+import {
+  CDN as THEMES_CDN,
+  listedTheme,
+  stockName,
+  stockTheme,
+} from './lib/theme-catalog.mjs'
 import {
   END_MARK,
   START_MARK,
@@ -251,6 +260,74 @@ await writeFile(versionPath, JSON.stringify(listed, null, 1))
 console.log(
   `version.json: ${listed.version}, ISOs for ${Object.keys(listed.isos).join(', ')}; China ISOs for ${Object.keys(listed.cn).join(', ') || 'none'}`,
 )
+
+// ----------------------------------------------------------------- themes
+// Everything the theme registry lists, and what the current release ships.
+// Previews stay where they are: the registry's CDN, the theme picker's own,
+// or the release's.
+try {
+  const catalog = JSON.parse(await fetchText(`${THEMES_CDN}/v1/catalog.json`))
+  if (!Number.isFinite(Date.parse(catalog.generated_at)))
+    throw new Error('Invalid theme catalog date')
+  const tag = `v${listed.version}`
+  const treeRes = await gh(`/git/trees/${tag}?recursive=1`)
+  if (!treeRes.ok) throw new Error(`omarchy ${tag} tree → ${treeRes.status}`)
+  const tree = (await treeRes.json()).tree ?? []
+  const stockIds = [
+    ...new Set(
+      tree
+        .map((entry) => /^themes\/([^/]+)\/colors\.toml$/.exec(entry.path)?.[1])
+        .filter(Boolean),
+    ),
+  ].sort()
+  const stock = []
+  for (const id of stockIds.map(assetId)) {
+    const picker = `assets/images/theme-previews/${id}.webp`
+    stock.push(
+      stockTheme({
+        id,
+        name: stockName(id, STOCK_THEMES),
+        toml: await fetchText(
+          `https://raw.githubusercontent.com/omacom/omarchy/${tag}/themes/${id}/colors.toml`,
+        ),
+        version: listed.version,
+        preview: existsSync(path.join(ROOT, picker)) ? `/${picker}` : null,
+      }),
+    )
+  }
+
+  const byName = new Intl.Collator('en', { sensitivity: 'base' }).compare
+  const community = (catalog.themes ?? [])
+    .filter((theme) => theme.slug && theme.name && theme.repo && theme.commit)
+    .map((theme) => listedTheme({ ...theme, slug: assetId(theme.slug) }))
+    .sort((a, b) => byName(a.card.name, b.card.name))
+  const { themes } = await readJson(path.join(OUT, 'themes.json'))
+  const oldStock = themes.filter((theme) => theme.stock).length
+  checkSize('stock themes', oldStock, stock.length)
+  checkSize('listed themes', themes.length - oldStock, community.length)
+  const all = [...stock, ...community]
+  if (new Set(all.map(({ card }) => card.slug)).size !== all.length)
+    throw new Error('Duplicate theme slug')
+  await writeFile(
+    path.join(OUT, 'themes.json'),
+    JSON.stringify({
+      generatedAt: catalog.generated_at,
+      release: listed.version,
+      themes: all.map((theme) => theme.card),
+    }),
+  )
+  await writeFile(
+    path.join(OUT, 'theme-details.json'),
+    JSON.stringify(
+      Object.fromEntries(all.map((theme) => [theme.card.slug, theme.details])),
+    ),
+  )
+  console.log(
+    `themes.json: ${community.length} listed themes, and ${stock.length} that ship with Omarchy ${listed.version}`,
+  )
+} catch (error) {
+  console.warn(`themes.json: left as it was, ${error.message}`)
+}
 
 // Refresh GitHub figures; foundation and download announcements are maintained separately.
 const MOMENTUM = path.join(OUT, 'momentum.json')

@@ -211,6 +211,16 @@ const fontPreloads = [...new Set([...own, ...extended, geistLatin, monoLatin])]
       document.addEventListener('click', (event) => {
         if (event.detail) (event.target as Element).closest<HTMLElement>('a[href]')?.blur()
       })
+      // A row clicked in a left column is marked at once, not when its page is
+      // in, or for a moment only the row left behind would be.
+      document.addEventListener('click', (event) => {
+        const { button, metaKey, ctrlKey, shiftKey, altKey } = event
+        if (button || metaKey || ctrlKey || shiftKey || altKey) return
+        const row = (event.target as Element).closest('[data-manual-toc] a')
+        const column = row?.closest('[data-manual-toc]')
+        column?.querySelector('[aria-current]')?.removeAttribute('aria-current')
+        row?.setAttribute('aria-current', 'page')
+      })
       // Navigation should paint live text, not briefly rasterize it through
       // the snapshot animation used for palette changes.
       document.addEventListener('astro:before-swap', (event) => {
@@ -219,6 +229,9 @@ const fontPreloads = [...new Set([...own, ...extended, geistLatin, monoLatin])]
         // The swap copies the incoming page's attributes onto <html>. Without
         // the palette among them, colors fade over from the default theme.
         newDocument.documentElement.dataset.theme = readTheme()
+        // Nor without the grid's measures, which set the bar's height: the page
+        // would move under the reader's place.
+        newDocument.documentElement.style.cssText = document.documentElement.style.cssText
         // Going back or forward, the router scrolls to where the reader was.
         // Smoothly, that would be a glide down from the top.
         newDocument.documentElement.style.scrollBehavior = 'auto'

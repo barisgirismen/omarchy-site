@@ -7,13 +7,13 @@ const settling = new WeakMap<Element, number>()
 
 export function revealManualLink(link: Element | null | undefined) {
   const viewport = link?.closest(viewportSelector)
-  const nav = viewport?.closest('nav')
-  if (!link || !viewport || !nav) return
-  nav.setAttribute('data-settling', '')
-  window.clearTimeout(settling.get(nav))
+  const column = viewport?.closest(`${tocSelector}, [data-manual-sections]`)
+  if (!link || !viewport || !column) return
+  column.setAttribute('data-settling', '')
+  window.clearTimeout(settling.get(column))
   settling.set(
-    nav,
-    window.setTimeout(() => nav.removeAttribute('data-settling'), 900),
+    column,
+    window.setTimeout(() => column.removeAttribute('data-settling'), 900),
   )
 
   // Leave a row clear of the faded edge, without scrolling the page.

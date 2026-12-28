@@ -622,6 +622,17 @@ export function SnapdragonIcon(props: IconProps) {
   )
 }
 
+export function FilterIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path
+        d="M3 3V8.41421L9 14.4142V22.2808L15 20.7808V14.4142L21 8.41421V3H3Z"
+        fill="currentColor"
+      />
+    </svg>
+  )
+}
+
 export function CrossIcon(props: IconProps) {
   return (
     <svg {...base(props)}>
