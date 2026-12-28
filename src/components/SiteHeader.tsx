@@ -319,7 +319,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
       variant="ghost"
       size="icon"
       aria-label={t('Change website theme')}
-      className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+      className="relative h-8 w-8 text-(--nav-idle) transition-[background-color,transform] hover:text-(--nav-hover) before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
       onClick={() => window.dispatchEvent(new CustomEvent(OPEN_PICKER_EVENT))}
     >
       <PaletteIcon className="size-5" />
@@ -368,7 +368,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 <a
                   key={link.label}
                   href={link.href}
-                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-(--nav-idle) hover:text-(--nav-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {link.label}
                 </a>
@@ -382,7 +382,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                     if (!(metaKey || ctrlKey || shiftKey || altKey))
                       setGoing(link.to)
                   }}
-                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-text-secondary transition-[background-color] duration-150 ease-out hover:bg-surface-2 hover:text-text data-marked:bg-surface-2 data-marked:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="px-2 py-1.5 text-sm whitespace-nowrap lg:px-3 text-(--nav-idle) hover:text-(--nav-hover) data-marked:text-(--nav-current) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {link.label}
                 </Link>
@@ -402,7 +402,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                     variant="ghost"
                     size="icon"
                     aria-label={t('Omarchy RSS feed')}
-                    className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+                    className="relative h-8 w-8 text-(--nav-idle) transition-[background-color,transform] hover:text-(--nav-hover) before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
                     nativeButton={false}
                     render={<a href="/news/rss.xml" />}
                   >
@@ -414,7 +414,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                     variant="ghost"
                     size="icon"
                     aria-label={t('Omarchy on GitHub')}
-                    className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+                    className="relative h-8 w-8 text-(--nav-idle) transition-[background-color,transform] hover:text-(--nav-hover) before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
                     nativeButton={false}
                     render={<a href="https://github.com/omacom/omarchy" />}
                   >
@@ -426,7 +426,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                     variant="ghost"
                     size="icon"
                     aria-label={t('Omarchy on X')}
-                    className="relative h-8 w-8 text-text-secondary transition-[background-color,transform] hover:text-text before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
+                    className="relative h-8 w-8 text-(--nav-idle) transition-[background-color,transform] hover:text-(--nav-hover) before:absolute before:-inset-1 lg:h-[calc(var(--pxr)*3)] lg:w-[calc(var(--pxr)*3)]"
                     nativeButton={false}
                     render={<a href="https://x.com/omarchy" />}
                   >
@@ -446,7 +446,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="relative -mr-[7px] ml-px size-8 text-text-secondary transition-transform hover:bg-transparent hover:text-text before:absolute before:-inset-1 aria-expanded:bg-transparent"
+                className="relative -mr-[7px] ml-px size-8 text-(--nav-idle) transition-transform hover:bg-transparent hover:text-(--nav-hover) before:absolute before:-inset-1 aria-expanded:bg-transparent"
                 aria-expanded={menuOpen}
                 aria-controls="site-menu"
                 aria-label={menuOpen ? t('Close menu') : t('Menu')}
@@ -492,7 +492,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 key={link.label}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
-                className="py-3 text-[15px] text-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="py-3 text-[15px] text-(--nav-idle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {link.label}
               </a>
@@ -502,7 +502,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
                 to={link.to}
                 onClick={() => setMenuOpen(false)}
                 aria-current={current(link.to)}
-                className="py-3 text-[15px] text-text-secondary aria-[current]:font-medium aria-[current]:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="py-3 text-[15px] text-(--nav-idle) aria-[current]:text-(--nav-current) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {link.label}
               </Link>
@@ -514,7 +514,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
               setMenuOpen(false)
               window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT))
             }}
-            className="mt-2 flex items-center gap-2.5 border-t border-border-subtle py-3 pt-4 text-left text-[15px] text-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="mt-2 flex items-center gap-2.5 border-t border-border-subtle py-3 pt-4 text-left text-[15px] text-(--nav-idle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <SearchIcon className="size-5" />
             {t('Search Omarchy')}
@@ -525,7 +525,7 @@ export function SiteHeader({ path = '/' }: { path?: string }) {
               setMenuOpen(false)
               window.dispatchEvent(new CustomEvent(OPEN_PICKER_EVENT))
             }}
-            className="flex items-center gap-2.5 py-3 text-left text-[15px] text-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="flex items-center gap-2.5 py-3 text-left text-[15px] text-(--nav-idle) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <PaletteIcon className="size-5" />
             {t('Change the theme')}
