@@ -155,12 +155,15 @@ test('text, links and the word can all be read on their grounds', () => {
         )
     }
     // Every cell the word draws, after shading, not only the flag colours
-    // it starts from, and the home page's drawn word where it has one.
+    // it starts from, the home page's drawn word where it has one, and the
+    // square mark.
     const field = tokens['--t-field-bg']
     const words = { ...tokens, ...drawnWord(theme) }['--t-word-grid']
-    for (const cell of new Set(
-      [tokens['--t-word-grid'], words].flatMap(gridFromToken).flat(),
-    ))
+    const mark = decodeURIComponent(tokens['--t-mark'])
+    for (const cell of new Set([
+      ...[tokens['--t-word-grid'], words].flatMap(gridFromToken).flat(),
+      ...mark.match(/#[0-9a-f]{6}/g),
+    ]))
       if (cell.toLowerCase() !== field)
         assert.ok(
           contrast(cell, field) >=
@@ -340,4 +343,61 @@ test('new word shapes reject what they cannot draw', () => {
       p.includes('rows'),
     ),
   )
+})
+
+test('a mark drawn by hand shows every colour it names on its strokes', async () => {
+  const { MARK_BLOCKS } = await import('./national-mark.mjs')
+  const drawn = NATIONAL_THEMES.filter((t) => t.mark)
+  assert.deepEqual(drawn.map((t) => t.id).sort(), [
+    'bosna',
+    'israel',
+    'srilanka',
+    'taiwan',
+  ])
+  // The outer frame and the inner square, by row and column.
+  const onStroke = (row, col) =>
+    [row, col].some((at) => at === 0 || at === MARK_BLOCKS - 1) ||
+    ([row, col].some((at) => at === 2 || at === 12) &&
+      [row, col].every((at) => at >= 2 && at <= 12))
+  for (const { id, mark, colors } of drawn) {
+    assert.equal(mark.rows.length, MARK_BLOCKS, id)
+    const seen = new Set()
+    mark.rows.forEach((line, row) => {
+      assert.equal(line.length, MARK_BLOCKS, id)
+      ;[...line].forEach((letter, col) => {
+        if (onStroke(row, col)) seen.add(letter)
+      })
+    })
+    assert.deepEqual([...seen].sort(), Object.keys(mark.inks).sort(), id)
+    for (const name of Object.values(mark.inks)) assert.ok(colors[name], id)
+  }
+})
+
+test('a favicon tones only the whites and blacks a tab would swallow', async () => {
+  const { tabTones } = await import('./national-palette.mjs')
+  const svg = (...fills) =>
+    `url("data:image/svg+xml,${encodeURIComponent(fills.map((f) => `<rect fill='${f}'/>`).join(''))}")`
+  assert.equal(
+    tabTones(svg('#ffffff', '#c8102e', '#000000')),
+    '#ffffff #cfcfcf #ffffff, #000000 #000000 #404040',
+  )
+  assert.equal(tabTones(svg('#c8102e')), '')
+})
+
+test("a favicon's pure white is toned from a minified stylesheet too", async () => {
+  const { blocksFaviconSvg } = await import('../../src/lib/favicon.ts')
+  const blocks = "<svg viewBox='0 0 15 15'><rect fill='#ffffff'/></svg>"
+  const icon = blocksFaviconSvg(blocks, '#ffffff #cfcfcf #ffffff', 'M0 0')
+  assert.match(icon, /fill='#cfcfcf'/)
+  assert.equal(blocksFaviconSvg(blocks, '#fff #cfcfcf #fff', 'M0 0'), icon)
+})
+
+test("a favicon's own field stands off a light tab and a dark one", async () => {
+  const { onTabs } = await import('./national-palette.mjs')
+  const { TAB_GROUNDS, TAB_CONTRAST } = await import('../../src/lib/favicon.ts')
+  for (const t of NATIONAL_THEMES.filter((t) => t.favicon)) {
+    const ink = onTabs(t.colors[[t.favicon].flat()[0]])
+    for (const tab of Object.values(TAB_GROUNDS))
+      assert.ok(contrast(ink, tab) >= TAB_CONTRAST, `${t.id} on ${tab}`)
+  }
 })

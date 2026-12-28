@@ -113,3 +113,52 @@ export function faviconSvg(bands: string[], path: string) {
 
 export const faviconHref = (svg: string) =>
   `data:image/svg+xml,${encodeURIComponent(svg)}`
+
+/** A theme's `--t-tab-tones` (scripts/lib/national-palette.mjs): each
+ *  favicon colour a tab would swallow, and its tone on a light tab and a
+ *  dark one. */
+export function readTabTones(value: string) {
+  const tones = new Map<string, { light: string; dark: string }>()
+  // The build shortens a stylesheet's #ffffff to #fff. The blocks, in their
+  // image, keep all six digits, and so does the icon in the page's head.
+  const six = (hex: string) =>
+    hex.toLowerCase().replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3')
+  for (const entry of value.split(',')) {
+    const [hex, light, dark] = entry.trim().split(/\s+/).map(six)
+    if (hex && light && dark) tones.set(hex, { light, dark })
+  }
+  return tones
+}
+
+/** The SVG inside a `url("data:image/svg+xml,…")` token, if it is one. */
+export function imageOf(value: string) {
+  const svg = /^url\("data:image\/svg\+xml,(.*)"\)$/.exec(value.trim())?.[1]
+  return svg ? decodeURIComponent(svg) : null
+}
+
+/**
+ * A national theme's favicon: its own blocks (`--t-favicon`, else the
+ * flag on the mark, `--t-mark`) clipped to the mark, each colour a tab
+ * would swallow toned for a light tab, with the dark tab's laid over it
+ * for a browser in dark mode.
+ */
+export function blocksFaviconSvg(
+  blocks: string,
+  tabTones: string,
+  path: string,
+) {
+  const tones = readTabTones(tabTones)
+  const dark: string[] = []
+  const image = blocks
+    .replace('<svg ', '<svg width="1200" height="1200" ')
+    .replace(/fill='(#[0-9a-f]{6})'/gi, (_, hex: string) => {
+      const tabs = tones.get(hex.toLowerCase())
+      if (!tabs) return `fill='${hex}'`
+      dark.push(`.c${dark.length}{fill:${tabs.dark}}`)
+      return `class="c${dark.length - 1}" fill='${tabs.light}'`
+    })
+  const darkTab = dark.length
+    ? `<style>@media (prefers-color-scheme:dark){${dark.join('')}}</style>`
+    : ''
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200">${darkTab}<clipPath id="m"><path fill-rule="evenodd" clip-rule="evenodd" d="${path}"/></clipPath><g clip-path="url(#m)">${image}</g></svg>`
+}
