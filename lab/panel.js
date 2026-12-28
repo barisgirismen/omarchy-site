@@ -1645,7 +1645,7 @@ class OmarchyLab extends HTMLElement {
     if (st.skipped?.reason === 'conflict' && st.checked)
       facts.push(['bad', `Not applied: clashes with ${st.skipped.with.length ? nums(st.skipped.with) : 'the PRs on'} in ${files(st.skipped.files)}.`])
     if (st.skipped?.reason === 'parent' && st.checked) facts.push(['bad', `Not applied: #${st.skipped.parent} under it isn’t.`])
-    if (st.resolved) facts.push(['ok', `Its clash with ${nums(st.resolved.with)} is resolved.`])
+    if (st.resolved) facts.push(['ok', `Its clash with ${st.resolved.with.length ? nums(st.resolved.with) : 'other PRs'} is resolved.`])
     if (st.auto) facts.push(['dim', `On because ${nums(st.neededBy)} is stacked on it.`])
     else if (pr.parent) facts.push(['dim', `Stacked on #${pr.parent}.`])
     if (review.stale) facts.push(['bad', 'New commits since your verdict.'])

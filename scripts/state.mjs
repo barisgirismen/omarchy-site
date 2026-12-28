@@ -61,7 +61,11 @@ writeFileSync(
     applied: composed.applied,
     auto: [],
     skipped: composed.skipped,
-    resolved: composed.resolved,
+    // compose.mjs lists the files; the panel also wants the PRs they clash
+    // with, which aren't worked out here.
+    resolved: Object.fromEntries(
+      Object.entries(composed.resolved).map(([n, files]) => [n, { files, with: [] }]),
+    ),
     prs,
     where: read(join(tools, 'lab', 'where.json')),
     labels: read(join(tools, 'lab', 'labels.json')),
