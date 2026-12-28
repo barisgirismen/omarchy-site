@@ -2411,6 +2411,19 @@ h6 {
   }
 }
 
+/* ---------------------------------------------------------------- nav mark */
+
+/* A national theme's flag, block by block (--t-mark), shows through the
+   mark's strokes in place of the stock bands (--t-mark-bands). */
+.mark-bands {
+  stroke: var(--t-mark-bands, url(#mark-bands));
+}
+.mark-blocks div {
+  width: 100%;
+  height: 100%;
+  background: var(--t-mark, none) 0 0 / 100% 100%;
+}
+
 /* ----------------------------------------------------------- team clusters */
 
 .team-cluster {

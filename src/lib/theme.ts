@@ -1,7 +1,13 @@
 import { inlineJson } from './inline-json'
 
 import { OMARCHY_MARK_PATH } from '@/components/Brand'
-import { FIELD_SHADES, faviconHref, faviconSvg } from '@/lib/favicon'
+import {
+  FIELD_SHADES,
+  blocksFaviconSvg,
+  faviconHref,
+  faviconSvg,
+  imageOf,
+} from '@/lib/favicon'
 import { runThemeViewTransition } from '@/lib/theme-transition'
 
 import { HOME_THEME, REPLACED_THEMES, SITE_THEMES } from './site-themes.ts'
@@ -54,7 +60,19 @@ export function paintFavicon() {
   }
   const bands = FIELD_SHADES.map((shade) => token(`field-${shade}`))
   if (!bands.every((color) => color !== null)) return
-  const icon = faviconHref(faviconSvg(bands, OMARCHY_MARK_PATH))
+  // A national theme's own blocks, its flag on the mark, else the bands.
+  const blocks =
+    imageOf(style.getPropertyValue('--t-favicon')) ??
+    imageOf(style.getPropertyValue('--t-mark'))
+  const icon = faviconHref(
+    blocks
+      ? blocksFaviconSvg(
+          blocks,
+          style.getPropertyValue('--t-tab-tones'),
+          OMARCHY_MARK_PATH,
+        )
+      : faviconSvg(bands, OMARCHY_MARK_PATH),
+  )
   try {
     localStorage.setItem(
       CHROME_KEY,

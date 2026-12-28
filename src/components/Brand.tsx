@@ -86,8 +86,10 @@ function useRedraw() {
     let strokes: Animation[] = []
     const play = () => {
       const easing = 'cubic-bezier(0.45, 0, 0.25, 1)'
-      strokes = STROKES.map(({ out, back, from }, i) =>
-        mark.querySelectorAll('path')[i].animate(
+      // The mask over a flag's blocks draws the same strokes.
+      strokes = Array.from(mark.querySelectorAll('path'), (path, i) => {
+        const { out, back, from } = STROKES[i % STROKES.length]
+        return path.animate(
           [
             { strokeDashoffset: 0, offset: 0 },
             { strokeDashoffset: 0, offset: out[0] / REDRAWN, easing },
@@ -97,8 +99,8 @@ function useRedraw() {
             { strokeDashoffset: 0, offset: 1 },
           ],
           REDRAWN,
-        ),
-      )
+        )
+      })
     }
     const enter = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return
@@ -123,13 +125,27 @@ function useRedraw() {
   return ref
 }
 
+/** The drawn mark's strokes, in the order they draw. */
+const MARK_STROKES = [
+  'M640 1160H40V40H1160V1160H720',
+  'M600 40V200',
+  'M640 200H200V1000H1000V200H880',
+  'M600 1160V1040',
+  'M40 600H200',
+]
+
+/**
+ * The mark drawn in strokes, in the stock bands, or where a theme gives
+ * one (a national theme's flag, as `--t-mark`), in its own blocks: they
+ * show through the same strokes, so the mark draws itself the same way.
+ */
 export function OmarchyMarkDrawn({ className }: { className?: string }) {
+  const strokes = MARK_STROKES.map((d) => <path key={d} pathLength={1} d={d} />)
   return (
     <svg
       ref={useRedraw()}
       viewBox="0 0 1200 1200"
       fill="none"
-      stroke="url(#mark-bands)"
       strokeWidth="80"
       aria-hidden="true"
       strokeDasharray="1"
@@ -153,12 +169,28 @@ export function OmarchyMarkDrawn({ className }: { className?: string }) {
             <stop key={`${color}-to`} offset={`${to}%`} stopColor={color} />,
           ])}
         </linearGradient>
+        <mask
+          id="mark-strokes"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width="1200"
+          height="1200"
+        >
+          <g stroke="#fff">{strokes}</g>
+        </mask>
       </defs>
-      <path pathLength={1} d="M640 1160H40V40H1160V1160H720" />
-      <path pathLength={1} d="M600 40V200" />
-      <path pathLength={1} d="M640 200H200V1000H1000V200H880" />
-      <path pathLength={1} d="M600 1160V1040" />
-      <path pathLength={1} d="M40 600H200" />
+      <g className="mark-bands">{strokes}</g>
+      <foreignObject
+        x="0"
+        y="0"
+        width="1200"
+        height="1200"
+        mask="url(#mark-strokes)"
+        className="mark-blocks"
+      >
+        <div />
+      </foreignObject>
     </svg>
   )
 }
