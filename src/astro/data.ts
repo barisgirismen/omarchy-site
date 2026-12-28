@@ -6,11 +6,11 @@ import { decode as decodeEntities } from '../lib/seo'
 import { manualChapters } from './manual-chapters'
 import pagesJson from '../data/pages.json'
 import { FEATURED_PLUGIN_IDS } from '../lib/featured-plugins'
+import { pluginCommunity } from '../lib/plugin-community'
 import { loadNews, summarize } from '../lib/news'
 import type { NewsPost, NewsSummary } from '../lib/news'
-import { toEntry } from '../lib/plugin-catalogue'
-import type { PluginEntry } from '../lib/plugin-catalogue'
-import { pluginRecords } from './plugins-data'
+import { toCard } from '../lib/plugin-catalogue'
+import { pluginEntries, pluginsAt } from './plugins-data'
 
 export type { ManualChapter } from './manual-chapters'
 export type { NewsPost, NewsSummary }
@@ -126,18 +126,13 @@ export function getPortedSlugs(): Array<string> {
   return Object.keys(pages)
 }
 
-export function getPluginHighlights(): {
-  top: Array<PluginEntry>
-  total: number
-} {
-  // The catalogue is refreshed from the marketplace on a schedule, and the
-  // marketplace delists a plugin whose repository disappears. Skip it here so
-  // a delisting never stops the site from deploying.
-  const top = FEATURED_PLUGIN_IDS.flatMap((id) => {
-    const plugin = pluginRecords.find((p) => p.id === id)
-    if (!plugin)
-      console.warn(`Featured plugin missing from the catalogue: ${id}`)
-    return plugin ? [toEntry(plugin)] : []
-  })
-  return { top, total: pluginRecords.length }
-}
+/** The contests' winners by id, less those the marketplace has delisted, and
+ *  the community in numbers. */
+export const getPluginHighlights = () => ({
+  winners: Object.fromEntries(
+    pluginEntries
+      .filter(({ id }) => FEATURED_PLUGIN_IDS.includes(id))
+      .map((plugin) => [plugin.id, toCard(plugin)]),
+  ),
+  community: pluginCommunity(pluginEntries, pluginsAt),
+})

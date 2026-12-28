@@ -134,6 +134,11 @@ export function collectSources(root = process.cwd()) {
     add(plugin.kind)
     if (featured.has(plugin.id)) add(plugin.description)
   }
+  for (const contest of readJson('src/data/contests.json', {}).contests ?? []) {
+    add(contest.title)
+    add(contest.short)
+    add(contest.season)
+  }
   for (const [slug, page] of Object.entries(
     readJson('src/data/pages.json', {}),
   )) {

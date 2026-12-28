@@ -14,7 +14,11 @@ import {
 } from '../lib/plugin-catalogue'
 import type { PluginEntry, PluginRecord } from '../lib/plugin-catalogue'
 
-const snapshot = pluginsJson as { plugins: Array<PluginRecord> }
+const snapshot = pluginsJson as {
+  generatedAt: string
+  plugins: Array<PluginRecord>
+}
+export const pluginsAt = snapshot.generatedAt
 const stats = statsJson as unknown as Record<string, [number, number, number]>
 
 const paths = pluginPaths(snapshot.plugins)
