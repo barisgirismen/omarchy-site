@@ -5,7 +5,10 @@ import { test } from 'node:test'
 test('an incomplete catalog stops the refresh before any write', () => {
   for (const [input, expected] of [
     ['[]', /plugins: received 0,/],
-    ['[{ id: "p", name: "P" }, { id: "q" }]', /plugins: received 1,/],
+    [
+      '[{ id: "p", name: "P", repo: "https://github.com/p/p" }, { id: "q" }]',
+      /plugins: received 1,/,
+    ],
     ['plugins', /featured thumbnails: received 0,/],
   ]) {
     const script = `

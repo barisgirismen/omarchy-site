@@ -139,9 +139,32 @@ export function snapshotPlugin(p) {
 /** The catalogue as the site keeps it, in id order, so a plugin keeps its
  *  line from one refresh to the next. */
 export function snapshotPlugins(catalog) {
+  const ids = new Set()
   return (catalog?.plugins ?? [])
     .filter((p) => p?.id && p?.name)
-    .map((p) => snapshotPlugin(p))
+    .map((p) => {
+      const plugin = snapshotPlugin(p)
+      const { id, command, builtIn, repo } = plugin
+      // A catalog entry can put a command on the visitor's clipboard.
+      const expected = builtIn
+        ? `omarchy plugin enable ${id}`
+        : `omarchy plugin add ${repo}.git --enable`
+      if (
+        ids.has(id) ||
+        typeof p.name !== 'string' ||
+        !p.name.trim() ||
+        typeof plugin.category !== 'string' ||
+        (!builtIn &&
+          !/^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(repo ?? '')) ||
+        (command && command !== expected) ||
+        [p.version, p.license, p.kind, p.status, p.initials, p.accent].some(
+          (value) => value != null && typeof value !== 'string',
+        )
+      )
+        throw new Error(`Invalid plugin: ${id}`)
+      ids.add(id)
+      return plugin
+    })
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
 }
 

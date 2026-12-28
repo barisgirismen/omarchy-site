@@ -4,11 +4,23 @@ import {
   serializeSnapshot,
   serializeStats,
   snapshotPlugin,
+  snapshotPlugins,
 } from './plugin-snapshot.mjs'
 import { createRedirects } from '../site-passthrough.mjs'
 
 const commit = 'a'.repeat(40)
 const later = 'b'.repeat(40)
+
+test('a malformed catalog cannot replace the saved plugins', () => {
+  const p = { id: 'ann.bar', name: 'Bar', repo: 'https://github.com/ann/bar' }
+  for (const plugins of [
+    [p, p],
+    [{ ...p, category: {} }],
+    [{ ...p, installAvailable: true, installCommand: 'echo unexpected' }],
+  ]) {
+    assert.throws(() => snapshotPlugins({ plugins }), /Invalid plugin/)
+  }
+})
 
 test('a listed plugin keeps what its page needs, decided once', () => {
   const p = snapshotPlugin({
